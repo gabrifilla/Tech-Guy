@@ -43,15 +43,43 @@ namespace TechGuy.Tests
             yield return MaestroRig();
             Assert.AreEqual(MaestroOfPuppets.PuppetCount, _maestro.LivingPuppets);
             foreach (var puppet in _puppets) Assert.IsTrue(puppet.GetComponent<EnemyAI>().IsCommanded, "Puppets never attack on their own.");
-            Assert.IsFalse(_maestroActor.GetComponent<EnemyAI>().enabled, "The Maestro attacks only through its puppets.");
+            Assert.IsTrue(_maestroActor.GetComponent<EnemyAI>().IsCommanded, "The Maestro attacks only through its puppets.");
             yield return new WaitForSeconds(.5f);
+            foreach (var puppet in _puppets)
+            {
+                var post = puppet.GetComponent<EnemyAI>().CommandedPost;
+                Assert.IsTrue(post.HasValue, "Between orders every puppet holds a slot of the ring around the player.");
+                Assert.AreEqual(MaestroOfPuppets.RingRadius, Vector3.Distance(Flat(post.Value), Flat(_player.transform.position)), .3f);
+            }
             int ordered = _maestro.CoordinatedStrike(Time.time);
-            Assert.GreaterOrEqual(ordered, 3, "A coordinated order reaches every puppet in reach.");
+            Assert.AreEqual(MaestroOfPuppets.PuppetCount, ordered, "A coordinated order reaches every puppet.");
             Assert.IsTrue(_maestro.CoordinatedPending);
+            Assert.AreEqual("Conduct", _maestro.CurrentState, "Conducting plants the Maestro's feet.");
+            yield return new WaitForSeconds(MaestroOfPuppets.CoordinatedPrepare + .08f);
             int winding = 0;
-            yield return null;
             foreach (var puppet in _puppets) if (puppet.GetComponent<EnemyAI>().IsWindingUp) winding++;
-            Assert.AreEqual(ordered, winding, "They wind up together.");
+            Assert.AreEqual(ordered, winding, "After the red threads they all wind up together.");
+        }
+
+        [UnityTest, Category("ETAPA5D")]
+        public IEnumerator ETAPA5DMaestroKeepsItsDistanceButStopsRunningWhenCornered()
+        {
+            yield return MaestroRig();
+            Vector3 far = _player.transform.position + new Vector3(0f, 0f, 6.5f);
+            Vector3 hugging = _player.transform.position + new Vector3(0f, 0f, 1.5f);
+            Assert.Greater(_maestro.Score(far), _maestro.Score(hugging), "It prefers its distance.");
+            Assert.AreEqual(MaestroOfPuppets.MaestroSpeed, _maestroActor.GetComponent<UnityEngine.AI.NavMeshAgent>().speed, .01f,
+                "Slower than the player, whatever the elite modifier says.");
+            _maestroActor.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(_player.transform.position + Vector3.forward * 2f);
+            yield return new WaitForSeconds(.2f);
+            Assert.AreEqual("Cornered", _maestro.CurrentState);
+            int guards = 0;
+            foreach (var puppet in _puppets)
+            {
+                var post = puppet.GetComponent<EnemyAI>().CommandedPost;
+                if (post.HasValue && Vector3.Distance(Flat(post.Value), Flat(_maestroActor.transform.position)) < 2f) guards++;
+            }
+            Assert.AreEqual(2, guards, "Cornered, it calls two puppets to its side.");
         }
 
         [UnityTest, Category("ETAPA5D")]

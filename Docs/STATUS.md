@@ -339,6 +339,31 @@ Ideia do desenvolvedor (uma elite que comanda os próprios soldados, como um mes
 - **Não testado:** nada jogado com as mãos. O Maestro anda sem animação de caminhada (a IA dele fica desligada) e a fuga pode prendê-lo num canto; a leitura dos fios na câmera; se o tropeço no ritmo é perceptível; equilíbrio de 5 Marionetes batendo juntas.
 - **O que jogar:** numa run normal, escolher a porta "ELITE · TRANSFORMAÇÃO". Dá para ler quem manda? O golpe coordenado é desviável? O tropeço com dash aparece? Matar o Maestro e ver todas caírem dá a sensação certa?
 
+### Playtest da 5d (14/11/2026) e Etapa 5d.1 — Maestro mais pensado e inimigos travados — implementada, aguardando playtest, sem commit
+**Playtest:** todos caírem com o Maestro é legal; 5 Marionetes não é injusto, foi **fácil demais**. O Maestro só corria ("inimigo perto, saia de perto") e era chato de alcançar; os golpes das Marionetes não ameaçavam (dava para andar pela sala e nunca ser acertado). Alguns inimigos travavam parados no lugar, mesmo com o jogador perto.
+
+**Inimigos travados — duas causas achadas reproduzindo uma run no Editor:**
+- **Investida presa num laço infinito** (`EnemyCombatActions`, Charger e Lunge do Grunt/Rush): quando faltava menos de 1 mm de percurso, o NavMeshAgent não andava e a condição de saída ignorava passos tão pequenos. O inimigo ficava para sempre dentro do ataque. Corrigido: sem progresso, a investida termina.
+- **Investida bloqueada repetida no lugar:** encostado numa cobertura (Charger a 0,08 m da borda do NavMesh), o golpe desistia antes do aviso e recomeçava sem fim, parado. Agora o inimigo contorna andando até o jogador por 1,2 s antes de tentar de novo.
+- **Rede de segurança:** um ataque que durar mais de 8 s é cancelado com um aviso no Console ("attack stuck"). Se aparecer no seu playtest, me mande a linha.
+
+**Maestro, com a skill `game-ai` (máquina de estados + pontuação de posição):**
+- **Reposicionar:** a cada 0,8 s pontua 10 lugares possíveis (ficar a ~6,5 m de você, ter Marionetes entre vocês dois, fugir de paredes e cantos, não atravessar a sala por pouco ganho) e anda até o melhor, a **3,2 m/s** (você anda a 5): dá para alcançá-lo.
+- **Reger:** cada ordem planta os pés dele (0,5 s no golpe individual, ~1,2 s no coordenado). É a janela para chegar.
+- **Encurralado** (você a menos de 3 m): ele para de reger, chama as 2 Marionetes mais perto para o lado dele e dá passos curtos ao longo da parede, em vez de fugir correndo.
+- Ele usa a IA própria só para andar (anima a caminhada); a escolha de para onde ir é dele.
+
+**Marionetes mais ameaçadoras:**
+- Entre as ordens, mantêm um **cerco de 3,2 m em volta de você** e acompanham quando você anda (desvio entre elas desligado, porque elas se travavam apertadas em volta do jogador).
+- **Golpe individual a cada 1,6 s:** fio vermelho por 0,45 s e então uma **investida curta (até 4,5 m)**; soco se estiver colada.
+- **Golpe coordenado a cada 6 s:** fios vermelhos juntos por 0,7 s e todas investem ao mesmo tempo (1 s de aviso no total). Dash no ritmo continua deixando o Maestro **EXPOSTO**.
+- Vida 60% → **80%** e dano 70% → **100%** do Grunt.
+- **Medição ao vivo (Editor, jogador parado no meio da sala de elite):** ~120 de dano em 6,6 s com as Marionetes antigas presas em volta; depois da correção elas andam até o cerco (~2,5 m/s) e seguem batendo.
+
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. PlayMode `ETAPA5D` 3/3 (cerco, ordem coordenada e aviso juntos, Maestro parado ao reger, encurralado chama 2 guardas, velocidade 3,2, tropeço e queda de todas). Regressão de IA, arquétipos, Hooker, salas-pacote, Etapa 3, RUN00 publicado, Fase 1b/1c, 5b e 5c: 63/64; a falha (`ETAPA3PublishedGruntLungeClosesTheGapAndHits`) passou ao repetir — depende da seed: às vezes o Grunt do teste nasce com a faixa bloqueada pela geometria da sala.
+- **Não testado com as mãos:** se o Maestro agora "parece pensar", se alcançá-lo ficou bom, se as investidas das Marionetes são desviáveis e justas, e se a correção dos travados resolveu o que você viu.
+- **O que jogar:** uma sala de elite andando em volta do Maestro; e salas normais prestando atenção em inimigos parados (se algum travar, olhe o Console).
+
 ## Roteiro de validação antes da próxima etapa (11/11/2026)
 Preparação: com o jogo fechado, apagar `MetaProgress.json` (e `MetaProgress.v1.json`, se existir) em `%USERPROFILE%\AppData\LocalLow\DefaultCompany\T.G - Tech Guy\`. Salas-pacote ligadas (padrão). Jogar a partir do MainMenu. F9 pula para o boss.
 1. **Input no Editor:** WASD, ataque, especial (botão direito), Q/E/R, dash, Esc. Sair do Unity (Alt+Tab) e voltar: tudo continua respondendo.

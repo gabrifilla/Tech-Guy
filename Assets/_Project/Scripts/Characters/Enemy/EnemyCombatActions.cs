@@ -26,6 +26,8 @@ public sealed class EnemyCombatActions : MonoBehaviour
     public bool IsWindingUp => _warning.IsWindingUp;
     internal bool HasAttackPresentation => _busy;
     public bool Completed { get; private set; }
+    /// <summary>True when the last dash attack gave up at once because geometry left no room to travel (14/11/2026).</summary>
+    public bool LastAttackBlocked { get; private set; }
     public EnemyAttackKind CurrentKind { get; private set; }
     public int ResolvedImpacts { get; private set; }
     public Vector3 AttackCenter { get; private set; }
@@ -83,7 +85,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
     {
         Cancel();
         int version = _version;
-        CurrentKind = kind; _busy = true; Completed = false;
+        CurrentKind = kind; _busy = true; Completed = false; LastAttackBlocked = false;
         int impactsBefore=ResolvedImpacts;
         if (_agent) { _agentRotation = _agent.updateRotation; _agent.updateRotation = false; }
         Func<bool> valid = () => version == _version && isActiveAndEnabled && _owner && !_owner.IsDead &&
@@ -185,7 +187,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
         Vector3 end=origin+forward*distance;
         if (_agent.Raycast(end,out NavMeshHit edge)) end=edge.position;
         distance=Vector3.Distance(origin,end);
-        if(distance<.5f) yield break;
+        if(distance<.5f) { LastAttackBlocked=true; yield break; }
         float radius=boss ? 1.15f : .65f;
         var lane=new EnemyAttackArea(EnemyAttackShape.Lane,origin-forward*radius,forward,distance+radius*2,radius*2);
         AttackCenter=origin; AttackRadius=distance;
@@ -209,7 +211,9 @@ public sealed class EnemyCombatActions : MonoBehaviour
             if(!hit && SegmentContains(target.transform.position,start,finish,radius))
             { target.TakeDamage(damage); hit=true; }
             travelled+=Vector3.Distance(start,finish);
-            if(allowed+.001f<step || (step>.001f && Vector3.Distance(start,finish)<.001f)) break;
+            // No progress ends the dash. The old guard ignored steps under 1 mm, and the NavMeshAgent does not move that
+            // little: the last sliver of a dash looped forever and froze the enemy in place (playtest 14/11/2026).
+            if(allowed+.001f<step || Vector3.Distance(start,finish)<.001f) break;
             yield return null;
         }
         // The attacker visibly commits to the endpoint, leaving a punish window after a miss.
@@ -702,7 +706,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
         Vector3 end=origin+forward*distance;
         if(_agent.Raycast(end,out NavMeshHit edge)) end=edge.position;
         distance=Vector3.Distance(origin,end);
-        if(distance<.3f) yield break;
+        if(distance<.3f) { LastAttackBlocked=true; yield break; }
         var lane=new EnemyAttackArea(EnemyAttackShape.Lane,origin,forward,distance+LungeRadius,LungeRadius*2);
         AttackCenter=origin; AttackRadius=distance;
         yield return _warning.Execute(new[]{lane},target,LungeWindup,0,Warm,valid,
@@ -722,7 +726,9 @@ public sealed class EnemyCombatActions : MonoBehaviour
             if(!hit && SegmentContains(target.transform.position,start,finish,LungeRadius))
             { target.TakeDamage(damage); hit=true; }
             travelled+=Vector3.Distance(start,finish);
-            if(allowed+.001f<step || (step>.001f && Vector3.Distance(start,finish)<.001f)) break;
+            // No progress ends the dash. The old guard ignored steps under 1 mm, and the NavMeshAgent does not move that
+            // little: the last sliver of a dash looped forever and froze the enemy in place (playtest 14/11/2026).
+            if(allowed+.001f<step || Vector3.Distance(start,finish)<.001f) break;
             yield return null;
         }
         if(!valid()) yield break;

@@ -332,7 +332,18 @@ public class EnemyAI : MonoBehaviour
         if (agent.isStopped && _reaction && !_reaction.IsControlLocked) _reaction.EvaluateResumeEligibility(false);
         if (agent.isStopped || (_reaction && _reaction.IsControlLocked) || ProtocolElementQuery.IsFrozen(_owner)) { EndRetreat(); CancelAttack(); return; }
         TrackPlayerVelocity();
-        if (_attackRoutine != null) return;
+        if (_attackRoutine != null)
+        {
+            // Safety net (14/11/2026): no attack lasts this long. A stuck one would freeze the enemy for the rest of the room.
+            if (Time.time - _attackStartedAt > MaxAttackSeconds)
+            {
+                Debug.LogWarning("EnemyAI: attack stuck for " + MaxAttackSeconds + " s on " + name + " (" +
+                    (_combatActions ? _combatActions.CurrentKind.ToString() : "?") + "); cancelled.", this);
+                CancelAttack();
+            }
+            return;
+        }
+        if (_commanded) { CommandedMove(); SetMovementAnimation(); return; }
 
         UpdatePerception();
         if (_reaction) _reaction.EvaluateResumeEligibility(CanAttack() && playerInAttackRange && ResolvePlayerActor() && !ResolvePlayerActor().IsDead);
@@ -351,7 +362,7 @@ public class EnemyAI : MonoBehaviour
             // active patrol pause so it never lingers into the chase/attack path (R14.5).
             _patrolPause.Clear();
 
-            if (playerInAttackRange)
+            if (playerInAttackRange && Time.time >= _repositionUntil)
             {
                 AttackPlayer();
             }
@@ -658,23 +669,52 @@ public class EnemyAI : MonoBehaviour
 
     // Etapa 5d (14/11/2026): a Marionete of the Maestro never attacks on its own; it waits in reach for a command.
     private bool _commanded;
+    private float _attackStartedAt, _repositionUntil;
+    internal const float RepositionSeconds = 1.2f;
+    internal const float MaxAttackSeconds = 8f;
     public bool IsCommanded => _commanded;
-    public void SetCommanded(bool commanded) { _commanded = commanded; if (commanded) CancelAttack(); }
+    public void SetCommanded(bool commanded) { _commanded = commanded; _commandedPost = null; if (commanded) CancelAttack(); }
+
+    private Vector3? _commandedPost;
+    /// <summary>Where a commanded enemy should stand (null = close in on the player). The commander owns the choice.</summary>
+    public void SetCommandedPost(Vector3? post) => _commandedPost = post;
+    public Vector3? CommandedPost => _commandedPost;
+
+    // Commanded movement: walk to the post (re-pathing only when it moved), face the player when near.
+    private void CommandedMove()
+    {
+        if (!player) return;
+        Vector3 goal = _commandedPost ?? player.position;
+        Vector3 flat = goal - transform.position; flat.y = 0f;
+        float stop = _commandedPost.HasValue ? .35f : Mathf.Max(.5f, attackRange * .8f);
+        if (flat.magnitude > stop)
+        {
+            if (!agent.hasPath || (agent.destination - goal).sqrMagnitude > .25f) agent.SetDestination(goal);
+        }
+        else if (agent.hasPath) agent.ResetPath();
+        Vector3 toPlayer = player.position - transform.position; toPlayer.y = 0f;
+        if (!agent.hasPath || toPlayer.sqrMagnitude < 25f) FacePlayer();
+    }
 
     /// <summary>Starts a telegraphed punch ordered by a commander. False when busy, disabled or out of control.</summary>
-    public bool TryCommandAttack(float windup)
+    public bool TryCommandAttack(float windup) => TryCommandAttack(EnemyAttackKind.Punch, windup);
+
+    /// <summary>Starts a telegraphed attack of <paramref name="kind"/> (Punch or Lunge) ordered by a commander.</summary>
+    public bool TryCommandAttack(EnemyAttackKind kind, float windup)
     {
         if (!_commanded || _attackRoutine != null || !CanAttack() || !_combatActions || !ResolvePlayerActor()) return false;
         alreadyAttacked = true;
-        _attackRoutine = StartCoroutine(CommandedAttack(Mathf.Max(TelegraphBeat.MinWindupSeconds, windup)));
+        _attackStartedAt = Time.time;
+        _attackRoutine = StartCoroutine(CommandedAttack(kind, Mathf.Max(TelegraphBeat.MinWindupSeconds, windup)));
         return true;
     }
 
-    private IEnumerator CommandedAttack(float windup)
+    private IEnumerator CommandedAttack(EnemyAttackKind kind, float windup)
     {
         long reactionExecution = ++_reactionExecution;
         if (_reaction) _reaction.BeginOffensiveAction(reactionExecution);
-        yield return _combatActions.Perform(EnemyAttackKind.Punch, ResolvePlayerActor(), attackDamage, CanAttack, boss: false, meleeWindupOverride: windup);
+        if (agent && agent.isOnNavMesh) agent.ResetPath();
+        yield return _combatActions.Perform(kind, ResolvePlayerActor(), attackDamage, CanAttack, boss: false, meleeWindupOverride: windup);
         yield return new WaitForSeconds(.25f);
         if (_reaction) _reaction.EndOffensiveAction(reactionExecution);
         _attackRoutine = null;
@@ -723,6 +763,7 @@ public class EnemyAI : MonoBehaviour
         }
 
         alreadyAttacked = true;
+        _attackStartedAt = Time.time;
         _attackRoutine = StartCoroutine(TelegraphedAttack());
     }
 
@@ -898,6 +939,16 @@ public class EnemyAI : MonoBehaviour
         // so ranged archetypes and legacy (non-archetype) enemies are unaffected.
         float meleeWindup = EnemyAttackPatterns.MeleeWindup(archetype);
         yield return _combatActions.Perform(kind, target, attackDamage, CanAttack, boss: false, meleeWindupOverride: meleeWindup);
+        // A dash blocked by cover at its very start would repeat forever in place: walk around it first (14/11/2026).
+        if (_combatActions.LastAttackBlocked)
+        {
+            _repositionUntil = Time.time + RepositionSeconds;
+            nextAttackTime = _repositionUntil;
+            if (_reaction) _reaction.EndOffensiveAction(reactionExecution);
+            _attackRoutine = null;
+            ReleaseAttackSlot();
+            yield break;
+        }
         // The hook recharges only once it actually left the hand; an interrupted wind-up keeps it ready.
         if (kind == EnemyAttackKind.HookLine && _combatActions.ResolvedImpacts > impactsBefore)
             _hookCadence.OnHookThrown(Time.time, _rng);
