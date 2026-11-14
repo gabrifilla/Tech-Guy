@@ -116,8 +116,14 @@ public sealed partial class ProgressionDirector
         _runGifts = 0; _secondRoundUsed = false;
         ulong seed = ManualSession != null && ManualSession.Route != null ? ManualSession.Route.RewardSeed ?? 0UL : 0UL;
         _giftRng = new System.Random(unchecked((int)SeedDerivation.SplitMix64(seed ^ GiftStream)));
-        if (_boons) _boons.ConfigureManualRapport(Rapport.IcoLevel(_metaProfileAtStart), Equipped(Artifacts.Mouthguard) ? Artifacts.MouthguardExtraChoices : 0);
+        // Etapa 5b: elites already show four cards, so the Protetor Bucal became "Guarda alta" (MouthguardHighGuard).
+        if (_boons) _boons.ConfigureManualRapport(Rapport.IcoLevel(_metaProfileAtStart), 0);
         if (_player) _player.LethalDamageInterceptor = Equipped(Artifacts.SecondRound) ? SecondRound : null;
+        if (_player && Equipped(Artifacts.Mouthguard))
+        {
+            var guard = _player.GetComponent<MouthguardHighGuard>() ?? _player.gameObject.AddComponent<MouthguardHighGuard>();
+            guard.Bind(ManualSession);
+        }
     }
 
     private void EndRapportRun()
@@ -125,6 +131,7 @@ public sealed partial class ProgressionDirector
         if (_player)
         {
             if (_player.LethalDamageInterceptor == SecondRound) _player.LethalDamageInterceptor = null;
+            if (_player.TryGetComponent(out MouthguardHighGuard guard)) Destroy(guard);
             _player.RemoveDamageImmunity(this);
         }
         if (_fishingSpot) Destroy(_fishingSpot.gameObject);

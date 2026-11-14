@@ -221,6 +221,21 @@ public class Actor : MonoBehaviour
         return absorberInput > 0f && leftover <= 0f;
     }
 
+    /// <summary>
+    /// Spends health on purpose (a bargain, not a hit): never kills, ignores immunity, filters and absorbers, and raises
+    /// no <see cref="DamageReceived"/>. Returns the health actually spent. Etapa 5c.
+    /// </summary>
+    public float PayHealth(float amount)
+    {
+        if (IsDead || amount <= 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return 0f;
+        float previous = health;
+        health = Mathf.Max(1f, health - amount);
+        if (health >= previous) { health = previous; return 0f; }
+        UpdateHealthBar();
+        HealthChanged?.Invoke(this);
+        return previous - health;
+    }
+
     public void SetMaxHealth(float value)
     {
         float ratio = maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 1f;

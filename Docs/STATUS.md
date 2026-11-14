@@ -308,6 +308,22 @@ Regras e lista de 8 fusões aprovadas pelo desenvolvedor em 14/11. Números prov
 - **Não testado:** nada jogado com as mãos. Sensação, equilíbrio (a run tem ~40% menos boons; talvez a vida dos inimigos precise cair), legibilidade das fusões (gray-box: anéis, esfera de fogo, cilindro laranja, linhas de raio) e a frequência real com que uma fusão fica disponível. O artefato **Protetor Bucal** (+1 carta em elite) agora sobrepõe a regra nova e só vale sem "Quarta opção": precisa de um efeito novo.
 - **O que jogar:** 2–3 runs. A porta diz bem o que vem? Uma escolha por sala pesa mais? As elites (4 cartas) dão vontade de lutar contra elas? Conseguiu fechar uma fusão? Ela se vê em 10 s? A run ficou fácil ou difícil demais com menos boons?
 
+### Protetor Bucal — "Guarda alta" (14/11/2026) — implementado, aguardando playtest, sem commit
+Efeito novo escolhido pelo desenvolvedor, porque a elite já mostra 4 cartas na 5b. Com o artefato equipado, o primeiro golpe que você levaria em cada sala é bloqueado (sem dano, texto "BLOQUEADO" e anel ciano); o resto da sala segue normal. Usa o mesmo filtro de dano do bloqueio frontal da Guarda, então as i-frames do dash vêm antes. ID do artefato e save intactos. Código em `Core/Run/MouthguardHighGuard.cs`.
+- **Testes (Unity MCP):** PlayMode `ETAPA5BMouthguardBlocksOnlyTheFirstHitOfTheRoom` + `Fase1cRapportPlayModeTests` 7/7; EditMode `Fase1cRapportTests` 10/10. Console sem erros.
+- **O que jogar:** equipar o Protetor Bucal no armário e entrar numa sala: o primeiro golpe deve sumir com "BLOQUEADO", e o segundo deve doer.
+
+### Etapa 5c — eventos nos corredores (14/11/2026) — implementada, aguardando playtest, sem commit
+Pedido do playtest de 14/11 (corredores iguais, sem nada para fazer). Os 4 eventos foram aprovados pelo desenvolvedor. Números provisórios. Plano em `Core/Run/CorridorEventPlan.cs`, objeto em `Core/Run/CorridorEvent.cs`, efeitos em `Core/Run/ProgressionDirector.Corridors.cs`.
+- **Regra:** cerca de 60% dos corredores têm um evento, escolhido pela seed da run (a mesma rota sempre tem os mesmos eventos), nunca o mesmo tipo duas vezes seguidas. O evento fica no meio do trecho reto mais longo do corredor, com um anel no chão.
+- **Cache de dados** (cubo ciano girando; encostar): +3 a 6 Fragmentos.
+- **Memória do Dante** (monitor quebrado; encostar; 1 ou 2 por run, toda run com eventos tem pelo menos uma): uma lembrança curta da vida do Dante e, logo depois, a resposta da Ico. São 6 lembranças (primeira versão escrita por mim, em `DanteMemories`, para você revisar), sem repetir na run.
+- **Aposta corrompida** (cubo magenta tremendo; tecla de interação): perder 15% da vida máxima por 10 a 15 Fragmentos. Recusa se a vida estiver baixa demais. O custo é pago, não é um golpe: nunca mata e não é bloqueado pela Guarda alta nem pelas i-frames (`Actor.PayHealth`).
+- **Ponto de reparo** (cruz verde; encostar; no máximo 1 por run): +10% da vida máxima.
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. EditMode `CorridorEventPlanTests` 2/2 (seed, ~60%, limites, sem repetição, os 4 tipos aparecem). PlayMode `ETAPA5C` 1/1 numa run publicada de verdade (eventos criados nos corredores, cada um resolve uma vez, Fragmentos e vida corretos, pagamento de vida para em 1 HP). Regressão Fase 1b, Fase 1c, recompensas, RUN00 publicado, Etapa 3 e 5b: 26/26.
+- **Não testado:** nada jogado com as mãos. Se os eventos se veem bem na câmera, se o encostar dispara sem querer, o texto das lembranças e se 60% é a dose certa.
+- **O que jogar:** uma run olhando os corredores. Dá vontade de pegar os caches? As lembranças e a Ico funcionam? Você aceitou a aposta, e o trato pareceu justo?
+
 ## Roteiro de validação antes da próxima etapa (11/11/2026)
 Preparação: com o jogo fechado, apagar `MetaProgress.json` (e `MetaProgress.v1.json`, se existir) em `%USERPROFILE%\AppData\LocalLow\DefaultCompany\T.G - Tech Guy\`. Salas-pacote ligadas (padrão). Jogar a partir do MainMenu. F9 pula para o boss.
 1. **Input no Editor:** WASD, ataque, especial (botão direito), Q/E/R, dash, Esc. Sair do Unity (Alt+Tab) e voltar: tudo continua respondendo.
@@ -336,7 +352,7 @@ Perguntas para responder depois: a vida de 700 dá cuidado sem ficar injusta? O 
 ## Próxima etapa
 **Decisão de 14/11/2026:** o Universo 2 fica para depois. Primeiro o prólogo e o Universo 1 têm de ficar muito bons de jogar; depois entram os próximos universos para fechar uma run completa.
 1. ~~Playtests pendentes~~ — feitos em 14/11 (ver "Playtest de 14/11/2026"); lote de movimento 28/28.
-2. **Agora: Etapa 5 — Fase 2: runs diferentes entre si** (escolhida em 14/11). 5a (boons barulhentos + dash) aprovada no playtest de 14/11. **5b (1 recompensa por sala + fusões) implementada em 14/11, aguardando playtest.** Depois: portas com tipo de recompensa e salas especiais, caminhos com relevância (playtest de 14/11: corredores iguais, sem nada para fazer), elite Comandante.
+2. **Agora: Etapa 5 — Fase 2: runs diferentes entre si** (escolhida em 14/11). 5a (boons barulhentos + dash) aprovada no playtest de 14/11. **5b (1 recompensa por sala + fusões) implementada em 14/11, aguardando playtest.** Depois: portas com tipo de recompensa e salas especiais, ~~caminhos com relevância~~ (5c, implementada em 14/11, aguardando playtest), elite Comandante.
 3. **Etapa 5N — Nexus novo em 2.5D** (decidida em 14/11, logo depois da Etapa 5): ilha única com o portal ao norte, a oficina da Ico, o canto do Desconhecido com o terminal, o treino e vagas para NPCs resgatados. Colisores 3D invisíveis com arte pintada estática em cartões. N1 blockout cinza → N2 amostra pintada (aqui cai a pausa da arte 2.5D) → N3 resto da ilha.
 4. **Etapa 6 — boss do Universo 1** (direção A+C).
 5. **Etapa 7 — sala de referência visual do U1.**

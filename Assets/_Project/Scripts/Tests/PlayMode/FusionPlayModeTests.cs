@@ -121,6 +121,21 @@ namespace TechGuy.Tests
         }
 
         [UnityTest, Category("ETAPA5B")]
+        public IEnumerator ETAPA5BMouthguardBlocksOnlyTheFirstHitOfTheRoom()
+        {
+            yield return LoudRig();
+            var guard = _player.gameObject.AddComponent<MouthguardHighGuard>();
+            guard.Arm();
+            float health = _player.health;
+            _player.TakeDamage(10f);
+            Assert.AreEqual(health, _player.health, "Guarda alta blocks the first hit.");
+            Assert.AreEqual(1, guard.BlockedHits);
+            _player.TakeDamage(10f);
+            Assert.Less(_player.health, health, "Only the first hit of the room is blocked.");
+            Object.Destroy(guard);
+        }
+
+        [UnityTest, Category("ETAPA5B")]
         public IEnumerator ETAPA5BTitanicStormGrantsConductorAndDetonation()
         {
             yield return LoudRig();

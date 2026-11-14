@@ -97,11 +97,11 @@
 
 ### Etapa 5 — Fase 2: runs diferentes entre si (Universo 1)
 - **5a — feita e aprovada no playtest de 14/11/2026:** 11 boons barulhentos da Manopla e de dash (lista e números no STATUS).
-- **5b — feita em 14/11/2026, aguardando playtest:** uma recompensa por sala (abertura e elites dão transformação; elite com 4 cartas), elementais só dentro de 8 fusões, porta mostrando o tipo (incluindo "FUSÃO"). Pendente: novo efeito para o artefato Protetor Bucal, que ficou redundante.
+- **5b — feita em 14/11/2026, aguardando playtest:** uma recompensa por sala (abertura e elites dão transformação; elite com 4 cartas), elementais só dentro de 8 fusões, porta mostrando o tipo (incluindo "FUSÃO"). Protetor Bucal virou "Guarda alta" (bloqueia o primeiro golpe de cada sala).
 - ~~~10 boons "barulhentos" da Manopla~~ e ~~boons de dash~~ → 5a.
 - ~~Portas mostrando o tipo de recompensa~~ → 5b. Elite opcional; sala-desafio; sala-loja.
 - **Elite "Comandante":** arquétipo + modificador + aura que fortalece os comuns por perto (hoje a elite é o variante legado `Magic_Haste`).
-- **Caminhos com relevância:** Fragmentos, emboscadas ou eventos nos corredores.
+- **Caminhos com relevância → 5c, feita em 14/11/2026, aguardando playtest:** eventos em ~60% dos corredores (cache de dados, memória do Dante, aposta corrompida, ponto de reparo). Emboscadas ficaram de fora: lutar no corredor precisa de um mini-encontro novo.
 
 ### Etapa 5N — Nexus novo em 2.5D *(decidida em 14/11/2026: começa depois da Etapa 5, antes da 6)*
 - **Planta:** uma ilha só, de uns 30 × 18 m, mais larga do que funda para a câmera fixa (40°, altura 10, distância 10).

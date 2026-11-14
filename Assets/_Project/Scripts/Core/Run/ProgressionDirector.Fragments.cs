@@ -55,6 +55,7 @@ public sealed partial class ProgressionDirector
         CoinPickup.FragmentsCollected += OnFragmentsCollected;
         if (_player) _player.HealthChanged += OnPlayerHealthChangedForMeta;
         _fragmentsCounter = RunFragmentsCounter.Create(transform);
+        SpawnCorridorEvents();
     }
 
     private void EndFragmentRun()
@@ -65,6 +66,7 @@ public sealed partial class ProgressionDirector
         CoinPickup.FragmentsCollected -= OnFragmentsCollected;
         if (_player) { _player.HealthChanged -= OnPlayerHealthChangedForMeta; if (_player.Stats != null) _player.Stats.RemoveModifiersFrom(this); }
         EndRapportRun();
+        ClearCorridorEvents();
     }
 
     private void OnFragmentsCollected(int value) => AddRunFragments(value);
