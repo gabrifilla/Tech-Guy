@@ -110,7 +110,8 @@ public sealed class RunRewardPolicy
         {
             if (!apply())
             { ticket.State = RunRewardTicketState.Pending; return false; }
-            bool mutation = ticket.AnnouncedKind == RunRewardKind.Mutation && !ticket.IsAlternative;
+            // Etapa 5b: a fusion picked from an elite's transformation reward is not a Mutation acquisition.
+            bool mutation = ticket.AnnouncedKind == RunRewardKind.Mutation && !ticket.IsAlternative && !GauntletFusions.IsFusion(id);
             // Synchronous effect callbacks may kill/close the session; never force progression afterward.
             if (!_route.TryCompleteReward(request.SessionId, request.NodeId, request.Ordinal, mutation, context,
                 ProtocolInventory.TryKind(id, out _)))

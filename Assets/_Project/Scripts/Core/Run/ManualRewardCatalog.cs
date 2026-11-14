@@ -60,9 +60,11 @@ public static class ManualRewardCatalog
     public static IReadOnlyList<RunBoons.Offer> Alternatives(RunRewardKind kind, WeaponRunModifiers modifiers, WeaponScript weapon, ProtocolInventory protocols)
     {
         var offers = new List<RunBoons.Offer>();
-        foreach (var protocol in Eligible(RunRewardKind.Protocol, modifiers, weapon, protocols))
-            offers.Add(new RunBoons.Offer(protocol.Id, "ALTERNATIVA — " + protocol.Title,
-                kind + " esgotada. Esta escolha concede um Protocol preservado e não conta como Mutation.\n" + protocol.Description));
+        // Etapa 5b: elements no longer drop as loose cards, so an exhausted reward falls back to a reforço.
+        if (kind != RunRewardKind.Technique)
+            foreach (var technique in Eligible(RunRewardKind.Technique, modifiers, weapon, protocols))
+                offers.Add(new RunBoons.Offer(technique.Id, "ALTERNATIVA — " + technique.Title,
+                    kind + " esgotada. Esta escolha concede um reforço e não conta como Mutation.\n" + technique.Description));
         if (offers.Count == 0) offers.Add(RunBoonOfferCatalog.ExhaustedOffer());
         return offers.AsReadOnly();
     }

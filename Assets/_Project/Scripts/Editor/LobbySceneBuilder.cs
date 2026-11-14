@@ -21,7 +21,7 @@ public static class LobbySceneBuilder
     private static Material _metal, _floor, _panel, _cyan, _pink, _gold, _white, _void;
     private static Transform _environment;
 
-    [MenuItem("Tools/Tech Guy/Lobby/Create Nexus Lobby")]
+    [MenuItem("Tech Guy/Legado/Lobby antigo/Create Nexus Lobby")]
     public static void Create()
     {
         if (File.Exists(ScenePath))
@@ -60,7 +60,7 @@ public static class LobbySceneBuilder
     /// meaningful: the on-disk scene may still carry the removed <c>ARSENAL / ARMAS</c> panel, and the
     /// compact layout throws "Lobby group missing: 04 - Weapon pedestals" until the scene is rebuilt.
     /// </summary>
-    [MenuItem("Tools/Tech Guy/Lobby/Rebuild Nexus Lobby (in place)")]
+    [MenuItem("Tech Guy/Legado/Lobby antigo/Rebuild Nexus Lobby (in place)")]
     public static void Rebuild()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;

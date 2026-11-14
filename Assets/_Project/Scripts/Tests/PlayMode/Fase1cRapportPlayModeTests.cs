@@ -164,6 +164,67 @@ namespace TechGuy.Tests
             Assert.IsTrue(player.IsDead, "Only once per run.");
         }
 
+        /// <summary>
+        /// Playtest bug (13/11/2026): with the cursor over Ico's mini menu (or the weapon card) the key "1" never handed
+        /// over an Easter Egg — the pointer-over-UI block swallowed the menu's own input. Drives the real keyboard path.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator KeyOneGivesIcoAnEasterEggWithTheCursorOverHerMenu()
+        {
+            var store = MetaProgressStore.CreateDefault(); store.AddGift(); store.RecordDialogueSeen(NexusDialogues.IcoKey(0));
+            yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null; yield return null;
+            var arsenal = UnityEngine.Object.FindFirstObjectByType<LobbyArsenal>();
+            var player = UnityEngine.Object.FindFirstObjectByType<PlayerActor>();
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            Transform anchor = null;
+            foreach (var pedestal in (Array)typeof(LobbyArsenal).GetField("_pedestals", flags).GetValue(arsenal))
+                if ((int)pedestal.GetType().GetField("weaponIndex").GetValue(pedestal) == 0)
+                    anchor = (Transform)pedestal.GetType().GetField("anchor").GetValue(pedestal);
+            Assert.IsNotNull(anchor, "The Gauntlet pedestal exists.");
+            player.GetComponent<NavMeshAgent>().Warp(anchor.position + Vector3.right * 1.2f);
+
+            var background = UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior;
+            var editorInput = UnityEngine.InputSystem.InputSystem.settings.editorInputBehaviorInPlayMode;
+            var oldKeyboard = UnityEngine.InputSystem.Keyboard.current; var oldMouse = UnityEngine.InputSystem.Mouse.current;
+            bool keyboardOn = oldKeyboard != null && oldKeyboard.enabled, mouseOn = oldMouse != null && oldMouse.enabled;
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            UnityEngine.InputSystem.InputSystem.settings.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            if (keyboardOn) UnityEngine.InputSystem.InputSystem.DisableDevice(oldKeyboard);
+            if (mouseOn) UnityEngine.InputSystem.InputSystem.DisableDevice(oldMouse);
+            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("Ico gift test keyboard");
+            var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>("Ico gift test mouse");
+            keyboard.MakeCurrent(); mouse.MakeCurrent();
+            try
+            {
+                player.GetComponent<CharControlScript>().SendMessage("OnApplicationFocus", true);
+                for (int frame = 0; frame < 4; frame++) yield return null;
+                Assert.IsTrue(arsenal.IcoMenuVisible, "Ico's mini menu shows next to the equipped Gauntlet.");
+                var menu = (ProximityMenu)typeof(LobbyArsenal).GetField("_icoMenu", flags).GetValue(arsenal);
+                Vector2 centre = menu.LastRect.center * WeaponCardView.Scale;
+                var onMenu = new Vector2(centre.x, Screen.height - centre.y);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState { position = onMenu });
+                yield return null; yield return null;
+                Assert.IsTrue(arsenal.BlocksPointer(onMenu), "Precondition: the cursor is over Ico's menu.");
+
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Digit1));
+                yield return null; yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return null;
+                Assert.IsTrue(DialoguePanel.IsOpen, "Pressing 1 hands the gift over and plays her next conversation.");
+                Assert.AreEqual(1, Profile().GiftsGivenTo(Rapport.Ico));
+                Assert.AreEqual(0, Profile().gifts);
+            }
+            finally
+            {
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard); UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
+                if (keyboardOn) UnityEngine.InputSystem.InputSystem.EnableDevice(oldKeyboard);
+                if (mouseOn) UnityEngine.InputSystem.InputSystem.EnableDevice(oldMouse);
+                oldKeyboard?.MakeCurrent(); oldMouse?.MakeCurrent();
+                UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = background;
+                UnityEngine.InputSystem.InputSystem.settings.editorInputBehaviorInPlayMode = editorInput;
+            }
+        }
+
         [UnityTest]
         public IEnumerator IcoAtTheGauntletPedestalTalksAndTakesAGiftWithoutAFullScreenPanel()
         {

@@ -30,20 +30,69 @@ public class DashScript : Ability
     public float IframeWindow => Mathf.Max(0f, _iframeWindow);
 
     private readonly HashSet<GameObject> activeDashOwners = new HashSet<GameObject>();
+    // Run-time only (never serialized): when the next charge comes back, and how many are ready.
+    // Etapa 5a: Dash Duplo raises the charge count; Ritmo de Luta shortens the pending recharge.
     private readonly Dictionary<GameObject, float> nextReadyTimes = new Dictionary<GameObject, float>();
+    private readonly Dictionary<GameObject, int> readyCharges = new Dictionary<GameObject, int>();
 
     private void OnEnable()
     {
         activeDashOwners.Clear();
         nextReadyTimes.Clear();
+        readyCharges.Clear();
+    }
+
+    /// <summary>Charges this owner can hold (1, or 2 with the Dash Duplo boon of the current run).</summary>
+    public int MaxCharges(GameObject parent) => parent && parent.TryGetComponent(out PlayerActor player) &&
+        player.RunModifiers?.Expansion.Has(GauntletLoudBoons.DoubleDashId) == true ? GauntletLoudBoons.DoubleDashCharges : 1;
+
+    public int ReadyCharges(GameObject parent) { if (!parent) return 0; Refill(parent); return readyCharges[parent]; }
+
+    /// <summary>Shortens only the pending recharge of this owner (Ritmo de Luta); never the authored cooldown.</summary>
+    public void ReduceCooldown(GameObject parent, float seconds)
+    {
+        if (!parent || seconds <= 0f || float.IsNaN(seconds) || float.IsInfinity(seconds)) return;
+        if (nextReadyTimes.TryGetValue(parent, out float ready)) nextReadyTimes[parent] = ready - seconds;
+        Refill(parent);
+    }
+
+    private void Refill(GameObject parent)
+    {
+        int max = MaxCharges(parent);
+        if (!readyCharges.TryGetValue(parent, out int charges)) charges = max;
+        charges = Mathf.Min(charges, max);
+        // A recharge armed from outside (legacy callers, test rigs) while every charge looks ready means one is spent.
+        if (charges >= max && nextReadyTimes.TryGetValue(parent, out float armed) && Time.time < armed) charges = max - 1;
+        while (charges < max)
+        {
+            bool pending = nextReadyTimes.TryGetValue(parent, out float ready);
+            if (pending && Time.time < ready) break;
+            charges++;
+            if (charges < max) nextReadyTimes[parent] = (pending ? ready : Time.time) + GetCooldownDuration(parent);
+            else nextReadyTimes.Remove(parent);
+        }
+        if (charges >= max) nextReadyTimes.Remove(parent);
+        readyCharges[parent] = charges;
     }
 
     public override bool CanActivate(GameObject parent) => parent && IsReady(parent) &&
         !IsDashing(parent) && Camera.main && parent.GetComponent<AbilityHolder>() &&
         !parent.GetComponent<AbilityHolder>().IsCasting;
 
-    public float GetRemainingCooldown(GameObject parent) => parent && nextReadyTimes.TryGetValue(parent, out float ready)
-        ? Mathf.Max(0f, ready - Time.time) : 0f;
+    public float GetRemainingCooldown(GameObject parent)
+    {
+        if (!parent) return 0f;
+        Refill(parent);
+        return readyCharges[parent] > 0 || !nextReadyTimes.TryGetValue(parent, out float ready) ? 0f : Mathf.Max(0f, ready - Time.time);
+    }
+
+    /// <summary>Seconds until the next charge returns, even while another charge is still ready (HUD).</summary>
+    public float GetRechargeRemaining(GameObject parent)
+    {
+        if (!parent) return 0f;
+        Refill(parent);
+        return nextReadyTimes.TryGetValue(parent, out float ready) ? Mathf.Max(0f, ready - Time.time) : 0f;
+    }
 
     public override void Activate(GameObject parent)
     {
@@ -65,7 +114,9 @@ public class DashScript : Ability
 
         if (runner != null)
         {
-            nextReadyTimes[parent] = Time.time + GetCooldownDuration(parent);
+            Refill(parent);
+            readyCharges[parent] = Mathf.Max(0, readyCharges[parent] - 1);
+            if (!nextReadyTimes.ContainsKey(parent)) nextReadyTimes[parent] = Time.time + GetCooldownDuration(parent);
             runner.StartCoroutine(Dash(parent, dashDirection));
         }
     }
@@ -78,8 +129,8 @@ public class DashScript : Ability
     private bool IsReady(GameObject parent)
     {
         if (parent == null) return false;
-
-        return !nextReadyTimes.TryGetValue(parent, out float nextReadyTime) || Time.time >= nextReadyTime;
+        Refill(parent);
+        return readyCharges[parent] > 0;
     }
 
     private float GetCooldownDuration(GameObject parent)
@@ -174,11 +225,13 @@ public class DashScript : Ability
             }
 
             float endTime = Time.time + Mathf.Max(0f, dashTime);
+            Vector3 start = parent.transform.position;
+            bool completed = true;
             CharControlScript control = parent.GetComponent<CharControlScript>();
             while (Time.time < endTime)
             {
-                if (parent == null) break;
-                if (control && control.DirectMovementEnabled && (!control.DirectInputHasFocus || control.playerActor && control.playerActor.HasExternalPull)) break;
+                if (parent == null) { completed = false; break; }
+                if (control && control.DirectMovementEnabled && (!control.DirectInputHasFocus || control.playerActor && control.playerActor.HasExternalPull)) { completed = false; break; }
 
                 // End the i-frame window exactly when it elapses, independent of the displacement
                 // (R6.7/R6.8). If IframeWindow < dashTime the player loses immunity mid-dash; if it is
@@ -213,6 +266,9 @@ public class DashScript : Ability
                     agent.ResetPath();
                 }
             }
+            // Etapa 5a: Dash Explosivo / Passo Fantasma react to a dash that actually ended.
+            if (completed && parent && parent.TryGetComponent(out BreakerGauntletCombat gauntlet))
+                gauntlet.OnDashFinished(start, parent.transform.position);
         }
         finally
         {

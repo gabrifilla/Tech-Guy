@@ -11,6 +11,8 @@ public static class BoonExpansionCatalog
     {
         yield return TitanicFistsDefinition.Create();
         foreach (var definition in GauntletExpansionCatalog.Definitions()) yield return definition;
+        foreach (var definition in GauntletLoudBoons.Definitions()) yield return definition;
+        foreach (var definition in GauntletFusions.Definitions()) yield return definition;
         foreach (var definition in BowBoonCatalog.Definitions()) yield return definition;
         foreach (var definition in SpearBoonCatalog.Definitions()) yield return definition;
     }
@@ -44,7 +46,7 @@ public static class BoonExpansionCatalog
     {
         diagnostic = "Unknown or incompatible expansion.";
         if (modifiers == null || !TryDefinition(id, out var definition) || !HasTarget(definition, weapon) ||
-            !BoonOfferCompatibility.TryBuild(modifiers, weapon, protocols, out var graph, out diagnostic)) return false;
+            !GauntletFusions.ExtraRequirementMet(id, modifiers) || !BoonOfferCompatibility.TryBuild(modifiers, weapon, protocols, out var graph, out diagnostic)) return false;
         var targets = Targets(graph, definition);
         if (!graph.TryAcquire(id, targets, out diagnostic)) return false;
         return modifiers.Expansion.Record(id, targets);
@@ -54,13 +56,17 @@ public static class BoonExpansionCatalog
         if (!BoonOfferCompatibility.TryBuild(modifiers, weapon, protocols, out var graph, out _)) yield break;
         foreach (var definition in Definitions().OrderBy(d => d.Id, StringComparer.Ordinal))
         {
-            if (!definition.EnabledForOffers || !HasTarget(definition, weapon) ||
+            if (!definition.EnabledForOffers || GauntletExpansionCatalog.RetiredFromDraw(definition.Id) || !HasTarget(definition, weapon) ||
                 (kind == RunRewardKind.Mutation ? definition.Family != BoonFamily.Mutation :
                  kind != RunRewardKind.Technique || definition.Family != BoonFamily.Augment && definition.Family != BoonFamily.Resonance)) continue;
+            if (!GauntletFusions.ExtraRequirementMet(definition.Id, modifiers)) continue;
             var targets = Targets(graph, definition); if (targets == BoonSlotMask.None) continue;
             int complement = definition.RequiredBoonIds.Count > 0 || graph.Acquisitions.Any(a =>
                 (a.Slots & targets) != 0 && (GauntletContentAuthoring.TryMutation(a.Id, out _) ||
                  TryDefinition(a.Id, out var owned) && owned.Family == BoonFamily.Mutation)) ? 2 : 1;
+            // Etapa 5b: an eligible Manopla fusion leads its reward (the door announces "FUSÃO").
+            if (definition.Family == BoonFamily.Resonance && (definition.Weapons & BoonWeaponMask.Gauntlet) != 0)
+                complement = GauntletFusions.DrawWeight;
             yield return new RunBoons.Offer(definition.Id, definition.Title,
                 definition.Description + "\nAlvo: " + targets + ".", complement);
         }

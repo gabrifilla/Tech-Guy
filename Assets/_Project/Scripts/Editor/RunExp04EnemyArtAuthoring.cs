@@ -11,7 +11,7 @@ public static class RunExp04EnemyArtAuthoring
 {
     public const string Root="Assets/_Project/Art/RunExp04/Enemies";
     public const string Prefabs="Assets/_Project/Prefabs/FirstSector/RunExp04";
-    [MenuItem("Tools/Tech Guy/RUN-EXP-04/Arte/Construir revisão intermediária")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-04/Arte/Construir revisão intermediária")]
     public static void Build()
     {
         if(EditorApplication.isPlaying)throw new InvalidOperationException("Edit Mode required");
@@ -59,7 +59,7 @@ public static class RunExp04EnemyArtAuthoring
         if(volume<0)for(int i=0;i<triangles.Count;i+=3){int swap=triangles[i+1];triangles[i+1]=triangles[i+2];triangles[i+2]=swap;}
         var mesh=new Mesh{name=name};mesh.SetVertices(vertices);mesh.SetTriangles(triangles,0);mesh.SetUVs(0,vertices.Select(v=>new Vector2(v.x*.5f+.5f,v.z*.5f+.5f)).ToList());mesh.RecalculateNormals();mesh.RecalculateBounds();AssetDatabase.CreateAsset(mesh,path);return mesh;
     }
-    [MenuItem("Tools/Tech Guy/RUN-EXP-04/Arte/Integrar cópias validadas na FirstSector")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-04/Arte/Integrar cópias validadas na FirstSector")]
     public static void Integrate()
     {
         if(EditorApplication.isPlaying)throw new InvalidOperationException("Edit Mode required");

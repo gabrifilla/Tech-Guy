@@ -13,7 +13,7 @@
 - **Testes:** rodar só os testes focados na mudança, pelo Unity MCP. A suíte completa é do desenvolvedor.
 - **Commit e push só quando o desenvolvedor pedir.**
 - **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B; tela de recompensas C05; controles (WASD, mouse mira, botão esquerdo básico, botão direito especial/Asura, Q/E/R, dash remapeável); GUIDs/.meta, saves, PlayerPrefs e IDs de boons.
-- **Pausados:** Lança, Arco, arte 2.5D/pictórica, prólogo, protótipos G1/G2/G3.
+- **Pausados:** Lança, Arco, arte 2.5D/pictórica, protótipos G1/G2/G3. (O prólogo saiu da pausa em 13/11/2026: ver Etapa 4c.)
 
 ## 2. Onde estamos (11/11/2026)
 - **Aprovado em playtest:** Fase 1a (vitória do Universo 1), 1b/1b.1 (Fragmentos, NPC Desconhecido, terminal, economia), passe de inimigos (aggro, recuo limitado, contorno de cobertura), salas-pacote, frente de ameaça (passes 1 a 5), mana/HUD/dash.
@@ -86,27 +86,59 @@
 - **Feito em gray-box; falta o modelo/arte:** o Desconhecido começa como um prefab **incompleto** e partes dele se reconstroem a cada Easter Egg entregue (3 camadas hoje). Enquanto não há modelo, dá para fazer em gray-box com primitivas (peças que aparecem por camada).
 - Confirmar em jogo as correções do Bomber (voo mínimo de 1,1 s) e do Volátil (bomba ao morrer).
 
-### Etapa 5 — Fase 1d: Universo 2 em gray-box
-- Universo 2 (cartoonizado) com as salas atuais e os inimigos reaproveitados em outra cor.
-- **Sala de descanso** entre universos: troca de artefato e cura parcial.
-- **Lança liberada** ao vencer o Universo 1 (e Universo 2 liberado). Corrigir junto os testes `ManualPublishedRunPlayModeTests`, que ainda desbloqueiam armas pelo método antigo (flags no PlayerPrefs) e falham desde a 1b.
-- Depois da 1d: tela **"Escolha sua próxima jornada"** ao fim de um universo (2–3 percursos lado a lado com rota em miniatura; reaproveitar `RouteStripModel`).
+### Etapa 4c — Prólogo narrativo *(implementada em gray-box em 13/11/2026; aguardando playtest — detalhes no STATUS)*
+- O prólogo deixa de ser só tutorial e vira o início da história: madrugada de crunch, Dante acorda no próprio jogo quebrado, fusão com o objeto que vira a Ico, primeira luta narrada por ela, o "apagador" (silhueta do vilão) e a chegada ao Nexus.
+- **Roteiro e decisões:** `Docs/plano/ROTEIRO_PROLOGO.md` (6 cenas, 8–12 min, obrigatório na primeira vez, cutscenes puláveis).
+- Substitui o `TutorialDirector` atual (ainda ensina click-to-move e W). Reaproveitar a cena `PrologueTutorial` e o fluxo do MainMenu.
+- Junto: reescrever a primeira conversa da Ico no Nexus (`ico.presente.0`) como continuação, **sem renomear a chave**.
+- Gray-box com salas, inimigos e VFX existentes + placeholders. Começa depois dos playtests pendentes das Etapas 1–4b.
 
-### Etapa 6 — Fase 2: runs diferentes entre si
-- ~10 boons "barulhentos" da Manopla (visíveis em 10 s de vídeo).
-- **Boons de dash:** cargas extras, golpes básicos que reduzem o cooldown do dash e similares.
-- Portas mostrando o tipo de recompensa; elite opcional; sala-desafio; sala-loja.
+> **Decisão de 14/11/2026 — Universo 1 primeiro.** O Universo 2 (antiga Etapa 5, Fase 1d) foi adiado. Antes de abrir novos universos, o início do jogo (prólogo + Universo 1) tem de ficar **muito bom de jogar**. Só então entram os próximos universos, para montar uma run completa. A primeira frente é **runs diferentes entre si** (Fase 2). Boss do U1 e sala de referência visual vêm depois, na ordem abaixo (a ordem entre eles ainda pode mudar). Os playtests pendentes das Etapas 1–4c continuam valendo antes de começar.
+
+### Etapa 5 — Fase 2: runs diferentes entre si (Universo 1)
+- **5a — feita e aprovada no playtest de 14/11/2026:** 11 boons barulhentos da Manopla e de dash (lista e números no STATUS).
+- **5b — feita em 14/11/2026, aguardando playtest:** uma recompensa por sala (abertura e elites dão transformação; elite com 4 cartas), elementais só dentro de 8 fusões, porta mostrando o tipo (incluindo "FUSÃO"). Pendente: novo efeito para o artefato Protetor Bucal, que ficou redundante.
+- ~~~10 boons "barulhentos" da Manopla~~ e ~~boons de dash~~ → 5a.
+- ~~Portas mostrando o tipo de recompensa~~ → 5b. Elite opcional; sala-desafio; sala-loja.
 - **Elite "Comandante":** arquétipo + modificador + aura que fortalece os comuns por perto (hoje a elite é o variante legado `Magic_Haste`).
 - **Caminhos com relevância:** Fragmentos, emboscadas ou eventos nos corredores.
 
-### Etapa 7 — Frente de bosses (separada)
+### Etapa 5N — Nexus novo em 2.5D *(decidida em 14/11/2026: começa depois da Etapa 5, antes da 6)*
+- **Planta:** uma ilha só, de uns 30 × 18 m, mais larga do que funda para a câmera fixa (40°, altura 10, distância 10).
+  - Praça de chegada no centro, com o resultado da run e o comentário da Ico.
+  - Portal ao norte, a até 12 m da chegada (uns 3 s andando). É o marco mais alto e mais iluminado, visível de qualquer lugar.
+  - Oficina da Ico a oeste: pedestal da Manopla, armário de artefatos e Arco/Lança como silhuetas cobertas.
+  - Canto do Desconhecido a leste: ele opera o terminal de melhorias.
+  - Treino a sudoeste, com chão aberto.
+  - Vagas "corrompidas" a sudeste para os futuros NPCs resgatados, para o Nexus crescer a cada resgate.
+  - Sem placas: cada área se lê pela forma. Pontos de interação a 4 m ou mais um do outro (o raio de interação é 1,7 m).
+- **2.5D:**
+  - Colisores 3D invisíveis (caixas cinza, com o renderer desligado) cuidam de NavMesh, dash e interação.
+  - Cada objeto é um cartão pintado, estático, voltado para a câmera, com o ponto de apoio na base e recorte com profundidade.
+  - Um cartão por objeto, não um quadro único, por causa da câmera que acompanha o jogador.
+  - A arte é pintada por cima de capturas do blockout feitas na câmera real, para a perspectiva bater com a do colisor.
+  - Coisas altas ficam na metade norte; a borda sul fica aberta para a câmera.
+  - A luz vem pintada no desenho. Sombra em tempo real só para os personagens, que continuam 3D.
+- **Ordem:**
+  - N1: blockout cinza jogável na cena `NexusBlockout`, preservando GUIDs, save e interações.
+  - N2: amostra pintada só do portal e do canto do Desconhecido. Com ela a pausa da arte 2.5D cai, e isso deve ser registrado no plano nesse momento.
+  - N3: o resto da ilha, só depois de o N2 ser aprovado.
+
+### Etapa 6 — Frente de bosses (separada; começa pelo boss do Universo 1)
 - Cada boss com estilo único e épico. Referências: God of War, Phantom Blade Zero e Wukong adaptados ao isométrico, além de Lost Ark e Diablo, sem copiar.
 - **Boss do Universo 1:** ponto de partida = direção A+C da revisão (combos sem pausa morta + a cada terço núcleo exposto, enxame e anel de zona; sem stun-lock). Diagnóstico atual: usa golpes do Heavy e do Charger, fica 1,4 s parado entre ciclos, luta sozinho e não tem fase nova.
 - **Boss final (conceito):** quer destruir tudo e todos, inclusive a si mesmo ("um preço baixo a se pagar"); golpes que mudam de universo; ondas de choque que fazem o jogador alternar entre universos.
 
-### Etapa 8 — Fase 3: identidade visual (pode correr em paralelo)
+### Etapa 7 — Fase 3: identidade visual (pode correr em paralelo)
 - Bíblia de arte dos três universos (tecnológico, cartoonizado, noir P&B) e a regra do protagonista com estilo fixo (contorno e rim light testados nos três).
 - Uma sala de referência do Universo 1 no padrão final, aprovada como régua.
+
+### Etapa 8 — Fase 1d: Universo 2 em gray-box *(adiada em 14/11/2026: só depois que o Universo 1 estiver muito bom de jogar)*
+- Universo 2 (cartoonizado) com as salas atuais e os inimigos reaproveitados em outra cor.
+- **Sala de descanso** entre universos: troca de artefato e cura parcial.
+- **Lança liberada** ao vencer o Universo 1 (e Universo 2 liberado). Corrigir junto os testes `ManualPublishedRunPlayModeTests`, que ainda desbloqueiam armas pelo método antigo (flags no PlayerPrefs) e falham desde a 1b.
+- Depois da 1d: tela **"Escolha sua próxima jornada"** ao fim de um universo (2–3 percursos lado a lado com rota em miniatura; reaproveitar `RouteStripModel`).
+- Objetivo: com os próximos universos, fechar uma **run completa**.
 
 ---
 
@@ -117,7 +149,7 @@
 
 ## 5. Dívida técnica e ambiente
 - **Suíte completa** não rodada depois das últimas mudanças. Falhas conhecidas:
-  - testes que pedem Arco ou Lança, bloqueados por progressão (ver Etapa 5);
+  - testes que pedem Arco ou Lança, bloqueados por progressão (ver Etapa 8, Universo 2);
   - variantes do Arco instáveis nas salas 09B (o alvo leva 18 de dano antes da checagem);
   - testes de input, pausa e mapa que dependem da ordem de execução;
   - 44 testes em quarentena (`grep -r QUARENTENA-F0 Assets`).
@@ -131,3 +163,4 @@
 ## 6. Decisões ainda em aberto
 - Nome final do Desconhecido, quando ele for "terminado".
 - Quem é o Arco (personalidade e universo).
+- Aparência do Dante e revisão final das falas do prólogo (ver `ROTEIRO_PROLOGO.md`).

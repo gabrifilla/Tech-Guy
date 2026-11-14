@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Thin runtime component that replaces the single <c>ARSENAL / ARMAS</c> panel of
@@ -205,7 +206,11 @@ public sealed class LobbyArsenal : MonoBehaviour
         if (_nearestIndex == PedestalProximity.None) return;
         if (!GamePreferences.UsesDirectControls && _compactPresentation && GamePreferences.WasPressed(GameControl.Skill4))
             _detailsRequested = !_detailsRequested;
-        if (_player.TryGetComponent(out CharControlScript controls) && !controls.GameplayInputReady) return;
+        // Bug (playtest 13/11): with the cursor over the weapon card or Ico's mini menu, the pointer block made the
+        // player "not ready" and the menu keys/clicks were swallowed here — "1" never delivered an Easter Egg. That
+        // block exists so a click on the UI is not also a punch; it must not stop the menu itself.
+        bool pointerOnMenu = Mouse.current != null && BlocksPointer(Mouse.current.position.ReadValue());
+        if (_player.TryGetComponent(out CharControlScript controls) && !controls.GameplayInputReady && !pointerOnMenu) return;
         if (IsBondPedestal(_pedestals[_nearestIndex]) && _icoMenu.WasChosen(1))
         { if (controls) controls.RequireAttackRelease(); TryGiveGiftToIco(); return; }
         if (!GamePreferences.WasPressed(GamePreferences.InteractionAction) &&
@@ -280,7 +285,7 @@ public sealed class LobbyArsenal : MonoBehaviour
         _icoOptions.Add(!canReceive
             ? new ProximityMenu.Option("Entregar " + Rapport.GiftName, "A Ico já te deu tudo o que tinha.", false, "COMPLETO")
             : gifts <= 0
-                ? new ProximityMenu.Option("Entregar " + Rapport.GiftName, "Você não tem nenhum. Pesca na sala serena, elites e o boss.", false, "SEM ITEM")
+                ? new ProximityMenu.Option("Entregar " + Rapport.GiftName, "Você não tem nenhum. Vêm da pesca na sala serena, de elites e do boss.", false, "SEM ITEM")
                 : new ProximityMenu.Option("Entregar " + Rapport.GiftName,
                     Rapport.IcoGiftsToNextLevel(given) == 1 ? "Leva ao nível " + (level + 1) + ": " + Rapport.IcoRewardSummary(level + 1)
                         : "Faltam " + Rapport.IcoGiftsToNextLevel(given) + " para o nível " + (level + 1) + ".", true, gifts + " em mãos"));

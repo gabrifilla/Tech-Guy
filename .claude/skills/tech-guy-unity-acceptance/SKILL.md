@@ -1,12 +1,29 @@
 ---
 name: tech-guy-unity-acceptance
-description: Use to validate Tech-Guy Unity gameplay, C# changes, boons, scenes, ScriptableObjects, prefabs, input, HUD, performance, or MCP/editor connectivity. Provide evidence from Unity Test Runner, Inspector, Console, and Play Mode and clearly distinguish CLI compilation from runtime validation.
+description: Use para validar mudanças do Tech Guy no Unity — compilar, ler o Console, rodar testes EditMode/PlayMode focados pelo Unity MCP, conferir cenas, prefabs, ScriptableObjects e saves, e escrever o relatório de uma página. Também para diagnosticar o Unity MCP desconectado, testes que falham por ambiente (screenshot, input virtual, Fast Script Reload) e a quarentena F0.
 ---
 
-# Tech-Guy: validação baseada em evidência Unity
+# Tech Guy: validação no Unity
 
-1. Leia `AGENTS.md` na raiz, [o procedimento de Editor](references/editor-validation.md) e a matriz canônica antes da execução.
-2. Confirme as ferramentas MCP realmente expostas, conexão, instância e projeto. Pacote instalado não comprova ponte ativa; não invente tool names nem fixe um resultado histórico de conexão como atual.
-3. Inspecione estado inicial e execute somente verificações pertinentes à tarefa autorizada. Use filtros e cenas existentes; registre comando, revisão, resultados e limitações.
-4. Separe código encontrado, CLI, importação Unity, EditMode, PlayMode, round-trip/Inspector, inspeção visual, gameplay e aprovação humana. Uma etapa não substitui as demais.
-5. Se o Editor estiver inacessível, entregue a evidência estática e as verificações pendentes. Nunca declare execução Unity ou aceitação visual sem registro observado.
+## 1. Conexão
+- O projeto usa o pacote **MCP for Unity** (`com.coplaydev.unity-mcp`) e o servidor `UnityMCP`. Confira se as ferramentas estão de fato expostas na sessão; não invente nomes de ferramenta.
+- Se o MCP não conectar, **diga isso** ao desenvolvedor (o Editor precisa estar aberto com a ponte ativa). Faça o que dá para checar sem Unity e marque o resto como pendente.
+- `dotnet build` só ajuda: não valida importação, AssetDatabase, MonoBehaviours, física nem cenas.
+- Não rode batchmode no mesmo checkout aberto no Editor.
+
+## 2. O que rodar
+- **Só testes focados na mudança.** A suíte completa é do desenvolvedor.
+- Antes: `git status`, erros já existentes no Console. Nunca limpe o Console para parecer verde.
+- Depois: compilação, Console, testes focados (EditMode/PlayMode), e Play Mode quando a mudança é de runtime. Saia do Play Mode e preserve a cena aberta.
+- Dados serializados (assets, prefabs, `.meta`): confira no Editor; ler o YAML não substitui.
+- Saves (`MetaProgress.json`) e PlayerPrefs: mudança de formato exige migração e teste de carga de perfil antigo.
+
+Armadilhas e detalhes: [procedimento](references/editor-validation.md).
+
+## 3. Relatório (uma página, PT-BR)
+- **Feito** — o que mudou.
+- **Não feito** — o que ficou de fora e por quê.
+- **Não testado** — com o motivo concreto (MCP fora, teste em quarentena, depende de jogar).
+- **O que jogar para validar** — passos curtos no jogo.
+
+Cite job ou contagem real dos testes rodados. Passar teste não prova sensação: só o desenvolvedor jogando aprova. Atualize o `Docs/STATUS.md`; não crie relatório em `Docs/decisions/` nem use o ritual da matriz RUN-EXP.

@@ -34,7 +34,7 @@ namespace TechGuy.EditorTools.Cleanup
     /// </summary>
     public static class ProjectCleanupReport
     {
-        private const string MenuItemPath = "Tech Guy/Cleanup/Orphan Report (dry run, no changes)";
+        private const string MenuItemPath = "Tech Guy/Limpeza/Orphan Report (dry run, no changes)";
         private const string ReportPath = "Assets/_Project/project-cleanup-report.md";
 
         // The confirmed heaviest third-party package (design §10 highlight: ~565 MB).
@@ -362,7 +362,7 @@ namespace TechGuy.EditorTools.Cleanup
 
             sb.AppendLine("---");
             sb.AppendLine("_Gerado por `TechGuy.EditorTools.Cleanup.ProjectCleanupReport` " +
-                          "(Tech Guy/Cleanup/Orphan Report). Nenhum asset foi alterado ou removido._");
+                          "(Tech Guy/Limpeza/Orphan Report). Nenhum asset foi alterado ou removido._");
 
             return sb.ToString();
         }

@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 public sealed class MainMenuUI : MonoBehaviour
 {
     public enum Page { Home, Settings, Controls, Quit }
-    [SerializeField] private string _tutorialScene = "PrologueTutorial";
+    [SerializeField] private string _tutorialScene = "Prologue";
     [SerializeField] private string _lobbyScene = "NexusBlockout";
     private Page _page;
     private readonly ControlRemappingPanel _remapping = new ControlRemappingPanel();

@@ -198,7 +198,7 @@ public sealed class GauntletContentAuthoring
     }
 }
 
-[CreateAssetMenu(menuName = "Tech-Guy/Weapons/Gauntlet Phase 3 Configuration")]
+[CreateAssetMenu(menuName = "Tech Guy/Weapons/Gauntlet Phase 3 Configuration")]
 public sealed class GauntletAuthoring : ScriptableObject
 {
     [SerializeField] private GauntletEnergyAuthoring _energy = new GauntletEnergyAuthoring();

@@ -85,7 +85,8 @@ namespace TechGuy.Tests.Fluidity.EditMode
                         }
                     }
                     Assert.AreEqual(RunPhase.FinalResolution, route.Session.Phase);
-                    Assert.AreEqual(1, mutation); Assert.AreEqual(1, route.Session.MutationAcquisitions);
+                    // Etapa 5b: several transformation rooms; loose Protocols no longer drop (this audit now records that).
+                    Assert.GreaterOrEqual(mutation, 1); Assert.GreaterOrEqual(route.Session.MutationAcquisitions, 1); Assert.AreEqual(0, protocol);
                     rows.Add(Csv(seed, pathIndex, strategy, string.Join("/", path), mutation, protocol, technique,
                         aNode >= 0, bNode >= 0, cNode >= 0, aNode >= 0 && bNode >= 0, aNode >= 0 && cNode >= 0,
                         abcNode >= 0, aNode, bNode, cNode, abcNode, string.Join("", order)));

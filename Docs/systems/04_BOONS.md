@@ -1,5 +1,13 @@
 # Boons — poder que modifica gameplay
 
+## Estado vigente — Etapa 5b, 14/11/2026
+
+Uma recompensa por sala: abertura, sala de Mutation e elites dão transformação (elite com 4 cartas, incluindo fusões); as demais dão reforço (`ManualRunRandomizer.PlanRewards`). Ignite/Frost/Conductor/Detonation não são mais oferecidos soltos nem como alternativa; vivem dentro das **fusões** (`GauntletFusions`, família Resonance, limite de 2 por run): Tempestade Titânica (concede Conductor + Detonation; preserva o combo Titanic → Conductor → Detonation), Chuva de Meteoros, Tornado de Fogo, Olho do Ciclone, Caçada Gelada, Punho do Juízo, Cerca Viva e Queda dos Titãs. Uma fusão elegível tem peso de sorteio 1000 e lidera a sala (a porta mostra "FUSÃO"). O gelo das fusões usa o status do Frost (`ProtocolRuntime.ApplyFusionChill`). Números no `STATUS.md`; aceite de gameplay pendente.
+
+## Estado vigente — Etapa 5a, 14/11/2026
+
+Onze boons "barulhentos" da Manopla (catálogo `GauntletLoudBoons`, executor `BreakerGauntletCombat.Loud`): Mutations Avanço em Cadeia (Q), Furacão (Punhos), Meteoro e Ímã de Choque (Choque); Augments Réplicas (Choque), Rastro Elétrico (Avanço), Punho Colossal (Asura); e quatro de dash ligados ao alvo Basic (Dash Duplo, Dash Explosivo, Ritmo de Luta, Passo Fantasma), o que limita a 2 por run pelo teto de Augments. Dano extra sempre derivado, sem Asura, cancelado com o encontro. Eco Temporal e Punho Ecoante saem só do sorteio (`GauntletExpansionCatalog.RetiredFromDraw`), sem perder IDs nem execução. Números e resultados de teste no `STATUS.md`; aceite de gameplay pendente. As seções abaixo são históricas onde divergirem.
+
 ## Estado vigente — auditoria GPR-01.5, 29/10/2026
 
 **GPR-01.5 concluída como auditoria, com ressalva de estabilidade e aceite físico pendente. STOP após01.5.** O desenvolvedor aceita01.4 como implementada/demonstrada no foco documentado; não aceitou fisicamente as novas camadas fogo/eletricidade ou a tripla. Gameplay01.3 já foi aceito. O histórico199/203 +4/4 isolados de01.4 não foi reclassificado como203/203.

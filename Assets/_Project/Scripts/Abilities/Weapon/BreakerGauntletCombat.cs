@@ -389,6 +389,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
             steps.RemoveRange(_snapshot.DirectStepCount, steps.Count - _snapshot.DirectStepCount);
         _activeSteps = steps;
         float advance = _snapshot.AdvanceDistance;
+        BeginLoudCast(ref direction, ref advance);
         _agentLocked = _agent && _agent.enabled && _agent.isOnNavMesh;
         if (_agentLocked)
         {
@@ -476,8 +477,9 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
                 // Weapon-applied soft grouping, reapplied every frame during the cast (well within the
                 // R7.2 ≤0.25 s reapplication interval). Both route through the enemy's existing
                 // SoftGroupingService locomotion; no parallel movement channel is opened.
+                TickLoudCast(delta, elapsed + delta);
                 if (_snapshot.Asura) ApplyAsuraPull(delta);            // R7.3
-                else if (GauntletLoopSteps.StageForSlot(slot) == GauntletLoopStage.Flurry)
+                else if (GauntletLoopSteps.StageForSlot(slot) == GauntletLoopStage.Flurry && !_snapshot.Hurricane)
                     ApplyFlurryRegroup(delta);                            // R7.2
                 elapsed += delta;
                 _elapsed = elapsed;
@@ -775,6 +777,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         try { enemiesDamaged = SequencedAreaAttackAbility.ApplyHitStep(transform,_player,_weapon,step,true,snapshot.EffectColor,context,_energyPolicy,index); }
         finally { if (secondary) _energyPolicy.Close(context); }
         if (claimedProducer && enemiesDamaged > 0) ScheduleExpansionEchoes(context, snapshot, step);
+        OnLoudImpact(context, snapshot, step, claimedProducer, enemiesDamaged);
         bool radial=step.hitShape==AreaHitShape.Sphere;
         Vector3 origin=transform.TransformPoint(step.localOffset)+(radial ? Vector3.up*(step.sphereRadius-1f) : Vector3.zero);
         GauntletImpactVfx.Spawn(origin,transform.forward,
@@ -982,6 +985,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
     private void RestoreCastState()
     {
         if (!IsExecuting) return;
+        EndLoudCast();
         if (_animation) _animation.Release();
         if (_player) _player.RemoveDamageTakenMultiplier(this);
         RestoreBodyTraversal();
@@ -1042,11 +1046,11 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
     public bool TryStopEncounterOffense()
     {
         if(_player && (_player.IsResolvingGauntletImpact || _player.HasOpenImpactFeedback)) return false;
-        CancelCast(); CancelChildren(); ClearEclipse(); return true;
+        CancelCast(); CancelChildren(); ClearEclipse(); ClearLoudState(); return true;
     }
 
-    private void OnDeath(Actor actor) { CancelCast(); CancelChildren(); ClearEclipse(); _energyPolicy?.Reset(); }
-    private void OnDisable() { CancelCast(); CancelChildren(); ClearEclipse(); _energyPolicy?.Reset(); }
+    private void OnDeath(Actor actor) { CancelCast(); CancelChildren(); ClearEclipse(); ClearLoudState(); _energyPolicy?.Reset(); }
+    private void OnDisable() { CancelCast(); CancelChildren(); ClearEclipse(); ClearLoudState(); _energyPolicy?.Reset(); }
     private void OnDestroy() { if (_player) _player.Died -= OnDeath; }
 
 }

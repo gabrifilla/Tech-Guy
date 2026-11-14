@@ -110,7 +110,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
         }
 
         [Test]
-        public void ExhaustedCategoriesUseRetainedProtocolsThenAnExplicitContinueWithoutInventingAnUpgrade()
+        public void ExhaustedReforcoOffersAnExplicitContinueWithoutInventingAnUpgrade()
         {
             var definition = FluidityRouteTestFactory.Create();
             var catalog = ScriptableObject.CreateInstance<ProtocolCatalogDefinition>();
@@ -120,6 +120,8 @@ namespace TechGuy.Tests.Fluidity.EditMode
                 Assert.That(ManualRouteValidator.TrySnapshot(definition, weapon, out var snapshot, out var error), Is.True, error);
                 Assert.That(catalog.TryCreateSnapshot(out var protocolCatalog, out error), Is.True, error);
                 snapshot = ManualRunRandomizer.Generate(snapshot, 42UL, Array.Empty<GameObject>());
+                // Etapa 5b: room 1 is now the opening transformation; this test is about an exhausted reforço room.
+                snapshot.Node(1).ConfigureRewardSteps(new[] { new ManualRewardStep(RunRewardKind.Technique, 1) });
                 var route = new ManualRoutePolicy(snapshot);
                 var context = new RunActionContext(true);
                 Assert.That(route.TryCommitDestination(route.Session.Id, 1, context), Is.True);
@@ -131,30 +133,17 @@ namespace TechGuy.Tests.Fluidity.EditMode
                 while (modifiers.Rank(ricochet.Kind) < ricochet.MaxRank) Assert.That(modifiers.Add(ricochet), Is.True);
                 var eligible = ManualRewardCatalog.Eligible(RunRewardKind.Technique, modifiers, weapon, inventory);
                 Assert.That(eligible, Is.Empty);
+                // Elements no longer drop as loose cards, so an exhausted reforço offers only an explicit continue.
                 var alternatives = ManualRewardCatalog.Alternatives(RunRewardKind.Technique, modifiers, weapon, inventory);
-                Assert.That(alternatives.All(o => ProtocolInventory.TryKind(o.Id, out var kind) && RunBoonOfferCatalog.Includes(kind)), Is.True);
+                Assert.That(alternatives.Select(o => o.Id), Is.EqualTo(new[] { RunBoonOfferCatalog.ExhaustedId }));
                 var request = new RunRewardRequest(route.Session.Id, 1, 0);
                 var policy = new RunRewardPolicy(route);
                 var ticket = policy.Open(request, context, "technique-exhausted", eligible, alternatives);
                 Assert.That(ticket.IsAlternative, Is.True);
-                string selected = ticket.Choices[0].Id;
-                Assert.That(policy.TryChoose(request, ticket.Revision, selected, context, () => true,
-                    () => Apply(selected, modifiers, inventory, weapon), null), Is.True);
-                Assert.That(route.Session.ProtocolAcquisitions, Is.EqualTo(1), "A Protocol chosen as a Technique alternative is a real acquisition.");
-                Assert.That(route.Session.Phase, Is.EqualTo(RunPhase.RewardPending));
-                foreach (var kind in new[] { ProtocolKind.Ignite, ProtocolKind.Frost, ProtocolKind.Conductor, ProtocolKind.Detonation })
-                    while (inventory.CanAcquire(kind)) Assert.That(inventory.TryAcquire(inventory.SessionId, kind, inventory.Revision, _ => true), Is.True);
-                alternatives = ManualRewardCatalog.Alternatives(RunRewardKind.Protocol, modifiers, weapon, inventory);
-                Assert.That(alternatives.Select(o => o.Id), Is.EqualTo(new[] { RunBoonOfferCatalog.ExhaustedId }));
-                Assert.That(snapshot.Node(1).RewardAt(1), Is.EqualTo(RunRewardKind.Protocol));
-                request = new RunRewardRequest(route.Session.Id, 1, 1);
-                eligible = ManualRewardCatalog.Eligible(RunRewardKind.Protocol, modifiers, weapon, inventory);
-                ticket = policy.Open(request, context, "protocol-exhausted", eligible, alternatives);
-                Assert.That(ticket.IsAlternative, Is.True);
                 Assert.That(policy.TryChoose(request, ticket.Revision, RunBoonOfferCatalog.ExhaustedId, context, () => true, () => true, null), Is.True);
                 Assert.That(route.Session.Phase, Is.EqualTo(RunPhase.RouteChoice));
                 Assert.That(route.Session.MutationAcquisitions, Is.Zero);
-                Assert.That(route.Session.ProtocolAcquisitions, Is.EqualTo(1), "Continue must not invent another Protocol acquisition.");
+                Assert.That(route.Session.ProtocolAcquisitions, Is.Zero, "Continue must not invent an acquisition.");
             }
             finally { UnityEngine.Object.DestroyImmediate(definition); UnityEngine.Object.DestroyImmediate(catalog); }
         }

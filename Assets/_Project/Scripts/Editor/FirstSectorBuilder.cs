@@ -16,10 +16,8 @@ public static class FirstSectorBuilder
     public const string ScenePath = "Assets/_Project/Scenes/FirstSector.unity";
     private const string Art = "Assets/_Project/Art/FirstSector";
 
-    [MenuItem("Tools/Tech Guy/Scenes/Create First Sector")]
     public static void Build() => Build(false);
 
-    [MenuItem("Tools/Tech Guy/Scenes/Rebuild First Sector (overwrite)")]
     public static void Rebuild()
     {
         // Explicit, destructive action: warn before discarding the existing generated scene.

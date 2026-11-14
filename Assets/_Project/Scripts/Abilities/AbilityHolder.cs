@@ -144,6 +144,14 @@ public class AbilityHolder : MonoBehaviour
     }
     private bool _manualInitializationBlocked;
     internal void SetManualInitializationBlocked(bool blocked) => _manualInitializationBlocked = blocked;
+    // Prólogo (Etapa 4c): the story hands out offense step by step (no weapon → basic → Q/E/R → Asura).
+    // Default is everything unlocked; only the prologue director changes it. Dash is never locked here.
+    private bool _prologueBasicLocked;
+    private int _prologueLockedSkills;
+    public bool IsBasicAttackLocked => _prologueBasicLocked;
+    public bool IsSkillLocked(int index) => index >= 0 && index < 4 && (_prologueLockedSkills & (1 << index)) != 0;
+    public void SetPrologueLocks(bool basicLocked, int lockedSkillMask)
+    { _prologueBasicLocked = basicLocked; _prologueLockedSkills = lockedSkillMask & 0xF; }
     internal bool HasPriorityInteraction => _lobbyInteraction && _lobbyInteraction.InteractionPending;
     public bool BlocksWorldInput => _manualInitializationBlocked || Time.timeScale <= 0f || (_pause && _pause.BlocksInput) || (_lobbyInteraction && (_lobbyInteraction.IsPanelOpen || _lobbyInteraction.BlocksWorldPointer)) ||
         (_runBoons && (_runBoons.IsChoosing || _runBoons.BlocksManualOffense));
@@ -201,7 +209,7 @@ public class AbilityHolder : MonoBehaviour
     // Shares the holder's existing one-slot/120ms intent buffer with dash and continuations.
     internal bool TryRequestDirectionalBasic(Vector3 direction, bool mayBuffer = true)
     {
-        if (!isActiveAndEnabled || !playerActor || playerActor.IsDead || !GameplayInputReady ||
+        if (!isActiveAndEnabled || !playerActor || playerActor.IsDead || !GameplayInputReady || _prologueBasicLocked ||
             !_characterControl || !_characterControl.DirectMovementEnabled || playerActor.HasExternalPull ||
             _characterControl.isDashing || (IsCasting && !IsCadencedWaiting) ||
             !GroundMovementBuffer.IsFinite(direction) || direction.sqrMagnitude < .0001f) return false;
@@ -413,6 +421,7 @@ public class AbilityHolder : MonoBehaviour
     public bool TryUseAbility(int index)
     {
         if (!GameplayInputReady) return Reject(index, AbilityUseFailure.Interaction);
+        if (IsSkillLocked(index)) return Reject(index, AbilityUseFailure.Unavailable);
         if (playerActor && playerActor.IsResolvingGauntletImpact)
         {
             if (BlocksWorldInput) return Reject(index, AbilityUseFailure.Interaction);
@@ -422,6 +431,17 @@ public class AbilityHolder : MonoBehaviour
             return true;
         }
         RefreshWeaponAbilities(false);
+        // Etapa 5a — Avanço em Cadeia: inside the chain window Q re-advances without its cooldown.
+        if (index == 0 && _breakerCombat && _breakerCombat.CanChainAdvance && activeAbilities.Length > 0 &&
+            activeAbilities[0] is BreakerGauntletAbility chainAdvance)
+        {
+            if (BlocksWorldInput || !isActiveAndEnabled || playerActor.IsDead) return Reject(index, AbilityUseFailure.Busy);
+            if (_breakerCombat.TryChainAdvance(chainAdvance))
+            {
+                if (_characterControl) _characterControl.DiscardPendingGroundMovement();
+                return true;
+            }
+        }
         if (index == 3 && _breakerCombat && _breakerCombat.IsCadencedAsura &&
             (_breakerCombat.IsCadencedWaiting || _breakerCombat.CanBufferCadencedContinuation))
         {

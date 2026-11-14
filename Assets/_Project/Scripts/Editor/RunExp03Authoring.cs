@@ -11,9 +11,9 @@ public static class RunExp03Authoring
     public const string Root="Assets/_Project/Art/RunExp03";
     public const string Prefabs="Assets/_Project/Prefabs/FirstSector/RunExp03";
     public const string Content="Assets/_Project/ScriptableObjects/Run/FirstSectorContent.asset";
-    [MenuItem("Tools/Tech Guy/RUN-EXP-03/Próxima incursão com seed 0")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-03/Próxima incursão com seed 0")]
     public static void NextSeed0(){SessionState.SetString(RunSeedSource.NextEditorSeedKey,"0");Debug.Log("Próxima incursão: seed0, uma única vez. Outras runs mantêm sorteio normal.");}
-    [MenuItem("Tools/Tech Guy/RUN-EXP-03/Próxima incursão com seed 63 (cobertura e dupla)")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-03/Próxima incursão com seed 63 (cobertura e dupla)")]
     public static void NextSeed63(){SessionState.SetString(RunSeedSource.NextEditorSeedKey,"63");Debug.Log("Próxima incursão: seed63, uma única vez; roster e salas sorteados normalmente por essa seed.");}
     public static void Integrate()
     {

@@ -18,7 +18,6 @@ public static class SharedHudBuilder
     private static Sprite _solid;
     private static TMP_FontAsset _font;
 
-    [MenuItem("Tools/Tech Guy/UI/Build and Install Shared HUD")]
     public static void BuildAndInstall()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;

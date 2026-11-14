@@ -92,12 +92,15 @@ public partial class CharControlScript
             using (playerActor.RunStatistics?.BeginAction("Basic"))
             using (playerActor.BeginImpactFeedback(stop, context.Execution, impact.Index))
             {
-                playerActor.TryApplyGauntletAreaDamage(transform.position, transform.forward,
+                int damaged = playerActor.TryApplyGauntletAreaDamage(transform.position, transform.forward,
                     _basicRange * _basicScale, _basicBox * _basicScale, AreaHitShape.Box, 0,
                     attackLayers, _basicDamage, 1, 0, BuildBasicAttackReaction(_basicAttackIndex, _basicRange),
                     true, null, context, energy, impact.Index);
                 // Preserve the existing every-third-emission proc, including a committed whiff.
                 _runBasicCount++; TryProcComboNova();
+                // Etapa 5a: Ritmo de Luta / Passo Fantasma read the confirmed native batch.
+                if (playerActor.TryGetComponent(out BreakerGauntletCombat loud))
+                    loud.OnBasicImpact(context, contactOrigin, contactForward, _basicRange * _basicScale, _basicBox * _basicScale, damaged, dashScript);
             }
             // This is after the native HP/notification/feedback batch, never a cosmetic hit hook.
             if (playerActor && !playerActor.IsDead && playerActor.isActiveAndEnabled && playerActor.CurrentWeapon == acceptedWeapon &&

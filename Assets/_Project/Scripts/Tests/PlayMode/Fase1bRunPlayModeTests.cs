@@ -191,10 +191,10 @@ namespace TechGuy.Tests
             yield return null;
             Assert.IsTrue(run.IsChoosing);
             Assert.AreEqual(4, run.Choices.Count, "Quarta opção: four cards.");
-            // The first gauntlet Technique pool has exactly four entries: with four cards there is nothing to redraw,
-            // so the reroll stays unspent and its button hidden.
-            Assert.AreEqual(4, run.ManualTicket.Pool.Count);
-            Assert.IsFalse(run.CanRerollManual); Assert.IsFalse(run.TryRerollManual()); Assert.AreEqual(2, run.ManualRerollsRemaining);
+            // Etapa 5b: room 1 is the opening transformation, whose pool is larger than four cards, so a reroll can redraw it.
+            Assert.Greater(run.ManualTicket.Pool.Count, 4);
+            Assert.IsTrue(run.CanRerollManual); Assert.AreEqual(2, run.ManualRerollsRemaining);
+            Assert.IsTrue(run.TryRerollManual()); Assert.AreEqual(1, run.ManualRerollsRemaining);
         }
 
         [UnityTest]

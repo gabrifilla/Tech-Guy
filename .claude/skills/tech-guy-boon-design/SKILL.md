@@ -1,12 +1,31 @@
 ---
 name: tech-guy-boon-design
-description: Use when auditing, creating, changing, balancing, cataloging, testing, or implementing Tech-Guy run boons, Mutations, Augments, Protocols, Resonances/Duos, Mythics, reward offers, combat synergies, or Tech-Guy boon ScriptableObject authoring in Unity. Preserve the existing rework and avoid invalid combinations.
+description: Use ao criar, mudar, balancear, auditar ou testar boons do Tech Guy — Mutations, Augments, Protocols (Ignite, Frost, Conductor, Detonation), Duos, Mythics, ofertas de recompensa, rerolls, pool liberado por rapport, artefatos que mexem em ofertas, a tela de recompensas C05 ou o catálogo ScriptableObject de boons em Unity. Preserva IDs, o combo Titanic → Conductor → Detonation e evita combinações inválidas.
 ---
 
-# Tech-Guy: boons e builds emergentes
+# Tech Guy: boons e ofertas
 
-1. Leia `AGENTS.md` na raiz e [as fontes de catálogo e gates](references/catalog-and-gates.md). O contrato e o estado documental vivem em `Docs/systems/04_BOONS.md`; não recrie catálogos de texto paralelos.
-2. Inspecione definições, asset, executores, input, oferta e consumidores reais antes de alterar. Item serializado, conteúdo habilitado e opção elegível numa run são fatos distintos.
-3. Preserve IDs, limites, requisitos/capabilities, escopo, causal root, budget, recibos, RNG de recompensa e teardown existentes. Não habilite conteúdo desligado ou Mythics sem os gates e a autorização aplicáveis.
-4. Ao propor transformação, descreva substituição, comando, decisão nova, risco, custo/cooldown e consequência por alvo; confirme o texto do card contra o executor. Não substituir uma mudança de comportamento por atributo puro.
-5. Registre a mudança e evidências nas seções existentes de boons/estado/validação. Separe implementação, testes Unity observados, visual, gameplay e aprovação humana. Propostas futuras não autorizam implementação.
+## 1. Contexto atual
+- **Só a Manopla** está em foco. Catálogos de Lança/Arco existem, mas estão pausados.
+- **Fase 2 do plano:** ~10 boons "barulhentos" da Manopla, boons de dash, portas com tipo de recompensa. Os boons iniciais serão refeitos.
+- **Rapport libera boons no pool** (por nível da Ico). Trancar boons demais deixa a oferta com poucas cartas: confira o tamanho do pool em cada nível.
+- **Preservar:** IDs de boons, o combo Titanic Fists → Conductor → Detonation (livre desde o início) e a tela C05.
+
+## 2. Regras de design
+- **Teste dos 10 s:** se a mudança não aparece numa gravação de 10 s, não serve.
+- Boon transforma comportamento (comando, geometria, alvo, ritmo, risco, interação entre skills). Bônus só numérico é minoria.
+- Cada Mutation tem que valer sozinha, sem a Duo ideal. Nenhuma build pode ser a única que funciona.
+- Escolha de design relevante (novo boon, troca de efeito, peso de oferta) → pergunte com opções e recomendação.
+
+## 3. Regras de runtime (não negociáveis)
+- Asset de autoria e inventário da run são coisas diferentes: **nunca** altere o asset original ao aplicar um boon.
+- Limites atuais: 1 Mutation por slot, até 2 Augments por habilidade, até 2 Duos por run. Mudar exige pedido e migração.
+- Compatibilidade segue as capacidades do executor atual, não o nome do slot. Uma substituição não pode invalidar em silêncio um Augment/Protocol já adquirido.
+- Cada impacto tem causal root. Efeitos derivados (eco, DoT, explosão) não geram Asura/recurso extra, não renovam orçamento e não passam do fim do encontro.
+- Ofertas determinísticas por seed. Conteúdo desligado ou Mythic só entra com autorização explícita.
+- O card tem que dizer a verdade: confira o texto contra o executor.
+
+Onde fica cada coisa no código: [catálogo e fontes](references/catalog-and-gates.md).
+
+## 4. Fechamento
+Testes focados de oferta/elegibilidade e do efeito, via `tech-guy-unity-acceptance`. Relatório de uma página com o que jogar para ver o boon em ação. Registre no `STATUS.md`; mantenha `Docs/systems/04_BOONS.md` como contrato, sem abrir outro catálogo paralelo.

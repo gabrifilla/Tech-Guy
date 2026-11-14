@@ -44,7 +44,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
             var runs = Enumerable.Range(0, 16).Select(seed => ManualRunRandomizer.Generate(_source, (ulong)seed, _pool)).ToArray();
             Assert.Greater(runs.Select(route => string.Join(";", route.Nodes.Select(node => node.Center + "/" + node.ArenaSize))).Distinct().Count(), 1);
             Assert.Greater(runs.Select(route => string.Join(";", route.Nodes.SelectMany(node => node.Spawns).Select(spawn => spawn.Prefab.name + "/" + spawn.Offset))).Distinct().Count(), 1);
-            Assert.Greater(runs.Select(route => string.Join(";", route.Nodes.Select(node => string.Join(",", Enumerable.Range(0, node.TotalAcquisitions).Select(node.RewardAt))))).Distinct().Count(), 1);
+            // Etapa 5b: rewards are now one fixed type per room (variety comes from the cards), so they no longer vary by seed.
         }
 
         [Test]
@@ -112,9 +112,10 @@ namespace TechGuy.Tests.Fluidity.EditMode
                     Assert.That(path.Count(id => route.Node(id).IsEncounter), Is.InRange(6, 8));
                     var rewards = path.Where(id => id != route.BossNode).SelectMany(id =>
                         Enumerable.Range(0, route.Node(id).TotalAcquisitions).Select(route.Node(id).RewardAt)).ToArray();
-                    Assert.AreEqual(1, rewards.Count(kind => kind == RunRewardKind.Mutation));
+                    // Etapa 5b: opening room, the authored Mutation room and elites give transformations; no loose Protocol.
+                    Assert.GreaterOrEqual(rewards.Count(kind => kind == RunRewardKind.Mutation), 1);
                     CollectionAssert.Contains(rewards, RunRewardKind.Technique);
-                    CollectionAssert.Contains(rewards, RunRewardKind.Protocol);
+                    CollectionAssert.DoesNotContain(rewards, RunRewardKind.Protocol);
                 }
                 foreach (var node in route.Nodes)
                 {
@@ -149,7 +150,8 @@ namespace TechGuy.Tests.Fluidity.EditMode
                     {
                         Assert.AreSame(_source.Node(node.Id).Spawns.First(spawn => spawn.Rank == EnemyRank.Elite).Prefab,
                             node.Spawns.First(spawn => spawn.Rank == EnemyRank.Elite).Prefab);
-                        Assert.That(node.TotalAcquisitions, Is.InRange(2, 3));
+                        Assert.AreEqual(1, node.TotalAcquisitions, "Etapa 5b: one (stronger) reward per elite.");
+                        Assert.AreEqual(RunRewardKind.Mutation, node.RewardAt(0));
                     }
                 }
         }

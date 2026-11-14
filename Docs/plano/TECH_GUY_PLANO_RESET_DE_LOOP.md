@@ -156,3 +156,7 @@ Origem: playtest de 10/11 ("IA melhor, mas nada é perigoso, nem o boss"; causa 
 
 ### Ainda em aberto
 *(Atualizado em 11/11/2026: as 7 decisões de inimigos foram aprovadas; o Desconhecido é um NPC inacabado do jogo do protagonista; o terminal fica escuro até o 1º resgate, como implementado e aprovado na 1b.)* A ordem das próximas etapas e o que falta decidir estão em `Docs/plano/ROTEIRO_PROXIMAS_ETAPAS.md`.
+
+**13/11/2026 — prólogo sai da pausa.** O prólogo vira o início da história (protagonista **Dante**, fusão com a Ico, primeira luta narrada, prenúncio do vilão) e entra como Etapa 4c, antes da Fase 1d. Roteiro e decisões em `Docs/plano/ROTEIRO_PROLOGO.md`.
+
+**14/11/2026 — Universo 1 primeiro.** A Fase 1d (Universo 2, sala de descanso, Lança liberada) foi adiada. Antes de abrir novos universos, o prólogo e o Universo 1 têm de ficar muito bons de jogar; depois entram os próximos universos para fechar uma run completa. Nova ordem: Fase 2 (runs diferentes entre si) → Nexus novo em 2.5D (Etapa 5N, decidida no mesmo dia) → boss do Universo 1 → sala de referência visual do U1 (Fase 3) → Fase 1d.

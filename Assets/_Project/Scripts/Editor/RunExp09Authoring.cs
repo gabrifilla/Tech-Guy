@@ -27,15 +27,15 @@ public static class RunExp09Authoring
         }
         finally{EditorSceneManager.CloseScene(scene,true);SceneManager.SetActiveScene(current);}
     }
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09/Open spatial comparison")]
+    [MenuItem("Tech Guy/Salas RUN-EXP-09/Open spatial comparison")]
     public static void OpenReview()=>EditorSceneManager.OpenScene(ReviewScene);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09/Next run/Courtyard")]
+    [MenuItem("Tech Guy/Salas RUN-EXP-09/Next run/Courtyard")]
     public static void Courtyard()=>Next(FirstSectorRoomFamily.AsymmetricCourtyard);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09/Next run/L Chamber")]
+    [MenuItem("Tech Guy/Salas RUN-EXP-09/Next run/L Chamber")]
     public static void L()=>Next(FirstSectorRoomFamily.LChamber);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09/Next run/Gallery")]
+    [MenuItem("Tech Guy/Salas RUN-EXP-09/Next run/Gallery")]
     public static void Gallery()=>Next(FirstSectorRoomFamily.ElongatedGallery);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09/Next run/Ring")]
+    [MenuItem("Tech Guy/Salas RUN-EXP-09/Next run/Ring")]
     public static void Ring()=>Next(FirstSectorRoomFamily.FragmentedRing);
     private static void Next(FirstSectorRoomFamily family)
     {

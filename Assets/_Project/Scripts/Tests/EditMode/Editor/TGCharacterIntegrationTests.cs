@@ -186,6 +186,7 @@ namespace TechGuy.Tests.CharacterIntegration
         [TestCase("NexusBlockout", true)]
         [TestCase("FirstSector", true)]
         [TestCase("PrologueTutorial", true)]
+        [TestCase("Prologue", true)]
         [TestCase("Playground", true)]
         [TestCase("CombatStudy", true)]
         [TestCase("ProceduralStageAuthoring", false)]
@@ -229,6 +230,7 @@ namespace TechGuy.Tests.CharacterIntegration
 
         [TestCase("MainMenu", "MainMenuUI", "_lobbyScene")]
         [TestCase("PrologueTutorial", "TutorialDirector", "_lobbyScene")]
+        [TestCase("Prologue", "PrologueDirector", "_lobbyScene")]
         [TestCase("FirstSector", "ProgressionDirector", "_returnScene")]
         [TestCase("ProceduralStageAuthoring", "ProgressionDirector", "_returnScene")]
         public void SavedProductionRoutesUseTheRoomBasedNexus(string sceneName, string componentType, string field)

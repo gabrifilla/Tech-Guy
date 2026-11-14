@@ -27,7 +27,7 @@ namespace TechGuy.Tests
             Assert.IsTrue(VolatileBlastModel.Hits(Vector3.zero, new Vector3(2.4f, .5f, 0)));
             Assert.IsFalse(VolatileBlastModel.Hits(Vector3.zero, new Vector3(0, 0, 2.6f)));
             Assert.AreEqual(2.5f, VolatileBlastModel.Radius); Assert.AreEqual(30f, VolatileBlastModel.Damage);
-            Assert.AreEqual(.8f, VolatileBlastModel.Fuse, 1e-4f);
+            Assert.AreEqual(1.4f, VolatileBlastModel.Fuse, 1e-4f); // playtest 14/11/2026: longer, readable fuse
         }
 
         [Test]

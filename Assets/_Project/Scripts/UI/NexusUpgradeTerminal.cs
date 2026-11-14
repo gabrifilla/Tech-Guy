@@ -254,7 +254,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
         _menuOptions.Add(!canReceive
             ? new ProximityMenu.Option("Entregar " + Rapport.GiftName, "Ele já está tão completo quanto consegue ficar.", false, "COMPLETO")
             : has ? new ProximityMenu.Option("Entregar " + Rapport.GiftName, "Um pedaço dele volta a cada entrega.", true, _profile.gifts + " em mãos")
-                  : new ProximityMenu.Option("Entregar " + Rapport.GiftName, "Você não tem nenhum. Pesca na sala serena, elites e o boss.", false, "SEM ITEM"));
+                  : new ProximityMenu.Option("Entregar " + Rapport.GiftName, "Você não tem nenhum. Vêm da pesca na sala serena, de elites e do boss.", false, "SEM ITEM"));
         _menu.Draw(MetaAllies.UnknownDisplayName.ToUpperInvariant(),
             "Ficha " + layers + "/" + Rapport.UnknownMaxLayers + "  ·  " + NexusDialogues.UnknownLayerSummary(layers), _menuOptions, 2);
     }

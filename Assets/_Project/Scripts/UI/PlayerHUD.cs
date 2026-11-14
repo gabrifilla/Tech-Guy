@@ -257,7 +257,10 @@ public sealed class PlayerHUD : MonoBehaviour
             string extensionStatus = i == 3 && _bowBoons && _bowBoons.IsCharging ? (_bowBoons.ChargeRatio * 100f).ToString("0") + "%" :
                 i == 3 && _spearBoons && _spearBoons.HasOrbit ? GamePreferences.BindingLabel(GameControl.FinishSequence) + " RETORNO" :
                 i == 2 && _bowBoons && _bowBoons.ActiveMines > 0 ? _bowBoons.ActiveMines + " MINAS" :
-                i == 2 && _spearBoons && _spearBoons.ActiveStakes > 0 ? _spearBoons.ActiveStakes + " HASTES" : null;
+                i == 2 && _spearBoons && _spearBoons.ActiveStakes > 0 ? _spearBoons.ActiveStakes + " HASTES" :
+                i == 0 && _breaker && _breaker.ChainChargesLeft > 0 ? "CADEIA ×" + _breaker.ChainChargesLeft :
+                i == 4 && ability is DashScript charged && charged.MaxCharges(_player.gameObject) > 1
+                    ? charged.ReadyCharges(_player.gameObject) + "/" + charged.MaxCharges(_player.gameObject) + " CARGAS" : null;
             _slots[i].Present(ability, i < 4 ? GamePreferences.KeyLabel(_holder.GetAbilityKey(i)) : GamePreferences.BindingLabel(GameControl.Dash), remaining, ratio,
                 active, ability && _player.HasMana(ability.ManaCost), requirement, actionName,
                 asuraSlot && hasAsura && _breaker.IsReady ? "BLOQUEADO" : null,

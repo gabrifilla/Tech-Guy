@@ -12,7 +12,7 @@ public static class CombatPolishBuilder
     public const string LibraryPath = "Assets/_Project/Resources/Combat/SkillAnimations.asset";
     private static HumanPose _pose;
 
-    [MenuItem("Tools/Tech Guy/Combat/Build Skill Animation Library")]
+    [MenuItem("Tech Guy/Legado/Combat Study/Build Skill Animation Library")]
     public static void Build()
     {
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

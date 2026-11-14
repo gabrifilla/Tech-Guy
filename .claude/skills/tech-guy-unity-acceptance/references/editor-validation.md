@@ -1,20 +1,25 @@
-# Procedimento de Editor / MCP for Unity
+# Procedimento de validação e armadilhas conhecidas
 
-A [matriz de validação](../../../../Docs/validation/01_MATRIZ_DE_VALIDACAO.md) define critérios e semântica dos resultados. [Captura e inspeção](../../../../Docs/validation/02_CAPTURA_E_INSPECAO_VISUAL.md) define cenários e artefatos; [telemetria](../../../../Docs/validation/03_TELEMETRIA_E_GAME_FEEL.md) e [playtest](../../../../Docs/validation/04_CHECKLIST_PLAYTEST.md) complementam a evidência.
+Editor do projeto: Unity 6000.5 (confira `ProjectSettings/ProjectVersion.txt`). Assemblies de teste: `TechGuy.Tests.EditMode`, `TechGuy.Tests.PlayMode`, `TechGuy.Tests.Support` (em `Assets/_Project/Scripts/Tests/`).
 
-## Antes de executar
-
-- Confira `git status`, versão em `ProjectSettings/ProjectVersion.txt`, instância/projeto, cena aberta, modo e Console inicial. Preserve logs; não limpe erros para obter resultado aparente.
-- Descubra capacidades reais do MCP, servidor e bridge. Se indisponíveis, registre a limitação concreta e avance apenas nas verificações que não dependem do Editor.
-- Não dispute o projeto com outra instância: batchmode não deve usar o mesmo checkout aberto no Editor interativo.
+## Armadilhas que já custaram tempo
+- **Quarentena F0:** testes PlayMode marcados com `[Explicit("QUARENTENA-F0: motivo")]` ficam fora da execução padrão. `grep -r QUARENTENA-F0 Assets` lista todos; o motivo de cada grupo está no `STATUS.md`. Não altere o runtime para fazê-los passar sem pedido.
+- **Suíte completa suja o git:** ela grava em `Docs/validation/artifacts/` (caminhos fixos). Depois de rodá-la, confira o `git status`.
+- **"Failed to capture screen shot":** os testes visuais 09/09B falham se o Game view estiver num segundo monitor. Peça para mover para o monitor principal antes de concluir que é regressão.
+- **Fast Script Reload:** já gerou falha espúria por reload no meio do teste. Repita o teste isolado antes de culpar o código.
+- **Input virtual vazado:** testes abortados deixam teclados/mouses virtuais no Editor e o jogador para de andar no Play. `Scripts/Core/EditorInputDeviceGuard.cs` corrige ao entrar no Play.
+- **Ordem dos testes:** algumas falhas de input/pausa/mapa só aparecem na suíte completa e passam isoladas. Teste isolado com e sem a mudança antes de atribuir a regressão.
+- **F9** (Editor/Development): na escolha de rota do FirstSector, pula para o boss.
 
 ## Execução proporcional
+| Mudança | Verificar |
+|---|---|
+| Combate/input | estados e ranks afetados, cancelamento, pausa/hitstop, cleanup em morte e fim de encontro |
+| Inimigos/salas | composição e seeds das salas 09/09B intactas; papel visível em Play Mode |
+| Boons | elegibilidade e tamanho da oferta, ordem de aquisição, efeito no encontro |
+| Meta-progressão | gravação e carga do perfil, migração de perfil antigo, saldo após morte/abandono |
+| UI/HUD | Game View com dados reais e resolução representativa |
 
-- Selecione EditMode/PlayMode e casos reais conforme o contrato alterado; testes antigos ou nomes de fases não garantem cobertura da revisão corrente.
-- Para dados serializados, confira GUIDs, referências e campos no Inspector; salvar/reabrir e round-trip são verificações Unity próprias, não leitura de YAML.
-- Para combate/input, cubra estados e alvos relevantes, cancelamentos, pausa/hitstop, recursos e teardown; para boons, compatibilidade/oferta e efeito no encontro; para UI, Game View com dados e resolução representativos. Use os documentos canônicos de cada sistema para requisitos.
-- Registre revisão e alterações locais relevantes, versão Unity, cenário, filtros/comandos, resultado, Console, artefatos e limites de cobertura. Evidência histórica fica identificada como histórica.
-
-## Fechamento
-
-Saia de Play Mode e restaure cena/seleção/variáveis temporárias quando possível. Inspecione Console e diff, exponha efeitos persistentes da validação e separe pendências técnicas, observação em gameplay e aprovação autoral. `dotnet build` é auxiliar; não valida AssetDatabase, MonoBehaviours, física ou importação Unity.
+## Fontes
+- [STATUS](../../../../Docs/STATUS.md) → "Saúde técnica": últimos resultados e quarentena.
+- `Docs/validation/` (matriz, captura, telemetria, checklist) é material da era RUN-EXP: consulte para critérios específicos, mas não siga o ritual de registro dela.

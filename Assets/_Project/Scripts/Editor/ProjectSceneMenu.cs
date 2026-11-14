@@ -4,28 +4,31 @@ using UnityEngine;
 
 public static class ProjectSceneMenu
 {
-    [MenuItem("Tools/Tech Guy/Scenes/Open Main Menu")]
+    [MenuItem("Tech Guy/Cenas/Abrir Menu Principal")]
     public static void OpenMainMenu() => OpenScene(MainMenuSceneBuilder.ScenePath);
-    [MenuItem("Tools/Tech Guy/Scenes/Open Prologue Tutorial")]
+    [MenuItem("Tech Guy/Cenas/Abrir Prólogo")]
+    public static void OpenPrologue() => OpenScene(PrologueSceneBuilder.ScenePath);
+    [MenuItem("Tech Guy/Legado/Cenas/Abrir tutorial antigo (PrologueTutorial)")]
     public static void OpenTutorial() => OpenScene(TutorialSceneBuilder.ScenePath);
-    [MenuItem("Tools/Tech Guy/Scenes/Open First Sector")]
+    [MenuItem("Tech Guy/Cenas/Abrir First Sector")]
     public static void OpenFirstSector() => OpenScene(FirstSectorBuilder.ScenePath);
 
-    [MenuItem("Tools/Tech Guy/Scenes/Open Nexus Lobby")]
+    [MenuItem("Tech Guy/Cenas/Abrir Nexus")]
     public static void OpenLobby() => OpenScene(NexusBlockoutBuilder.ScenePath);
 
-    [MenuItem("Tools/Tech Guy/Scenes/Open Combat Study")]
+    [MenuItem("Tech Guy/Legado/Cenas/Abrir Combat Study")]
     public static void OpenCombat() => OpenScene(CombatStudyBuilder.ScenePath);
 
-    [MenuItem("Tools/Tech Guy/Scenes/Open Playground")]
+    [MenuItem("Tech Guy/Legado/Cenas/Abrir Playground")]
     public static void OpenPlayground() => OpenScene("Assets/_Project/Scenes/Playground.unity");
 
-    [MenuItem("Tools/Tech Guy/Scenes/Open Nexus Lobby", true)]
-    [MenuItem("Tools/Tech Guy/Scenes/Open Combat Study", true)]
-    [MenuItem("Tools/Tech Guy/Scenes/Open Playground", true)]
-    [MenuItem("Tools/Tech Guy/Scenes/Open First Sector", true)]
-    [MenuItem("Tools/Tech Guy/Scenes/Open Prologue Tutorial", true)]
-    [MenuItem("Tools/Tech Guy/Scenes/Open Main Menu", true)]
+    [MenuItem("Tech Guy/Cenas/Abrir Nexus", true)]
+    [MenuItem("Tech Guy/Legado/Cenas/Abrir Combat Study", true)]
+    [MenuItem("Tech Guy/Legado/Cenas/Abrir Playground", true)]
+    [MenuItem("Tech Guy/Cenas/Abrir First Sector", true)]
+    [MenuItem("Tech Guy/Legado/Cenas/Abrir tutorial antigo (PrologueTutorial)", true)]
+    [MenuItem("Tech Guy/Cenas/Abrir Menu Principal", true)]
+    [MenuItem("Tech Guy/Cenas/Abrir Prólogo", true)]
     private static bool CanOpenScene() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
     private static void OpenScene(string path)

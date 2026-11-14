@@ -227,29 +227,11 @@ public static class ManualRunRandomizer
     {
         var result = new List<ManualRewardStep>();
         if (!node.IsEncounter || node.Kind == ManualNodeKind.Boss) return result;
-        if (node.Reward == RunRewardKind.Mutation)
-        {
-            result.Add(new ManualRewardStep(RunRewardKind.Mutation, 1));
-            return result;
-        }
-        if (opening)
-        {
-            result.Add(new ManualRewardStep(RunRewardKind.Technique, 1));
-            result.Add(new ManualRewardStep(RunRewardKind.Protocol, 1));
-            return result;
-        }
-        int count = node.Kind == ManualNodeKind.Elite ? rng.NextInt(2, 4) : rng.NextInt(1, 3);
-        RunRewardKind first = rng.Roll(.5) ? RunRewardKind.Technique : RunRewardKind.Protocol;
-        for (int i = 0; i < count; i++)
-        {
-            RunRewardKind kind = i % 2 == 0 ? first : first == RunRewardKind.Technique ? RunRewardKind.Protocol : RunRewardKind.Technique;
-            if (result.Count > 0 && result[result.Count - 1].Kind == kind)
-            {
-                var previous = result[result.Count - 1];
-                result[result.Count - 1] = new ManualRewardStep(kind, previous.Quantity + 1);
-            }
-            else result.Add(new ManualRewardStep(kind, 1));
-        }
+        // Etapa 5b (14/11/2026): one meaningful reward per room. The opening room and elites give a transformation
+        // (elites with four cards that may include fusions); every other combat room gives a reforço, which turns into
+        // a fusion when one is eligible. Elements no longer drop as loose Protocol cards: they live inside fusions.
+        bool transformation = opening || node.Reward == RunRewardKind.Mutation || node.Kind == ManualNodeKind.Elite;
+        result.Add(new ManualRewardStep(transformation ? RunRewardKind.Mutation : RunRewardKind.Technique, 1));
         return result;
     }
 

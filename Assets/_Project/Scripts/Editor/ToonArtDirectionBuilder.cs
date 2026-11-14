@@ -17,7 +17,7 @@ public static class ToonArtDirectionBuilder
     private const string MaterialsFolder = ArtFolder + "/Materials";
     private const string VolumeName = "Illustrated art direction";
 
-    [MenuItem("Tools/Tech Guy/Art/Apply Illustrated Look")]
+    [MenuItem("Tech Guy/Autoria/Arte/Aplicar Illustrated Look")]
     public static void Apply()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play Mode before applying art direction.");

@@ -15,18 +15,19 @@ public static class NexusDialogues
 
     private static readonly string[][] IcoLines =
     {
-        // 0 — level 1, free: first conversation.
+        // 0 — level 1, free: first conversation. Since the prologue (13/11/2026) she has already introduced herself,
+        // so this is a follow-up to the first runs, not an introduction. Key unchanged (saved in the profile).
         new[]
         {
-            "Ah, então você resolveu parar pra conversar. Milagre.",
-            "Eu sou a Ico. Sim, a coisa grudada no seu braço. De nada pelo boxe, aliás.",
+            "Ah, então você resolveu parar pra conversar. Milagre, Dante.",
+            "Aquela coisa que apagou o chão atrás da gente… ainda não sei o que é. Mas sei que não gosta de você.",
             "Não faço ideia de como vim parar aqui. Você também não. Formamos uma bela dupla de perdidos.",
             "Se achar alguma coisa esquisita e brilhante lá fora, traz pra mim. Eu gosto de coisas esquisitas. Olha com quem eu ando.",
         },
         // 1 — level 2.
         new[]
         {
-            "Isso é… pra mim? Hm. Ok. Não vou chorar, eu nem tenho olhos.",
+            "Isso é… pra mim? Nossa, que emoção. Tô até chorando… *snif*… ah, é, eu nem consigo. Deixa pra lá. …Mas valeu. Sério.",
             "Dá pra sentir alguma coisa aí dentro. Parece um pedaço de memória que alguém esqueceu de apagar.",
             "Toma, fica com a minha Faixa de Sparring. E eu lembrei de um golpe que estava guardando pra depois. Depois chegou.",
         },
@@ -63,7 +64,7 @@ public static class NexusDialogues
             "Tá bom. Chega de enrolar.",
             "Eu não sei se a gente volta pra casa. Nem sei se a minha casa é a mesma que a sua.",
             "Mas enquanto você estiver de pé, eu estou de pé. E se você cair… eu te levanto. Uma vez. Não abusa.",
-            "Segundo Round. Era meu. Agora é seu.",
+            "Fica com o Segundo Round. Era meu, então cuida direito. Eu moro no seu braço, eu vou saber.",
         },
     };
 
@@ -73,7 +74,7 @@ public static class NexusDialogues
         new[]
         {
             "Religuei este terminal. Ele transforma Fragmentos em melhorias. Não me pergunte como eu sei mexer nisso.",
-            "Me chamam de Desconhecido. Não é bem um nome. É o que ficou escrito.",
+            "Pode me chamar de Desconhecido. Eu acho. É o que está escrito onde devia estar o meu nome… ou será que esse é o nome?",
             "Se encontrar um daqueles objetos raros lá fora, eu aceito. Eles me… completam um pouco.",
         },
         // 1 — first layer: a taste. Hands over the Anzol da Sorte.
@@ -120,7 +121,7 @@ public static class NexusDialogues
     private static readonly string[] UnknownChatLayered =
     {
         "Hoje eu acordei sabendo uma palavra nova. Não vou gastar ela agora.",
-        "Quanto mais inteiro eu fico, mais eu percebo o que falta. É estranho, mas é melhor do que não perceber.",
+        "Ontem eu reparei que não tenho sobrenome. Antes eu nem sentia falta.",
     };
 
     /// <summary>A single chat line from Ico; the closer lines join the pool from bond level 3.</summary>

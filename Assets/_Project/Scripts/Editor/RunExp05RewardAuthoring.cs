@@ -6,19 +6,19 @@ using Object=UnityEngine.Object;
 
 public static class RunExp05RewardAuthoring
 {
-    [MenuItem("Tools/Tech Guy/RUN-EXP-05/Revisão/Abrir laboratório de recompensas")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-05/Revisão/Abrir laboratório de recompensas")]
     public static void Open()=>RunExp03RewardsAuthoring.Open();
-    [MenuItem("Tools/Tech Guy/RUN-EXP-05/Revisão/C05 temporário na run atual")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-05/Revisão/C05 temporário na run atual")]
     public static void Preview()
     {
         if(!EditorApplication.isPlaying)return;var run=Object.FindFirstObjectByType<RunBoons>();if(!run)return;
         var view=run.GetComponent<RewardSelectionView>();if(!view){view=run.gameObject.AddComponent<RewardSelectionView>();view.Bind(run,RewardSelectionView.Layout.Synthesis05,true);}else view.Concept=RewardSelectionView.Layout.Synthesis05;
     }
-    [MenuItem("Tools/Tech Guy/RUN-EXP-05/Revisão/Restaurar recompensa publicada")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-05/Revisão/Restaurar recompensa publicada")]
     public static void Restore()=>RunExp03RewardsAuthoring.Restore();
-    [MenuItem("Tools/Tech Guy/RUN-EXP-05/Revisão/Alternar movimento reduzido da prévia")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-05/Revisão/Alternar movimento reduzido da prévia")]
     public static void ReduceMotion(){foreach(var view in Object.FindObjectsByType<RewardSelectionView>(FindObjectsSortMode.None))view.ReduceMotion=!view.ReduceMotion;}
-    [MenuItem("Tools/Tech Guy/RUN-EXP-05/Revisão/Mostruário assistido de arte da arma atual (Play)")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-05/Revisão/Mostruário assistido de arte da arma atual (Play)")]
     public static void Showcase()
     {
         if(!EditorApplication.isPlaying)return;var lab=Object.FindFirstObjectByType<RunExp03RewardLab>();if(!lab)return;

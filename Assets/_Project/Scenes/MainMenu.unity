@@ -245,7 +245,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9f9ffc0306f9041b1cae4c14ebed74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
-  _tutorialScene: PrologueTutorial
+  _tutorialScene: Prologue
   _lobbyScene: NexusBlockout
 --- !u!4 &866537598
 Transform:

@@ -17,13 +17,14 @@ Este arquivo é lido automaticamente pelo Claude Code. Ele importa as regras his
 - A história vigente está em `Docs/00_VISAO.md` → Narrativa (10/11/2026): um dev de jogos desmaia no crunch e acorda dentro do próprio jogo fragmentado; a Manopla se funde a ele e transmite o boxe; os universos são o caminho de volta. A sinopse do `AGENTS.md` ("software developer trapped inside his own computer") é histórica.
 
 ### Skills do projeto
-- As skills ficam em `.claude/skills/` (cópias das antigas `.agents/skills/`, usadas pelo Codex). Antes de mexer em design, combate, boons, UI/HUD, arte ou validação Unity, carregue a skill pertinente.
+- As skills ficam em `.claude/skills/`. O projeto agora é feito só com o Claude Code: a pasta `.agents/skills/` do Codex foi removida (13/11/2026), e o trecho do `AGENTS.md` sobre ela é histórico. Antes de mexer em design, combate, boons, UI/HUD, arte ou validação Unity, carregue a skill pertinente.
 - Também estão instaladas 27 skills genéricas de [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache 2.0, commit `dcf3bbb`): Unity, disciplinas, roguelike/RPG, prototipagem e Steam, mais o roteador (`gamedev-router`). Elas são referência técnica; **as skills `tech-guy-*`, este arquivo e o plano prevalecem** quando houver conflito.
 
 ### Direção atual: "Reset de Loop"
 - Plano em `@Docs/plano/TECH_GUY_PLANO_RESET_DE_LOOP.md`. Ele define as fases 0–3 (arrumar a casa → meta-progressão → variedade de run → identidade visual), as decisões tomadas e o que está em aberto.
 - Prioridade: **motivo para jogar a próxima run** (meta-progressão) e **variedade entre runs**. O combate base já é considerado divertido pelo desenvolvedor.
-- **Pausados** até decisão nova: Lança, Arco, arte 2.5D/pictórica, prólogo e os protótipos G1/G2/G3 (que continuam fora do pool normal).
+- **Pausados** até decisão nova: Lança, Arco, arte 2.5D/pictórica e os protótipos G1/G2/G3 (que continuam fora do pool normal).
+- **Prólogo narrativo** (decidido em 13/11/2026): saiu da pausa e vira o início da história, como Etapa 4c, antes do Universo 2. Roteiro e decisões em `Docs/plano/ROTEIRO_PROLOGO.md`. O protagonista se chama **Dante**.
 - **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B; tela de recompensas C05; controles acima.
 
 ### Processo novo (substitui o ritual de relatórios das fases RUN-EXP)

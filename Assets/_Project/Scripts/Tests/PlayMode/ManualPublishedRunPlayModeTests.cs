@@ -79,7 +79,7 @@ namespace TechGuy.Tests
                         if(!run.IsChoosing) Assert.IsTrue(director.TryOpenManualReward(session.Id,node,session.RewardOrdinal));
                         Assert.Greater(run.Choices.Count,0); Assert.IsTrue(run.Choose(0));
                     }
-                    if(node==5) Assert.AreEqual(1,session.MutationAcquisitions);
+                    if(node==5) Assert.GreaterOrEqual(session.MutationAcquisitions,1); // Etapa 5b: the opening room also transforms
                     yield return null;
                 }
                 Assert.AreEqual(RunPhase.ExtractionAvailable,session.Phase);

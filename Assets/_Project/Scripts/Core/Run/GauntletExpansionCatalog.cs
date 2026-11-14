@@ -6,6 +6,9 @@ public static class GauntletExpansionCatalog
     public const string TemporalEchoId = "augment_gauntlet_temporal_echo";
     public const string PerfectRhythmId = "augment_gauntlet_perfect_rhythm";
     public const string TitanFallId = "duo_gauntlet_titan_fall";
+    /// <summary>Etapa 5a (14/11/2026): too quiet for the 10 s test. Still executable and acquirable (saved runs,
+    /// tests, tools); only the reward draw stops offering them.</summary>
+    public static bool RetiredFromDraw(string id) => id == EchoingFistId || id == TemporalEchoId;
     public static IEnumerable<BoonDefinition> Definitions()
     {
         yield return new BoonDefinition(EchoingFistId, BoonFamily.Augment, BoonWeaponMask.Gauntlet, BoonSlotMask.W,
