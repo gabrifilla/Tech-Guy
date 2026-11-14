@@ -656,8 +656,33 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
+    // Etapa 5d (14/11/2026): a Marionete of the Maestro never attacks on its own; it waits in reach for a command.
+    private bool _commanded;
+    public bool IsCommanded => _commanded;
+    public void SetCommanded(bool commanded) { _commanded = commanded; if (commanded) CancelAttack(); }
+
+    /// <summary>Starts a telegraphed punch ordered by a commander. False when busy, disabled or out of control.</summary>
+    public bool TryCommandAttack(float windup)
+    {
+        if (!_commanded || _attackRoutine != null || !CanAttack() || !_combatActions || !ResolvePlayerActor()) return false;
+        alreadyAttacked = true;
+        _attackRoutine = StartCoroutine(CommandedAttack(Mathf.Max(TelegraphBeat.MinWindupSeconds, windup)));
+        return true;
+    }
+
+    private IEnumerator CommandedAttack(float windup)
+    {
+        long reactionExecution = ++_reactionExecution;
+        if (_reaction) _reaction.BeginOffensiveAction(reactionExecution);
+        yield return _combatActions.Perform(EnemyAttackKind.Punch, ResolvePlayerActor(), attackDamage, CanAttack, boss: false, meleeWindupOverride: windup);
+        yield return new WaitForSeconds(.25f);
+        if (_reaction) _reaction.EndOffensiveAction(reactionExecution);
+        _attackRoutine = null;
+    }
+
     private void AttackPlayer()
     {
+        if (_commanded) { FacePlayer(); agent.ResetPath(); return; }
         // Shooter standoff (R7.3): when the player is inside the minimum standoff distance, kite to a
         // NavMesh-reachable point that restores the standoff instead of firing this frame. Only the
         // Shooter reports a standoff distance; melee and other ranged archetypes fall straight through

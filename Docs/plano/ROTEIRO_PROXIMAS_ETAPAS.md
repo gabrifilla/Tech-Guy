@@ -100,7 +100,7 @@
 - **5b — feita em 14/11/2026, aguardando playtest:** uma recompensa por sala (abertura e elites dão transformação; elite com 4 cartas), elementais só dentro de 8 fusões, porta mostrando o tipo (incluindo "FUSÃO"). Protetor Bucal virou "Guarda alta" (bloqueia o primeiro golpe de cada sala).
 - ~~~10 boons "barulhentos" da Manopla~~ e ~~boons de dash~~ → 5a.
 - ~~Portas mostrando o tipo de recompensa~~ → 5b. Elite opcional; sala-desafio; sala-loja.
-- **Elite "Comandante":** arquétipo + modificador + aura que fortalece os comuns por perto (hoje a elite é o variante legado `Magic_Haste`).
+- **Elite → 5d, feita em 14/11/2026, aguardando playtest: "Maestro das Marionetes"** (escolhido no lugar do Comandante com aura): 5 Marionetes ligadas por fios, que só atacam por ordem dele (individual a cada 2,5 s, coordenado a cada 7 s); dash no ritmo deixa o Maestro exposto; todas caem quando ele cai.
 - **Caminhos com relevância → 5c, feita em 14/11/2026, aguardando playtest:** eventos em ~60% dos corredores (cache de dados, memória do Dante, aposta corrompida, ponto de reparo). Emboscadas ficaram de fora: lutar no corredor precisa de um mini-encontro novo.
 
 ### Etapa 5N — Nexus novo em 2.5D *(decidida em 14/11/2026: começa depois da Etapa 5, antes da 6)*

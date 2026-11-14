@@ -62,6 +62,7 @@ public sealed partial class ProgressionDirector
         ApplyMetaRouteUpgrades(route);
         ApplyPrototypeRoomPacks(route);
         ApplyEnemyVariety(route);
+        ApplyMaestroRooms(route);
         ApplySereneRoom(route);
         _manualPolicy = new ManualRoutePolicy(route);
         MarkStatisticsStart();
@@ -166,6 +167,7 @@ public sealed partial class ProgressionDirector
         var coordinator = _manualEncounterRoot.AddComponent<SwarmAttackCoordinator>();
         coordinator.ConfigureCapacity(_maxConcurrentMeleePerRoom);
         ConfigurePackCoordinator(coordinator, nodeId);
+        Actor maestro = null; var puppets = new List<Actor>();
         foreach (var spawn in node.Spawns)
         {
             GameObject instance = Instantiate(spawn.Prefab, node.Center + spawn.Offset, Quaternion.identity, _manualEncounterRoot.transform);
@@ -192,10 +194,12 @@ public sealed partial class ProgressionDirector
             _manualActors.Add(actor); actor.Died += OnManualEnemyDied;
             if (spawn.Rank == EnemyRank.Boss) actor.Died += OnManualBossDied;
             if (spawn.Rank == EnemyRank.Elite) actor.Died += OnManualEliteDied;
+            if (spawn.Rank == EnemyRank.Elite && !maestro) maestro = actor; else if (spawn.Rank == EnemyRank.Normal) puppets.Add(actor);
             _runStatistics?.Watch(actor);
             instance.SetActive(true);
         }
         _manualEncounterRoot.SetActive(true);
+        AttachMaestro(node, maestro, puppets);
     }
 
     private void OnManualEnemyProduced(Actor actor)

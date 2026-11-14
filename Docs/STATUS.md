@@ -324,6 +324,21 @@ Pedido do playtest de 14/11 (corredores iguais, sem nada para fazer). Os 4 event
 - **Não testado:** nada jogado com as mãos. Se os eventos se veem bem na câmera, se o encostar dispara sem querer, o texto das lembranças e se 60% é a dose certa.
 - **O que jogar:** uma run olhando os corredores. Dá vontade de pegar os caches? As lembranças e a Ico funcionam? Você aceitou a aposta, e o trato pareceu justo?
 
+### Etapa 5d — elite "Maestro das Marionetes" (14/11/2026) — implementada, aguardando playtest, sem commit
+Ideia do desenvolvedor (uma elite que comanda os próprios soldados, como um mestre de marionetes), refinada em 14/11: a reposição é lenta e o Maestro ataca só através dos bonecos, com golpes coordenados ou individuais. Números provisórios. Código em `Characters/Enemy/MaestroOfPuppets.cs` e `Core/Run/ProgressionDirector.Maestro.cs`; modo comandado em `EnemyAI` (`SetCommanded`/`TryCommandAttack`).
+- **Sala de elite:** depois do sorteio, os comuns da sala viram **5 Marionetes** (Grunts com 60% da vida e 70% do dano, tingidos de lilás) nas posições sorteadas. A elite (o `Magic_Haste` de antes) vira o **Maestro**. O sorteio, as seeds e as salas 09/09B não mudam.
+- **Fios:** cada Marionete fica ligada ao Maestro por um fio de luz; o fio fica vermelho e grosso quando ela recebe uma ordem.
+- **Marionetes nunca atacam sozinhas:** chegam perto e esperam ordem.
+  - **Golpe individual:** a cada 2,5 s, a Marionete mais perto de você soca, com aviso de 0,8 s.
+  - **Golpe coordenado:** a cada 7 s, todas preparam o golpe juntas (aviso de 1 s) e batem no mesmo instante.
+- **Tropeço:** um dash começado até 0,35 s antes da batida coordenada deixa o Maestro **EXPOSTO** (dano dobrado por 2 s).
+- **O Maestro** não ataca. Mantém uns 7 m de distância e foge quando você chega a menos de 5 m.
+- **Reposição:** 1 Marionete a cada 12 s, só quando restam menos de 3. As repostas não dão moedas/Fragmentos.
+- **Quando o Maestro cai:** "FIOS CORTADOS" e todas as Marionetes desabam na hora.
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. EditMode `MaestroRoomPlanTests` 1/1. PlayMode `ETAPA5D` 2/2 com os prefabs reais da elite e do Grunt (comandadas, ataque coordenado sincronizado, tropeço no dash, dano dobrado, todas caem com o Maestro). Regressão PlayMode de IA, arquétipos, salas-pacote, variedade, Etapa 3, RUN00 publicado, Fase 1b/1c, 5b e 5c: 61/61. EditMode de sorteio e rota (Etapa 3, 03/04/09/09B, randomizer, corredores, fusões): 32/32.
+- **Não testado:** nada jogado com as mãos. O Maestro anda sem animação de caminhada (a IA dele fica desligada) e a fuga pode prendê-lo num canto; a leitura dos fios na câmera; se o tropeço no ritmo é perceptível; equilíbrio de 5 Marionetes batendo juntas.
+- **O que jogar:** numa run normal, escolher a porta "ELITE · TRANSFORMAÇÃO". Dá para ler quem manda? O golpe coordenado é desviável? O tropeço com dash aparece? Matar o Maestro e ver todas caírem dá a sensação certa?
+
 ## Roteiro de validação antes da próxima etapa (11/11/2026)
 Preparação: com o jogo fechado, apagar `MetaProgress.json` (e `MetaProgress.v1.json`, se existir) em `%USERPROFILE%\AppData\LocalLow\DefaultCompany\T.G - Tech Guy\`. Salas-pacote ligadas (padrão). Jogar a partir do MainMenu. F9 pula para o boss.
 1. **Input no Editor:** WASD, ataque, especial (botão direito), Q/E/R, dash, Esc. Sair do Unity (Alt+Tab) e voltar: tudo continua respondendo.
@@ -352,7 +367,7 @@ Perguntas para responder depois: a vida de 700 dá cuidado sem ficar injusta? O 
 ## Próxima etapa
 **Decisão de 14/11/2026:** o Universo 2 fica para depois. Primeiro o prólogo e o Universo 1 têm de ficar muito bons de jogar; depois entram os próximos universos para fechar uma run completa.
 1. ~~Playtests pendentes~~ — feitos em 14/11 (ver "Playtest de 14/11/2026"); lote de movimento 28/28.
-2. **Agora: Etapa 5 — Fase 2: runs diferentes entre si** (escolhida em 14/11). 5a (boons barulhentos + dash) aprovada no playtest de 14/11. **5b (1 recompensa por sala + fusões) implementada em 14/11, aguardando playtest.** Depois: portas com tipo de recompensa e salas especiais, ~~caminhos com relevância~~ (5c, implementada em 14/11, aguardando playtest), elite Comandante.
+2. **Agora: Etapa 5 — Fase 2: runs diferentes entre si** (escolhida em 14/11). 5a (boons barulhentos + dash) aprovada no playtest de 14/11. **5b (1 recompensa por sala + fusões) implementada em 14/11, aguardando playtest.** Depois: portas com tipo de recompensa e salas especiais, ~~caminhos com relevância~~ (5c, implementada em 14/11, aguardando playtest), ~~elite Comandante~~ (5d: Maestro das Marionetes, implementada em 14/11, aguardando playtest). Falta: salas especiais.
 3. **Etapa 5N — Nexus novo em 2.5D** (decidida em 14/11, logo depois da Etapa 5): ilha única com o portal ao norte, a oficina da Ico, o canto do Desconhecido com o terminal, o treino e vagas para NPCs resgatados. Colisores 3D invisíveis com arte pintada estática em cartões. N1 blockout cinza → N2 amostra pintada (aqui cai a pausa da arte 2.5D) → N3 resto da ilha.
 4. **Etapa 6 — boss do Universo 1** (direção A+C).
 5. **Etapa 7 — sala de referência visual do U1.**
