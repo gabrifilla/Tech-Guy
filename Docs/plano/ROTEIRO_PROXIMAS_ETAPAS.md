@@ -120,7 +120,7 @@
   - Coisas altas ficam na metade norte; a borda sul fica aberta para a câmera.
   - A luz vem pintada no desenho. Sombra em tempo real só para os personagens, que continuam 3D.
 - **Ordem:**
-  - N1: blockout cinza jogável na cena `NexusBlockout`, preservando GUIDs, save e interações. **Feito em 14/11/2026, aguardando playtest** (`Editor/NexusIslandBuilder.cs`).
+  - N1: blockout cinza jogável na cena `NexusBlockout`, preservando GUIDs, save e interações. **Feito em 14/11/2026** (`Editor/NexusIslandBuilder.cs`); no playtest a ilha ficou pequena e foi substituída pela **N1b: 5 salas ligadas por portas, câmera enquadrando cada sala** (`Editor/NexusHouseBuilder.cs`), aguardando playtest. A pintura 2.5D vem do Runware (`Tools/Art/runware_paint.py`).
   - N2: amostra pintada só do portal e do canto do Desconhecido. Com ela a pausa da arte 2.5D cai, e isso deve ser registrado no plano nesse momento.
   - N3: o resto da ilha, só depois de o N2 ser aprovado.
 

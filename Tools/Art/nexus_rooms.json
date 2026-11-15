@@ -1,0 +1,32 @@
+{
+  "style": "hand-painted stylized game environment, ink outlines with painterly color, three-quarter top-down view at 45 degrees, original art, a cozy unfinished hub that lives inside a computer: dark navy metal floors, glowing cyan circuit seams, warm amber accents, a few magenta glitch corruptions, soft volumetric light, keep exactly the same room layout, walls, doorways and perspective as the input image, no text, no letters, no people, no characters",
+  "negative": "text, letters, watermark, logo, people, characters, photo, photorealistic, blurry, extra rooms, changed perspective",
+  "strength": 0.6,
+  "width": 1024,
+  "height": 576,
+  "rooms": [
+    {
+      "id": "saguao-reconexao",
+      "prompt": "the arrival hall: a wide calm plaza where every attempt starts again, a cyan guide line on the floor leading north to a doorway, a small data archive machine in the lower right"
+    },
+    {
+      "id": "oficina-ico",
+      "prompt": "a tidy weapon workshop with a clean empty floor: one workbench along the left wall holding exactly three weapon pedestals in a row (a pair of boxing gauntlets, a bow, a spear), a single glowing artifact cabinet against the back wall, a sealed magenta glitch door, warm amber work lights, open uncluttered floor in the middle",
+      "negative": "clutter, tools on the floor, boxes, crates, barrels, debris, extra furniture, extra tables, many weapons, guns, swords"
+    },
+    {
+      "id": "patio-travessia",
+      "prompt": "the departure courtyard with a clean open floor: a big circular glowing cyan portal ring standing on a raised round dais at the back, a single training dummy on the left standing over simple magenta target marks on the floor, a sealed magenta glitch door on the left wall, nothing else on the floor",
+      "negative": "clutter, crates, boxes, barrels, debris, plants, rocks, extra machines, extra portals, people, statues"
+    },
+    {
+      "id": "laboratorio-desconhecido",
+      "prompt": "a dim laboratory of an unfinished character: an upgrade terminal with a half-built holographic figure on the right wall, cables, cool violet and cyan light, a doorway to the north"
+    },
+    {
+      "id": "quarto-dante",
+      "prompt": "a small cozy bedroom seen from above, the room's floor is clearly visible and fills most of the image, a normal-sized small desk pushed against the back wall with one glowing monitor, a desk chair, a few papers and sticky notes, a coffee mug, the walls around the room, warm-pink intimate light",
+      "negative": "giant desk, oversized table, table filling the room, desk covering the floor, keyboard on the floor, giant keyboard, giant monitor, bed, sofa"
+    }
+  ]
+}
