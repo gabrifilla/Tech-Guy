@@ -271,12 +271,12 @@ public sealed class PlayerHUD : MonoBehaviour
                 tooltip = PlayerActor.ManaEnabled ? HudFormatter.Tooltip(actionName, ability.ManaCost, ability.cooldownTime)
                     : $"{actionName}  ·  {ability.cooldownTime:0.#}s recarga";
                 if (i == 3 && _bowBoons && _bowBoons.Handles(ability as ArsenalAbility))
-                    tooltip += "\nSegure " + GamePreferences.KeyLabel(_holder.GetAbilityKey(3)) + ": concentração completa em 0,8s; solte para disparar.";
+                    tooltip += "\nSegure " + GamePreferences.KeyLabel(_holder.GetAbilityKey(3)) + ": carga completa em 0,8s; solte para disparar.";
                 if (i == 3 && _spearBoons && _spearBoons.HasOrbit)
-                    tooltip += "\n[" + GamePreferences.BindingLabel(GameControl.FinishSequence) + "] retornar cedo · passagens omitidas não são redistribuídas.";
+                    tooltip += "\n[" + GamePreferences.BindingLabel(GameControl.FinishSequence) + "] chamar a lança de volta mais cedo · as voltas que faltaram não são repostas.";
                 if (asuraSlot && _breaker && _breaker.IsCadencedAsura)
                     tooltip += "\n" + HudFormatter.CadencedWait(GamePreferences.KeyLabel(_holder.GetAbilityKey(3)),
-                        GamePreferences.BindingLabel(GameControl.FinishSequence)) + " · após 1º: 75%; após 2º: 100% do dano/postura nativos de R.";
+                        GamePreferences.BindingLabel(GameControl.FinishSequence)) + " · finalizar após o 1º toque: 75% do dano; após o 2º: 100%.";
             }
         }
         if (_tooltipCache.HasChanged(tooltip)) _tooltip.text = tooltip;
@@ -316,7 +316,7 @@ public sealed class PlayerHUD : MonoBehaviour
             if (_breaker && _breaker.isActiveAndEnabled && _breaker.IsEquipped) ObserveEnergyPolicy(_breaker.EnergyPolicy);
         }
         string message = ability is BreakerGauntletAbility gauntlet && gauntlet.AsuraBurst
-            ? (_breaker && _breaker.IsCadencedAsura ? "ASURA CADENCIADA · 3 pressionamentos · proteção só nos golpes" : "ASURA · 85% proteção · esquiva na janela")
+            ? (_breaker && _breaker.IsCadencedAsura ? "ASURA CADENCIADA · 3 toques · protegido só durante os golpes" : "ASURA · 85% proteção · esquiva na janela")
                 + $" · reserva {(_breaker ? _breaker.Energy : 0)}"
             : ability.ManaCost > 0 && PlayerActor.ManaEnabled ? $"{ActionName(index, ability)}  -{ability.ManaCost:0} mana" : ActionName(index, ability);
         ShowFeedback(message, new Color(.94f,.78f,.45f));
@@ -331,7 +331,7 @@ public sealed class PlayerHUD : MonoBehaviour
             reason == AbilityUseFailure.Cooldown ? "HABILIDADE EM RECARGA" :
             reason == AbilityUseFailure.Busy ? "AGUARDE O GOLPE ATUAL" :
             reason == AbilityUseFailure.Interaction ? "INTERAGINDO COM O TERMINAL" :
-            reason == AbilityUseFailure.Requirement ? "CARREGUE A ENERGIA ASURA" : "HABILIDADE INDISPONIVEL";
+            reason == AbilityUseFailure.Requirement ? "CARREGUE A ENERGIA ASURA" : "HABILIDADE INDISPONÍVEL";
         ShowFeedback(message, new Color(1f,.45f,.33f));
     }
 

@@ -90,6 +90,16 @@ public sealed class ManualNodeDefinition
         _spawns = new List<ManualEnemySpawn>(); _rewardSteps = new List<ManualRewardStep>();
         _repairFraction = Mathf.Clamp(restFraction, .01f, 1f); IsSerene = true;
     }
+    /// <summary>Etapa 5e: a shop room (a Repair room with a stand instead of a heal; like the serene room).</summary>
+    public bool IsShop { get; private set; }
+    internal void ConvertToShop()
+    {
+        ConvertToSerene(.01f); IsSerene = false; IsShop = true;
+    }
+    /// <summary>Etapa 5e: a combat room with an extra rule; meeting it grants a bonus transformation.</summary>
+    public ChallengeRule Challenge { get; private set; }
+    public bool IsChallenge => Challenge != ChallengeRule.None;
+    internal void MarkChallenge(ChallengeRule rule) { if (Kind == ManualNodeKind.Combat) Challenge = rule; }
     public float RepairFraction => _repairFraction;
     public IReadOnlyList<ManualEnemySpawn> Spawns => _spawns?.AsReadOnly();
     public bool IsEncounter => Kind == ManualNodeKind.Combat || Kind == ManualNodeKind.Elite || Kind == ManualNodeKind.Boss;

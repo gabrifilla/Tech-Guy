@@ -64,8 +64,9 @@ public static class ManualRouteMapPresentation
     public static string RewardSummary(ManualNodeDefinition node)
     {
         if (node.IsSerene) return "Pesca";
-        if (node.Kind == ManualNodeKind.Repair) return "Repair";
-        if (node.Kind == ManualNodeKind.Boss) return "Boss / extração";
+        if (node.IsShop) return "Loja";
+        if (node.Kind == ManualNodeKind.Repair) return "Recuperação";
+        if (node.Kind == ManualNodeKind.Boss) return "Chefe / extração";
         if (node.Kind == ManualNodeKind.Start) return "Início da rota";
         if (node.RewardSteps != null && node.RewardSteps.Count > 0)
             return string.Join(" + ", node.RewardSteps.Select(s => Quantity(s.Quantity, s.Kind)));
@@ -75,8 +76,9 @@ public static class ManualRouteMapPresentation
     public static string RewardAbbreviation(ManualNodeDefinition node)
     {
         if (node.IsSerene) return "PESCA";
-        if (node.Kind == ManualNodeKind.Repair) return "REPAIR";
-        if (node.Kind == ManualNodeKind.Boss) return "BOSS";
+        if (node.IsShop) return "LOJA";
+        if (node.Kind == ManualNodeKind.Repair) return "RECUP.";
+        if (node.Kind == ManualNodeKind.Boss) return "CHEFE";
         if (node.Kind == ManualNodeKind.Start) return "INÍCIO";
         if (node.RewardSteps != null && node.RewardSteps.Count > 0)
             return string.Join(" + ", node.RewardSteps.Select(s => (s.Quantity > 1 ? s.Quantity + " " : "") + Abbreviation(s.Kind)));
@@ -99,17 +101,17 @@ public static class ManualRouteMapPresentation
 
     public static string BlockingReason(RunSessionState session, int id)
     {
-        if (session.NodeState(id) == RunNodeState.Excluded) return "Este ramo foi descartado pela sua escolha anterior.";
-        if (session.NodeState(id) == RunNodeState.Completed) return "Sala concluída. Voltar não concede outra recompensa.";
+        if (session.NodeState(id) == RunNodeState.Excluded) return "Você deixou este caminho para trás na escolha anterior.";
+        if (session.NodeState(id) == RunNodeState.Completed) return "Sala concluída. Voltar aqui não dá outra recompensa.";
         if (session.NodeState(id) == RunNodeState.Committed) return "Passagem escolhida. Feche o mapa e caminhe até esta sala.";
-        if (session.Phase == RunPhase.RewardPending) return "Resolva a recompensa pendente para avançar.";
-        if (session.Phase == RunPhase.RepairPending) return "Use ou dispense o Repair para avançar.";
-        if (session.Phase == RunPhase.Encounter) return "Conclua o combate atual para escolher a próxima sala.";
+        if (session.Phase == RunPhase.RewardPending) return "Escolha a recompensa pendente para seguir.";
+        if (session.Phase == RunPhase.RepairPending) return "Use ou dispense a recuperação para seguir.";
+        if (session.Phase == RunPhase.Encounter) return "Termine o combate para escolher a próxima sala.";
         if (session.IsClosed) return "A run foi encerrada.";
         if (id == session.Route.BossNode && session.MutationAcquisitions == 0)
-            return "Adquira uma Mutation nesta run antes de enfrentar o Boss.";
-        if (!CanSelectDestination(session, id)) return "Destino futuro. Avance pelas conexões para chegar até ele.";
-        return "Confirme para abrir a passagem. Depois, caminhe até a sala.";
+            return "Pegue uma transformação nesta run antes de enfrentar o chefe.";
+        if (!CanSelectDestination(session, id)) return "Ainda longe. Siga pelas conexões para chegar lá.";
+        return "Confirme para abrir a passagem e depois caminhe até a sala.";
     }
 
     public static IReadOnlyList<int> ExcludedByChoice(ManualRouteSnapshot route, int nodeId)
@@ -125,18 +127,18 @@ public static class ManualRouteMapPresentation
     public static string OpportunityCost(ManualRouteSnapshot route, int id)
     {
         var excluded = ExcludedByChoice(route, id);
-        return excluded.Count == 0 ? "Este trecho continua a rota sem descartar outro ramo." :
-            "Esta escolha descarta: " + string.Join(" → ", excluded.Select(n => route.Node(n).Label + " (" + RewardSummary(route.Node(n)) + ")")) + ".";
+        return excluded.Count == 0 ? "Seguir por aqui não fecha nenhum outro caminho." :
+            "Esta escolha fecha: " + string.Join(" → ", excluded.Select(n => route.Node(n).Label + " (" + RewardSummary(route.Node(n)) + ")")) + ".";
     }
 
     public static string EncounterSummary(ManualNodeDefinition node)
     {
-        if (node.Kind == ManualNodeKind.Start) return "Planeje seu percurso até o Boss.";
+        if (node.Kind == ManualNodeKind.Start) return "Planeje o caminho até o chefe.";
         if (node.IsSerene) return "Sem combate · descanso e pesca (até " + GiftEconomy.CastsPerVisit + " lançamentos).";
         if (node.Kind == ManualNodeKind.Repair) return "Sem combate · um uso · até " + (node.RepairFraction * 100f).ToString("0") + "% da vida máxima.";
         int elites = node.Spawns.Count(s => s.Rank == EnemyRank.Elite);
-        return node.Kind == ManualNodeKind.Boss ? "Confronto final. A vitória libera a extração." :
-            node.Spawns.Count + " adversários" + (elites > 0 ? " · " + elites + " Elite · risco elevado" : " · combate normal") + ".";
+        return node.Kind == ManualNodeKind.Boss ? "Luta final. Vencer abre a extração." :
+            node.Spawns.Count + (node.Spawns.Count == 1 ? " inimigo" : " inimigos") + (elites > 0 ? " · " + elites + " elite · mais perigoso" : " · combate normal") + ".";
     }
 
     public static string NextSteps(RunSessionState session, int id)
@@ -146,7 +148,10 @@ public static class ManualRouteMapPresentation
             (session.NodeState(n.Id) == RunNodeState.Excluded ? " (descartada)" : "")));
     }
 
-    private static string Quantity(int count, RunRewardKind kind) => (count > 1 ? count + " " : "") + kind;
+    private static string Quantity(int count, RunRewardKind kind) => (count > 1 ? count + " " : "") + KindName(kind, count);
+    /// <summary>Player-facing name of a reward kind (the enum stays the internal identity).</summary>
+    public static string KindName(RunRewardKind kind, int count = 1) => kind == RunRewardKind.Technique ? (count > 1 ? "Reforços" : "Reforço") :
+        kind == RunRewardKind.Protocol ? (count > 1 ? "Efeitos" : "Efeito") : kind == RunRewardKind.Mutation ? (count > 1 ? "Transformações" : "Transformação") : kind.ToString();
     private static string Abbreviation(RunRewardKind kind) => kind == RunRewardKind.Technique ? "TEC" :
         kind == RunRewardKind.Protocol ? "PRO" : kind == RunRewardKind.Mutation ? "MUT" : "—";
 }

@@ -33,7 +33,7 @@ public static class ManualRewardCatalog
                     string id = ProtocolCatalogValidator.IdFor(protocol);
                     string title = protocol == ProtocolKind.Ignite ? "Lâmina incandescente" : protocol == ProtocolKind.Frost ? "Toque glacial" :
                         protocol == ProtocolKind.Conductor ? "Bobina encadeada" : "Reator de sucata";
-                    offers.Add(new RunBoons.Offer(id, title, "Protocol — " + protocol));
+                    offers.Add(new RunBoons.Offer(id, title, "Efeito · " + title));
                 }
             }
         }
@@ -63,8 +63,8 @@ public static class ManualRewardCatalog
         // Etapa 5b: elements no longer drop as loose cards, so an exhausted reward falls back to a reforço.
         if (kind != RunRewardKind.Technique)
             foreach (var technique in Eligible(RunRewardKind.Technique, modifiers, weapon, protocols))
-                offers.Add(new RunBoons.Offer(technique.Id, "ALTERNATIVA — " + technique.Title,
-                    kind + " esgotada. Esta escolha concede um reforço e não conta como Mutation.\n" + technique.Description));
+                offers.Add(new RunBoons.Offer(technique.Id, "ALTERNATIVA · " + technique.Title,
+                    ManualRouteMapPresentation.KindName(kind) + " esgotado. Esta escolha dá um reforço e não conta como transformação.\n" + technique.Description));
         if (offers.Count == 0) offers.Add(RunBoonOfferCatalog.ExhaustedOffer());
         return offers.AsReadOnly();
     }

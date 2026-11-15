@@ -67,6 +67,7 @@ public sealed partial class ProgressionDirector
         if (_player) { _player.HealthChanged -= OnPlayerHealthChangedForMeta; if (_player.Stats != null) _player.Stats.RemoveModifiersFrom(this); }
         EndRapportRun();
         ClearCorridorEvents();
+        EndSpecialRooms();
     }
 
     private void OnFragmentsCollected(int value) => AddRunFragments(value);
@@ -75,7 +76,7 @@ public sealed partial class ProgressionDirector
     {
         if (!_fragmentsTracking || amount <= 0) return;
         _runFragments += amount; _pendingFragments += amount;
-        if (_fragmentsCounter) _fragmentsCounter.Set(_runFragments);
+        if (_fragmentsCounter) _fragmentsCounter.Set(ShopBalance);
     }
 
     private void FlushRunFragments()

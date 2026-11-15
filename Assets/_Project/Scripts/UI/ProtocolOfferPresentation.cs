@@ -13,27 +13,27 @@ public static class ProtocolOfferPresentation
         {
             case ProtocolKind.Ignite:
                 title = "Ignite • Ignição";
-                detail = "Acertos aplicam Burn: " + Number(data.DamagePerRank * next) + " de dano/s por " + Number(data.Duration) + "s. Primeiro tick após " + Number(data.TickInterval) + "s. Renovar conserva o maior dano e o relógio."; break;
+                detail = "Seus acertos queimam o alvo: " + Number(data.DamagePerRank * next) + " de dano por segundo durante " + Number(data.Duration) + "s. O primeiro dano vem depois de " + Number(data.TickInterval) + "s. Acertar de novo renova o tempo e mantém o dano mais alto."; break;
             case ProtocolKind.Frost:
                 title = "Frost • Geada";
-                detail = Number(System.Math.Min(1f, data.ChancePerRank * next) * 100) + "% de chance de Chill por " + Number(data.Duration) + "s. Congela inimigos pequenos; Heavy/Elite/Boss apenas desaceleram, até 50%/35%/15%."; break;
+                detail = Number(System.Math.Min(1f, data.ChancePerRank * next) * 100) + "% de chance de gelar o alvo por " + Number(data.Duration) + "s. Inimigos pequenos congelam; pesados, elites e chefes só ficam lentos (até 50%, 35% e 15%)."; break;
             case ProtocolKind.Conductor:
                 title = "Conductor • Condutor";
-                detail = "Encadeia até " + next + " vizinho(s) com " + Number(data.DamageFactorBase * 100) + "% do dano confirmado. Alcance " + Number(data.RadiusBase + data.RadiusPerRank * next) + "m; paredes bloqueiam a cadeia."; break;
+                detail = "A descarga pula para até " + next + (next == 1 ? " inimigo próximo" : " inimigos próximos") + " com " + Number(data.DamageFactorBase * 100) + "% do dano do acerto. Alcance de " + Number(data.RadiusBase + data.RadiusPerRank * next) + "m; paredes bloqueiam."; break;
             case ProtocolKind.Detonation:
                 title = "Detonation • Detonação";
-                detail = "Uma explosão por morte: " + Number((data.DamageFactorBase + data.DamageFactorPerAdditionalRank * (next - 1)) * 100) + "% do dano letal confirmado em " + Number(data.RadiusBase + data.RadiusPerRank * next) + "m. Burn amplia o raio; Chill prevalece e estilhaça até seis vítimas."; break;
+                detail = "Cada inimigo que morre explode com " + Number((data.DamageFactorBase + data.DamageFactorPerAdditionalRank * (next - 1)) * 100) + "% do dano do golpe que o matou, num raio de " + Number(data.RadiusBase + data.RadiusPerRank * next) + "m. Queimadura aumenta o raio; se o alvo estiver gelado, ele estilhaça e atinge até seis inimigos."; break;
             case ProtocolKind.Reactor:
                 title = "Reactor • Reator";
-                detail = "Exige Ignite. Acrescenta " + Number(data.DamagePerRank * next * 100) + "% do dano confirmado ao dano/s do Burn; renovação mantém a maior intensidade."; break;
+                detail = "Precisa de Ignição. Soma " + Number(data.DamagePerRank * next * 100) + "% do dano do acerto ao dano por segundo da queimadura; ao renovar, fica a intensidade mais alta."; break;
             case ProtocolKind.Resonance:
                 title = "Resonance • Ressonância";
-                detail = "Exige Ignite ou Frost, e Conductor ou Detonation. Dano secundário recebe +" + Number(data.DamagePerRank * next * 100) + "% por status prévio (Burn/Chill), uma vez. Não amplifica ataques diretos ou ticks de Burn."; break;
+                detail = "Precisa de Ignição ou Geada, e de Condutor ou Detonação. Descargas e explosões causam +" + Number(data.DamagePerRank * next * 100) + "% de dano em alvos que já estavam queimando ou gelados, uma vez. Não vale para golpes diretos nem para a queimadura."; break;
             default:
                 title = "Overflow • Transbordamento";
-                detail = "Exige Ignite ou Frost. Acerto direto em alvo com Burn/Chill gera um burst de " + Number(data.DamagePerRank * next * 100) + "% do dano confirmado. Não consome nem renova status; secundários não o reativam."; break;
+                detail = "Precisa de Ignição ou Geada. Acertar direto um alvo queimando ou gelado solta uma explosão de " + Number(data.DamagePerRank * next * 100) + "% do dano do acerto. Não tira nem renova o fogo ou o gelo, e as explosões não se repetem em cadeia."; break;
         }
         return new RunBoons.Offer(data.Id, title,
-            "Protocol • Rank " + (owned ? current.ToString() : current + " → " + next) + "/" + data.MaxRank + "\n" + detail + "\nEfeitos de Protocol não geram energia Asura.");
+            "Efeito · nível " + (owned ? current.ToString() : current + " → " + next) + "/" + data.MaxRank + "\n" + detail + "\nEstes efeitos não enchem o Asura.");
     }
 }

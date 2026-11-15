@@ -34,7 +34,7 @@ private IEnumerator PrepareTitanic(bool acquire = true)
             yield return PrepareTitanic(false);
             var pool = ManualRewardCatalog.Eligible(RunRewardKind.Mutation, _titanRun.WeaponModifiers, _titanRun.RunWeapon, _titanRun.Protocols);
             Assert.AreEqual(1, pool.Count(x => x.Id == TitanicFistsDefinition.Id));
-            StringAssert.Contains("LMB", pool.Single(x => x.Id == TitanicFistsDefinition.Id).Description);
+            StringAssert.Contains("tornado", pool.Single(x => x.Id == TitanicFistsDefinition.Id).Description);
             Assert.IsTrue(BoonExpansionCatalog.TryAcquire(TitanicFistsDefinition.Id, _titanRun.WeaponModifiers, _titanRun.RunWeapon, _titanRun.Protocols, out var error), error);
             Assert.IsFalse(BoonExpansionCatalog.TryAcquire(TitanicFistsDefinition.Id, _titanRun.WeaponModifiers, _titanRun.RunWeapon, _titanRun.Protocols, out _));
             Assert.IsFalse(BoonExpansionCatalog.HasTarget(TitanicFistsDefinition.Create(), Resources.Load<WeaponScript>(WeaponLoadout.ResourcePaths[1])));

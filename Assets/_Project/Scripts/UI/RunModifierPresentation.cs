@@ -88,7 +88,7 @@ public sealed class RunModifierPresentation
             if (definition.Kind == WeaponBoon.ShockRing)
             {
                 view.Category = "MUTATION"; view.MaxRank = 1;
-                view.Description = "Epicentro legado (ShockRing): mantém o rank e o raio originais. Não acumula com outra seleção de Epicentro.";
+                view.Description = "Epicentro antigo: mantém o nível e o raio que já tinha. Não soma com outro Epicentro.";
             }
             view.Scope = ScopeFor(definition.Kind);
             view.Symbol = view.Scope.Length == 1 ? view.Scope : definition.Family == RunWeaponFamily.Bow ? ">>" : definition.Family == RunWeaponFamily.Spear ? "/" : "III";
@@ -118,17 +118,17 @@ public sealed class RunModifierPresentation
     {
         if (id == BoonReworkCatalog.ViolentFallId) return EclipseBoonCatalog.FallDescription;
         if (BoonExpansionCatalog.TryDefinition(id, out var expansion)) return expansion.Family == BoonFamily.Resonance
-            ? "DUO · pré-requisitos presentes. Máximo de dois Duos por run."
-            : "Forma compatível · até dois Augments por habilidade. Consulte o alvo e as condições no cartão.";
-        if (id == RunBoonOfferCatalog.ExhaustedId) return "SEM AQUISIÇÃO · libera a próxima etapa da rota.";
+            ? "FUSÃO · você já tem o que ela pede. Até duas fusões por run."
+            : "APRIMORAMENTO · até dois por habilidade. O cartão diz onde ele vale.";
+        if (id == RunBoonOfferCatalog.ExhaustedId) return "SEM ESCOLHA · só segue para a próxima sala.";
         if (id == WeaponRunModifiers.CatalogId(WeaponBoon.ShockRing) && run.WeaponModifiers != null)
-            return "EPICENTRO LEGADO · rank " + run.WeaponModifiers.Rank(WeaponBoon.ShockRing)
-                + ": +" + (20 * run.WeaponModifiers.Rank(WeaponBoon.ShockRing)) + "% de raio preservado; seleção única de E.";
+            return "EPICENTRO ANTIGO · nível " + run.WeaponModifiers.Rank(WeaponBoon.ShockRing)
+                + ": +" + (20 * run.WeaponModifiers.Rank(WeaponBoon.ShockRing)) + "% de raio mantido; só um Epicentro por vez.";
         if (GauntletContentAuthoring.TryMutation(id, out var mutation))
             return GauntletContentAuthoring.MutationDescription(mutation);
         bool fire = Count(run,"ignite") > 0, frost = Count(run,"frost") > 0;
-        if (id == "reactor") return fire ? "COMBINAÇÃO ATIVA · queimadura escala com o golpe." : "PRECISA DE FOGO · obtenha Lâmina incandescente.";
-        if (id == "resonance") return (fire || frost) && (Count(run,"conductor") > 0 || Count(run,"detonation") > 0) ? "COMBINAÇÃO ATIVA · prepare os alvos com elementos." : "COMBINE · fogo/gelo + Bobina ou Reator de sucata.";
+        if (id == "reactor") return fire ? "COMBINAÇÃO ATIVA · a queimadura cresce com o golpe." : "PRECISA DE FOGO · pegue Ignição antes.";
+        if (id == "resonance") return (fire || frost) && (Count(run,"conductor") > 0 || Count(run,"detonation") > 0) ? "COMBINAÇÃO ATIVA · prepare os alvos com elementos." : "COMBINE · fogo ou gelo + Condutor ou Detonação.";
         if (id == "conductor") return fire || frost ? "COMBINAÇÃO ATIVA · elementos viajam nos saltos." : "COMBINE · fogo e gelo se espalham nas descargas.";
         if (id == "weapon_Affliction") return fire || frost ? "COMBINAÇÃO ATIVA · elementos amplificam os golpes." : "COMBINE · aplique fogo ou gelo antes de atacar.";
         if (id == "weapon_Orbit") return Combined(run,"weapon_Orbit","weapon_TripleMoon") ? "COMBINAÇÃO ATIVA · luas avançam a cada pulso." : "COMBINE · Órbita das luas acrescenta pulsos ao W.";
@@ -136,19 +136,19 @@ public sealed class RunModifierPresentation
         if (id == "weapon_ComboNova") return Combined(run,"weapon_ComboNova","haste") ? "COMBINAÇÃO ATIVA · Ímpeto acelera a Nova de combo." : "COMBINE · Ímpeto acelera a cadência da Nova de combo.";
         if (id == "weapon_RocketAdvance" && Count(run,"transform") > 0
             && (run.WeaponModifiers == null || !run.WeaponModifiers.GauntletMutations.TryGet(GauntletActionSlot.Q, out _)))
-            return "ATENÇÃO · este avanço não se aplica ao Q transformado.";
+            return "ATENÇÃO · não vale para o Avanço transformado.";
         // impactful-weapon-boons R9.3: combination hints for the new boons.
         if (id == "weapon_ChargedShot") return Combined(run,"weapon_ChargedShot","weapon_Piercing") || Combined(run,"weapon_ChargedShot","weapon_Sniper") ? "COMBINAÇÃO ATIVA · tiro carregado atravessa a fila." : "COMBINE · perfuração faz o tiro carregado varar inimigos.";
         if (id == "weapon_SplitArrow") return Combined(run,"weapon_SplitArrow","weapon_TwinShot") ? "COMBINAÇÃO ATIVA · mais flechas, mais fragmentos." : "COMBINE · Tiro duplo multiplica os fragmentos ao abater.";
         if (id == "weapon_MomentumStrike") return Combined(run,"weapon_MomentumStrike","bulwark") || Combined(run,"weapon_MomentumStrike","vitality") ? "COMBINAÇÃO ATIVA · sobreviver mantém as pilhas." : "COMBINE · defesa evita perder as pilhas ao levar dano.";
-        if (id == "overflow") return fire || frost ? "COMBINAÇÃO ATIVA · burst sem consumir Burn/Chill." : "PRECISA DE ELEMENTO · Ignite ou Frost.";
+        if (id == "overflow") return fire || frost ? "COMBINAÇÃO ATIVA · explode sem gastar o fogo ou o gelo." : "PRECISA DE FOGO OU GELO · Ignição ou Geada.";
         if (id == "weapon_TwinShot" || id == "weapon_WideVolley") return "COMBINE · perfuração e ricochete ampliam a cobertura.";
         // gauntlet-boon-playstyle-overhaul R15.3: combination hints for the ten new boons. Each surfaces the
         // partner that turns the boon into a loop — Asura basics feed the Asura finishers, hungry basics bring
         // the skills back, the marking rain pairs with the cursor-guided rain, and the pike wall holds the
         // space the moon orbit controls.
-        if (id == "weapon_AsuraFist") return Combined(run,"weapon_AsuraFist","weapon_AsuraEcho") || Combined(run,"weapon_AsuraFist","weapon_AsuraReserve") ? "COMBINAÇÃO ATIVA · básicos enchem o Asura mais rápido." : "COMBINE · básicos carregam as skills de Asura.";
-        if (id == "weapon_HungryCombo") return Combined(run,"weapon_HungryCombo","weapon_FlurryEcho") ? "COMBINAÇÃO ATIVA · básicos trazem as skills de volta." : "COMBINE · básicos reduzem a recarga das skills.";
+        if (id == "weapon_AsuraFist") return Combined(run,"weapon_AsuraFist","weapon_AsuraEcho") || Combined(run,"weapon_AsuraFist","weapon_AsuraReserve") ? "COMBINAÇÃO ATIVA · básicos enchem o Asura mais rápido." : "COMBINE · socos básicos enchem o Asura.";
+        if (id == "weapon_HungryCombo") return Combined(run,"weapon_HungryCombo","weapon_FlurryEcho") ? "COMBINAÇÃO ATIVA · socos básicos recarregam as habilidades." : "COMBINE · socos básicos reduzem a recarga das habilidades.";
         if (id == "weapon_RainMark") return Combined(run,"weapon_RainMark","weapon_GuidedRain") ? "COMBINAÇÃO ATIVA · a nuvem persegue e marca." : "COMBINE · guie a chuva para manter os alvos marcados.";
         if (id == "weapon_PikeWall") return Combined(run,"weapon_PikeWall","weapon_Orbit") ? "COMBINAÇÃO ATIVA · a zona segura o espaço à frente." : "COMBINE · Órbita das luas controla a zona de hastes.";
         if (id == "weapon_GuardBreaker") return Combined(run,"weapon_GuardBreaker","weapon_SeismicFist") ? "COMBINAÇÃO ATIVA · a quebra arremessa com mais força." : "COMBINE · Punho sísmico arremessa ao quebrar a guarda.";
@@ -157,7 +157,7 @@ public sealed class RunModifierPresentation
         if (id == "weapon_KitingStep") return Combined(run,"weapon_KitingStep","weapon_AdaptiveCadence") ? "COMBINAÇÃO ATIVA · recuar mantém a cadência acelerada." : "COMBINE · Cadência adaptativa recompensa manter a distância.";
         if (id == "weapon_EdgeStrike") return Combined(run,"weapon_EdgeStrike","weapon_SpacingRecoil") ? "COMBINAÇÃO ATIVA · o recuo mantém você na borda do alcance." : "COMBINE · Recuo controlado assenta você no ponto cego.";
         if (id == "weapon_SpacingRecoil") return Combined(run,"weapon_SpacingRecoil","weapon_EdgeStrike") ? "COMBINAÇÃO ATIVA · o recuo mantém você na borda do alcance." : "COMBINE · Ponto cego premia acertar na ponta do alcance.";
-        return Count(run,id) > 0 ? "EVOLUÇÃO · reforça um modificador da sua build." : "NOVA AQUISIÇÃO · permanece até o fim desta run.";
+        return Count(run,id) > 0 ? "EVOLUÇÃO · fortalece algo que você já tem." : "NOVO · fica até o fim desta run.";
     }
     private static string ScopeFor(WeaponBoon kind)
     {
@@ -179,12 +179,12 @@ public sealed class RunModifierPresentation
             // basic and the skills; the Bow repositioning/cadence boons read as KITING; RainMark lives on
             // the R; the Spear boons read on their estocadas (thrust) or on the W sweep.
             case WeaponBoon.AsuraFist: case WeaponBoon.GuardBreaker: case WeaponBoon.HungryCombo: return "ATAQUE BÁSICO";
-            case WeaponBoon.SeismicFist: return "BÁSICOS + SKILLS";
+            case WeaponBoon.SeismicFist: return "BÁSICOS + HABILIDADES";
             case WeaponBoon.KitingStep: case WeaponBoon.AdaptiveCadence: return "KITING";
             case WeaponBoon.RainMark: return "R";
             case WeaponBoon.SpacingRecoil: case WeaponBoon.EdgeStrike: return "ESTOCADAS";
             case WeaponBoon.PikeWall: return "W";
-            default: return "BÁSICOS + SKILLS";
+            default: return "BÁSICOS + HABILIDADES";
         }
     }
 }

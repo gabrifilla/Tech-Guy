@@ -74,7 +74,7 @@ public sealed partial class ProgressionDirector
             () => ManualSession != null && ManualSession.Id == id && !ManualSession.IsClosed && _player && !_player.IsDead &&
                   !(_manualHolder && _manualHolder.IsGamePaused),
             ResolveCatch);
-        RunToast.Show("Sala serena. Respire — e pesque, se quiser.", new Color(.38f, .86f, .78f), 3.5f);
+        RunToast.Show("Sala serena. Respire e, se quiser, pesque.", new Color(.38f, .86f, .78f), 3.5f);
     }
 
     /// <summary>What a successful pull brings: rarely a gift, otherwise a few Fragmentos.</summary>

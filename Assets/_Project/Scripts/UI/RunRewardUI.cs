@@ -150,12 +150,12 @@ public sealed class RunRewardUI : MonoBehaviour
         _roomHeader = "RECOMPENSA DE SALA  /  " + _run.RewardRoom.ToString("00");
         if (_run.ManualTicket != null)
         {
-            _roomHeader += " · " + _run.ManualTicket.AnnouncedKind + (_run.ManualTicket.IsAlternative ? " · CATEGORIA ESGOTADA: ALTERNATIVA" : "");
+            _roomHeader += " · " + ManualRouteMapPresentation.KindName(_run.ManualTicket.AnnouncedKind).ToUpperInvariant() + (_run.ManualTicket.IsAlternative ? " · NADA MAIS NESTA CATEGORIA: ALTERNATIVA" : "");
             var request = _run.ManualTicket.Request;
             var node = _run.ProtocolSession.Route.Node(request.NodeId);
             _roomHeader += " · escolha " + (request.Ordinal + 1) + "/" + node.TotalAcquisitions;
             if (_run.ManualTicket.AnnouncedKind == RunRewardKind.Protocol)
-                _roomHeader += " · Protocol #" + (_run.ProtocolSession.ProtocolAcquisitions + 1);
+                _roomHeader += " · efeito nº " + (_run.ProtocolSession.ProtocolAcquisitions + 1);
         }
         _acquiredFooter = _run.Acquired.Count + " modificadores adquiridos nesta run";
         if (_cardLevels.Length != count)
@@ -169,9 +169,9 @@ public sealed class RunRewardUI : MonoBehaviour
             var offer = _run.Choices[i];
             var view = Present(offer);
             int rank = RunModifierPresentation.Count(_run, offer.Id);
-            _cardLevels[i] = offer.Id == RunBoonOfferCatalog.ExhaustedId ? "SEM AQUISIÇÃO" : view.MaxRank == 1 ? "ÚNICO" : "NÍVEL " + (rank + 1) + (view.MaxRank > 0 ? "/" + view.MaxRank : "");
+            _cardLevels[i] = offer.Id == RunBoonOfferCatalog.ExhaustedId ? "SEM ESCOLHA" : view.MaxRank == 1 ? "ÚNICO" : "NÍVEL " + (rank + 1) + (view.MaxRank > 0 ? "/" + view.MaxRank : "");
             _cardHints[i] = RunModifierPresentation.Hint(_run, offer.Id);
-            _cardActions[i] = "[" + (i + 1) + "]   " + (offer.Id == RunBoonOfferCatalog.ExhaustedId ? "CONTINUAR" : rank > 0 ? "MELHORAR" : "ADQUIRIR");
+            _cardActions[i] = "[" + (i + 1) + "]   " + (offer.Id == RunBoonOfferCatalog.ExhaustedId ? "CONTINUAR" : rank > 0 ? "MELHORAR" : "PEGAR");
         }
     }
     private void DrawChoices(float width, float height)
@@ -195,7 +195,7 @@ public sealed class RunRewardUI : MonoBehaviour
         Text(new Rect(left,top+646,1100,20), _acquiredFooter, _small, Muted);
         if (_run.ManualTicket != null && GUI.Button(new Rect(left+800,top+33,290,40),"Fechar · manter pendente")) _run.CloseManualReward();
         if (_run.ManualRecoveryRequired)
-            Text(new Rect(left,top+150,1000,90),"Mutation indisponível: slots incompatíveis ou ocupados. Boss continua bloqueado. Abra a pausa [Esc] e escolha Abandonar incursão para retornar ao Nexus.",_body,Muted);
+            Text(new Rect(left,top+150,1000,90),"Nenhuma transformação cabe na sua Manopla agora, e o chefe continua fechado. Abra a pausa e escolha Abandonar incursão para voltar ao Nexus.",_body,Muted);
     }
     private bool DrawCard(Rect rect, RunBoons.Offer offer, int index)
     {

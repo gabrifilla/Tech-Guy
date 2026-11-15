@@ -254,7 +254,7 @@ public sealed class PauseMenuUI : MonoBehaviour
             _confirmation == 3 ? "Abandonar incursão?" : "Jogo pausado", _title);
         if (_page == PausePage.Controls) { DrawControls(); return; }
         if (_confirmation != 0) { DrawConfirmation(); return; }
-        GUI.Label(new Rect(390, 163, 500, 42), "Consulte sua build e o mapa antes de continuar.", _body);
+        GUI.Label(new Rect(390, 163, 500, 42), "Confira sua build e o mapa antes de seguir.", _body);
         if (GUI.Button(new Rect(390, 220, 500, 48), "Continuar  ·  Esc / Start", _button)) Resume();
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && _rewards;

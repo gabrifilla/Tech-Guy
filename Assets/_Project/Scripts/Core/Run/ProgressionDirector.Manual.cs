@@ -64,6 +64,7 @@ public sealed partial class ProgressionDirector
         ApplyEnemyVariety(route);
         ApplyMaestroRooms(route);
         ApplySereneRoom(route);
+        ApplySpecialRooms(route);
         _manualPolicy = new ManualRoutePolicy(route);
         MarkStatisticsStart();
         ManualProjection = ManualRoomProjection.Create(route, _manualEnvironment);
@@ -142,6 +143,8 @@ public sealed partial class ProgressionDirector
         if (ManualSession.Phase == RunPhase.Encounter) SpawnManualEncounter(nodeId);
         else if (ManualSession.Phase == RunPhase.RepairPending && ManualSession.Route.Node(nodeId).IsSerene)
             EnterSereneRoom(ManualSession.Route.Node(nodeId));
+        else if (ManualSession.Phase == RunPhase.RepairPending && ManualSession.Route.Node(nodeId).IsShop)
+            EnterShopRoom(ManualSession.Route.Node(nodeId));
         return true;
     }
 
@@ -160,6 +163,7 @@ public sealed partial class ProgressionDirector
         _manualCompletionCandidate = false;
         ManualSession.IsEncounterClosing=false;
         var node = ManualSession.Route.Node(nodeId);
+        ClearShop();
         BeginEncounterFragments(node);
         _manualEncounterRoot = new GameObject("Manual encounter " + nodeId);
         _manualEncounterRoot.transform.SetParent(transform, false);
@@ -200,6 +204,7 @@ public sealed partial class ProgressionDirector
         }
         _manualEncounterRoot.SetActive(true);
         AttachMaestro(node, maestro, puppets);
+        BeginChallenge(node);
     }
 
     private void OnManualEnemyProduced(Actor actor)
@@ -259,6 +264,7 @@ public sealed partial class ProgressionDirector
         _manualEnvironment.ApplyGateState(ManualSession);
         if(ManualSession.Phase==RunPhase.RewardPending)
             TryOpenManualReward(ManualSession.Id,ManualSession.CurrentNode,ManualSession.RewardOrdinal);
+        else TryGrantChallengeBonus();
     }
 
     public bool TryAbortManualRun(Guid sessionId)

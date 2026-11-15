@@ -142,14 +142,51 @@ public sealed partial class RunBoons
 
     public void CloseManualReward()
     {
-        if (_manualRewards == null || !IsChoosing || _manualTicket?.State == RunRewardTicketState.Committing) return;
+        if (_manualRewards == null || !IsChoosing || _bonusChoosing || _manualTicket?.State == RunRewardTicketState.Committing) return;
         if (_manualTicket != null) _dismissedManualReward = _manualTicket.Request;
         IsChoosing = false; _choices.Clear(); ReleaseManualRewardMovement();
         // The ticket and sealed route remain pending; opening it again preserves the frozen choices.
     }
 
+    // Etapa 5e: a choice outside the room's reward (challenge bonus, shop card). No ticket: applies the card directly.
+    private bool _bonusChoosing;
+    public bool IsBonusChoice => _bonusChoosing;
+    public event Action BonusChosen;
+
+    /// <summary>Opens <paramref name="count"/> cards of <paramref name="kind"/> (a transformation falls back to reforço when
+    /// none is left). False when another choice is open or nothing is eligible.</summary>
+    public bool OfferBonusChoice(RunRewardKind kind, int count, int seed)
+    {
+        if (_manualRoute == null || IsChoosing || !_player || _player.IsDead) return false;
+        var eligible = ManualEligible(kind).ToList();
+        if (eligible.Count == 0 && kind == RunRewardKind.Mutation) eligible = ManualEligible(RunRewardKind.Technique).ToList();
+        if (eligible.Count == 0) return false;
+        _choices.Clear(); _choices.AddRange(BoonOfferDraw.Draw(eligible, new System.Random(seed), Mathf.Clamp(count, 1, 4)));
+        _bonusChoosing = true;
+        if (_agent && _agent.enabled && _agent.isOnNavMesh) { _manualAgentWasStopped = _agent.isStopped; _agent.ResetPath(); _agent.isStopped = true; }
+        if (TryGetComponent(out CharControlScript controls)) { controls.RequireAttackRelease(); controls.CancelCombo(); }
+        IsChoosing = true;
+        return true;
+    }
+
+    /// <summary>Etapa 5e: one more reroll for the next room reward (bought in the shop).</summary>
+    public void AddManualReroll() { if (_manualRewards != null) _manualRewards.RerollsRemaining++; }
+
+    private bool ChooseBonus(int index)
+    {
+        if (!IsChoosing || !_manualSelectionGate.CanConfirm || index < 0 || index >= _choices.Count) return false;
+        var offer = _choices[index];
+        if (!ApplyOffer(offer, false)) return false;
+        _bonusChoosing = false; IsChoosing = false; _choices.Clear();
+        _manualSelectionGate.RequireRelease(Time.frameCount);
+        ReleaseManualRewardMovement();
+        BonusChosen?.Invoke();
+        return true;
+    }
+
     private bool ChooseManual(int index)
     {
+        if (_bonusChoosing) return ChooseBonus(index);
         if (!IsChoosing || !_manualSelectionGate.CanConfirm || _manualTicket == null || index < 0 || index >= _choices.Count) return false;
         var ticket = _manualTicket;
         // Refresh/revise a changed inventory before using the old index. A stale click must never select a new card.
@@ -243,11 +280,13 @@ public sealed partial class RunBoons
     /// <summary>Etapa 5b: what a door says about the next room's single reward, or null to keep the map label.</summary>
     public string DoorRewardLabel(ManualNodeDefinition node)
     {
+        if (node != null && node.IsShop) return "LOJA";
         if (node == null || !node.IsEncounter || node.Kind == ManualNodeKind.Boss || node.IsSerene || node.TotalAcquisitions == 0) return null;
+        string challenge = node.IsChallenge ? "DESAFIO " + SpecialRoomPlan.RuleShort(node.Challenge) + " · " : "";
         switch (node.RewardAt(0))
         {
-            case RunRewardKind.Mutation: return node.Kind == ManualNodeKind.Elite ? "ELITE · TRANSFORMAÇÃO" : "TRANSFORMAÇÃO";
-            case RunRewardKind.Technique: return HasEligibleFusion ? "FUSÃO" : "REFORÇO";
+            case RunRewardKind.Mutation: return challenge + (node.Kind == ManualNodeKind.Elite ? "ELITE · TRANSFORMAÇÃO" : "TRANSFORMAÇÃO");
+            case RunRewardKind.Technique: return challenge + (HasEligibleFusion ? "FUSÃO" : "REFORÇO");
             default: return null;
         }
     }

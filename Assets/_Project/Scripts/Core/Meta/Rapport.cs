@@ -91,7 +91,7 @@ public static class Rapport
     {
         switch (level)
         {
-            case 2: return "Artefato: " + Artifacts.SparringWrap.Name + " · boon Titan Fall nas ofertas";
+            case 2: return "Artefato: " + Artifacts.SparringWrap.Name + " · boon Queda dos Titãs nas ofertas";
             case 3: return "Boon Ritmo Perfeito nas ofertas";
             case 4: return "Artefato: " + Artifacts.Mouthguard.Name;
             case 5: return "Artefato assinatura: " + Artifacts.SecondRound.Name;

@@ -71,7 +71,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
             Assert.IsFalse(RunMapDiscoveryPresentation.IsDiscovered(session, 7));
             Assert.AreEqual("?", RunMapDiscoveryPresentation.NodeLabel(session, 7));
             Assert.AreEqual("?", RunMapDiscoveryPresentation.EncounterSummary(session, 7));
-            Assert.AreEqual("2 Technique", RunMapDiscoveryPresentation.RewardSummary(session, 7));
+            Assert.AreEqual("2 Reforços", RunMapDiscoveryPresentation.RewardSummary(session, 7));
             StringAssert.DoesNotContain("Elite", RunMapDiscoveryPresentation.StateLabel(session, 7));
             StringAssert.DoesNotContain("E1", RunMapDiscoveryPresentation.BlockingReason(session, 7));
         }
@@ -80,10 +80,10 @@ namespace TechGuy.Tests.Fluidity.EditMode
         public void FutureBenefitsRemainAnnouncedWithoutRevealingRoomIdentity()
         {
             var session = _policy.Session;
-            Assert.AreEqual("Technique", RunMapDiscoveryPresentation.RewardSummary(session, 1));
-            Assert.AreEqual("Mutation", RunMapDiscoveryPresentation.RewardSummary(session, 5));
-            Assert.AreEqual("Protocol", RunMapDiscoveryPresentation.RewardSummary(session, 6));
-            Assert.AreEqual("2 Technique", RunMapDiscoveryPresentation.RewardSummary(session, 7));
+            Assert.AreEqual("Reforço", RunMapDiscoveryPresentation.RewardSummary(session, 1));
+            Assert.AreEqual("Transformação", RunMapDiscoveryPresentation.RewardSummary(session, 5));
+            Assert.AreEqual("Efeito", RunMapDiscoveryPresentation.RewardSummary(session, 6));
+            Assert.AreEqual("2 Reforços", RunMapDiscoveryPresentation.RewardSummary(session, 7));
             Assert.AreEqual("Recuperação · até 35% da vida máxima", RunMapDiscoveryPresentation.RewardSummary(session, 3));
             Assert.AreEqual("Extração", RunMapDiscoveryPresentation.RewardSummary(session, 10));
             Assert.AreEqual("MUT", RunMapDiscoveryPresentation.RewardAbbreviation(session, 5));
@@ -100,7 +100,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
             Assert.IsTrue(_policy.TryEnterNode(session.Id, 1, Ready));
             Assert.IsTrue(RunMapDiscoveryPresentation.IsDiscovered(session, 1));
             Assert.AreEqual("C1", RunMapDiscoveryPresentation.NodeLabel(session, 1));
-            StringAssert.Contains("1 adversários", RunMapDiscoveryPresentation.EncounterSummary(session, 1));
+            StringAssert.Contains("1 inimigo", RunMapDiscoveryPresentation.EncounterSummary(session, 1));
             Assert.IsTrue(_policy.TryResolveEncounter(session.Id, 1, true, Ready));
             Assert.IsTrue(RunMapDiscoveryPresentation.IsDiscovered(session, 1));
             Assert.AreEqual("RECOMPENSA PENDENTE", RunMapDiscoveryPresentation.StateLabel(session, 1));
@@ -136,7 +136,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
             Complete(2);
             var session = _policy.Session;
             string next = RunMapDiscoveryPresentation.NextSteps(session, 2);
-            Assert.AreEqual("? · Recuperação · até 35% da vida máxima\n? · Technique", next);
+            Assert.AreEqual("? · Recuperação · até 35% da vida máxima\n? · Reforço", next);
             StringAssert.DoesNotContain("RP", next);
             StringAssert.DoesNotContain("C3", next);
             Complete(3);
@@ -149,7 +149,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
         public void OpportunityCostPreservesRewardQuantitiesWithoutNamingUnvisitedAlternative()
         {
             string cost = RunMapDiscoveryPresentation.OpportunityCost(_policy.Session, 6);
-            Assert.AreEqual("Esta escolha descarta: ? (2 Technique) → ? (Protocol).", cost);
+            Assert.AreEqual("Esta escolha fecha: ? (2 Reforços) → ? (Efeito).", cost);
             StringAssert.DoesNotContain("E1", cost);
             StringAssert.DoesNotContain("E2", cost);
             StringAssert.DoesNotContain("Elite", cost);
@@ -164,7 +164,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
             ResetPolicy();
             var session = _policy.Session;
             Assert.IsFalse(RunMapDiscoveryPresentation.IsDiscovered(session, 1));
-            Assert.AreEqual("Technique + 2 Protocol", RunMapDiscoveryPresentation.RewardSummary(session, 1));
+            Assert.AreEqual("Reforço + 2 Efeitos", RunMapDiscoveryPresentation.RewardSummary(session, 1));
             Assert.AreEqual("TEC + 2 PRO", RunMapDiscoveryPresentation.RewardAbbreviation(session, 1));
         }
 
@@ -204,7 +204,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
             var nextRun = new ManualRoutePolicy(_route).Session;
             Assert.IsFalse(RunMapDiscoveryPresentation.IsDiscovered(nextRun, 1));
             Assert.AreEqual("?", RunMapDiscoveryPresentation.NodeLabel(nextRun, 1));
-            Assert.AreEqual("Technique", RunMapDiscoveryPresentation.RewardSummary(nextRun, 1));
+            Assert.AreEqual("Reforço", RunMapDiscoveryPresentation.RewardSummary(nextRun, 1));
         }
 
         [Test]

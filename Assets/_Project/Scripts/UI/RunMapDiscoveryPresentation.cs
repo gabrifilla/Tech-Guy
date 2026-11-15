@@ -32,6 +32,7 @@ public static class RunMapDiscoveryPresentation
         var node = session?.Route.Node(nodeId);
         if (node == null) return Unknown;
         if (node.IsSerene) return "Sala serena · pesca e um pouco de descanso";
+        if (node.IsShop) return "Loja · gaste os Fragmentos desta run";
         if (node.Kind == ManualNodeKind.Repair)
             return "Recuperação · até " + (node.RepairFraction * 100f).ToString("0") + "% da vida máxima";
         if (node.Kind == ManualNodeKind.Boss) return "Extração";
@@ -43,6 +44,7 @@ public static class RunMapDiscoveryPresentation
         var node = session?.Route.Node(nodeId);
         if (node == null) return Unknown;
         if (node.IsSerene) return "PESCA";
+        if (node.IsShop) return "LOJA";
         if (node.Kind == ManualNodeKind.Repair) return "RECUP.";
         if (node.Kind == ManualNodeKind.Boss) return "EXTRAÇÃO";
         return ManualRouteMapPresentation.RewardAbbreviation(node);
@@ -53,26 +55,26 @@ public static class RunMapDiscoveryPresentation
 
     public static string Purpose(RunSessionState session, int nodeId)
     {
-        if (!IsDiscovered(session, nodeId)) return "Explore esta sala para revelar seu conteúdo.";
+        if (!IsDiscovered(session, nodeId)) return "Entre na sala para descobrir o que tem nela.";
         var node = session.Route.Node(nodeId);
         if (node.IsSerene) return "Um lugar calmo. Pesque no lago: quase sempre vêm Fragmentos; raramente, um " + Rapport.GiftName + ".";
         switch (node.Kind)
         {
-            case ManualNodeKind.Repair: return "Recupere vida sem enfrentar inimigos. Esta oportunidade pode ser usada ou dispensada uma vez.";
-            case ManualNodeKind.Boss: return "Vença este confronto e volte ao Nexus pelo portal de extração.";
-            case ManualNodeKind.Start: return "Explore o setor. As salas são identificadas quando você entra nelas.";
+            case ManualNodeKind.Repair: return "Recupere vida sem lutar. Dá para usar ou dispensar, uma vez.";
+            case ManualNodeKind.Boss: return "Vença esta luta e volte ao Nexus pelo portal de extração.";
+            case ManualNodeKind.Start: return "Explore o setor. Cada sala só se revela quando você entra nela.";
         }
-        if (node.Reward == RunRewardKind.Mutation) return "Transforme uma ação da Manopla com a recompensa desta sala.";
-        if (node.Reward == RunRewardKind.Protocol) return "Construa sua combinação de efeitos universais.";
-        return "Conclua o encontro para receber a recompensa desta sala.";
+        if (node.Reward == RunRewardKind.Mutation) return "A recompensa desta sala transforma um golpe da Manopla.";
+        if (node.Reward == RunRewardKind.Protocol) return "A recompensa desta sala dá um efeito que vale para todos os seus golpes.";
+        return "Vença a luta para pegar a recompensa desta sala.";
     }
 
     public static string OpportunityCost(RunSessionState session, int nodeId)
     {
         if (session == null || session.Route.Node(nodeId) == null) return Unknown;
         var excluded = ManualRouteMapPresentation.ExcludedByChoice(session.Route, nodeId);
-        if (excluded.Count == 0) return "Este trecho continua a rota sem descartar outro ramo.";
-        return "Esta escolha descarta: " + string.Join(" → ", excluded.Select(id =>
+        if (excluded.Count == 0) return "Seguir por aqui não fecha nenhum outro caminho.";
+        return "Esta escolha fecha: " + string.Join(" → ", excluded.Select(id =>
             NodeLabel(session, id) + " (" + RewardSummary(session, id) + ")")) + ".";
     }
 
@@ -101,14 +103,14 @@ public static class RunMapDiscoveryPresentation
         if (session == null || session.Route.Node(nodeId) == null) return "Destino indisponível.";
         if (IsDiscovered(session, nodeId)) return ManualRouteMapPresentation.BlockingReason(session, nodeId);
         if (session.IsClosed) return "A run foi encerrada.";
-        if (session.NodeState(nodeId) == RunNodeState.Excluded) return "Este caminho foi descartado pela sua escolha anterior.";
+        if (session.NodeState(nodeId) == RunNodeState.Excluded) return "Você deixou este caminho para trás na escolha anterior.";
         if (session.NodeState(nodeId) == RunNodeState.Committed) return "Passagem escolhida. Feche o mapa e siga até a sala.";
-        if (session.Phase == RunPhase.RewardPending) return "Resolva a recompensa pendente para avançar.";
+        if (session.Phase == RunPhase.RewardPending) return "Escolha a recompensa pendente para seguir.";
         if (session.Phase == RunPhase.Encounter || session.Phase == RunPhase.RepairPending)
-            return "Conclua a sala atual antes de escolher outro caminho.";
+            return "Termine a sala atual antes de escolher outro caminho.";
         if (!ManualRouteMapPresentation.CanSelectDestination(session, nodeId))
-            return "Avance pelas conexões para explorar este destino.";
-        return "Confirme para abrir a passagem. Explore a sala para revelar seus detalhes.";
+            return "Siga pelas conexões para chegar até aqui.";
+        return "Confirme para abrir a passagem. O que tem lá só aparece quando você entrar.";
     }
 
     public static bool IsVisible(Room room) => room != null &&

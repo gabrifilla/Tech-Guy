@@ -46,7 +46,7 @@ public static class PrologueScript
     public static readonly Line[] FusionTalk =
     {
         new Line(Dante, "…Ah… ah… O que… o que é isso grudado no meu braço?!"),
-        new Line(IcoUnnamed, "…Ai. Isso doeu em você ou em mim? Acho que nos dois. Ótimo começo."),
+        new Line(IcoUnnamed, "…Ai. Isso doeu em você ou em mim? Acho que nós dois. Ótimo começo."),
         new Line(Dante, "Você… fala?"),
         new Line(IcoUnnamed, "Falo, soco e julgo. Nessa ordem, normalmente."),
         new Line(Ico, "Eu sou a Ico. Sim, a manopla. Não pergunta de onde eu vim, eu também não sei. E você?"),

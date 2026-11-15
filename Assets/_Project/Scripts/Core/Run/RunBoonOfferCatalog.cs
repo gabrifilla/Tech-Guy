@@ -47,5 +47,5 @@ public static class RunBoonOfferCatalog
     }
 
     public static RunBoons.Offer ExhaustedOffer() => new RunBoons.Offer(ExhaustedId,
-        "CONTINUAR — CATÁLOGO ESGOTADO", "Todas as melhorias compatíveis desta categoria e os Protocols preservados atingiram o limite. Continue sem adquirir uma melhoria; esta alternativa não conta como Mutation.");
+        "CONTINUAR · NADA MAIS PARA OFERECER", "Você já pegou tudo o que cabe nesta categoria. Siga sem escolher nada; isto não conta como transformação.");
 }

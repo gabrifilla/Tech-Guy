@@ -12,11 +12,11 @@ public sealed partial class RewardSelectionView
     {
         var ticket=_run.ManualTicket;
         string options=_models.Length+(_models.Length==1?" opção":" opções");
-        _status05=options+" · "+_run.Acquired.Count+" aquisições nesta incursão";
+        _status05=options+" · "+_run.Acquired.Count+" escolhas nesta run";
         if(ticket==null||_run.ProtocolSession==null)return;
         var node=_run.ProtocolSession.Route.Node(ticket.Request.NodeId);
-        string kind=ticket.AnnouncedKind==RunRewardKind.Mutation?"MUTAÇÃO":ticket.AnnouncedKind==RunRewardKind.Protocol?"PROTOCOLO":"TÉCNICA";
-        _status05=kind+" · escolha "+(ticket.Request.Ordinal+1)+"/"+node.TotalAcquisitions+" · "+options+(ticket.IsAlternative?" · categoria esgotada: alternativa":"");
+        string kind=ticket.AnnouncedKind==RunRewardKind.Mutation?"TRANSFORMAÇÃO":ticket.AnnouncedKind==RunRewardKind.Protocol?"EFEITO":"REFORÇO";
+        _status05=kind+" · escolha "+(ticket.Request.Ordinal+1)+"/"+node.TotalAcquisitions+" · "+options+(ticket.IsAlternative?" · nada mais nesta categoria: alternativa":"");
     }
     public bool ReduceMotion {get;set;}
     private static readonly Color Copper05=new Color(.72f,.46f,.27f),Panel05=new Color(.063f,.089f,.104f),Teal05=new Color(.40f,.83f,.80f);
