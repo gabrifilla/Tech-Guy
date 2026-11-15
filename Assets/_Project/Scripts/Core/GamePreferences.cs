@@ -16,6 +16,19 @@ public static class GamePreferences
     private static Object _directInputOwner;
     private static int _directBindingFrame = -1;
     private static KeyCode[] _directBindings;
+    // 15/11/2026: bindings are read every frame from PlayerPrefs (tests and the options screen write them directly), but the
+    // key strings are built once and the legacy set is read once per frame. Before, every Binding() call concatenated a
+    // key and re-read all eight legacy keys for FinishSequence, which produced enough garbage for periodic GC hitches.
+    private static readonly string[] LegacyKeys = BuildKeys(Prefix + "Binding.");
+    private static readonly string[] DirectKeys = BuildKeys(DirectPrefix);
+    private static readonly KeyCode[] _legacyBindings = new KeyCode[(int)GameControl.FinishSequence + 1];
+    private static int _legacyBindingFrame = -1;
+    private static string[] BuildKeys(string prefix)
+    {
+        var keys = new string[(int)GameControl.Pause + 1];
+        for (int i = 0; i < keys.Length; i++) keys[i] = prefix + (GameControl)i;
+        return keys;
+    }
     public static bool UsesDirectControls => _directInputOwner != null;
     // C01 compatibility adapter: reuse the configured secondary channel; no preference/schema rewrite.
     public static GameControl InteractionAction => UsesDirectControls ? GameControl.Interact : GameControl.Skill3;
@@ -119,12 +132,24 @@ public static class GamePreferences
 
     public static KeyCode Binding(GameControl control)
     {
-        if (!UsesDirectControls && (int)control < 8) return LegacyBinding(control);
+        if (!UsesDirectControls && (int)control < 8) return CachedLegacyBinding(control);
         if (_directBindings == null || _directBindingFrame != Time.frameCount)
         { _directBindings = ReadDirectBindings(); _directBindingFrame = Time.frameCount; }
         int index = (int)control;
         return index >= 0 && index < _directBindings.Length ? _directBindings[index] : KeyCode.None;
     }
+
+    private static KeyCode CachedLegacyBinding(GameControl control)
+    {
+        if (_legacyBindingFrame != Time.frameCount)
+        {
+            for (int i = 0; i < _legacyBindings.Length; i++) _legacyBindings[i] = LegacyBinding((GameControl)i);
+            _legacyBindingFrame = Time.frameCount;
+        }
+        return _legacyBindings[(int)control];
+    }
+
+    private static readonly KeyCode[] _finishSequenceScratch = new KeyCode[(int)GameControl.FinishSequence];
 
     private static KeyCode LegacyBinding(GameControl control)
     {
@@ -140,10 +165,10 @@ public static class GamePreferences
             case GameControl.FinishSequence: fallback = KeyCode.F; break;
             default: fallback = KeyCode.R; break;
         }
-        KeyCode key = (KeyCode)PlayerPrefs.GetInt(Prefix + "Binding." + control, (int)fallback);
+        KeyCode key = (KeyCode)PlayerPrefs.GetInt(LegacyKeys[(int)control], (int)fallback);
         if (control == GameControl.FinishSequence)
         {
-            var existing = new KeyCode[(int)GameControl.FinishSequence];
+            var existing = _finishSequenceScratch; // LegacyBinding never recurses into FinishSequence, so one buffer is safe
             for (int i = 0; i < existing.Length; i++) existing[i] = LegacyBinding((GameControl)i);
             return ResolveFinishSequenceBinding(key, existing);
         }
@@ -180,12 +205,13 @@ public static class GamePreferences
             if (!ValidateDirectBindings(bindings, out string error)) throw new System.ArgumentException(error);
             // Action names remain stable: extend v2 without rewriting legacy keys or saving on read.
             foreach (var action in DirectActions) PlayerPrefs.SetInt(DirectPrefix + action, (int)bindings[(int)action]);
-            _directBindingFrame = -1;
+            _directBindingFrame = -1; _legacyBindingFrame = -1;
             PlayerPrefs.Save();
             return;
         }
         for (int i = 0; i < bindings.Length; i++)
             PlayerPrefs.SetInt(Prefix + "Binding." + (GameControl)i, (int)bindings[i]);
+        _directBindingFrame = -1; _legacyBindingFrame = -1;
         PlayerPrefs.Save();
     }
 
@@ -240,13 +266,26 @@ public static class GamePreferences
         return result;
     }
 
+    // Raw PlayerPrefs values behind the direct bindings (8 legacy + 14 direct, int.MinValue = key absent). The normalized
+    // result is recomputed only when one of them changed, so a per-frame refresh costs reads, not allocations.
+    private static readonly int[] _directRaw = new int[(int)GameControl.FinishSequence + 1 + (int)GameControl.Pause + 1];
+    private static bool _directRawValid;
+
     private static KeyCode[] ReadDirectBindings()
     {
+        bool same = _directRawValid && _directBindings != null;
+        int n = 0;
+        for (int i = 0; i < _legacyBindings.Length; i++, n++)
+        { int v = (int)CachedLegacyBinding((GameControl)i); same &= _directRaw[n] == v; _directRaw[n] = v; }
+        for (int i = 0; i < DirectKeys.Length; i++, n++)
+        { int v = PlayerPrefs.HasKey(DirectKeys[i]) ? PlayerPrefs.GetInt(DirectKeys[i]) : int.MinValue; same &= _directRaw[n] == v; _directRaw[n] = v; }
+        _directRawValid = true;
+        if (same) return _directBindings;
         var legacy = DefaultBindings();
-        for (int i = 0; i < legacy.Length; i++) legacy[i] = LegacyBinding((GameControl)i);
+        for (int i = 0; i < legacy.Length; i++) legacy[i] = CachedLegacyBinding((GameControl)i);
         var result = MigrateLegacyBindings(legacy);
         for (int i = 0; i < result.Length; i++)
-            if (PlayerPrefs.HasKey(DirectPrefix + (GameControl)i)) result[i] = (KeyCode)PlayerPrefs.GetInt(DirectPrefix + (GameControl)i);
+            if (PlayerPrefs.HasKey(DirectKeys[i])) result[i] = (KeyCode)PlayerPrefs.GetInt(DirectKeys[i]);
         return NormalizeDirectBindings(result);
     }
 
@@ -259,7 +298,21 @@ public static class GamePreferences
     public static bool IsBindable(KeyCode key) => key != KeyCode.None && key != KeyCode.Escape &&
         (key >= KeyCode.Mouse0 && key <= KeyCode.Mouse4 || TryKeyboardKey(key, out _));
 
+    // KeyCode -> Input System Key, resolved once per code (0 = not resolved yet, -1 = no keyboard key, else Key + 1).
+    // Parsing the enum name on every IsHeld/WasPressed call allocated strings each frame.
+    private static readonly int[] _keyboardKeyCache = new int[1024];
+
     private static bool TryKeyboardKey(KeyCode code, out Key key)
+    {
+        int index = (int)code;
+        if (index < 0 || index >= _keyboardKeyCache.Length) return ParseKeyboardKey(code, out key);
+        int cached = _keyboardKeyCache[index];
+        if (cached == 0) { cached = ParseKeyboardKey(code, out key) ? (int)key + 1 : -1; _keyboardKeyCache[index] = cached; }
+        key = cached > 0 ? (Key)(cached - 1) : Key.None;
+        return cached > 0;
+    }
+
+    private static bool ParseKeyboardKey(KeyCode code, out Key key)
     {
         string name = code.ToString();
         if (name.StartsWith("Alpha")) name = "Digit" + name.Substring(5);

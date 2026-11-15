@@ -442,6 +442,25 @@ Planta aprovada em 14/11 (ver "Etapa 5N" no roteiro). Construída por **Tech Guy
 - **Não testado:** nada jogado com as mãos. A sensação de andar entre salas, o tempo da transição da câmera, o tamanho de cada sala e a leitura dos títulos. O Laboratório ficou escuro demais no cinza (a pintura resolve).
 - **O que jogar:** entrar no Nexus e visitar as 5 salas. A câmera enquadrando cada sala agrada? Alguma sala está grande ou pequena demais? O caminho até o portal ficou longo?
 
+### Travadas no Editor a cada poucos segundos (15/11/2026) — corrigido, sem commit
+- **Causa medida (Unity MCP + Profiler, Nexus em Play Mode):**
+  - Coletas de lixo de **~0,5 s** a cada ~5–7 s.
+  - A coleta incremental estava desligada (`PlayerSettings.gcIncremental = false`) e a memória gerenciada do Editor estava em 1,48 GB. Cada coleta varria tudo de uma vez.
+  - O jogo alocava ~18 KB de lixo por quadro.
+- **Feito:**
+  - Coleta incremental ligada (Player Settings). **Só vale depois de reiniciar o Unity.**
+  - `GamePreferences`:
+    - Nomes das chaves montados uma vez.
+    - Teclas antigas lidas uma vez por quadro.
+    - A normalização das teclas WASD só é refeita quando o PlayerPrefs muda.
+    - Conversão KeyCode → tecla do Input System guardada em tabela.
+    - O jogo continua vendo na hora qualquer mudança no PlayerPrefs.
+  - `CameraOcclusionFader`: lembra as paredes que não podem ficar transparentes (as pintadas do Nexus) em vez de criar e descartar um objeto por quadro.
+  - Resultado: o jogo caiu de ~18 KB para ~5 KB por quadro. O resto é IMGUI: 2,5 KB do Unity e 2,2 KB do painel-guia do `LobbyInteraction`.
+- **Testes:** compilação limpa. EditMode `AsuraFinishControlTests` 15/15. PlayMode de entrada direta, Asura, resultado, Nexus e interação: 16 aprovados e 2 ignorados (os testes de jornada pedem um perfil já desbloqueado).
+- **Depois de reiniciar o Unity (medido):** coleta incremental ativa. Em 26 s andando no Nexus (213 fps no Editor): mediana de 4,6 ms por quadro e p99 de 8,3 ms. As coletas agora custam **36–54 ms** (antes ~500 ms), cerca de uma a cada 4 s. A memória do Editor já começa em ~1,2 GB logo após reiniciar, então não é vazamento acumulado.
+- **O que jogar:** andar no Nexus por um minuto. A trava a cada ~2 s sumiu? Ainda dá para notar um soluço leve de vez em quando?
+
 ## Roteiro de validação antes da próxima etapa (11/11/2026)
 Preparação: com o jogo fechado, apagar `MetaProgress.json` (e `MetaProgress.v1.json`, se existir) em `%USERPROFILE%\AppData\LocalLow\DefaultCompany\T.G - Tech Guy\`. Salas-pacote ligadas (padrão). Jogar a partir do MainMenu. F9 pula para o boss.
 1. **Input no Editor:** WASD, ataque, especial (botão direito), Q/E/R, dash, Esc. Sair do Unity (Alt+Tab) e voltar: tudo continua respondendo.
