@@ -3,7 +3,7 @@
 <!-- RUNEXP08 CURRENT -->
 ## RUN-EXP-08 — protótipo pictórico isolado; STOP
 
-03/11/2026. Direção C/pictórica escolhida explicitamente no pedido08. Cópia de cena com nó 1 e seus acessos: fachada fixa 2.5D, coberturas pintadas, piso quieto e pórticos revisados; física / roster/combate/grafo intactos. Revisão final31/31; seleção anterior33/33. Custo Editor ABBA: drawcalls366→418, sem GPU/standalone; tempos não isolam arte porque AI/população evoluem.2368 arquivos antigos e47 prefs idênticos;25 arquivos novosUnity. Beleza/fluxo percebido **PENDING DEVELOPER APPROVAL**; sem conversão produtiva ou conteúdo novo. [Relatório, imagens e limites](../decisions/RUN_EXP_08_RELATORIO.md).
+03/11/2026. Direção C/pictórica escolhida explicitamente no pedido08. Cópia de cena com nó 1 e seus acessos: fachada fixa 2.5D, coberturas pintadas, piso quieto e pórticos revisados; física / roster/combate/grafo intactos. Revisão final31/31; seleção anterior33/33. Custo Editor ABBA: drawcalls366→418, sem GPU/standalone; tempos não isolam arte porque AI/população evoluem.2368 arquivos antigos e47 prefs idênticos;25 arquivos novosUnity. Beleza/fluxo percebido **PENDING DEVELOPER APPROVAL**; sem conversão produtiva ou conteúdo novo. Relatório, imagens e limites.
 <!-- /RUNEXP08 CURRENT -->
 
 <!-- RUNEXP06 CURRENT -->
@@ -11,7 +11,7 @@
 
 03/11/2026. FontesBlender/FBX/UV/materials05 preservadas e refs produtivas confirmadas. Sem nova modelagem06.32IDs/24 ilustrações faltantes auditados. Futuro07: imagem original revisada antes de aplicar emfachada/cobertura, depois revisãoUnity emmovimento. Sem renderer/stylemanager ou conversão atual; ganho de autoria/desempenho precisa ser medido.
 
-Estado06 prevalece sobre gates pendentes/restrições de fases anteriores abaixo, preservados como histórico. [Evidência e limites](../decisions/RUN_EXP_07_2_5D_PROTOTYPE_BRIEF.md).
+Estado06 prevalece sobre gates pendentes/restrições de fases anteriores abaixo, preservados como histórico. Evidência e limites.
 <!-- /RUNEXP06 CURRENT -->
 
 <!-- RUNEXP05 CURRENT -->
@@ -19,12 +19,12 @@ Estado06 prevalece sobre gates pendentes/restrições de fases anteriores abaixo
 
 02/11/2026. Blender5.2.2LTS viaMCP9876: fontes.blend separadas preservamScene original; malhas autoradas/limpas, UVtrimatlas1024/basecolor/metallicsmoothness/normal, calibração de eixo e exportFBX real. UnityMCP importou/inspecionou normais/tangentes/UVs/GUIDs e cópias de prefabs nativos. Fragmento5772tris/18renderers; Emissor2172/7. Rig rígido/IK atual, semArmature/clips finaisDCC ou produção artística final.8 ilustrações512 originais mapeiam9IDs; resto do catálogo usa fallback declarado. Fontes/proveniência emTools/RunExp05 easset-manifest05.
 
-[Entrega e limites](../decisions/RUN_EXP_05_2_ENEMY_ART.md).
+Entrega e limites.
 <!-- /RUNEXP05 CURRENT -->
 
 ## Pipeline desejado
 
-Para a futura frente de mapas, incluir a variante **imagem aprovada → câmera/pivot/escala definidos → plano ou volume simples texturizado → física nativa independente → revisãoGameView → comparação de custo**. O [plano2.5D](../decisions/MAP_ART_2_5D_FUTURE_PLAN.md) serve como brief de profundidade/oclusão, sombras e faixa de câmera. É preparação documental, não pipeline já implementado.
+Para a futura frente de mapas, incluir a variante **imagem aprovada → câmera/pivot/escala definidos → plano ou volume simples texturizado → física nativa independente → revisãoGameView → comparação de custo**. O plano2.5D serve como brief de profundidade/oclusão, sombras e faixa de câmera. É preparação documental, não pipeline já implementado.
 
 `brief com referência → concept (com orientação consistente) → modelo/asset → limpeza/retopo/rig → import Unity → materiais compartilhados → animação → prefab em cena-teste → revisão na câmera real`
 
@@ -61,4 +61,4 @@ Asset deve ser reconhecível no tamanho real, coerente com lote, sem clipping ou
 
 RUN-EXP-09 integrado: pátio, L, galeria com bolsões e anel são footprints físicos, usando materiais/meshes05 já existentes. Plantas derivadas de BoxColliders/NavMesh são documentação técnica, não concepts nem screenshots de produção. Capturas de comparação e produção são identificadas separadamente. Massa do anel usa material05, sem nova pintura global.
 
-A cena painterly08, suas texturas, shader e captura histórica permanecem isolados/preservados. Beleza, leitura junto à massa e fluxo precisam de playtest e aceite do desenvolvedor; medição geométrica não equivale a aceite artístico. [Relatório09](../decisions/RUN_EXP_09_RELATORIO.md). STOP após09.
+A cena painterly08, suas texturas, shader e captura histórica permanecem isolados/preservados. Beleza, leitura junto à massa e fluxo precisam de playtest e aceite do desenvolvedor; medição geométrica não equivale a aceite artístico. Relatório09. STOP após09.

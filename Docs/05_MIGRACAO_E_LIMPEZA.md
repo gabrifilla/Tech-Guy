@@ -2,6 +2,25 @@
 
 Esta página registra o escopo da consolidação documental anterior. O pedido posterior autorizou a infraestrutura de observação, documentada em [captura](validation/02_CAPTURA_E_INSPECAO_VISUAL.md); as restrições sobre gameplay, assets e exclusões continuam aplicáveis.
 
+## Limpeza de 21/12/2026 (pedida pelo desenvolvedor)
+
+Objetivo: deixar no repositório só o que a versão atual usa, para não confundir as ideias durante o desenvolvimento. Tudo o que saiu continua no histórico do Git.
+
+| O que saiu | Por quê |
+|---|---|
+| `Docs/validation/artifacts/` (10.377 arquivos, ~1,9 GB) | Saídas de teste já ignoradas pelo `.gitignore`, mas rastreadas de antes. Os testes só gravam ali e vários exigem que o arquivo ainda não exista. |
+| `Docs/decisions/` exceto ADRs e README (116 relatórios GPR, RUN-EXP, autorizações) | O ritual de relatórios por etapa foi substituído pelo `STATUS.md` (CLAUDE.md, 09/11/2026). |
+| `Docs/gameplay/`, `02_ESTADO_E_LACUNAS.md`, `03_PRIORIDADES.md`, prompts das fases 0, 1a e 1b, templates exceto ADR, `MANIFEST.json` | Históricos, marcados como não atualizados ou já executados. |
+| `Tools/RunExp02` a `Tools/RunExp09B` | Geradores de relatório das fases RUN-EXP, sem uso no código do jogo. |
+| `UnityValidation/` e `UIElementsSchema/` | Capturas soltas na raiz e esquema gerado pelo Unity (agora no `.gitignore`). |
+| 51 texturas e materiais do STYLIZED MALE CHARACTER (~250 MB), `DEMO_COLLECTION.fbx`, `COMBINED_7.prefab` | Sem referência em cena, prefab, asset ou código. Os materiais eram alcançados só pelos remaps de `RA_STYLIZED_MALE.fbx.meta` e `MESH_HANDS.fbx.meta`, que foram limpos junto. |
+| `Assets/Tree.prefab`, `Assets/Tree_Textures/`, `NestedParentArmature_Unpack.prefab`, `PlayerFollowCamera.prefab`, `Rogue.obj`, `DamageMultiplierExample.asset` | Sem nenhuma referência por GUID ou por nome no código. |
+| 532 overrides órfãos na `Playground.unity` | Apontavam para prefabs antigos que não fazem parte da instância. Equivale ao Remove unused overrides do Unity. |
+
+Como foi verificado: análise de referências por GUID a partir de ProjectSettings, cenas, pastas `Resources`, código e caminhos literais em C# e Python, e busca pelo nome de cada asset no código. Os links para documentos removidos viraram texto simples. **Não foi aberto no Unity**: falta importar, compilar e rodar os testes focados pelo Unity MCP.
+
+Ficou de fora de propósito: prefabs e arte do protagonista em andamento (`TechGuy.prefab`, `TechGuy_HD`), protótipos citados por testes (`Prototypes/RunExp02`), cenas do build e `SourceArt/`.
+
 ## Decisão vigente — 18/10/2026
 
 O desenvolvedor confirmou que removeu a documentação antiga intencionalmente para reduzir redundância, obsolescência e conflitos. **AGENTS.md e a estrutura atual de Docs são a base oficial.** Ausência de arquivos antigos não é motivo para restaurá-los, recriar requirements/design/tasks/relatórios ou bloquear manutenção. O roteiro anterior de recuperação integral foi substituído por esta decisão explícita.
@@ -12,7 +31,7 @@ O escopo autorizado desta consolidação é atualizar documentos existentes e re
 
 - Uma fonte principal por tema, conforme [README](README.md). Skills encaminham aos canônicos; README do projeto resume e aponta; catálogos e parâmetros mutáveis são conferidos no código/assets.
 - Atualizar seções existentes com implementação/fonte, resultado de teste, aceite do desenvolvedor ou proposta claramente separados. Requisito de design aceito não vira comportamento entregue por simples redação.
-- Conflitos ficam em [02_ESTADO_E_LACUNAS.md](02_ESTADO_E_LACUNAS.md) e no canônico do sistema; não mudar código nem intenção automaticamente.
+- Conflitos ficam em 02_ESTADO_E_LACUNAS.md e no canônico do sistema; não mudar código nem intenção automaticamente.
 - Caminhos de captura/validação seguem [02_CAPTURA_E_INSPECAO_VISUAL.md](validation/02_CAPTURA_E_INSPECAO_VISUAL.md). Corrigir produtores e consumidores juntos, sem alterar asserts ou o comportamento dos fixtures.
 - Resultados históricos úteis estão sintetizados na [matriz](validation/01_MATRIZ_DE_VALIDACAO.md). Logs locais são proveniência opcional, não dependência documental obrigatória. Não reexecutar exporters de Library para recriar relatórios antigos.
 

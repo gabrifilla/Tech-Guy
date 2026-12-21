@@ -3,7 +3,7 @@
 <!-- RUNEXP08 CURRENT -->
 ## RUN-EXP-08 — protótipo pictórico isolado; STOP
 
-03/11/2026. Direção C/pictórica escolhida explicitamente no pedido08. Cópia de cena com nó 1 e seus acessos: fachada fixa 2.5D, coberturas pintadas, piso quieto e pórticos revisados; física / roster/combate/grafo intactos. Revisão final31/31; seleção anterior33/33. Custo Editor ABBA: drawcalls366→418, sem GPU/standalone; tempos não isolam arte porque AI/população evoluem.2368 arquivos antigos e47 prefs idênticos;25 arquivos novosUnity. Beleza/fluxo percebido **PENDING DEVELOPER APPROVAL**; sem conversão produtiva ou conteúdo novo. [Relatório, imagens e limites](../decisions/RUN_EXP_08_RELATORIO.md).
+03/11/2026. Direção C/pictórica escolhida explicitamente no pedido08. Cópia de cena com nó 1 e seus acessos: fachada fixa 2.5D, coberturas pintadas, piso quieto e pórticos revisados; física / roster/combate/grafo intactos. Revisão final31/31; seleção anterior33/33. Custo Editor ABBA: drawcalls366→418, sem GPU/standalone; tempos não isolam arte porque AI/população evoluem.2368 arquivos antigos e47 prefs idênticos;25 arquivos novosUnity. Beleza/fluxo percebido **PENDING DEVELOPER APPROVAL**; sem conversão produtiva ou conteúdo novo. Relatório, imagens e limites.
 <!-- /RUNEXP08 CURRENT -->
 
 <!-- RUNEXP07 CURRENT -->
@@ -11,7 +11,7 @@
 
 03/11/2026. AuditoriaUnity6000.5/URP17.5, baseline atual e três linguagens originais A/B/C com seis artes raster e pacoteHTML offline. A recomendada, **PENDING DEVELOPER APPROVAL**. Conceitos propostos; nenhum método2.5D implementado ou benchmark07.6 executado. UTF existente focado1/1Passed em duas execuções do mesmo caso, não suíte global. Camera metadata reconstruída identificada como tal. C05/combate/boons/física/fontes preservados; integridade nos artefatos07.
 
-07.5/07.6 **NOT DONE**, exigem escolha/autorização explícita. Recorte futuro: uma fachada + uma cobertura; sem conversão produtiva. Este bloco atualiza o estado07 sem reescrever a história06. [Pacote, evidência e limites](../decisions/RUN_EXP_07_RELATORIO.md).
+07.5/07.6 **NOT DONE**, exigem escolha/autorização explícita. Recorte futuro: uma fachada + uma cobertura; sem conversão produtiva. Este bloco atualiza o estado07 sem reescrever a história06. Pacote, evidência e limites.
 <!-- /RUNEXP07 CURRENT -->
 
 <!-- RUNEXP06 CURRENT -->
@@ -19,7 +19,7 @@
 
 03/11/2026. A produção/C05 e catálogo verificados; C/D inimigos/LOS/duas rotas preservados; E nenhuma regressão bloqueante nova confirmada; F47prefs existentes e assets protegidos iguais no escopo; G planejamento/brief sem07. Seleções finais27/27,33/33,10/10,29/29adicionais e29/29Edit. Falhas intermediárias corrigidas e checkerhistórico permanecem registrados. Não é suite global nem playthrough humano.
 
-Estado06 prevalece sobre gates pendentes/restrições de fases anteriores abaixo, preservados como histórico. [Evidência e limites](../decisions/RUN_EXP_06_4_VALIDATION.md).
+Estado06 prevalece sobre gates pendentes/restrições de fases anteriores abaixo, preservados como histórico. Evidência e limites.
 <!-- /RUNEXP06 CURRENT -->
 
 <!-- RUNEXP05 CURRENT -->
@@ -27,14 +27,14 @@ Estado06 prevalece sobre gates pendentes/restrições de fases anteriores abaixo
 
 02/11/2026. A recompensa: C05 disponível, publicação proibida sem aprovação. B inimigos: pipelineDCC e compatibilidade verificados, qualidade final/rig de produção pendentes. C ambiente: malhas/estrutura distintas com física/LOS/duas rotas preservadas. D combate: seleções atuais nativas e capturas, leitura humana pendente. E custo: Editor8/32/64 e comparação standalone limitada quando executada; números e disponibilidade deGPU no relatório. F estabilidade/G integridade: jobs, falhas intermediárias, hashes e escopos atuais no05.4. H aprovação: explicitamente pendente; testes não a concedem.
 
-[Entrega e limites](../decisions/RUN_EXP_05_4_VALIDATION.md).
+Entrega e limites.
 <!-- /RUNEXP05 CURRENT -->
 
 ## RUN-EXP-04 — Gates A–G atualizados
 
 02/11/2026. A combate e C salas: contratos técnicos verificados, pressão física pendente. B identidade e D coesão: revisão geométrica intermediária demonstrada, aprovação artística pendente. E UI: original/A/B/C disponíveis, publicação não feita e escolha humana pendente. F estabilidade: nenhum novo bloqueio produtivo confirmado no recorte; intermitência de baseline e dívida global continuam. G integridade: escopos enumerados comparados ao início04, sem garantia universal de saves.
 
-15/15 PlayMode integrados; matriz ampliada1/1 com12 cenários;33/33 regressões selecionadas;10/10 efeitos de habilidades;28/28 EditMode. Seleções não equivalem à suite global.1562/1574 hashes idênticos,12 alterações previstas,0 removidos no escopo;32 preferências TechGuy atuais iguais. Console final0 erros; checker mantém um erro e um aviso históricos fora do escopo. Editor NexusBlockout limpo/Edit, assistência desligada e sem overrides. [Entrega e revisão visual](../decisions/RUN_EXP_04_RELATORIO.md) · [Jobs, performance e limites](../decisions/RUN_EXP_04_5_VALIDATION.md).
+15/15 PlayMode integrados; matriz ampliada1/1 com12 cenários;33/33 regressões selecionadas;10/10 efeitos de habilidades;28/28 EditMode. Seleções não equivalem à suite global.1562/1574 hashes idênticos,12 alterações previstas,0 removidos no escopo;32 preferências TechGuy atuais iguais. Console final0 erros; checker mantém um erro e um aviso históricos fora do escopo. Editor NexusBlockout limpo/Edit, assistência desligada e sem overrides. Entrega e revisão visual · Jobs, performance e limites.
 
 
 ## RUN-EXP-03 — matriz de entrega, atualização02/11/2026
@@ -48,27 +48,27 @@ Estado06 prevalece sobre gates pendentes/restrições de fases anteriores abaixo
 | E regressão | 12/12 integração +24/24 regressões PlayMode;26/26 EditMode; sem verde global |
 | F segurança | 1495/1500 hashes iguais; cinco mudanças previstas.32 prefs iguais no checkpointUnity; quatro divergências posteriores preservadas sem atribuição |
 
-Jobs finais:`37282363f9d443efa8ff6dc5c4c7d6a4`/`e59091e659fb4cd1bb1a03cd6b676a9f`/`4366e480686840c7a4d9f16a77955d22`. Intermediário11/12 e correções estão arquivados. Console final0; checker mantém missing-script Playground/aviso de sampler legados.8/32/64 ativos Editor p95≈5,28/9,65/13,31ms, sem budget standalone. [Método e limitações](../decisions/RUN_EXP_03_4_INTEGRATION.md) · [evidência visual](artifacts/run-exp-03/REVIEW.html). ÚltimaUnity devolvida à ArenaB limpa/EditMode; conexão posterior indisponível com Editor fechado. **STOP03.4**.
+Jobs finais:`37282363f9d443efa8ff6dc5c4c7d6a4`/`e59091e659fb4cd1bb1a03cd6b676a9f`/`4366e480686840c7a4d9f16a77955d22`. Intermediário11/12 e correções estão arquivados. Console final0; checker mantém missing-script Playground/aviso de sampler legados.8/32/64 ativos Editor p95≈5,28/9,65/13,31ms, sem budget standalone. Método e limitações · evidência visual. ÚltimaUnity devolvida à ArenaB limpa/EditMode; conexão posterior indisponível com Editor fechado. **STOP03.4**.
 
 ## RUN-EXP-02 — 30/10/2026, entrega isolada para revisão
 
-Fragmento/Emissor autorados e jogáveis, arenas aberta/cobertura com NavMesh próprio e inspeção de recompensas reais sem aquisição. **STOP após02.4; gameplay/visual/arte aguardam revisão física, sem rollout.** Relatório: [RUN_EXP_02_RELATORIO](../decisions/RUN_EXP_02_RELATORIO.md). Estabilidade13/13, fatia10/10, geometria1/1 e contratos11/11 em jobs separados; não somar seleções sobrepostas. Dívida histórica31 classificada, sem verde global353.306 hashes protegidos idênticos e três chaves PlayerPrefs iguais; limitação do inventário integral de preferências registrada.8/32/64 agentes reais medidos no Editor, sem aprovação de orçamento.
+Fragmento/Emissor autorados e jogáveis, arenas aberta/cobertura com NavMesh próprio e inspeção de recompensas reais sem aquisição. **STOP após02.4; gameplay/visual/arte aguardam revisão física, sem rollout.** Relatório: RUN_EXP_02_RELATORIO. Estabilidade13/13, fatia10/10, geometria1/1 e contratos11/11 em jobs separados; não somar seleções sobrepostas. Dívida histórica31 classificada, sem verde global353.306 hashes protegidos idênticos e três chaves PlayerPrefs iguais; limitação do inventário integral de preferências registrada.8/32/64 agentes reais medidos no Editor, sem aprovação de orçamento.
 
 Requisitos deste recorte: candidatos usam Actor/EnemyVariant/AI/CombatActions/reactions/receipts; produção preservada; cena de revisão sem ProgressionDirector/save/coins; estatísticas locais descartadas; UI consulta ofertas, não chama Choose. Cobertura separa volumes dos básicos e bloqueia projéteis, sem alterar oclusão global de áreas. Arte procedural/intermediária não equivale a arte final. Entrada: Tools/Tech Guy/RUN-EXP-02, em Edit Mode.
 
 
 ## RUN-EXP-01 — fechamento do recorte,30/10/2026
 
-Etapas0–2 entregues no escopo técnico/documental; implementação de design futuro e aceite humano **não concluídos**. [Plano e gates](../gameplay/TECH_GUY_RUN_REWARDS_ROOMS_ENEMIES_MASTERPLAN.md).
+Etapas0–2 entregues no escopo técnico/documental; implementação de design futuro e aceite humano **não concluídos**. Plano e gates.
 
 | Execução | Resultado / evidência |
 |---|---|
-| Críticos finais58493f83f2144543bdc90e15ebb9a22a |10/10,0 ignorados,21,959s; [JSON](artifacts/run-exp-01/critical-final-58493f83.json). Inclui Hooker/câmera publicada, recuperação e fonte quebrada; fixture assistida explicitada. |
-| EditMode07f6c50e43d8432c8009e25f4d44a4a6 |37/37,0 ignorados,35,427s; [JSON](artifacts/run-exp-01/editmode-final-07f6c50e.json). Rewards/compatibilidade/randomizador/geometry plan. Duas tentativas anteriores com namespace errado descobriram0 casos (6fef61e0551c4629bba5d352c2dc0235 e83b7a70675e24e1a825c5fb593711689), não contadas como validação. |
-| Protótipo final e191ce3934834e69ba91e45d49a13dbc |1/1,0 ignorados; [JSON](artifacts/run-exp-01/prototype-final-e191ce39.json);5 formas,2 layouts, amostras Game View1160×599, sem Actor/produção. |
-| Regressão/baseline |322/353 preservado. Baseline224a96b3 sem fix:6/31; com fix69058685:6/31.24 falham nos dois estados,5 passam nos dois,2 variam. Detalhes/causas/ressalvas no [relatório0](../decisions/RUN_STAGE_0_CRITICAL_FIXES.md); não declarar suite toda verde. |
+| Críticos finais58493f83f2144543bdc90e15ebb9a22a |10/10,0 ignorados,21,959s; JSON. Inclui Hooker/câmera publicada, recuperação e fonte quebrada; fixture assistida explicitada. |
+| EditMode07f6c50e43d8432c8009e25f4d44a4a6 |37/37,0 ignorados,35,427s; JSON. Rewards/compatibilidade/randomizador/geometry plan. Duas tentativas anteriores com namespace errado descobriram0 casos (6fef61e0551c4629bba5d352c2dc0235 e83b7a70675e24e1a825c5fb593711689), não contadas como validação. |
+| Protótipo final e191ce3934834e69ba91e45d49a13dbc |1/1,0 ignorados; JSON;5 formas,2 layouts, amostras Game View1160×599, sem Actor/produção. |
+| Regressão/baseline |322/353 preservado. Baseline224a96b3 sem fix:6/31; com fix69058685:6/31.24 falham nos dois estados,5 passam nos dois,2 variam. Detalhes/causas/ressalvas no relatório0; não declarar suite toda verde. |
 | Carga/snapshot/pool69058685 |5/5 adicionais aprovados, inclusive8/32/64;2 tornados/pool2;64 alvos saturam caps, não benchmark64 agentes/GPU/player. |
-| Integridade |Scanner2.551 arquivos,1 erro legado Playground (GUID já no HEAD) e1 warning sampler de teste; nenhum erro dos assets novos. [Saída](artifacts/run-exp-01/integrity-final.json). Nenhuma cena produtiva modificada; estudo fora do build. |
+| Integridade |Scanner2.551 arquivos,1 erro legado Playground (GUID já no HEAD) e1 warning sampler de teste; nenhum erro dos assets novos. Saída. Nenhuma cena produtiva modificada; estudo fora do build. |
 
 Assistência A+B do Editor encontrada true e restaurada pelos testes; economia natural exige condição explicitamente desligada. Blender MCP desconectado; não houve autoria DCC de arte final. O registro de pausa abaixo é histórico; não mantém etapas1/2 como não iniciadas.
 
@@ -81,11 +81,11 @@ Projeto real D:/Dev/Personal/My_games/Tech-Guy, gameplayOverhaul/653db8b com mud
 | Pull encadeado | Job536c164f61e447158a42b8ad989a8f34:2 falhas/3 antes;780a64160c4740a483feec5eaa6f945f:3/3 depois. Inclui dois executores HookLine reais, jogador/NavMesh de fixture, nova pressão de movimento/dash. Não é sessão humana ou captura do prefab na progressão. |
 | Lifecycle/pausa/pool | Jobb8b7eb0b00204e90a3c2e0d77a6e9897:6/6; job243f6a6df28144cb8f581b52514616fc inclui9/9 RUN00 aprovados, com repetição de um executor, morte/disable/scene unload e ownership. |
 | A/AB/AC/ABC na câmera publicada | Quatro casos GPR015GameView*InPublishedCombat, jobs a090032f409243eb8077ca3737c8d5e1 (antes),9281e581a4964a84838fe038541264e6 (primeira rodada),83b0e92087454cbab4ae0cefd9955271 (segunda):4/4 em cada. Cenário visual assistido com boons/posicionamento/HP/IA controlados, câmera normal e HeavySlam real. PNGs inspecionados; reconhecimento humano não estabelecido. |
-| Regressão ampliada | 243f6a6df28144cb8f581b52514616fc:322/353,31 falhas,0 ignorados,403,206s. [Nomes/estados e falhas](artifacts/run-exp-01/stage0/regression-243f6a6d.json). Falhas fora do filtro novo ainda exigem diagnóstico causal; não atribuir todas ao legado. |
+| Regressão ampliada | 243f6a6df28144cb8f581b52514616fc:322/353,31 falhas,0 ignorados,403,206s. Nomes/estados e falhas. Falhas fora do filtro novo ainda exigem diagnóstico causal; não atribuir todas ao legado. |
 | Integridade/Editor | Importou novos scripts/metas, compilação normal e testes executados. Checker externo falhou em relpath entre drivesC:/D: do pacoteTripo; não é verde. FastScriptReload registrou falha de partial temporária/main thread; não foi alterado ou silenciado. Editor voltou ao NexusBlockout/EditMode e configurações temporárias do runner não deixaram diff. |
 | Gates ainda abertos | Captura/timeline Hooker real na câmera publicada, reação/interrupção da fonte, custo visual8/32/64, diagnóstico das31 falhas, auditoria/planos e protótipos isolados. GPR01 mantém ressalvas/aceite visual humano pendente. |
 
-[Relatório da atividade](../decisions/RUN_STAGE_0_CRITICAL_FIXES.md) e [retomada](../decisions/RUN_RESUME_CHECKPOINT.md). Não transformar esta linha de progresso em encerramento das etapas0/1/2.
+Relatório da atividade e retomada. Não transformar esta linha de progresso em encerramento das etapas0/1/2.
 
 ## Estado vigente — auditoria GPR-01.5, 29/10/2026
 
@@ -101,7 +101,7 @@ Somente testes/documentação mudaram: diretórios de evidência criados pelos w
 
 Antes de encerrarGPR-01 ou autorizar01.6: diagnosticar pausa/recovery e obter revisão física das camadas/tripla/telegraphs. Auditoria futura dedicada de recompensas/ritmo, layouts, identidade visual de inimigos e bosses é apenas proposta. Singularity, tuning, economia nova, novasMutations/especiais/skills e redesign não foram executados.
 
-[Relatório consolidado e evidências](../decisions/GPR-01.5_RELATORIO.md). Relatórios01.5a/b/c/d preservam comandos, jobs, falhas e limites.
+Relatório consolidado e evidências. Relatórios01.5a/b/c/d preservam comandos, jobs, falhas e limites.
 
 ## Histórico anterior — não sobrepõe GPR-01.5
 
@@ -120,7 +120,7 @@ Validação real Unity6000.5.10f1/MCP no checkoutD:/Dev/Personal/My_games/Tech-G
 
 Tickets reais A+B seed0 e A+C seed1; quatro ordens triplas assistidas explicitamente. Rota normal exercitada oferece somente uma oportunidade Protocol: não foi ampliada para fabricar aquisição tripla natural. Capturas Game View, receipts separados, desempenho controlado8/32/64 e todas as tentativas no consolidado e artefatosGPR-01.4. Playtest físico de leitura/feel desta revisão continua pendente.
 
-[Consolidado](../decisions/GPR-01.4_RELATORIO.md) · relatórios separados01.4a/b/c/d/e e evidências novas vinculadas nele.
+Consolidado · relatórios separados01.4a/b/c/d/e e evidências novas vinculadas nele.
 
 ## Histórico anterior — não sobrepõe o estado GPR-01.4
 
@@ -129,7 +129,7 @@ Fechamento técnico29/10/2026: **329 casos distintos aprovados nas seleções (2
 
 ## Evidência vigente — GPR-01.2c /01.3, 29/10/2026
 
-[Relatório01.2c](../decisions/GPR-01.2c_RELATORIO.md) / [relatório01.3](../decisions/GPR-01.3_RELATORIO.md). Aprovação física recebida somente para01.2b; composição nova aguarda revisão do desenvolvedor. Números históricos abaixo não são novas execuções.
+Relatório01.2c / relatório01.3. Aprovação física recebida somente para01.2b; composição nova aguarda revisão do desenvolvedor. Números históricos abaixo não são novas execuções.
 
 | Critério | Prova atual / limite |
 |---|---|
@@ -151,7 +151,7 @@ Definição experimental única: deslocamento de 5,5 m a 3,5 m/s, vida máxima e
 
 Overlap inicial + capsule sweep por passo; sólidos e LOS bloqueiam. Reservas negadas/saturação encerram com segurança. Pausa/hitstop congelam; troca de arma/contexto, fim da run, disable/morte e cena invalidam/limpam reservas e apresentação. VFX reversível, pool limitado e leases por geração, sem Rigidbody/segundo executor/alteração permanente de prefab.
 
-Implementação e validação desta revisão registradas no [relatório GPR-01.2b](../decisions/GPR-01.2b_RELATORIO.md). **Aceite físico do tornado novo pendente. STOP antes de GPR-01.3**: somente recomendar revisão da composição com Conductor após avaliação do desenvolvedor; nenhum grant novo de Conductor/Detonation, swap modular, tuning nativo ou quarta skill implementado.
+Implementação e validação desta revisão registradas no relatório GPR-01.2b. **Aceite físico do tornado novo pendente. STOP antes de GPR-01.3**: somente recomendar revisão da composição com Conductor após avaliação do desenvolvedor; nenhum grant novo de Conductor/Detonation, swap modular, tuning nativo ou quarta skill implementado.
 
 ### Fechamento técnico da GPR-01.2b
 
@@ -177,13 +177,13 @@ Implementação e validação desta revisão registradas no [relatório GPR-01.2
 | Visual |6 PNG reais do Game View +travel.csv |Vórtice desloca antes de HP; câmera/rig/alvo de fixture, arte/feel físico pendentes |
 | Integridade/Console |2459 arquivos iniciais:2451 iguais/8 fontes intencionais;0 GUID duplicado;0 erros nativos/526 avisos |Nenhuma cena/prefab/asset/meta/config/evidência histórica alterada; read_console tem classificação divergente de Debug.Log |
 
-[Evidências e contagem sem duplicação](artifacts/gameplay-rework/gpr-01-2b/test-summary.json). [Relatório com tentativas falhas e ressalvas](../decisions/GPR-01.2b_RELATORIO.md).
+Evidências e contagem sem duplicação. Relatório com tentativas falhas e ressalvas.
 
 ## Histórico — estado GPR-01.2 anterior à revisão
 
 ### Registro histórico — GPR-01.2, 28/10/2026
 
-GPR-01.1 aceita tecnicamente pelo desenvolvedor; GPR-C01 continua encerrada. Autorizada somente a primeira Mutation jogável **Punhos Titânicos**. Implementados catálogo Basic da Manopla, onda na raiz nativa com HP confirmado e grants `ProtocolBasicEffects.None`, sobrepeça reversível e testes focados. Implementação concluída com ressalva de regressão:18/18 focados e90/90 EditMode;187/187 na última bateria ampliada.295 casos distintos finais, com ocorrências intermitentes anteriores de hitstop/burn registradas e não declaradas corrigidas. Zero ignorados; não confundir automação com aceite humano. [Relatório da atividade](../decisions/GPR-01.2_RELATORIO.md).
+GPR-01.1 aceita tecnicamente pelo desenvolvedor; GPR-C01 continua encerrada. Autorizada somente a primeira Mutation jogável **Punhos Titânicos**. Implementados catálogo Basic da Manopla, onda na raiz nativa com HP confirmado e grants `ProtocolBasicEffects.None`, sobrepeça reversível e testes focados. Implementação concluída com ressalva de regressão:18/18 focados e90/90 EditMode;187/187 na última bateria ampliada.295 casos distintos finais, com ocorrências intermitentes anteriores de hitstop/burn registradas e não declaradas corrigidas. Zero ignorados; não confundir automação com aceite humano. Relatório da atividade.
 
 Parâmetros experimentais: caixa frontal de 1,5× o alcance/largura efetivos do soco, altura preservada; 0,60× o maior dano pré-mitigação entre receipts nativos positivos do terminal, coeficiente aplicado uma vez. Sem tuning do básico/Asura/QER, nova ação, recurso, postura ou grant Conductor/Detonation. Nova aquisição usa os tickets/catálogos existentes; nenhuma política de recompensa ampliada.
 
@@ -196,19 +196,19 @@ Parâmetros experimentais: caixa frontal de 1,5× o alcance/largura efetivos do 
 | Mutation e lifecycle |18/18 PlayMode, zero ignorados; job8cce2d5baf4a44209f2bde148c7c2576 |Automação por API real; inclui receipt/coeficiente, geometria, pooling, caps, reentrância e onda vazia autorizada |
 | Grafo/catálogos/seed |90/90 EditMode; job82b5fd3cb02b45668d4d87ef5feaf580 |Seleção existente; expectativa exata da Manopla inclui somente o novo ID autorizado |
 | Regressão ampliada |187/187 PlayMode; jobd064e012a3ae4fb1830b136d4845da1c |Última execução verde não corrige por si as intermitências anteriores de burn/hitstop |
-| Contagem |295 nomes distintos, sem sobreposição/ignorados |Não é suíte global; [resumo calculado](artifacts/gameplay-rework/gpr-01-2/test-summary.json) |
+| Contagem |295 nomes distintos, sem sobreposição/ignorados |Não é suíte global; resumo calculado |
 | Oferta A |Ticket legítimo/seed0, node5; Mutation contabilizada uma vez |Rota de fixture; sem grant do boon; não uma run física completa |
 | Visual |4 Game View PNG reais e inspecionados; extra12HP a2,65m vs frente nativa2,05m |Rig publicado/câmera de fixture; grant assistido só no comparador visual; humano pendente |
 | Integridade |1794 iniciais:1781 iguais/13 fontes intencionais/0 ausentes; 0 asset/meta/config preexistente alterado |Zero GUID duplicado em Assets/_Project; checker genérico falhou em caminho externo C:/D: |
 | Console |Contadores nativos:0 erros/526 avisos; sem Clear manual |Avisos de fixtures/pacote; divergência de classificação de Debug.Log pelo read_console registrada |
 
-[Relatório completo](../decisions/GPR-01.2_RELATORIO.md). **STOP antes de01.3; revisão humana de A pendente.**
+Relatório completo. **STOP antes de01.3; revisão humana de A pendente.**
 
 ## Histórico da entrega GPR-01.1 — superado pelo estado vigente acima
 
 GPR-C01 permanece **COMPLETA e aceita pelo desenvolvedor**; GPR-01.P1 aceita como planejamento. LMB básico, RMB especial permanente e exatamente três modulares Q/E/R, sem X. Moonwalk/cadência continuam refinamentos futuros não bloqueadores, sem tuning nesta etapa.
 
-Direção experimental A→A+B→A+B+C aceita, parâmetros1,5×/0,60× provisórios; autorizada **exclusivamente GPR-01.1**. [Relatório da fundação](../decisions/GPR-01.1_RELATORIO.md) / [fatia e próximo escopo](../gameplay/GPR_01_VERTICAL_SLICE.md). Sem asset/boonTitanic Fists habilitado, onda ou transformação visual de produção. STOP para revisão antes de01.2;01.3–6 também exigem autorização posterior.
+Direção experimental A→A+B→A+B+C aceita, parâmetros1,5×/0,60× provisórios; autorizada **exclusivamente GPR-01.1**. Relatório da fundação / fatia e próximo escopo. Sem asset/boonTitanic Fists habilitado, onda ou transformação visual de produção. STOP para revisão antes de01.2;01.3–6 também exigem autorização posterior.
 
 Q/Avanço para aproximação é compatibilidade de ações, não sinergia mecânica nova. SwapAvanço→Uppercut adiado por redução aprovada de escopo; aquisição/substituição modular Q/E/R permanece requisito **NÃO IMPLEMENTADO/NÃO VALIDADO**, rastreado em GPR-03.1/RF-TROCA. Gates e decisões históricos abaixo não sobrepõem esta autorização.
 
@@ -218,16 +218,16 @@ Q/Avanço para aproximação é compatibilidade de ações, não sinergia mecân
 |---|---|---|
 | C01 técnica |116 nomes distintos Passed/0failed/0skipped em seis filtros finais, relidos nesta rodada | final-input31, final-ui9, final-movement23, final-combat30, final-dash8, final-edit15 em artifacts/gameplay-rework/c01-4d; não suíte global/nova execução |
 | C01 humano |APROVADO por declaração direta nesta conversa,28/10/2026 | WASD/mira/dash/LMB/combos/RMB-Asura/QER/fluidez/configuração/interação experimentadas; não aprovação de catálogo/arte futura |
-| C01.5a/b |CONCLUÍDAS, faseC01 COMPLETA | [Relatório5](../decisions/GPR-C01.5_RELATORIO.md) e [consolidado](../decisions/GPR-C01_PHASE_SUMMARY.md); sem exigir outro playtest completo |
+| C01.5a/b |CONCLUÍDAS, faseC01 COMPLETA | Relatório5 e consolidado; sem exigir outro playtest completo |
 | Refinamentos |DIFERIDOS NÃO BLOQUEADORES | Moonwalk: strafe/backpedal/forward/blend2D local futuro; básicos rápidos: tuning futuro. Nenhuma alteração de timing/animação nesta rodada |
 | Cobertura não certificada |PENDENTE quando relevante | Standalone/restart, hotplug/dispositivos físicos completos, gamepad, crowd64/móveis/overlap. Pendência não é falha demonstrada do controle aprovado |
-| GPR-01.P1 |PLANEJAMENTO CONCLUÍDO; design aguardando revisão | [FatiaA/B/C](../gameplay/GPR_01_VERTICAL_SLICE.md); leitura estática do grafo/receipt/protocolos/timers; zero gameplay novo/zero testes Unity novos |
+| GPR-01.P1 |PLANEJAMENTO CONCLUÍDO; design aguardando revisão | FatiaA/B/C; leitura estática do grafo/receipt/protocolos/timers; zero gameplay novo/zero testes Unity novos |
 
 As evidências anteriores mantêm seus resultados, revisões e limites. O aceite atual encerra somente a pendência humana dos controles atuais; não transforma capturas virtuais antigas em playtest humano, nem aprova GPR-01.
 
 ## Histórico do fechamento C01.4,28/10/2026
 
-**CONCLUÍDA TECNICAMENTE; aguardando playtest humano.** Três skillsQ/E/R + especialRMB, semX/aliasF11; InteractG e finisherF, pausa remapeável/Escape seguro. DashCursor padrão ou Movimento com fallbackolhar por decisão direta.116 casos distintos aprovados em filtros agregados (115 na rodada completa +9UI posterior com1 novo), zero ignorados; não suíte global. Snapshots automatizados iguais e mudanças posteriores do perfil preservadas. Editor finalNexusLobby limpa/Edit Mode; Tripo3D preexistente pendente. [Consolidado](../decisions/GPR-C01.4_RELATORIO.md). Não iniciar C01.5/GPR-01 sem autorização.
+**CONCLUÍDA TECNICAMENTE; aguardando playtest humano.** Três skillsQ/E/R + especialRMB, semX/aliasF11; InteractG e finisherF, pausa remapeável/Escape seguro. DashCursor padrão ou Movimento com fallbackolhar por decisão direta.116 casos distintos aprovados em filtros agregados (115 na rodada completa +9UI posterior com1 novo), zero ignorados; não suíte global. Snapshots automatizados iguais e mudanças posteriores do perfil preservadas. Editor finalNexusLobby limpa/Edit Mode; Tripo3D preexistente pendente. Consolidado. Não iniciar C01.5/GPR-01 sem autorização.
 
 
 ## Histórico C01.4 — layout revisado, execução sequencial
@@ -237,7 +237,7 @@ C01.3b aceita tecnicamente pelo desenvolvedor. Decisão mais recente substitui q
 
 ## Histórico C01.3b — fechamento na data,28/10/2026
 
-**CONCLUÍDA TECNICAMENTE:105/105 casos distintos finais, zero ignorados**, via Unity MCP no checkout correto/Editor6000.5.10f1. Aceite humano anterior das últimas correções recebido para WASD, básicos, Q/E/R e Asura/RMB; básicos rápidos ficam como refinamento futuro, sem mudar cadência. [Relatório](../decisions/GPR-C01.3b_RELATORIO.md).
+**CONCLUÍDA TECNICAMENTE:105/105 casos distintos finais, zero ignorados**, via Unity MCP no checkout correto/Editor6000.5.10f1. Aceite humano anterior das últimas correções recebido para WASD, básicos, Q/E/R e Asura/RMB; básicos rápidos ficam como refinamento futuro, sem mudar cadência. Relatório.
 
 Corrigidas fixtures que criavam dispositivos virtuais antes da política de foco, e o gate de soltura que descartava o primeiro comando novo no frame seguinte. Dois testes falharam0/2 antes da correção de produção;22 básicos/input+23 movimento+7 contextos+30 combate+8 dash+15 EditMode passaram após as correções. Ajustado teste Cadenciada para agir no frame de recovery observado, mantendo asserções/tempos. Outputs e falhas anteriores preservados em c01-3b/correcao e gate; não suíte global. Runtime publicado com input virtual:3 básicos0/1/2 e1 Asura por RMB,4 PNG; não novo teste físico.
 
@@ -609,7 +609,7 @@ Caminhos acima relativos a Library/GameplayObservation, cada run com manifest.js
 Fechamento 1.3: hashes iniciais/finais de Assets/_Project, Packages e ProjectSettings confirmaram somente BreakerGauntletCombat.cs e BreakerKitEmissionPlayModeTests.cs modificados, nenhum arquivo novo/removido nesse escopo. Cenas, prefabs, clips, ScriptableObjects, metas e configurações preservados; as546 exclusões Git preexistentes permaneceram idênticas. Diff --check do C# passou,41 hashes documentais atualizados e links locais sem destinos ausentes. Editor final: NexusLobby limpa, Edit Mode, timeScale1, captureDelta0, seleção vazia, qualidade5. Console final zero erros, sem limpar histórico. Registros `iteration13/integrity-final.json` e `editor-final.json`. Nenhum commit, restauração de exclusão ou aprovação humana de game feel foi realizado.
 ## Vertical Slice 1.0 — auditoria e planejamento, 20/10/2026
 
-**Sem implementação de gameplay.** Instância confirmada `Tech-Guy@fccafb2b47cd7671`, projeto `D:/Dev/Personal/My_games/Tech-Guy`, Unity 6000.5.10f1, branch `gameplayOverhaul`, base `3a3f0ee8ad82734104511b63877d38df512ea146`, com alterações locais preservadas. O hash da base não representa sozinho o workspace. Artefatos desta auditoria em `Library/GameplayObservation/vertical-slice-audit/`, ignorados pelo Git; classificação durável em [estado](../02_ESTADO_E_LACUNAS.md) e planejamento em [prioridades](../03_PRIORIDADES.md). Nenhum aceite humano concedido.
+**Sem implementação de gameplay.** Instância confirmada `Tech-Guy@fccafb2b47cd7671`, projeto `D:/Dev/Personal/My_games/Tech-Guy`, Unity 6000.5.10f1, branch `gameplayOverhaul`, base `3a3f0ee8ad82734104511b63877d38df512ea146`, com alterações locais preservadas. O hash da base não representa sozinho o workspace. Artefatos desta auditoria em `Library/GameplayObservation/vertical-slice-audit/`, ignorados pelo Git; classificação durável em estado e planejamento em prioridades. Nenhum aceite humano concedido.
 
 ### Editor e assets inspecionados
 
@@ -650,7 +650,7 @@ Seed gerada **4701776757987578804**, C1 com cinco spawns: Spawner, Fragile, Grun
 
 ### Dívida herdada e gates de entrega
 
-Dos 12 casos herdados, somente o de Elite foi reexecutado nesta auditoria. Os demais mantêm os resultados e limites da seção GI1.3; não declarar nova contagem nove/três ou que foram resolvidos. Trilha separada de correção em [prioridades](../03_PRIORIDADES.md):
+Dos 12 casos herdados, somente o de Elite foi reexecutado nesta auditoria. Os demais mantêm os resultados e limites da seção GI1.3; não declarar nova contagem nove/três ou que foram resolvidos. Trilha separada de correção em prioridades:
 
 - **Evidência bloqueada por fixture:** Elite (causa confirmada acima), stale inventory, esgotamento/fallback, pausa/aborto indisponível. Requerir cobertura vigente equivalente para entregar esses contratos; não confundir setup obsoleto com funcionalidade ausente.
 - **Risco a isolar se fizer parte da build:** FlurryEcho retido nas duas fixtures com PressureField/Shockwave fora da oferta vigente. Não habilitar conteúdo aposentado nem encobrir o suporte retido.
@@ -1041,13 +1041,13 @@ Baterias intermediárias preservadas: b804537d teve33/35, com dois erros no novo
 
 | Cenário | Antes | Depois |
 |---|---|---|
-| Chegada720p, mesmo spawn/câmera |[antes](../../Library/GameplayObservation/vs031/before-entry-720.png) |[depois](../../Library/GameplayObservation/vs031/after-entry-720.png), [1080p](../../Library/GameplayObservation/vs031/after-entry-1080.png) |
-| Manopla/pedestais720p, posição(-11,8;0,06;-4,8) |[antes](../../Library/GameplayObservation/vs031/before-gauntlet-screen-720.png) |[depois](../../Library/GameplayObservation/vs031/after-gauntlet-720.png) |
-| Arma equipada | Trocas impedidas nos testes anteriores |[Arco720p](../../Library/GameplayObservation/vs031/after-bow-equipped-720.png), [Lança1080p](../../Library/GameplayObservation/vs031/after-spear-1080.png) |
-| Incursão | Sem baseline equivalente da estação nas duas resoluções |[720p](../../Library/GameplayObservation/vs031/after-incursion-720.png), [1080p](../../Library/GameplayObservation/vs031/after-incursion-1080.png) |
-| Resultado bfc32dfb, mesma origem/dados |[1080p antes](../../Library/GameplayObservation/vs031/before-results-1080.png) |[720p](../../Library/GameplayObservation/vs031/after-results-720.png), [1080p](../../Library/GameplayObservation/vs031/after-results-1080.png) |
-| Abandono por input, sessão8114c0d2 | Não aplicável |[720p](../../Library/GameplayObservation/vs031/observed-abort-final-720.png), [1080p](../../Library/GameplayObservation/vs031/observed-abort-final-1080.png) |
-| Movimento depois de fechar resultado/retornar | Regressão modal vermelha antes |[720p](../../Library/GameplayObservation/vs031/after-return-navigation-720.png), [1080p](../../Library/GameplayObservation/vs031/after-return-navigation-1080.png) |
+| Chegada720p, mesmo spawn/câmera |antes |depois, 1080p |
+| Manopla/pedestais720p, posição(-11,8;0,06;-4,8) |antes |depois |
+| Arma equipada | Trocas impedidas nos testes anteriores |Arco720p, Lança1080p |
+| Incursão | Sem baseline equivalente da estação nas duas resoluções |720p, 1080p |
+| Resultado bfc32dfb, mesma origem/dados |1080p antes |720p, 1080p |
+| Abandono por input, sessão8114c0d2 | Não aplicável |720p, 1080p |
+| Movimento depois de fechar resultado/retornar | Regressão modal vermelha antes |720p, 1080p |
 
 Pares comparáveis demonstram separação de rótulos/remoção da competição do HUD; renders de resultados preservam o conteúdo. Não há baseline de todo o hub em1080p nem alegação de comparação pixel a pixel de cada local. Portal e equipamento foram avaliados nas resoluções indicadas; os cards ainda podem cobrir rótulos adjacentes e o personagem em algumas aproximações. Não foi alegado acabamento definitivo.
 
@@ -1115,12 +1115,12 @@ Arquivos de produto alterados nesta etapa: `WeaponCardView.cs`, `LobbyArsenal.cs
 
 | Estado |720p antes → depois |1080p antes → depois |
 |---|---|---|
-| Chegada |[antes](../../Library/GameplayObservation/vs032/before-final-720/arrival.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-720/arrival.png) |[antes](../../Library/GameplayObservation/vs032/before-final-1080/arrival.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-1080/arrival.png) |
-| Arsenal/arma equipada |[antes](../../Library/GameplayObservation/vs032/before-final-720/arsenal.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-720/arsenal.png) |[antes](../../Library/GameplayObservation/vs032/before-final-1080/arsenal.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-1080/arsenal.png) |
-| Treino/HUD |[antes](../../Library/GameplayObservation/vs032/before-final-720/training.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-720/training.png) |[antes](../../Library/GameplayObservation/vs032/before-final-1080/training.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-1080/training.png) |
-| Incursão |[antes](../../Library/GameplayObservation/vs032/before-final-720/incursion.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-720/incursion.png) |[antes](../../Library/GameplayObservation/vs032/before-final-1080/incursion.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-1080/incursion.png) |
-| Resultado |[antes](../../Library/GameplayObservation/vs032/before-final-720/results.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-720/results.png) |[antes](../../Library/GameplayObservation/vs032/before-final-1080/results.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-1080/results.png) |
-| Preparação retomada |[antes](../../Library/GameplayObservation/vs032/before-final-720/resumed.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-720/resumed.png) |[antes](../../Library/GameplayObservation/vs032/before-final-1080/resumed.png) → [depois](../../Library/GameplayObservation/vs032/after-delivery-1080/resumed.png) |
+| Chegada |antes → depois |antes → depois |
+| Arsenal/arma equipada |antes → depois |antes → depois |
+| Treino/HUD |antes → depois |antes → depois |
+| Incursão |antes → depois |antes → depois |
+| Resultado |antes → depois |antes → depois |
+| Preparação retomada |antes → depois |antes → depois |
 
 As imagens de desenvolvimento em before/before-v2/after/after-final foram preservadas e não integram essa seleção. Na primeira revisão, um painel adicional cobriu o título ARSENAL; foi retirado. A placa vista sob o HUD durante treino também recebeu limite de projeção. Os renders finais são after-delivery.
 
@@ -1140,7 +1140,7 @@ Roteiro assistido: spawn, caminhar por mouse virtual, equipar Arco/Lança/Manopl
 
 ### Propostas maiores não implementadas e VS-03.3
 
-Comparação real de câmera, somente prévia temporária: [40° atual](../../Library/GameplayObservation/vs032/proposal-current-fov40-720.png) e [52° propostos](../../Library/GameplayObservation/vs032/proposal-only-fov52-720.png). Mesma posição/rotação/spawn720p.52° revela mais praça, arsenal e alvo, mas diminui o avatar e ainda corta o portal no alto. A mudança foi revertida para40° antes de sair de Play; não há alteração serializada de câmera. Não recomendo adotar52° isoladamente como solução concluída.
+Comparação real de câmera, somente prévia temporária: 40° atual e 52° propostos. Mesma posição/rotação/spawn720p.52° revela mais praça, arsenal e alvo, mas diminui o avatar e ainda corta o portal no alto. A mudança foi revertida para40° antes de sair de Play; não há alteração serializada de câmera. Não recomendo adotar52° isoladamente como solução concluída.
 
 Antes de mudar composição maior: comparar uma chegada com câmera mirando mais à frente, preservando leitura do avatar e evitando que o guia cubra o arsenal. Mover incursão/estações ou redesenhar a praça teria custo de NavMesh/circulação e depende de proposta aprovada; não foi implementado. Não há proposta de preencher áreas livres com atividades novas.
 
@@ -1445,7 +1445,7 @@ Comparador existente em gi18/comparison: **comparable**,60 pares, zero lacunas, 
 
 As duas emissões reutilizaram o mesmo item de pool sucessivamente, com donos diferentes, sem mistura de direção. Configuração observada preserva24 m/s/0,35 m. Os dois contatos de12 HP do Grunt, frames76/243, permaneceram iguais; HP final954,40002 antes/976 depois, mana1500/Asura0, todos os inimigos vivos e nenhuma recompensa. Não confundir contagem de emissão com hit: o resultado factual vem somente de ActorDamageReceived; hooks sobrepostos não foram somados. Timeline detalhada/direções/posições em gi18/production-summary.json e flight-summary.json. A aquisição descrita na tabela é a aquisição da mira pelo executor, não uma alegação de ter registrado o primeiro instante de percepção da IA.
 
-Inspeção visual realizada em PNG126 (aviso),156 depois (alvo fora da linha),168 antes/depois (trajetórias distintas) e246 depois (voo/HP preservado pela esquiva). Links locais: [aviso](../../Library/GameplayObservation/20261026T003214641-46b6a13b/frames/frame-000126.png), [movimento](../../Library/GameplayObservation/20261026T003704336-aef38a00/frames/frame-000156.png), [tiro antes](../../Library/GameplayObservation/20261026T003214641-46b6a13b/frames/frame-000168.png), [tiro depois](../../Library/GameplayObservation/20261026T003704336-aef38a00/frames/frame-000168.png). PNG espaçado e teste automatizado não aprovam pressão, legibilidade sob swarm ou diversão humana.
+Inspeção visual realizada em PNG126 (aviso),156 depois (alvo fora da linha),168 antes/depois (trajetórias distintas) e246 depois (voo/HP preservado pela esquiva). Links locais: aviso, movimento, tiro antes, tiro depois. PNG espaçado e teste automatizado não aprovam pressão, legibilidade sob swarm ou diversão humana.
 
 ### Integridade, limites e próximo passo
 
@@ -1495,21 +1495,21 @@ O desenvolvedor respondeu às oito perguntas e aos esclarecimentos em25/10/2026.
 
 ## GPR-00 — auditoria e desenho (26/10/2026)
 
-Somente documentação; nenhum runtime/asset/scene/save autorizado. Projeto D:/Dev/Personal/My_games/Tech-Guy, Unity6000.5.10f1, branch gameplayOverhaul/3a3f0ee com alterações locais; o worktree C: do chat é anterior. Evidências em artifacts/gameplay-rework/gpr00; [ledger](../decisions/GAMEPLAY_REWORK_PROGRESS.md).
+Somente documentação; nenhum runtime/asset/scene/save autorizado. Projeto D:/Dev/Personal/My_games/Tech-Guy, Unity6000.5.10f1, branch gameplayOverhaul/3a3f0ee com alterações locais; o worktree C: do chat é anterior. Evidências em artifacts/gameplay-rework/gpr00; ledger.
 
 | Atividade | Evidência atual | Limite/status | Relatório |
 |---|---|---|---|
-| GPR-00.1 | MCP confirma NexusBlockout limpa em Edit Mode; bindings Q/W/E/F11 e F; 15/15 AsuraFinishControlTests, job d7511749935c444badec8449dc1c0170 | PARTIAL: visão original ausente; sem PlayMode/humano novo | [Inventário](../decisions/GPR-00.1_RELATORIO.md) |
-| GPR-00.2 | Fluxos comando/HP/derivados/resumo e tickets/clones/cleanup inspecionados | COMPLETED de auditoria estática; swap ainda não implementado | [Ownership](../decisions/GPR-00.2_RELATORIO.md) |
-| GPR-00.3 | 14 decisões com alternativas; 4/4 PlayMode básicos, job304278d7295e4fbc8660565529a44206 | Proposta sem implementação; warnings de fixture; sem feel/humano | [Decisões](../decisions/GPR-00.3_RELATORIO.md) |
-| GPR-00.4 | Pacote rastreável R01–17/tarefas/V00–16 e riscos K01–10 | COMPLETED documental; baseline físico/visual futuro pendente antes do código | [Pacote](../decisions/GPR-00.4_RELATORIO.md) |
-| GPR-00.5 | Matriz de ações/slots/conflitos; agente/rootMotion lidos no MCP | COMPLETED de design; QERX/WASD/RMB e remap futuros sem implementação | [Controles](../decisions/GPR-00.5_RELATORIO.md) |
+| GPR-00.1 | MCP confirma NexusBlockout limpa em Edit Mode; bindings Q/W/E/F11 e F; 15/15 AsuraFinishControlTests, job d7511749935c444badec8449dc1c0170 | PARTIAL: visão original ausente; sem PlayMode/humano novo | Inventário |
+| GPR-00.2 | Fluxos comando/HP/derivados/resumo e tickets/clones/cleanup inspecionados | COMPLETED de auditoria estática; swap ainda não implementado | Ownership |
+| GPR-00.3 | 14 decisões com alternativas; 4/4 PlayMode básicos, job304278d7295e4fbc8660565529a44206 | Proposta sem implementação; warnings de fixture; sem feel/humano | Decisões |
+| GPR-00.4 | Pacote rastreável R01–17/tarefas/V00–16 e riscos K01–10 | COMPLETED documental; baseline físico/visual futuro pendente antes do código | Pacote |
+| GPR-00.5 | Matriz de ações/slots/conflitos; agente/rootMotion lidos no MCP | COMPLETED de design; QERX/WASD/RMB e remap futuros sem implementação | Controles |
 
-**Fechamento GPR-00:** o bloqueio inicial da visão em00.1 foi resolvido pelo arquivo fornecido em Docs/gameplay com sufixo(1).md, lido integralmente. As cinco entregas documentais estão no ledger; fase AWAITING_HUMAN_APPROVAL. Testes atuais:15/15 EditMode +4/4 PlayMode nos dois jobs acima, sem suíte global.1597 hashes iguais, status fora de Docs sem delta e510 exclusões preexistentes preservadas. Moedas/loadout/unlocks/tutorial/RunSummary consultados iguais; resumo42387 caracteres, SHA2569751067523EABB7557FFEC504779DB853925D6665AE876DAF8C0C489D52189B3. Editor terminou NexusBlockout limpa/EditMode; consulta final de erros vazia, warnings de fixtures preservados. Baseline visual/física nova NOT RUN, prevista em C01.1 antes de código; dívidas Mutation/BurnTick/hold não reexecutadas. [Consolidado](../decisions/GPR-00_PHASE_SUMMARY.md) / [pacote](../gameplay/README.md). Nenhum runtime/asset/scene/meta alterado.
+**Fechamento GPR-00:** o bloqueio inicial da visão em00.1 foi resolvido pelo arquivo fornecido em Docs/gameplay com sufixo(1).md, lido integralmente. As cinco entregas documentais estão no ledger; fase AWAITING_HUMAN_APPROVAL. Testes atuais:15/15 EditMode +4/4 PlayMode nos dois jobs acima, sem suíte global.1597 hashes iguais, status fora de Docs sem delta e510 exclusões preexistentes preservadas. Moedas/loadout/unlocks/tutorial/RunSummary consultados iguais; resumo42387 caracteres, SHA2569751067523EABB7557FFEC504779DB853925D6665AE876DAF8C0C489D52189B3. Editor terminou NexusBlockout limpa/EditMode; consulta final de erros vazia, warnings de fixtures preservados. Baseline visual/física nova NOT RUN, prevista em C01.1 antes de código; dívidas Mutation/BurnTick/hold não reexecutadas. Consolidado / pacote. Nenhum runtime/asset/scene/meta alterado.
 
 ## GPR-C01.1a — baseline atual,26/10/2026
 
-GPR-00 aprovada documentalmente com ajustes; somente C01.1a/b autorizadas. [Baseline](../gameplay/GPR_C01_BASELINE.md) / [relatório individual](../decisions/GPR-C01.1a_RELATORIO.md).21/21 PlayMode job6881b001422847d1974a22f9a82046da e15/15 EditMode jobb582bf9d07d14eac87006387f430ec9f. Capturas current1280×720 de Nexus/treino/Asura/UI:5 de comandos/UI e1 descartada para input; todas complete/restored,8PNG selecionados abertos/copiados. Scripts de diagnóstico fora de Assets dirigem apenas input legado virtual/API; nenhum novo controle.
+GPR-00 aprovada documentalmente com ajustes; somente C01.1a/b autorizadas. Baseline / relatório individual.21/21 PlayMode job6881b001422847d1974a22f9a82046da e15/15 EditMode jobb582bf9d07d14eac87006387f430ec9f. Capturas current1280×720 de Nexus/treino/Asura/UI:5 de comandos/UI e1 descartada para input; todas complete/restored,8PNG selecionados abertos/copiados. Scripts de diagnóstico fora de Assets dirigem apenas input legado virtual/API; nenhum novo controle.
 
 Medição API legada:4,99857m/s planar cardinal e4,99989m/s diagonal; não comprova WASD/Agent.Move novo nem aceleração subframe. Medidor100 por contatos naturais no dummy; F11 Busy durante Q e depois1 ativação livre de Asura,100→0/custo147. UI resultados bloqueou básico no probe API; Controls exibiu bindings atuais sem Apply. Humano físico/feel e especial Bow/Spear não testados. Warnings de fixtures e tentativas de diagnóstico preservados, erros temporários de compilação in-memory separados de runtime.
 
@@ -1517,13 +1517,13 @@ Medição API legada:4,99857m/s planar cardinal e4,99989m/s diagonal; não compr
 
 ### GPR-C01.1b — prontidão e revisão de decisões
 
-[Relatório](../decisions/GPR-C01.1b_RELATORIO.md) / [consolidado](../decisions/GPR-C01.1_BASELINE_E_PRONTIDAO.md). ADR, requisitos, design, tarefas e validação atualizados: LMB clique=um pedido, RMB=especial/Asura, quatro slotsQERX independentes; terminalRMB e AsuraX superados. X inicial/hold/ChargedShot/especiaisBow-Spear/Interact/dash/motor continuam decisões explícitas. Agent.Move não aprovado por baseline de path legado; piloto de rebind/migração em memória planejado, sem Settings implementado.
+Relatório / consolidado. ADR, requisitos, design, tarefas e validação atualizados: LMB clique=um pedido, RMB=especial/Asura, quatro slotsQERX independentes; terminalRMB e AsuraX superados. X inicial/hold/ChargedShot/especiaisBow-Spear/Interact/dash/motor continuam decisões explícitas. Agent.Move não aprovado por baseline de path legado; piloto de rebind/migração em memória planejado, sem Settings implementado.
 
 Regressões adicionais nessa execução:4/4 PASS no jobd825ebde8d0943a09f3243c69e11fdd0 (BowQ/E movimento/restauração, Rremapeadohold/release, Spearretorno sem pagar novamente e alcance do básico autorado). Fixtures com recursos de teste, sem nova run natural. Somados aos filtrosC01.1a foram40 casos distintos em3 jobs, não suite global. Estado histórico de C01.1b: elaboração/AWAITING_APPROVAL. Aprovação posterior e experimento C01.2a abaixo substituem somente o gate, não ampliam a evidência humana.
 
 ## GPR-C01.2a — experimento isolado de movimento, 27/10/2026
 
-C01.1a/b aceitas pelo desenvolvedor no escopo documentado; somente C01.2a autorizada. [Relatório obrigatório](../decisions/GPR-C01.2a_RELATORIO.md) / [protocolo](../gameplay/GPR_VALIDATION_PLAN.md). CONCLUÍDA como experimento, aguardando revisão; NÃO INTEGRADA ao player. Asura/X/especiais Bow-Spear não bloquearam o motor e continuam abertos.
+C01.1a/b aceitas pelo desenvolvedor no escopo documentado; somente C01.2a autorizada. Relatório obrigatório / protocolo. CONCLUÍDA como experimento, aguardando revisão; NÃO INTEGRADA ao player. Asura/X/especiais Bow-Spear não bloquearam o motor e continuam abertos.
 
 | Critério / filtro | Resultado atual | Prova / limite |
 |---|---|---|
@@ -1541,7 +1541,7 @@ Cardinal4,998779/diagonal4,997739m/s, parada0; Agent.velocity0 levou a parâmetr
 
 ## GPR-C01.2b — motor integrado e teclas mínimas,27/10/2026
 
-[Relatório obrigatório](../decisions/GPR-C01.2b_RELATORIO.md) / [ledger](../decisions/GAMEPLAY_REWORK_PROGRESS.md). Autorização direta para implementar após2a, mais confirmação explícita para migrar teclas de skills. IMPLEMENTADO, validação técnica executada; físico pendente. Não concluir C01/GPR-01 por esse recorte.
+Relatório obrigatório / ledger. Autorização direta para implementar após2a, mais confirmação explícita para migrar teclas de skills. IMPLEMENTADO, validação técnica executada; físico pendente. Não concluir C01/GPR-01 por esse recorte.
 
 | Critério | Resultado | Evidência / limite |
 |---|---|---|
@@ -1560,7 +1560,7 @@ MCP real via cliente HTTP de diagnóstico após o usuário iniciar serviço; con
 
 ## GPR-C01.2c — fechamento técnico,27/10/2026
 
-[Relatório obrigatório](../decisions/GPR-C01.2c_RELATORIO.md) / [ledger](../decisions/GAMEPLAY_REWORK_PROGRESS.md). C01.2a/2b aceitas no escopo técnico; C01.2c concluída, aguardando revisão. Nenhum aceite físico desta revisão inferido.
+Relatório obrigatório / ledger. C01.2a/2b aceitas no escopo técnico; C01.2c concluída, aguardando revisão. Nenhum aceite físico desta revisão inferido.
 
 | Critério | Resultado | Evidência / limite |
 |---|---|---|
@@ -1581,7 +1581,7 @@ Artefatos: `artifacts/gameplay-rework/c01-2c/`. A captura inicial em background 
 
 ## GPR-C01.3a — básico direcional e RMB Asura,27/10/2026
 
-[Relatório obrigatório](../decisions/GPR-C01.3a_RELATORIO.md) / [ledger](../decisions/GAMEPLAY_REWORK_PROGRESS.md). C01.2c aceita tecnicamente;3a ampliada por autorização direta para Asura no RMB. Concluída no recorte técnico, revisão/humano pendentes.
+Relatório obrigatório / ledger. C01.2c aceita tecnicamente;3a ampliada por autorização direta para Asura no RMB. Concluída no recorte técnico, revisão/humano pendentes.
 
 | Critério | Resultado | Evidência / limite |
 |---|---|---|
@@ -1600,7 +1600,7 @@ Intermediários de compilação/fixture estão arquivados em artifacts/gameplay-
 
 ## GPR-01.1 — fundação,28/10/2026
 
-[Relatório](../decisions/GPR-01.1_RELATORIO.md) / [pedidos exatos](artifacts/gameplay-rework/gpr-01-1/test-requests.json) / [resumo verificado](artifacts/gameplay-rework/gpr-01-1/verification-summary.json).
+Relatório / pedidos exatos / resumo verificado.
 
 | Critério | Resultado observado | Limite |
 |---|---|---|
@@ -1623,7 +1623,7 @@ DONE técnico: 50 seeds em dados, 50 decks materializados (277 salas espaciais:7
 
 Custo medido no Editor: bake por deck, frame/CPU/draws e contagens; amostras curtas, seeds/rosters diferentes. GPU/standalone/GC por frame e custo exclusivo de nav/fader NOT TESTED. Integridade por snapshot2393 arquivos/47 prefs, comparação final em artefatos09. Sem commit/push. PENDING DEVELOPER APPROVAL: fluxo, ritmo, câmera, beleza e dificuldade em controle físico. STOP após09.
 
-[Relatório09](../decisions/RUN_EXP_09_RELATORIO.md) · [Validação09](../decisions/RUN_EXP_09_6_VALIDATION.md). Pacote: Docs/validation/artifacts/run-exp-09/review/index.html e RUN_EXP_09_REVIEW.zip.
+Relatório09 · Validação09. Pacote: Docs/validation/artifacts/run-exp-09/review/index.html e RUN_EXP_09_REVIEW.zip.
 
 | Gate09 | Status técnico | Evidência / limite |
 |---|---|---|
@@ -1649,4 +1649,4 @@ FirstSector produtivo tem famílias/orientações habilitadas; cenas09/08 preser
 
 CPU/heap no Editor medidos no CSV; contador de bytes Mono inválido=-1 e heap líquido não é alocação exata. Sem trabalho por frame ou lista global crescente; GPU/standalone e campanha humana longa NOT TESTED. STOP após09B, sem10. O usuário autorizou posteriormente commit/push destas mudanças e do trabalho07–09 deste chat, seguido de desligamento; isso substitui a proibição anterior de commit/push para a entrega atual.
 
-[Relatório09B](../decisions/RUN_EXP_09B_RELATORIO.md) · [Distribuição](../decisions/RUN_EXP_09B_1_DISTRIBUTION_DESIGN.md) · [Validação](../decisions/RUN_EXP_09B_4_GAMEPLAY_VALIDATION.md). Revisão: Docs/validation/artifacts/run-exp-09b/review/index.html e ZIP local reproduzível. Arquivos ZIP de revisão são ignorados no Git por tamanho; fontes/HTML/imagens/evidências e construtores são versionados.
+Relatório09B · Distribuição · Validação. Revisão: Docs/validation/artifacts/run-exp-09b/review/index.html e ZIP local reproduzível. Arquivos ZIP de revisão são ignorados no Git por tamanho; fontes/HTML/imagens/evidências e construtores são versionados.

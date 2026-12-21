@@ -86,11 +86,11 @@
 - **Feito em gray-box; falta o modelo/arte:** o Desconhecido começa como um prefab **incompleto** e partes dele se reconstroem a cada Easter Egg entregue (3 camadas hoje). Enquanto não há modelo, dá para fazer em gray-box com primitivas (peças que aparecem por camada).
 - Confirmar em jogo as correções do Bomber (voo mínimo de 1,1 s) e do Volátil (bomba ao morrer).
 
-### Etapa 5 — Fase 1d: Universo 2 em gray-box
-- Universo 2 (cartoonizado) com as salas atuais e os inimigos reaproveitados em outra cor.
+### Etapa 5 — Fase 1d: Universo 2 noir
+- *Decidido em 21/12/2026:* o Universo 2 é o **noir** (P&B com pós-processamento e a regra da luz), com as salas atuais e os inimigos reaproveitados. O protagonista mantém o próprio estilo (câmera overlay). Ver plano, seção 8.
 - **Sala de descanso** entre universos: troca de artefato e cura parcial.
 - **Lança liberada** ao vencer o Universo 1 (e Universo 2 liberado). Corrigir junto os testes `ManualPublishedRunPlayModeTests`, que ainda desbloqueiam armas pelo método antigo (flags no PlayerPrefs) e falham desde a 1b.
-- Depois da 1d: tela **"Escolha sua próxima jornada"** ao fim de um universo (2–3 percursos lado a lado com rota em miniatura; reaproveitar `RouteStripModel`).
+- *Substituído em 21/12/2026:* em vez da tela "Escolha sua próxima jornada", o próximo universo é **sorteado** entre os destravados e revelado na sala de descanso.
 
 ### Etapa 6 — Fase 2: runs diferentes entre si
 - ~10 boons "barulhentos" da Manopla (visíveis em 10 s de vídeo).
@@ -105,7 +105,7 @@
 - **Boss final (conceito):** quer destruir tudo e todos, inclusive a si mesmo ("um preço baixo a se pagar"); golpes que mudam de universo; ondas de choque que fazem o jogador alternar entre universos.
 
 ### Etapa 8 — Fase 3: identidade visual (pode correr em paralelo)
-- Bíblia de arte dos três universos (tecnológico, cartoonizado, noir P&B) e a regra do protagonista com estilo fixo (contorno e rim light testados nos três).
+- Bíblia de arte dos universos (lista inicial de 21/12/2026: tecnológico, noir, cartoon, pixel, mangá e realista) e a regra do protagonista com estilo fixo (contorno e rim light testados nos três).
 - Uma sala de referência do Universo 1 no padrão final, aprovada como régua.
 
 ---
