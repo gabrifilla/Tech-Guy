@@ -12,6 +12,6 @@ Os links abaixo apontam para as fontes principais; este arquivo não mantém out
 | Progressão e Nexus | [Run e progressão](../../../../Docs/systems/05_RUN_E_PROGRESSAO.md) |
 | Hierarquia e dados da interface | [HUD e UI](../../../../Docs/systems/06_HUD_E_UI.md) |
 | Referências artísticas e limites | [Direção visual](../../../../Docs/art/01_DIRECAO_VISUAL.md) |
-| O que falta e o que foi verificado | [Estado e lacunas](../../../../Docs/02_ESTADO_E_LACUNAS.md) |
+| O que falta e o que foi verificado | [STATUS](../../../../Docs/STATUS.md) |
 
 O [README](../../../../README.md) orienta execução e estado técnico. As decisões de produto vivem nos documentos acima. Documentos antigos foram removidos intencionalmente; não restaurá-los para preencher referências ausentes.

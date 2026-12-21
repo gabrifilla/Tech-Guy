@@ -1,8 +1,0 @@
-{
-  "success": true,
-  "message": "Code executed successfully.",
-  "data": {
-    "result": "RUNEXP04 intermediate copies authored; not integrated yet",
-    "compiler": "codedom"
-  }
-}

@@ -16,7 +16,7 @@ Conclusão: o núcleo (combate) funciona. O que falta é o **loop ao redor**: me
 2. **Cada arma pertence a um universo** e tem personalidade própria.
 3. **Rapport com as armas** (inspirado em Lost Ark): a afinidade sobe ao longo das runs; cada nível libera algo, e no nível máximo a arma entrega um **artefato**.
 4. **Itens e NPCs ao estilo Hades:** itens obtidos nas runs, interações que liberam conteúdo novo.
-5. **Universos planejados:** (1) tecnológico, (2) cartoonizado, (3) noir em preto e branco. O **protagonista mantém o mesmo estilo** em todos.
+5. **Universos planejados:** (1) tecnológico, (2) cartoonizado, (3) noir em preto e branco. O **protagonista mantém o mesmo estilo** em todos. *Revisto em 21/12/2026: ver seção 8.*
 
 ## 3. Avaliação
 
@@ -51,7 +51,7 @@ Começar com **duas** moedas, não mais:
 - 1a: Universo 1 com fim claro (boss vencível → tela de vitória → retorno ao Nexus).
 - 1b: Fragmentos + primeiro NPC resgatável no Universo 1, que abre o terminal do Nexus + tela de fim de run com progresso. *Playtest 10/11/2026: estrutura aprovada; economia rápida demais, catálogo pouco empolgante (só o reroll), boon extra grátis vetado, resgate sem urgência. O gancho veio do NPC, não da tela de resultado. Detalhes no STATUS.*
 - 1c: Rapport da Manopla (níveis 1–5, artefatos nos níveis 2, 4 e 5) + presentes + slot de artefato no Nexus. *Implementada em 12/11/2026 com mudança de modelo decidida pelo desenvolvedor: rapport **por presentes entregues aos NPCs** (não por uso), sala serena de pesca e a Ico no cartão da arma. Detalhes no STATUS.*
-- 1d: Universo 2 em **gray-box** (salas atuais, inimigos reaproveitados com outra cor) + **sala de descanso** entre universos (troca de artefato, cura) + Lança liberada ao vencer o Universo 1.
+- 1d: Universo 2 **noir** (decidido em 21/12/2026: noir antes do cartoon), com pós-processamento P&B e a regra da luz sobre as salas atuais e inimigos reaproveitados + **sala de descanso** entre universos (troca de artefato, cura) + Lança liberada ao vencer o Universo 1.
 
 **Fase 2 — Runs diferentes entre si.** ~10 boons "barulhentos" para a Manopla; portas com tipo de recompensa; elite opcional, sala-desafio e sala-loja; elites com modificadores.
 
@@ -156,3 +156,29 @@ Origem: playtest de 10/11 ("IA melhor, mas nada é perigoso, nem o boss"; causa 
 
 ### Ainda em aberto
 *(Atualizado em 11/11/2026: as 7 decisões de inimigos foram aprovadas; o Desconhecido é um NPC inacabado do jogo do protagonista; o terminal fica escuro até o 1º resgate, como implementado e aprovado na 1b.)* A ordem das próximas etapas e o que falta decidir estão em `Docs/plano/ROTEIRO_PROXIMAS_ETAPAS.md`.
+
+## 8. Multiverso como motor do replay (decidido em 21/12/2026)
+
+Cada universo é literalmente outro mundo, no espírito do Aranhaverso, sem copiar: estilo de arte, habitantes e regras próprios. Quem nasce num universo carrega o estilo dele; o protagonista mantém o seu em todos, e os NPCs resgatados levam o estilo de origem para o Nexus.
+
+**Decisões do desenvolvedor:**
+1. **Ordem:** noir antes do cartoon, por enquanto. É quase todo pós-processamento e prova o pilar pelo caminho mais barato.
+2. **Próximo universo sorteado:** o Universo 1 é a entrada fixa. Depois de cada boss, o próximo universo é sorteado entre os destravados que ainda não apareceram na run. Não há escolha do jogador. A sala de descanso revela qual saiu. Substitui a tela "Escolha sua próxima jornada".
+3. **Nomes exibidos de boons:** mistura de boxe e artes marciais com alguns nomes de tecnologia (Titanic, Conductor e Detonation podem ficar). IDs internos não mudam. Revisão nome por nome em aberto.
+4. **Lista inicial de universos:** tecnológico, noir, cartoon, pixel, mangá e realista. Revisar depois.
+
+**Proposta para cada universo (a validar universo por universo):**
+
+| Universo | Estilo | Regra de combate | Custo |
+|---|---|---|---|
+| Tecnológico | Neon, mundo fragmentado do jogo do protagonista | Base | Já existe |
+| Noir | P&B, alto contraste, chuva; só o protagonista e o sangue têm cor | A luz revela: inimigos na sombra só aparecem perto de postes e lanternas | Baixo (pós-processamento) |
+| Cartoon anos 30 | Tinta preta, membros de borracha, granulado | Knockback exagerado, inimigos quicam nas paredes | Médio |
+| Pixel 16-bit | Render em baixa resolução, paleta limitada | Padrões fixos e telegrafados; vidas extras no lugar de cura | Baixo a médio |
+| Mangá | Retícula, linhas de velocidade, onomatopeias | Combos longos enchem um painel que congela a tela num golpe especial | Médio |
+| Realista | PBR, iluminação dramática | Golpes pesados, armaduras que quebram, HUD mínimo | Alto |
+
+**Mestres e técnicas (proposta):** cada universo tem um mestre que ensina técnicas de um estilo de luta (por exemplo, Peso-pesado no tecnológico, Briga suja no noir, Elástico no cartoon). A Ico grava a técnica. O universo sorteado passa a puxar a build para uma direção diferente a cada run.
+
+**Técnica do estilo fixo do protagonista (proposta):** câmera base com o perfil de pós-processamento do universo e câmera overlay só com a camada do protagonista. Um `UniverseDefinition` (ScriptableObject) junta perfil, renderer, música, pool de inimigos, mestre e regra.
+

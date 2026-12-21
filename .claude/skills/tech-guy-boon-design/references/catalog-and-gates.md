@@ -1,7 +1,7 @@
 # Catálogo e gates: fontes principais
 
 - [Boons](../../../../Docs/systems/04_BOONS.md): taxonomia, contratos, limites, gates, implementação inspecionada, divergências e propostas futuras. É a fonte documental principal.
-- [Estado e lacunas](../../../../Docs/02_ESTADO_E_LACUNAS.md): pendências e limites da evidência disponível.
+- Estado e lacunas: pendências e limites da evidência disponível.
 - [Matriz de validação](../../../../Docs/validation/01_MATRIZ_DE_VALIDACAO.md): critérios para declarar resultados e vínculo da evidência à revisão executada.
 - [Captura e inspeção](../../../../Docs/validation/02_CAPTURA_E_INSPECAO_VISUAL.md): destinos de artefatos e reprodução dos cenários.
 
