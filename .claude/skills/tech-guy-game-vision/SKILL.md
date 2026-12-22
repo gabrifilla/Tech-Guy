@@ -19,7 +19,7 @@ Mapa completo e o que é histórico: [fontes](references/vision-and-constraints.
 ## 2. O que já está decidido (não reabrir sem pedido)
 - **Prioridade:** motivo para jogar a próxima run (meta-progressão) e variedade entre runs. O combate base já é considerado divertido.
 - **Uma arma em foco:** a Manopla. Lança e Arco estão pausados; liberação planejada ao vencer universos.
-- **Universos = fases** (1 tecnológico, 2 noir; os seguintes são sorteados entre os destravados), ~10 min cada; arma escolhida no Nexus vale a run inteira; protagonista com o mesmo estilo em todos.
+- **Universos = fases** (1 tecnológico, fixo; os demais entram todos na run, em ordem sorteada), ~10 min cada; arma escolhida no Nexus vale a run inteira; protagonista com o mesmo estilo em todos.
 - **Meta:** Fragmentos de Dados (ficam na morte) + rapport subindo **só por presentes** entregues aos NPCs; artefatos estilo Keepsake, 1 slot, que **direcionam a build** em vez de dar +X%.
 - **NPCs resgatados** povoam o Nexus e cada um traz uma função clara. Diálogo em texto curto, sem voz.
 - **Pausados:** Lança, Arco, arte 2.5D/pictórica, protótipos G1/G2/G3.

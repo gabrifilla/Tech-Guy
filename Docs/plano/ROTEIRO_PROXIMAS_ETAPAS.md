@@ -126,8 +126,9 @@
 - **Antes de começar:** commit do que já está aprovado (5a–5e e 5N estão sem commit), porque a 5f mexe no grafo, nos limites e no inventário de boons.
 - **Ordem:**
   - 5f.1 — protótipo descartável: base dos Golpes no `GauntletImpactContext` e 3 Golpes de eixos diferentes (Soco de Ar, Peso-Pesado, Carga Plantada), atrás de um interruptor só do Editor. O desenvolvedor joga e decide se segue; se não, descarta sem mexer no catálogo.
-  - 5f.2 — migração: Réplicas, Rastro Elétrico, Punho Colossal e os elementos (Fogo, Gelo, Raio, Explosão) viram Golpes com os mesmos IDs; novos limites do grafo; Golpe repetido sobe de nível; opostos se multiplicam; ofertas mirando 2–3 Golpes por universo; cartas do C05 com os nomes novos e o alcance no topo.
+  - 5f.2 — migração: Réplicas, Rastro Elétrico e Punho Colossal viram Golpes com os mesmos IDs (os elementos não, decisão de 21/12/2026); novos limites do grafo; Golpe repetido sobe de nível; opostos se multiplicam; ofertas mirando 2–3 Golpes por universo; cartas do C05 com os nomes novos e o alcance no topo.
   - 5f.3 — catálogo de ~10–12 Golpes e falas da Ico sobre cada um.
+  - 5f.4 — liberação por conquistas *(decidida em 21/12/2026)*: pool inicial menor e Golpes liberados ao concluir runs, descobrir segredos e descobrir combinações, com aviso na tela de resultado e migração do save. Ver plano, seção 8.
 - **Depois da 5f.2, se aprovadas:** Ferramentas (item ativo na tela de recompensas), ganhas na loja (5e) ou na sala de descanso (Etapa 8).
 
 ### Etapa 6 — Frente de bosses (separada; começa pelo boss do Universo 1)
@@ -143,7 +144,7 @@
 - *Decidido em 21/12/2026:* o Universo 2 é o **noir** (P&B com pós-processamento e a regra da luz), com as salas atuais e os inimigos reaproveitados. O protagonista mantém o próprio estilo (câmera overlay). Ver plano, seção 8.
 - **Sala de descanso** entre universos: troca de artefato e cura parcial.
 - **Lança liberada** ao vencer o Universo 1 (e Universo 2 liberado). Corrigir junto os testes `ManualPublishedRunPlayModeTests`, que ainda desbloqueiam armas pelo método antigo (flags no PlayerPrefs) e falham desde a 1b.
-- *Substituído em 21/12/2026:* em vez da tela "Escolha sua próxima jornada", o próximo universo é **sorteado** entre os destravados e revelado na sala de descanso.
+- *Substituído em 21/12/2026:* em vez da tela "Escolha sua próxima jornada", a run passa por **todos** os universos destravados, com a ordem **sorteada** depois do primeiro; a sala de descanso revela o próximo.
 - Objetivo: com os próximos universos, fechar uma **run completa**.
 
 ---

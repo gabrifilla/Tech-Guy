@@ -164,10 +164,10 @@ Origem: playtest de 10/11 ("IA melhor, mas nada é perigoso, nem o boss"; causa 
 **18/11/2026 — Golpes (modificadores de impacto ao estilo Isaac) e Ferramentas.** Direção decidida pelo desenvolvedor; entra como **Etapa 5f** (depois da 5N, antes do boss do Universo 1), detalhada em `Docs/plano/ROTEIRO_PROXIMAS_ETAPAS.md`. Ainda sem código. Contrato de design em `Docs/systems/04_BOONS.md` → "Golpes e Ferramentas".
 - **Golpes** (interno: Patch) mudam o **impacto**, que todo golpe da Manopla produz: básico, Q, E, R e Asura. A Mutation continua mudando *como* a skill é entregue (o verbo); o Golpe muda *o que* cada impacto faz (o adjetivo). O punho é sempre a fonte: nada dispara sozinho e o contato segue sendo o golpe mais forte.
 - **Golpes-chave:** nas skills, o Golpe dispara no impacto principal (Avanço, Choque) ou no golpe final (Punhos; o Asura dispara em todo golpe, mais fraco, e amplificado no último). O básico dispara em todo golpe que acerta. Balancear o básico contra as skills fica para depois.
-- **Quantidade:** sem teto fixo pequeno; alvo de 2–3 Golpes por universo (8–12 numa run de 4 universos), controlado pelo ritmo de ofertas; teto alto só como proteção. Pegar o mesmo Golpe de novo sobe o nível dele.
+- **Quantidade:** sem teto fixo pequeno; alvo de 2–3 Golpes por universo (total por run na seção 8), controlado pelo ritmo de ofertas; teto alto só como proteção. Pegar o mesmo Golpe de novo sobe o nível dele.
 - **Opostos valem juntos:** buffs e debuffs se aplicam todos, multiplicando. Opostos mexem em atributos diferentes (não são espelhos), para que a soma crie um terceiro estilo em vez de voltar ao normal.
-- **Tudo vira Golpe:** os Augments atuais (Réplicas, Rastro Elétrico, Punho Colossal) e os elementos (Ignite, Frost, Conductor, Detonation → Fogo, Gelo, Raio, Explosão) passam a ser Golpes globais, com os **mesmos IDs**. Mutations (1 por skill), Fusões (até 2 por run), boons de dash (categoria própria) e o combo Titanic → Conductor → Detonation (via Tempestade Titânica) não mudam.
-- **Nomes:** nas cartas, nomes pelo alcance — Golpe, Variação (Mutation), Fusão, Elemento, Movimento (dash) — com o alcance no topo ("MUDA TODOS OS GOLPES"). A ficção de dev (patch, reescrita) fica nas falas da Ico.
+- **Augments viram Golpes:** Réplicas, Rastro Elétrico e Punho Colossal passam a ser Golpes globais, com os **mesmos IDs**. *Revisto em 21/12/2026:* os elementos **não** viram Golpes nem categoria (seção 8, decisão 7). Mutations (1 por skill), Fusões (até 2 por run), boons de dash (categoria própria) e o combo Titanic → Conductor → Detonation (via Tempestade Titânica) não mudam.
+- **Nomes:** nas cartas, nomes pelo alcance — Golpe, Variação (Mutation), Fusão, Movimento (dash) — com o alcance no topo ("MUDA TODOS OS GOLPES"). A ficção de dev (patch, reescrita) fica nas falas da Ico.
 - **Ferramentas (proposta, ainda não aprovada):** item ativo único, usado como botão na tela de recompensas C05 (a tela e a escolha entre cartas continuam; sem tecla nova em combate), recarregado limpando salas: Recompilar (re-rola a oferta), Reescrever (troca um Golpe seu), Bifurcar (leva 2 cartas na próxima oferta), Ctrl+Z (desfaz a última escolha). Golpes e artefatos podem acelerar a carga (carga extra, carga por dano, vida por carga, counter perfeito), abrindo combinações que quebram a run, como o D6 no Isaac. Re-rolagens saem da seed da run.
 - **Em aberto:** números de cada Golpe; se as Ferramentas entram e onde se ganham (loja ou sala de descanso); o efeito provisório da Faixa de Sparring pode virar uma Ferramenta.
 
@@ -177,16 +177,35 @@ Cada universo é literalmente outro mundo, no espírito do Aranhaverso, sem copi
 
 **Decisões do desenvolvedor:**
 1. **Ordem:** noir antes do cartoon, por enquanto. É quase todo pós-processamento e prova o pilar pelo caminho mais barato.
-2. **Próximo universo sorteado:** o Universo 1 é a entrada fixa. Depois de cada boss, o próximo universo é sorteado entre os destravados que ainda não apareceram na run. Não há escolha do jogador. A sala de descanso revela qual saiu. Substitui a tela "Escolha sua próxima jornada".
+2. **Toda run passa por todos os universos:** o Universo 1 é a entrada fixa e a ordem dos demais é sorteada a cada run, sem repetir nem escolher. A sala de descanso revela o próximo. Substitui a tela "Escolha sua próxima jornada".
 3. **Nomes exibidos de boons:** mistura de boxe e artes marciais com alguns nomes de tecnologia (Titanic, Conductor e Detonation podem ficar). IDs internos não mudam. Revisão nome por nome em aberto.
 4. **Lista inicial de universos:** tecnológico, noir, cartoon, pixel, mangá e realista. Revisar depois.
+5. **Golpes são liberados por conquistas**, como em Binding of Isaac: concluir runs, descobrir segredos, descobrir combinações. Não são ensinados nem aprendidos com o tempo.
+6. **Sem mestres.** Só as armas ensinam a sua arte marcial, enquanto equipadas, porque se conectam ao cérebro do jogador.
+7. **Elementos não são um sistema.** Ficam os efeitos dos combos: golpes que deixam lento e podem congelar, choques que ricocheteiam entre inimigos. As fusões atuais e o combo Titanic → Conductor → Detonation continuam.
 
 **Quando entra:** na Etapa 8. A decisão de 14/11/2026 (Universo 1 muito bom antes de abrir outros) continua valendo; o noir muda qual é o Universo 2, não a ordem das etapas.
 
-**A confirmar com o desenvolvedor (os registros de novembro e dezembro divergem):**
-- **Nomes dos elementos:** a entrada de 18/11 troca Ignite, Frost, Conductor e Detonation por Fogo, Gelo, Raio e Explosão; a decisão 3 acima admite manter Conductor e Detonation.
-- **Universos por run:** a entrada de 18/11 conta com 4 (8–12 Golpes); o levantamento de 21/12 fala em 3.
-- **Mestres e Golpes:** os dois definem a build. Proposta: os mestres ensinam Golpes, sem criar outro sistema.
+**Como os Golpes são liberados (proposta a partir da decisão 5; condições e números a validar):**
+- **Concluir:** cada conclusão nova libera Golpes: a primeira vitória no Universo 1, a segunda, e assim por diante.
+- **Segredos:** achar algo escondido numa run ou no Nexus.
+- **Combinações:** a primeira vez que o jogador fecha uma combinação libera um Golpe ligado a ela.
+- Liberar põe o Golpe **no sorteio** das próximas runs; não o dá pronto. O pool inicial precisa ser grande o bastante para a primeira oferta não vir vazia (já aconteceu na 1c, com 2 cartas).
+- O combo Titanic → Conductor → Detonation não fica trancado.
+- O save precisa guardar as conquistas por ID, com migração do `MetaProgress`. O rapport da Ico já libera 2 boons (Titan Fall e Ritmo Perfeito); decidir se continua assim.
+
+**Duração da run, a ~10 min por universo (sem contar as salas de descanso):**
+
+| Universos | Duração | Golpes (2–3 por universo) |
+|---|---|---|
+| 2 | ~20 min | 4–6 |
+| 3 | ~30 min | 6–9 |
+| 4 | ~40 min | 8–12 |
+| 6 (lista inicial) | ~60 min | 12–18 |
+
+Recomendação: salvar e continuar a run na sala de descanso a partir do terceiro universo, e rever os ~10 min por universo quando houver quatro.
+
+**A confirmar com o desenvolvedor:** se "todos" vale desde a primeira run ou só para os universos já destravados. Leitura adotada: os destravados, para manter a decisão de vencer o Universo 1 para abrir o próximo.
 
 **Proposta para cada universo (a validar universo por universo):**
 
@@ -199,7 +218,5 @@ Cada universo é literalmente outro mundo, no espírito do Aranhaverso, sem copi
 | Mangá | Retícula, linhas de velocidade, onomatopeias | Combos longos enchem um painel que congela a tela num golpe especial | Médio |
 | Realista | PBR, iluminação dramática | Golpes pesados, armaduras que quebram, HUD mínimo | Alto |
 
-**Mestres e técnicas (proposta):** cada universo tem um mestre que ensina técnicas de um estilo de luta (por exemplo, Peso-pesado no tecnológico, Briga suja no noir, Elástico no cartoon). A Ico grava a técnica. O universo sorteado passa a puxar a build para uma direção diferente a cada run.
-
-**Técnica do estilo fixo do protagonista (proposta):** câmera base com o perfil de pós-processamento do universo e câmera overlay só com a camada do protagonista. Um `UniverseDefinition` (ScriptableObject) junta perfil, renderer, música, pool de inimigos, mestre e regra.
+**Técnica do estilo fixo do protagonista (proposta):** câmera base com o perfil de pós-processamento do universo e câmera overlay só com a camada do protagonista. Um `UniverseDefinition` (ScriptableObject) junta perfil, renderer, música, pool de inimigos e regra.
 

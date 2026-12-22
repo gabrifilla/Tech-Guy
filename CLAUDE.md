@@ -4,7 +4,7 @@ ARPG roguelite isométrico em Unity 6 (C#), single-player. Este arquivo é a fon
 
 ## O jogo hoje
 - **História:** Dante, um dev de jogos, desmaia no crunch e acorda dentro do próprio jogo fragmentado. A Manopla (a Ico) se funde a ele e lhe transmite o boxe; os universos são o caminho de volta. Detalhes em `Docs/00_VISAO.md` → Narrativa e `Docs/plano/ROTEIRO_PROLOGO.md`.
-- **Estrutura:** Nexus (hub) → Universo 1 → próximos universos sorteados entre os destravados, até ~10 min cada, boss no fim de cada um. Meta-progressão por Fragmentos, NPCs resgatados, rapport por presentes e artefatos.
+- **Estrutura:** Nexus (hub) → Universo 1 → demais universos, todos na mesma run e em ordem sorteada, até ~10 min cada, boss no fim de cada um. Meta-progressão por Fragmentos, NPCs resgatados, rapport por presentes e artefatos.
 - **Arma em foco:** só a **Manopla**, inspirada no Breaker de Lost Ark (jab/cruzado/uppercut, avanços, counters, postura, Asura). O combate base é considerado divertido pelo desenvolvedor.
 - **Controles:** WASD move; mouse mira; LMB básico/combos; RMB Asura; **Q/E/R** = três skills (Avanço, Punhos, Choque); dash e bindings remapeáveis.
   - **Não** reintroduzir click-to-move, quarta skill (X/W), F11 ou LMB/RMB por braço.

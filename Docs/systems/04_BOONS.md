@@ -1,19 +1,21 @@
 # Boons — poder que modifica gameplay
 
-## Golpes e Ferramentas — direção decidida em 18/11/2026, não implementada
+## Golpes e Ferramentas — direção decidida em 18/11/2026 e revista em 21/12/2026, não implementada
 
 Nada disto existe no código ainda. Decisões e pendências no [plano](../plano/TECH_GUY_PLANO_RESET_DE_LOOP.md) (entrada de 18/11/2026). Enquanto não houver implementação, as seções "Estado vigente" abaixo continuam descrevendo o build.
 
 **Golpe** (interno: Patch) é uma família nova que modifica o **impacto** (`GauntletImpactContext`), e não uma skill. Por isso um Golpe aparece no básico, no Avanço, nos Punhos, no Choque e no Asura ao mesmo tempo. A Mutation muda o verbo (como a skill é entregue); o Golpe muda o adjetivo (o que cada impacto faz). As duas camadas se combinam sem fusão escrita à mão.
 
 Contrato pretendido:
-- **Eixos e ordem fixa de composição:** tamanho/ritmo → quantidade → emissão → trajetória → efeito no contato (inclui elementos). Cada Golpe altera só o seu eixo; a ordem fixa torna qualquer combinação previsível.
+- **Eixos e ordem fixa de composição:** tamanho/ritmo → quantidade → emissão → trajetória → efeito no contato (por exemplo, lentidão que congela ou choque que ricocheteia). Cada Golpe altera só o seu eixo; a ordem fixa torna qualquer combinação previsível.
 - **O punho é a fonte:** tudo sai de um golpe do jogador, de preferência de um golpe que acertou; o contato continua sendo o golpe mais forte.
 - **Golpes-chave:** o básico dispara em todo golpe que acerta; Avanço e Choque no impacto principal; Punhos no golpe final; Asura em todo golpe, mais fraco, e amplificado no último.
 - **Empilhamento:** sem teto pequeno por run (alvo de 2–3 por universo); repetir um Golpe sobe o nível dele; opostos se aplicam juntos, multiplicando atributos diferentes, para gerar um terceiro estilo.
 - **Causalidade:** o que um Golpe gera é derivado: mesma raiz causal, sem Asura, dentro do teto de 32 e cancelado com o encontro. Pools para ondas e fragmentos; medir com 32/64 inimigos.
-- **Migração:** Réplicas, Rastro Elétrico e Punho Colossal viram Golpes globais com os mesmos IDs; Ignite, Frost, Conductor e Detonation viram Golpes de elemento (Fogo, Gelo, Raio, Explosão). Mutations, Fusões, boons de dash e a Tempestade Titânica (que concede Raio + Explosão) ficam. Isso altera os limites do grafo (Augments por habilidade) e exige migração explícita na implementação.
-- **Nomes nas cartas:** Golpe, Variação (Mutation), Fusão, Elemento, Movimento (dash), com o alcance no topo da carta. A ficção de dev fica nas falas da Ico.
+- **Migração:** Réplicas, Rastro Elétrico e Punho Colossal viram Golpes globais com os mesmos IDs. Ignite, Frost, Conductor e Detonation **não** viram Golpes nem formam uma categoria de elementos (21/12/2026): seguem como efeitos dentro das fusões e dos combos, com os mesmos IDs. Mutations, Fusões, boons de dash e a Tempestade Titânica (que concede Conductor + Detonation) ficam.
+- **Liberação (21/12/2026):** Golpes entram no pool por conquistas permanentes, como em Binding of Isaac: concluir runs, descobrir segredos, descobrir combinações. Ninguém os ensina. Detalhes no plano, seção 8.
+- **Limites:** a migração altera os limites do grafo (Augments por habilidade) e exige migração explícita na implementação.
+- **Nomes nas cartas:** Golpe, Variação (Mutation), Fusão, Movimento (dash), com o alcance no topo da carta. A ficção de dev fica nas falas da Ico.
 
 **Ferramenta** (proposta, não aprovada): item ativo único, usado como botão na tela C05, recarregado limpando salas. Exemplos: Recompilar (re-rola a oferta), Reescrever (troca um Golpe seu), Bifurcar (leva 2 cartas), Ctrl+Z (desfaz a última escolha). Golpes e artefatos podem acelerar a carga. Re-rolagens saem da seed da run.
 

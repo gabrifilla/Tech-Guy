@@ -21,7 +21,9 @@
 | Escolha de passagem pelas portas (10/11) | Sem menu: ao concluir a sala, cada porta mostra o ícone/recompensa da sala seguinte (número 1/2, cadeado no Boss sem Mutation); **encostar** na porta confirma. A faixa de percurso aparece no canto superior esquerdo só nesse momento (você → 3 salas; bifurcação com os dois ramos até reencontrarem) com a dica "Encoste em uma porta para seguir". O toque só vale depois de se afastar das portas uma vez |
 
 ## Decisões de 21/12/2026
-- **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; próximo universo **sorteado** depois de cada boss; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial de universos: tecnológico, noir, cartoon, pixel, mangá e realista.
+- **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; toda run passa por todos os universos, com o primeiro fixo e a ordem dos demais **sorteada**; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial: tecnológico, noir, cartoon, pixel, mangá e realista.
+- **Golpes** liberados por conquistas (concluir runs, segredos, combinações), como em Binding of Isaac. **Sem mestres:** só as armas ensinam, enquanto equipadas. **Sem sistema de elementos:** ficam os efeitos dos combos (lentidão que congela, choque que ricocheteia).
+- **Retorno sobre as salas:** genéricas, sem cara de jogo, e toda run parece ter as mesmas salas e recompensas. Em análise numa frente separada.
 - **Limpeza do repositório** (detalhes em `Docs/05_MIGRACAO_E_LIMPEZA.md`): evidências de teste em `Docs/validation/artifacts/` saíram do Git (~1,9 GB; continuam ignoradas e os testes as recriam); relatórios antigos de etapa (GPR/RUN-EXP) e documentos históricos removidos; ~250 MB de texturas e materiais sem uso do STYLIZED MALE CHARACTER removidos; overrides órfãos da `Playground` limpos. **Não compilado nem testado no Unity** (sem Unity MCP nesta sessão).
 
 - **Junção local (21/12/2026):** o trabalho de 13 a 19/11 não estava no GitHub quando a limpeza foi feita. Os dois lados foram unidos; a ordem das etapas é a de novembro (Universo 1 primeiro) e as decisões do multiverso valem para a Etapa 8. Backup em `backup/antes-da-limpeza`.
@@ -31,7 +33,10 @@ Lança e Arco. A arte 2.5D saiu da pausa no Nexus (Etapa 5N) e o prólogo saiu e
 Preservar: Titanic → Conductor → Detonation, salas 09/09B, C05 e os controles WASD/mouse/Q/E/R.
 
 ## Saúde técnica
-- **21/12/2026, depois da junção e da limpeza:** C# compila sem erros fora do Unity (`dotnet build` de jogo, Editor e testes). **Nenhum teste do Unity rodou:** o modo batch parou por falta de licença ativada. Falta abrir o Editor, conferir o Console e rodar os testes focados.
+- **21/12/2026, depois da junção e da limpeza (Editor aberto):** compila, Console sem erros. EditMode focado 106/106 (job `36b7a620`). PlayMode focado: 50 passaram, 5 falharam, 2 pulados (jobs `4cfd4513` e `f146935a`; os pulados são `NexusBlockout.Journey720/1080`, que pedem perfil liberado). Suíte completa não rodada; ninguém jogou ainda.
+- **5 falhas abertas**, todas em `ManualRunLifecyclePlayModeTests` (fim de run: boss, portal, extração). Quatro (`ManualBossBatchDeath…`, `ManualDeathDuringVictoryBanner…`, `ManualDeathBeforePortal…`, `BossDeathClears…`) param na preparação, em `ReachManualReward`; causa não encontrada. `ManualExtractionClaimsOnce…` para porque o isolamento do save está nulo. O código C# que restou é igual ao de antes da junção, então provavelmente são antigas, mas os testes não foram rodados na versão anterior.
+- **Testes PlayMode gravam no save real:** `MetaProgressTestIsolation.Directory` estava nulo na execução. Os testes de 21/12 somaram 12 runs, 62 fragmentos e 1 presente ao `MetaProgress.json`; o save foi restaurado do backup. Até corrigir, copiar o save antes de rodar PlayMode.
+- `Playground.unity` tem 1 script e 1 prefab ausentes; as mesmas referências já estavam quebradas antes da limpeza. As outras cenas do build e os 55 prefabs do jogo não têm script nem prefab ausente.
 - EditMode: 289/289 (10/11/2026, 1b.1: suíte completa 288/289 no job `1109d941`; a falha, um custo antigo fixo no teste, passou após correção no job `e31f058b`, 13/13). PlayMode da 1b: 5/5 (job `d31dd00b`).
 - PlayMode completo: último 828/879 (09/11/2026, job `861b5b32`, antes da 1a). Suítes focais da 1a: 43 testes passando (job `da07be45` 26/28; as 2 falhas, um erro do teste novo e um reload do Fast Script Reload, passaram após correção no job `17fa570c`; resultados 15/15 no `07e7e185`).
 - Atenção: a suíte completa grava em `Docs/validation/artifacts/` (caminhos fixos). Confira o `git status` antes de commitar depois de rodá-la.
@@ -530,7 +535,7 @@ Detalhes em `plano/ROTEIRO_PROXIMAS_ETAPAS.md`.
 - Boss do Universo 1 aprovado tecnicamente, mas sem graça no playtest; redesign pendente (diagnóstico e direções A/B/C na revisão de inimigos de 10/11).
 - Revive por run → artefato na Fase 1c.
 - Inimigos passivos e ranged que fogem (playtest 1b): etapa 1 feita (aggro e orçamento de recuo); mix de papéis em aberto.
-- ~~Tela "Escolha sua próxima jornada"~~: substituída em 21/12/2026 pelo sorteio do próximo universo (plano, seção 8).
+- ~~Tela "Escolha sua próxima jornada"~~: substituída em 21/12/2026 pela ordem sorteada dos universos (plano, seção 8).
 
 ## Decisões em aberto (do desenvolvedor)
 - Nome do Desconhecido, se ele ganhar um ao ser "terminado". *(Decidido em 10/11/2026: o Desconhecido é um NPC inacabado do jogo do protagonista; ver `Docs/00_VISAO.md` → Narrativa.)*

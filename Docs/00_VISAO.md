@@ -21,7 +21,7 @@ A história está na seção [Narrativa](#narrativa) abaixo. O Nexus é o espaç
 - **Personalidade:** smug e sarcástica, mas solidária e amigável.
 - **Motivação:** ela também não sabe como foi parar ali. Os dois buscam juntos o caminho de volta ao mundo real.
 
-**Universos como caminho de volta.** Cada universo deixa o protagonista um pouco mais perto do mundo real. A ordem planejada é (1) tecnológico, (2) noir em preto e branco e, depois, universos sorteados entre os destravados (cartoon, pixel, mangá, realista), conforme o plano.
+**Universos como caminho de volta.** Cada universo deixa o protagonista um pouco mais perto do mundo real. A ordem planejada é (1) tecnológico, (2) noir em preto e branco e, depois, cartoon, pixel, mangá e realista. Essa é a ordem de produção: na run, o primeiro é fixo e a ordem dos demais é sorteada.
 
 **Armas.** Cada arma tem personalidade própria, pertence a um universo diferente e se conecta ao jogador de um jeito diferente para transmitir a arte marcial que domina.
 - **Lança:** personalidade mais feminina, refinada, *lady-like*, por causa da leveza dos golpes.
