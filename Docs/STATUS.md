@@ -1,8 +1,8 @@
 # Tech Guy — STATUS
 
-**Atualizado:** 14/11/2026 (Etapa 5b: 1 recompensa por sala e fusões) · **Branch:** `gameplayOverhaul` · **Fase atual:** Etapa 4c (prólogo narrativo em gray-box) implementada em 13/11/2026, aguardando playtest e sem commit — ver "Etapa 4c" abaixo. Etapas 4 e 4b (Fase 1c: rapport por presentes, sala serena de pesca, artefatos, armário de artefatos, mini-menus no Nexus, Desconhecido incompleto em gray-box) implementadas em 12/11/2026, aguardando playtest e ainda sem commit. Etapas 2 e 3 jogadas em 12/11 (correções do Bomber e do Volátil aguardando confirmação). Etapa 1 (caminhos curtos) sem retorno de playtest. 1b.1 aprovada em 10/11/2026. 1a aprovada em 09/11/2026. ([plano](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md))
+**Atualizado:** 21/12/2026 (trabalho de novembro junto com a limpeza) · **Branch:** `gameplayOverhaul` · **Fase atual:** Etapa 5N (Nexus em 5 salas pintadas) feita em 15/11/2026, aguardando playtest. Também aguardam playtest: 5b (fusões), 5c (eventos nos corredores), 5d.1 (Maestro) e 5e (loja e desafio). Próxima: Etapa 5f (Golpes). Os avisos "sem commit" nas seções abaixo são da época: tudo foi commitado até 21/12/2026. ([plano](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md))
 
-> Ponto de entrada único. `02_ESTADO_E_LACUNAS.md` e `03_PRIORIDADES.md` ficam como histórico e não são mais atualizados.
+> Ponto de entrada único.
 
 ## Onde estamos
 - **Combate base:** divertido, segundo o desenvolvedor. A Manopla é a única arma em foco.
@@ -24,11 +24,14 @@
 - **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; próximo universo **sorteado** depois de cada boss; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial de universos: tecnológico, noir, cartoon, pixel, mangá e realista.
 - **Limpeza do repositório** (detalhes em `Docs/05_MIGRACAO_E_LIMPEZA.md`): evidências de teste em `Docs/validation/artifacts/` saíram do Git (~1,9 GB; continuam ignoradas e os testes as recriam); relatórios antigos de etapa (GPR/RUN-EXP) e documentos históricos removidos; ~250 MB de texturas e materiais sem uso do STYLIZED MALE CHARACTER removidos; overrides órfãos da `Playground` limpos. **Não compilado nem testado no Unity** (sem Unity MCP nesta sessão).
 
+- **Junção local (21/12/2026):** o trabalho de 13 a 19/11 não estava no GitHub quando a limpeza foi feita. Os dois lados foram unidos; a ordem das etapas é a de novembro (Universo 1 primeiro) e as decisões do multiverso valem para a Etapa 8. Backup em `backup/antes-da-limpeza`.
+
 ## Congelado / pausado
-Lança, Arco e arte 2.5D/pictórica. O **prólogo saiu da pausa em 13/11/2026** como Etapa 4c, antes do Universo 2 (roteiro em `plano/ROTEIRO_PROLOGO.md`; nada implementado). Os protótipos G1/G2/G3 (RUN-EXP-10) estão só no branch `proto/run-exp-10-g123`, fora do `gameplayOverhaul`.
+Lança e Arco. A arte 2.5D saiu da pausa no Nexus (Etapa 5N) e o prólogo saiu em 13/11/2026 (Etapa 4c, implementada). Os protótipos G1/G2/G3 (RUN-EXP-10) estão só no branch `proto/run-exp-10-g123`, fora do `gameplayOverhaul`.
 Preservar: Titanic → Conductor → Detonation, salas 09/09B, C05 e os controles WASD/mouse/Q/E/R.
 
 ## Saúde técnica
+- **21/12/2026, depois da junção e da limpeza:** C# compila sem erros fora do Unity (`dotnet build` de jogo, Editor e testes). **Nenhum teste do Unity rodou:** o modo batch parou por falta de licença ativada. Falta abrir o Editor, conferir o Console e rodar os testes focados.
 - EditMode: 289/289 (10/11/2026, 1b.1: suíte completa 288/289 no job `1109d941`; a falha, um custo antigo fixo no teste, passou após correção no job `e31f058b`, 13/13). PlayMode da 1b: 5/5 (job `d31dd00b`).
 - PlayMode completo: último 828/879 (09/11/2026, job `861b5b32`, antes da 1a). Suítes focais da 1a: 43 testes passando (job `da07be45` 26/28; as 2 falhas, um erro do teste novo e um reload do Fast Script Reload, passaram após correção no job `17fa570c`; resultados 15/15 no `07e7e185`).
 - Atenção: a suíte completa grava em `Docs/validation/artifacts/` (caminhos fixos). Confira o `git status` antes de commitar depois de rodá-la.
@@ -515,11 +518,12 @@ Perguntas para responder depois: a vida de 700 dá cuidado sem ficar injusta? O 
 ## Próxima etapa
 **Decisão de 14/11/2026:** o Universo 2 fica para depois. Primeiro o prólogo e o Universo 1 têm de ficar muito bons de jogar; depois entram os próximos universos para fechar uma run completa.
 1. ~~Playtests pendentes~~ — feitos em 14/11 (ver "Playtest de 14/11/2026"); lote de movimento 28/28.
-2. **Agora: Etapa 5 — Fase 2: runs diferentes entre si** (escolhida em 14/11). 5a (boons barulhentos + dash) aprovada no playtest de 14/11. **5b (1 recompensa por sala + fusões) implementada em 14/11, aguardando playtest.** Depois: portas com tipo de recompensa e salas especiais, ~~caminhos com relevância~~ (5c, implementada em 14/11, aguardando playtest), ~~elite Comandante~~ (5d: Maestro das Marionetes, implementada em 14/11, aguardando playtest). ~~Salas especiais~~ (5e: loja e desafio, implementada em 14/11, aguardando playtest). **Etapa 5 completa no código; falta o playtest de 5b–5e.**
-3. **Etapa 5N — Nexus novo em 2.5D** (decidida em 14/11, logo depois da Etapa 5): ilha única com o portal ao norte, a oficina da Ico, o canto do Desconhecido com o terminal, o treino e vagas para NPCs resgatados. Colisores 3D invisíveis com arte pintada estática em cartões. N1 blockout cinza → N2 amostra pintada (aqui cai a pausa da arte 2.5D) → N3 resto da ilha.
+2. **Etapa 5 — Fase 2: runs diferentes entre si** (escolhida em 14/11). 5a (boons barulhentos + dash) aprovada no playtest de 14/11. **5b (1 recompensa por sala + fusões) implementada em 14/11, aguardando playtest.** Depois: portas com tipo de recompensa e salas especiais, ~~caminhos com relevância~~ (5c, implementada em 14/11, aguardando playtest), ~~elite Comandante~~ (5d: Maestro das Marionetes, implementada em 14/11, aguardando playtest). ~~Salas especiais~~ (5e: loja e desafio, implementada em 14/11, aguardando playtest). **Etapa 5 completa no código; falta o playtest de 5b–5e.**
+3. **Etapa 5N — Nexus em 5 salas com pintura 2.5D:** N1b, N2b e N3 feitas; falta o playtest.
+   - **Depois: Etapa 5f — Golpes**, começando pelo protótipo descartável 5f.1.
 4. **Etapa 6 — boss do Universo 1** (direção A+C).
 5. **Etapa 7 — sala de referência visual do U1.**
-6. **Etapa 8 — Universo 2** (Fase 1d), só depois disso.
+6. **Etapa 8 — Universo 2 noir** (Fase 1d), só depois disso.
 Detalhes em `plano/ROTEIRO_PROXIMAS_ETAPAS.md`.
 
 ## Backlog

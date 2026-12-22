@@ -1,10 +1,10 @@
 # Tech Guy — instruções para Claude Code
 
-ARPG roguelite isométrico em Unity 6 (C#), single-player. Este arquivo é a fonte das regras de trabalho. O `README.md` é histórico (da época dos protótipos antigos): não seguir o que divergir daqui.
+ARPG roguelite isométrico em Unity 6 (C#), single-player. Este arquivo é a fonte das regras de trabalho. O `README.md` é só a porta de entrada: se divergir daqui, vale este arquivo.
 
 ## O jogo hoje
 - **História:** Dante, um dev de jogos, desmaia no crunch e acorda dentro do próprio jogo fragmentado. A Manopla (a Ico) se funde a ele e lhe transmite o boxe; os universos são o caminho de volta. Detalhes em `Docs/00_VISAO.md` → Narrativa e `Docs/plano/ROTEIRO_PROLOGO.md`.
-- **Estrutura:** Nexus (hub) → universos em sequência, até ~10 min cada, boss no fim de cada um. Meta-progressão por Fragmentos, NPCs resgatados, rapport por presentes e artefatos.
+- **Estrutura:** Nexus (hub) → Universo 1 → próximos universos sorteados entre os destravados, até ~10 min cada, boss no fim de cada um. Meta-progressão por Fragmentos, NPCs resgatados, rapport por presentes e artefatos.
 - **Arma em foco:** só a **Manopla**, inspirada no Breaker de Lost Ark (jab/cruzado/uppercut, avanços, counters, postura, Asura). O combate base é considerado divertido pelo desenvolvedor.
 - **Controles:** WASD move; mouse mira; LMB básico/combos; RMB Asura; **Q/E/R** = três skills (Avanço, Punhos, Choque); dash e bindings remapeáveis.
   - **Não** reintroduzir click-to-move, quarta skill (X/W), F11 ou LMB/RMB por braço.
@@ -13,7 +13,7 @@ ARPG roguelite isométrico em Unity 6 (C#), single-player. Este arquivo é a fon
 
 ## Direção e onde estão as coisas
 - **Plano:** `Docs/plano/TECH_GUY_PLANO_RESET_DE_LOOP.md` (direção, decisões, o que está em aberto).
-- **Ordem das etapas:** `Docs/plano/ROTEIRO_PROXIMAS_ETAPAS.md`. Hoje: Nexus 5N fechando → **Etapa 5f (Golpes)** → boss do Universo 1 → sala de referência visual → Universo 2.
+- **Ordem das etapas:** `Docs/plano/ROTEIRO_PROXIMAS_ETAPAS.md`. Hoje: Nexus 5N fechando → **Etapa 5f (Golpes)** → boss do Universo 1 → sala de referência visual → Universo 2 (noir).
 - **Estado, números atuais e retorno de playtest:** `Docs/STATUS.md`.
 - **Contratos por sistema:** `Docs/systems/` (combate, armas, inimigos, boons, run, HUD).
 - **Pausados** até decisão nova: Lança, Arco e os protótipos G1/G2/G3 (branch `proto/run-exp-10-g123`, fora do pool normal). Código de Lança/Arco existe: não estender nem "consertar de passagem".

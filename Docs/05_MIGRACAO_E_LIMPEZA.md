@@ -59,3 +59,12 @@ Os tipos `WeaponLoadout.WeaponCache`, `SimpleObjectPool`, `FrameThrottle`, `UiVa
 ## Verificação da consolidação
 
 Conferir links Markdown locais, referências de skills, produtores/consumidores de artefatos e manifest documental; comparar a lista de exclusões e os hashes dos arquivos de gameplay com o estado inicial. Alterações permitidas em C#/Python nesta tarefa limitam-se a caminhos/diretórios de saída de captura e validação; não são validação de compilação Unity nem mudança de funcionalidade do jogo.
+
+## Segunda passada (21/12/2026, depois da junção com o trabalho de novembro)
+Critério: sem referência por GUID a partir de cenas, prefabs, `Resources` ou `ProjectSettings`, e sem uso por nome ou caminho em código, testes e ferramentas. Removidos 90 arquivos (87 MB); todos continuam no histórico do Git.
+- Pinturas intermediárias do Nexus (`-1`, `-2`, `-ds-*`, `-hd-*`, `-teste-*`). Ficam as `-uhd` (usadas no jogo), as `-hd` (fonte do upscale) e `References/`.
+- Personagem antigo: `TechGuy.fbx`, `TechGuy_HD.fbx`, seus prefabs e materiais, e os mapas normais e metálicos do `Armature`.
+- Materiais Toon, `NexusBlockout*` e `Void glow` sem uso.
+- Scripts sem uso: `ThirdPersonController`, `BasicRigidBodyPush`, `RagdollController`, `StatModifierPassiveAbility`, `ComboAreaAttackAbility`.
+
+Mantidos de propósito: `Prototypes/RunExp02`, `Art/RunExp03` a `RunExp08` e `Scenes/Review`, porque testes e ferramentas do Editor ainda os carregam.

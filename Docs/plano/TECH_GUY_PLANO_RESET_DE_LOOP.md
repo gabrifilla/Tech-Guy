@@ -181,6 +181,13 @@ Cada universo é literalmente outro mundo, no espírito do Aranhaverso, sem copi
 3. **Nomes exibidos de boons:** mistura de boxe e artes marciais com alguns nomes de tecnologia (Titanic, Conductor e Detonation podem ficar). IDs internos não mudam. Revisão nome por nome em aberto.
 4. **Lista inicial de universos:** tecnológico, noir, cartoon, pixel, mangá e realista. Revisar depois.
 
+**Quando entra:** na Etapa 8. A decisão de 14/11/2026 (Universo 1 muito bom antes de abrir outros) continua valendo; o noir muda qual é o Universo 2, não a ordem das etapas.
+
+**A confirmar com o desenvolvedor (os registros de novembro e dezembro divergem):**
+- **Nomes dos elementos:** a entrada de 18/11 troca Ignite, Frost, Conductor e Detonation por Fogo, Gelo, Raio e Explosão; a decisão 3 acima admite manter Conductor e Detonation.
+- **Universos por run:** a entrada de 18/11 conta com 4 (8–12 Golpes); o levantamento de 21/12 fala em 3.
+- **Mestres e Golpes:** os dois definem a build. Proposta: os mestres ensinam Golpes, sem criar outro sistema.
+
 **Proposta para cada universo (a validar universo por universo):**
 
 | Universo | Estilo | Regra de combate | Custo |

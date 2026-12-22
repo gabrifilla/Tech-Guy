@@ -1,6 +1,6 @@
 # Tech Guy — Roteiro das próximas etapas (passagem de contexto)
 
-**Gerado em:** 11/11/2026 · **Branch:** `gameplayOverhaul` · **Para:** começar uma conversa nova com contexto limpo.
+**Gerado em:** 11/11/2026, revisto em 21/12/2026 · **Branch:** `gameplayOverhaul` · **Para:** começar uma conversa nova com contexto limpo.
 
 > **Como usar numa conversa nova:** peça para ler, nesta ordem, `CLAUDE.md` (regras vigentes), este arquivo, `Docs/STATUS.md` (histórico detalhado e números) e `Docs/plano/TECH_GUY_PLANO_RESET_DE_LOOP.md` (visão das fases). A narrativa está em `Docs/00_VISAO.md` → Narrativa. Depois, ataque **uma etapa por vez**, na ordem abaixo.
 
@@ -13,15 +13,11 @@
 - **Testes:** rodar só os testes focados na mudança, pelo Unity MCP. A suíte completa é do desenvolvedor.
 - **Commit e push só quando o desenvolvedor pedir.**
 - **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B; tela de recompensas C05; controles (WASD, mouse mira, botão esquerdo básico, botão direito especial/Asura, Q/E/R, dash remapeável); GUIDs/.meta, saves, PlayerPrefs e IDs de boons.
-- **Pausados:** Lança, Arco, arte 2.5D/pictórica, protótipos G1/G2/G3. (O prólogo saiu da pausa em 13/11/2026: ver Etapa 4c.)
+- **Pausados:** Lança, Arco, protótipos G1/G2/G3. (O prólogo saiu da pausa na Etapa 4c e a arte 2.5D, no Nexus, na 5N.)
 
-## 2. Onde estamos (11/11/2026)
+## 2. Onde estamos (21/12/2026)
+- **Agora:** jogar 5b, 5c, 5d.1, 5e e 5N (Nexus pintado). Depois, Etapa 5f (Golpes). O estado completo está no `STATUS.md`.
 - **Aprovado em playtest:** Fase 1a (vitória do Universo 1), 1b/1b.1 (Fragmentos, NPC Desconhecido, terminal, economia), passe de inimigos (aggro, recuo limitado, contorno de cobertura), salas-pacote, frente de ameaça (passes 1 a 5), mana/HUD/dash.
-- **Commits:** `e5ffb3b7` (ameaça) é o último. **Não foi feito push dele.**
-- **Ainda sem commit (no disco):**
-  - frente de mana/HUD/dash: `playerManaEnabled` desligado, orbe de mana escondido, dash 2,0 s, `ManaSystemTestDefaults` e `PlayerManaSwitchPlayModeTests`;
-  - caminhos mais curtos: `ManualRunRandomizer.Compact`.
-  Pedir ao desenvolvedor se quer commitar antes de começar.
 - **Números atuais do combate** (detalhes no STATUS):
   - **Jogador:** vida 500 (700 com Vida reforçada), velocidade 5,0, dash com cooldown de 2,0 s, mana desligada.
   - **Dano:** base 12 × perfil. Rush, Grunt e Mirror 24; Heavy e Charger 45; Swarm 6; Fragile 18; Shooter 22; Sniper 36; Bomber 30.
