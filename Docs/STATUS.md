@@ -47,6 +47,14 @@
 - **Pendente:** faixas elétricas nas salas (dev-runs). Inimigos comuns continuam pequenos e escuros; o piso mais claro ajuda, mas não resolve sozinho.
 - **O que jogar para validar:** 2 runs seguidas. As salas parecem lugares diferentes? Dá para ler inimigos e avisos no meio da luta?
 
+### Nexus novo: praça com docas, etapa 1 (22/12/2026) — implementada, aguardando playtest
+- **Decidido:** o Nexus será refeito no estilo do Núcleo do Servidor: praça sobre o vazio, com docas que se montam quando cada NPC é resgatado. Substitui a direção das 5 salas pintadas (5N); as pinturas ficam no projeto e o `NexusBlockout` só muda depois da aprovação. Plano: https://claude.ai/artifact/EkWTSeZuPGsSeAgu25Fx7G
+- **Feito:** cena separada `Scenes/Review/NexusPlaza.unity` (fora do build) com praça, portal só visual e doca do Desconhecido (`NexusDock`: ausente, sinal, montada). Gerada por `Editor/NexusPlazaBuilder.cs`. Sem save, sem loja e sem som.
+- **Como abrir:** **Tech Guy ▸ Protótipo ▸ Nexus novo ▸ Abrir praça com docas** e Play. **T** muda o estado da doca.
+- **Testes:** `NexusDockPlayModeTests` 9/9 (job `7cc92bc9`): caminhada até o portal, barreira contra dash e Q, T repetido, desmonte com o jogador em cima. Sem playtest nem medição em build.
+- **Risco achado:** o `PlayerNavigationMotor` trava em vértice interno do NavMesh (borda com normal zero). Resolvido na praça pelo bake; outras cenas não foram verificadas.
+- **Próximas:** doca noir de amostra; Oficina, Quarto e treino; ligação com o save e o prólogo; troca da cena oficial.
+
 - **Limpeza do repositório** (detalhes em `Docs/05_MIGRACAO_E_LIMPEZA.md`): evidências de teste em `Docs/validation/artifacts/` saíram do Git (~1,9 GB; continuam ignoradas e os testes as recriam); relatórios antigos de etapa (GPR/RUN-EXP) e documentos históricos removidos; ~250 MB de texturas e materiais sem uso do STYLIZED MALE CHARACTER removidos; overrides órfãos da `Playground` limpos. **Não compilado nem testado no Unity** (sem Unity MCP nesta sessão).
 
 - **Junção local (21/12/2026):** o trabalho de 13 a 19/11 não estava no GitHub quando a limpeza foi feita. Os dois lados foram unidos; a ordem das etapas é a de novembro (Universo 1 primeiro) e as decisões do multiverso valem para a Etapa 8. Backup em `backup/antes-da-limpeza`.
