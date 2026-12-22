@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77acea091a6857844a14768faefdb05a, type: 3}
+  m_Name: Gauntlet
+  m_EditorClassIdentifier: 
+  weaponName: Gauntlet
+  weaponPrefab: {fileID: 7650408296148597918, guid: 418caccd4f71c5e419145c03c4b91889,
+    type: 3}
+  pickupPrefab: {fileID: 7650408296148597918, guid: 418caccd4f71c5e419145c03c4b91889,
+    type: 3}
+  _firesArrows: 0
+  attackDamage: 15
+  attackSpeed: 0.2
+  attackDistance: 2.2
+  attackDelay: 1
+  attackRadius: 0
+  attackBoxSize: {x: 1.6, y: 1.9, z: 1.9}
+  hitEffectName: HitEffect
+  hitbox: {fileID: 2599738818665923750, guid: 83d04be508d466248a9267697cb142ec, type: 3}
+  abilities:
+  - {fileID: 11400000, guid: 0f7c4220df084d0db73b811f6d49bce0, type: 2}
+  - {fileID: 11400000, guid: d1bff7393a5345b7a9f607cebd345fb1, type: 2}
+  - {fileID: 11400000, guid: cd462492dd554c3d985f61d363b8a234, type: 2}
+  - {fileID: 11400000, guid: 3d3c58db237147dfb57c99ae2aafc52c, type: 2}
+  _basicProfile:
+    startupEnd: 0.3
+    activeEnd: 0.6
+    commitment: 0
+    channelTermination: 0
+    startupMoveFraction: 0.25
+    activeMoveFraction: 0
+    recoveryMoveFraction: 1
+    cancelRules:
+    - target: 0
+      start: 0.45
+      end: 1
+    - target: 1
+      start: 0.6
+      end: 1
+    - target: 2
+      start: 0.6
+      end: 1
+    impactEvents:
+    - index: 0
+      at: 0.4
+      opensWindow: 0
+      windowEnd: 0
+      hitStopProfileIndex: 0
+      areaHitStepIndex: 0
+    hitStopProfiles:
+    - duration: 0.05
+      hitStopClass: 0
+  _basicReactionVersion: 1
+  _overrideBasicReaction: 1
+  _basicReaction: 2
+  _basicInterruptContribution: 0.35
+  _basicStageContributions:
+  - 0.35
+  - 0.45
+  - 0.6
