@@ -51,7 +51,7 @@ namespace TechGuy.Tests
             }
         }
 
-        private IEnumerator ClearAndTakeRewards(int node)
+        private IEnumerator ClearAndTakeRewards(int node, bool allowBonus = true)
         {
             var session = _director.ManualSession;
             foreach (var enemy in _director.GetComponentsInChildren<Actor>())
@@ -65,6 +65,7 @@ namespace TechGuy.Tests
                 Assert.IsTrue(_run.Choose(0));
             }
             yield return null;
+            if (!allowBonus) Assert.IsFalse(_run.IsChoosing && _run.IsBonusChoice, "A lost challenge gives no extra transformation.");
             while (_run.IsChoosing && _run.IsBonusChoice) { yield return null; Assert.IsTrue(_run.Choose(0)); yield return null; }
         }
 
@@ -124,6 +125,75 @@ namespace TechGuy.Tests
             Assert.IsTrue(_run.IsChoosing && _run.IsBonusChoice, "Challenge met: an extra transformation follows the room's reward.");
             Assert.IsTrue(_run.Choose(0));
             Assert.AreEqual(owned + 2, _run.Acquired.Count);
+        }
+
+        // The published challenge room, made INTOCADO with 11 enemies; they are switched off so only the test hits the player.
+        [UnityTest, Category("ETAPA5E")]
+        public IEnumerator ETAPA5EUntouchedCountsABurstOnceAndIsLostPastTheRoomLimit()
+        {
+            yield return Load();
+            int id = _director.ManualChallengeNode;
+            Assert.GreaterOrEqual(id, 0, "One of the tried seeds has a challenge room.");
+            var node = _director.ManualSession.Route.Node(id);
+            var spawns = node.Spawns;
+            node.ConfigurePrototypeSpawns(Enumerable.Range(0, 11).Select(i => spawns[i % spawns.Count]));
+            node.MarkChallenge(ChallengeRule.Untouched);
+            yield return WalkTo(id);
+            var hud = _director.GetComponentInChildren<ChallengeHud>();
+            Assert.IsNotNull(hud);
+            Assert.AreEqual(6, hud.MaxHits);
+            Assert.AreEqual("Tome no máximo 6 golpes", hud.RuleText);
+            Assert.AreEqual(0, hud.HitsTaken);
+            var enemies = _director.GetComponentsInChildren<Actor>().Where(actor => !(actor is PlayerActor)).ToList();
+            foreach (var enemy in enemies) enemy.gameObject.SetActive(false);
+            _player.RemoveDamageImmunity(_director);
+            Assert.IsFalse(_player.IsDamageImmune);
+
+            float counted = Time.time;
+            Hit(); Hit(); Hit();
+            Assert.AreEqual(1, hud.HitsTaken, "Three hits at once spend one.");
+            Assert.IsTrue(hud.InHitBurst);
+            yield return Until(counted + .6f);
+            Hit();
+            Assert.AreEqual(1, hud.HitsTaken, "Still the same burst.");
+            yield return Until(counted + 1.05f);
+            Assert.IsFalse(hud.InHitBurst, "The ignored hit did not renew the window.");
+            Hit();
+            Assert.AreEqual(2, hud.HitsTaken);
+
+            // A pause holds the window.
+            Time.timeScale = 0f;
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.IsTrue(hud.InHitBurst, "Paused time does not end the window.");
+            Time.timeScale = 1f;
+
+            for (int hits = 3; hits <= 6; hits++)
+            {
+                yield return Until(Time.time + 1.05f);
+                Hit();
+                Assert.AreEqual(hits, hud.HitsTaken);
+                Assert.IsFalse(hud.Failed, "Hit " + hits + " is within the limit.");
+            }
+            yield return Until(Time.time + 1.05f);
+            Hit();
+            Assert.IsTrue(hud.Failed, "The seventh counted hit loses the challenge.");
+
+            _player.AddDamageImmunity(_director);
+            foreach (var enemy in enemies) enemy.gameObject.SetActive(true);
+            yield return ClearAndTakeRewards(id, false);
+        }
+
+        private void Hit()
+        {
+            float before = _player.health;
+            _player.TakeDamage(1f);
+            Assert.Less(_player.health, before, "The hit reached the player's health.");
+        }
+
+        private static IEnumerator Until(float time)
+        {
+            float deadline = Time.realtimeSinceStartup + 6f;
+            while (Time.time < time) { Assert.Less(Time.realtimeSinceStartup, deadline, "scaled time stopped"); yield return null; }
         }
     }
 }

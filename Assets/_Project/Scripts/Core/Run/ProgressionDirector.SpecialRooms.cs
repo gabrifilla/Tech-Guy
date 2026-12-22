@@ -94,9 +94,9 @@ public sealed partial class ProgressionDirector
         if (node == null || !node.IsChallenge || node.Id != _challengeNode) return;
         _challengeHud = new GameObject("Desafio").AddComponent<ChallengeHud>();
         _challengeHud.transform.SetParent(transform, false);
-        _challengeHud.Begin(node.Challenge, _player);
+        _challengeHud.Begin(node.Challenge, _player, node.Spawns.Count);
         foreach (var actor in _manualActors) if (actor) actor.DamageReceived += OnChallengeEnemyDamaged;
-        RunToast.Show("DESAFIO: " + SpecialRoomPlan.RuleText(node.Challenge) + ".", ChallengeColor, 3.5f);
+        RunToast.Show("DESAFIO: " + _challengeHud.RuleText + ".", ChallengeColor, 3.5f);
     }
 
     private void OnChallengeEnemyDamaged(Actor enemy, float amount)
@@ -138,25 +138,35 @@ public sealed partial class ProgressionDirector
 public sealed class ChallengeHud : MonoBehaviour
 {
     private PlayerActor _player;
-    private float _started;
+    private float _started, _lastCountedHit = float.NegativeInfinity;
+    private static readonly Color BurstColor = new Color(.45f, .9f, 1f);
     private GUIStyle _style;
     public ChallengeRule Rule { get; private set; }
+    /// <summary>Limits of this room, fixed when the fight starts.</summary>
+    public int MaxHits { get; private set; }
+    public float TimeLimit { get; private set; }
+    public string RuleText { get; private set; } = "";
+    /// <summary>Counted hits: a burst (<see cref="SpecialRoomPlan.UntouchedBurstSeconds"/>) counts once.</summary>
     public int HitsTaken { get; private set; }
+    public bool InHitBurst => SpecialRoomPlan.InHitBurst(_lastCountedHit, Time.time);
     public bool Failed { get; private set; }
     public string FailReason { get; private set; } = "";
     public float Elapsed => Time.time - _started;
 
-    public void Begin(ChallengeRule rule, PlayerActor player)
+    public void Begin(ChallengeRule rule, PlayerActor player, int enemies)
     {
         Rule = rule; _player = player; _started = Time.time;
+        MaxHits = SpecialRoomPlan.UntouchedMaxHits(enemies); TimeLimit = SpecialRoomPlan.TimedSeconds(enemies);
+        RuleText = SpecialRoomPlan.RuleText(rule, enemies);
         if (_player) _player.DamageReceived += OnPlayerHit;
     }
 
     private void OnPlayerHit(Actor _, float amount)
     {
-        if (amount <= 0f) return;
+        if (amount <= 0f || InHitBurst) return; // ignored hits do not renew the window
+        _lastCountedHit = Time.time;
         HitsTaken++;
-        if (Rule == ChallengeRule.Untouched && HitsTaken > SpecialRoomPlan.UntouchedMaxHits) Fail("golpes demais");
+        if (Rule == ChallengeRule.Untouched && HitsTaken > MaxHits) Fail("golpes demais");
     }
 
     public void Fail(string reason) { if (Failed) return; Failed = true; FailReason = reason; }
@@ -164,13 +174,13 @@ public sealed class ChallengeHud : MonoBehaviour
     /// <summary>Ends the challenge; true when it was met.</summary>
     public bool Finish()
     {
-        if (Rule == ChallengeRule.Timed && Elapsed > SpecialRoomPlan.TimedSeconds) Fail("tempo esgotado");
+        if (Rule == ChallengeRule.Timed && Elapsed > TimeLimit) Fail("tempo esgotado");
         if (_player) _player.DamageReceived -= OnPlayerHit;
         enabled = false;
         return !Failed;
     }
 
-    private void Update() { if (Rule == ChallengeRule.Timed && Elapsed > SpecialRoomPlan.TimedSeconds) Fail("tempo esgotado"); }
+    private void Update() { if (Rule == ChallengeRule.Timed && Elapsed > TimeLimit) Fail("tempo esgotado"); }
 
     private void OnDestroy() { if (_player) _player.DamageReceived -= OnPlayerHit; }
 
@@ -179,11 +189,12 @@ public sealed class ChallengeHud : MonoBehaviour
         if (Event.current.type != EventType.Repaint || !enabled) return;
         _style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         _style.fontSize = Mathf.RoundToInt(Screen.height / 34f);
+        bool burst = !Failed && Rule == ChallengeRule.Untouched && InHitBurst;
         string status = Failed ? "PERDIDO · " + FailReason :
-            Rule == ChallengeRule.Timed ? Mathf.CeilToInt(Mathf.Max(0f, SpecialRoomPlan.TimedSeconds - Elapsed)) + " s" :
-            Rule == ChallengeRule.Untouched ? (SpecialRoomPlan.UntouchedMaxHits - HitsTaken) + " golpes restantes" : "sem socos básicos";
-        _style.normal.textColor = Failed ? new Color(1f, .4f, .35f) : new Color(1f, .82f, .3f);
+            Rule == ChallengeRule.Timed ? Mathf.CeilToInt(Mathf.Max(0f, TimeLimit - Elapsed)) + " s" :
+            Rule == ChallengeRule.Untouched ? (MaxHits - HitsTaken) + " golpes restantes" + (burst ? " · rajada não conta" : "") : "sem socos básicos";
+        _style.normal.textColor = Failed ? new Color(1f, .4f, .35f) : burst ? BurstColor : new Color(1f, .82f, .3f);
         GUI.Label(new Rect(0, Screen.height * .1f, Screen.width, Screen.height * .05f),
-            "DESAFIO · " + SpecialRoomPlan.RuleText(Rule) + " · " + status, _style);
+            "DESAFIO · " + RuleText + " · " + status, _style);
     }
 }

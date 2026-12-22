@@ -15,8 +15,12 @@ public static class SpecialRoomPlan
 {
     public const ulong Stream = 0x5BEC_1A10_0000_0007UL;
     public const double ChallengeChance = .6;
-    public const float TimedSeconds = 35f;
-    public const int UntouchedMaxHits = 3;
+    // Playtest 22/12/2026: the limits follow the size of the fight (enemies at its start; later summons do not count).
+    public const int ChallengeBaseEnemies = 4;
+    public const float TimedBaseSeconds = 35f, TimedSecondsPerExtraEnemy = 3f;
+    public const int UntouchedBaseHits = 3, UntouchedEnemiesPerExtraHit = 2, UntouchedHitsCap = 6;
+    /// <summary>After a counted hit, further hits inside this window (scaled time) are the same burst.</summary>
+    public const float UntouchedBurstSeconds = 1f;
     public const int ShopHealCost = 15, ShopRerollCost = 20, ShopGiftCost = 60;
     public const float ShopHealFraction = .3f;
     /// <summary>Chance that the shop has an Easter Egg in stock (one, expensive). Playtest 14/11: the card was not worth it.</summary>
@@ -92,12 +96,24 @@ public static class SpecialRoomPlan
 
     private static bool Contains(IReadOnlyList<int> list, int id) { if (list == null) return false; foreach (int x in list) if (x == id) return true; return false; }
 
-    public static string RuleText(ChallengeRule rule)
+    /// <summary>TEMPO: seconds to win a fight that starts with <paramref name="enemies"/> enemies.</summary>
+    public static float TimedSeconds(int enemies) => TimedBaseSeconds + TimedSecondsPerExtraEnemy * ExtraEnemies(enemies);
+
+    /// <summary>INTOCADO: hits allowed in a fight that starts with <paramref name="enemies"/> enemies.</summary>
+    public static int UntouchedMaxHits(int enemies) => Mathf.Min(UntouchedHitsCap,
+        UntouchedBaseHits + (ExtraEnemies(enemies) + UntouchedEnemiesPerExtraHit - 1) / UntouchedEnemiesPerExtraHit);
+
+    /// <summary>INTOCADO: true while hits still belong to the burst of the last counted hit.</summary>
+    public static bool InHitBurst(float lastCountedHit, float now) => now - lastCountedHit < UntouchedBurstSeconds;
+
+    private static int ExtraEnemies(int enemies) => Mathf.Max(0, enemies - ChallengeBaseEnemies);
+
+    public static string RuleText(ChallengeRule rule, int enemies)
     {
         switch (rule)
         {
-            case ChallengeRule.Timed: return "Vença em " + Mathf.RoundToInt(TimedSeconds) + " s";
-            case ChallengeRule.Untouched: return "Tome no máximo " + UntouchedMaxHits + " golpes";
+            case ChallengeRule.Timed: return "Vença em " + Mathf.RoundToInt(TimedSeconds(enemies)) + " s";
+            case ChallengeRule.Untouched: return "Tome no máximo " + UntouchedMaxHits(enemies) + " golpes";
             case ChallengeRule.SkillsOnly: return "Só dano de skills (sem socos básicos)";
             default: return "";
         }

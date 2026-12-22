@@ -8,6 +8,32 @@ namespace TechGuy.Tests.Fluidity.EditMode
     /// <summary>Etapa 5e: the shop and the challenge room are seeded, never touch Mutation rooms and never share a fork.</summary>
     public sealed class SpecialRoomPlanTests
     {
+        [TestCase(0, 3, 35)]
+        [TestCase(1, 3, 35)]
+        [TestCase(4, 3, 35)]
+        [TestCase(5, 4, 38)]
+        [TestCase(6, 4, 41)]
+        [TestCase(7, 5, 44)]
+        [TestCase(8, 5, 47)]
+        [TestCase(11, 6, 56)]
+        [TestCase(30, 6, 113)]
+        public void ChallengeLimitsFollowTheSizeOfTheFight(int enemies, int hits, int seconds)
+        {
+            Assert.AreEqual(hits, SpecialRoomPlan.UntouchedMaxHits(enemies));
+            Assert.AreEqual(seconds, SpecialRoomPlan.TimedSeconds(enemies), .001f);
+            Assert.AreEqual("Tome no máximo " + hits + " golpes", SpecialRoomPlan.RuleText(ChallengeRule.Untouched, enemies));
+            Assert.AreEqual("Vença em " + seconds + " s", SpecialRoomPlan.RuleText(ChallengeRule.Timed, enemies));
+        }
+
+        [Test]
+        public void HitBurstLastsOneSecondFromTheCountedHit()
+        {
+            Assert.IsFalse(SpecialRoomPlan.InHitBurst(float.NegativeInfinity, 0f), "The first hit always counts.");
+            Assert.IsTrue(SpecialRoomPlan.InHitBurst(10f, 10f));
+            Assert.IsTrue(SpecialRoomPlan.InHitBurst(10f, 10.9f));
+            Assert.IsFalse(SpecialRoomPlan.InHitBurst(10f, 11f));
+        }
+
         [Test]
         public void ShopEveryRunChallengeInMostAndNeverOnTheSameFork()
         {
