@@ -19,6 +19,8 @@ public sealed class ElectricFloorStrip : MonoBehaviour
     [SerializeField, Min(0f)] private float _startOffset;
     [SerializeField, Min(0f)] private float _playerDamage = 30f;
     [SerializeField, Min(0f)] private float _enemyDamage = 60f;
+    [SerializeField, Tooltip("Off: dark, harmless and its clock stops.")] private bool _powered = true;
+    [SerializeField, Tooltip("Off: only enemies are shocked.")] private bool _hurtsPlayer = true;
     [SerializeField] private Renderer _surface;
     [SerializeField] private LineRenderer[] _arcs;
 
@@ -29,14 +31,27 @@ public sealed class ElectricFloorStrip : MonoBehaviour
 
     public State Current { get; private set; }
     public float WarningSeconds => _warningSeconds;
+    public bool Powered => _powered;
+    public bool HurtsPlayer { get => _hurtsPlayer; set => _hurtsPlayer = value; }
 
     public void Configure(Vector2 size, float startOffset, Renderer surface, LineRenderer[] arcs)
     { _size = size; _startOffset = startOffset; _surface = surface; _arcs = arcs; }
 
-    private void Awake() { _block = new MaterialPropertyBlock(); _elapsed = -_startOffset; ShowArcs(false); Paint(); }
+    /// <summary>Either way the strip restarts from Idle with its offset, so it never shocks without the full warning.</summary>
+    public void SetPowered(bool powered)
+    {
+        if (_powered == powered) return;
+        _powered = powered;
+        if (_block != null) Restart(); // before Awake there is nothing to restart
+    }
+
+    private void Awake() { _block = new MaterialPropertyBlock(); Restart(); }
+
+    private void Restart() { Current = State.Idle; _elapsed = -_startOffset; _hit.Clear(); ShowArcs(false); Paint(); }
 
     private void Update()
     {
+        if (!_powered) return;
         _elapsed += Time.deltaTime;
         float duration = Current == State.Idle ? _idleSeconds : Current == State.Warning ? _warningSeconds : _dischargeSeconds;
         if (_elapsed >= duration)
@@ -54,10 +69,10 @@ public sealed class ElectricFloorStrip : MonoBehaviour
     {
         int count = Physics.OverlapBoxNonAlloc(transform.position + Vector3.up, new Vector3(_size.x * .5f, 1f, _size.y * .5f), _overlaps,
             transform.rotation, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count && Current == State.Discharge; i++) // a hit may switch the strip off
         {
             var actor = _overlaps[i].GetComponentInParent<Actor>();
-            if (!actor || actor.IsDead) continue;
+            if (!actor || actor.IsDead || (!_hurtsPlayer && actor is PlayerActor)) continue;
             // The feet decide, so a wide collider beside the strip is safe.
             Vector3 local = transform.InverseTransformPoint(actor.transform.position);
             if (Mathf.Abs(local.x) > _size.x * .5f || Mathf.Abs(local.z) > _size.y * .5f || !_hit.Add(actor)) continue;
