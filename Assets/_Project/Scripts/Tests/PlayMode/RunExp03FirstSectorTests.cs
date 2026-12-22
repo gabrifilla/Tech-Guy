@@ -97,7 +97,7 @@ namespace TechGuy.Tests
                     if(director.GetComponentsInChildren<FirstSectorEnemyPose>().Length>0)yield return ObserveNativePoses(director,node);
                     if(covered&&!_losVerified)yield return VerifyEmitterCover(director,node,player);
                 }
-                foreach(var actor in director.GetComponentsInChildren<Actor>())actor.TakeDamage(1000000);
+                EncounterTestKill.All(director,player);
                 float deadline=Time.realtimeSinceStartup+8;
                 while(session.Phase==RunPhase.Encounter||session.Phase==RunPhase.FinalResolution){Assert.Less(Time.realtimeSinceStartup,deadline);yield return null;}
                 while(session.Phase==RunPhase.RewardPending)

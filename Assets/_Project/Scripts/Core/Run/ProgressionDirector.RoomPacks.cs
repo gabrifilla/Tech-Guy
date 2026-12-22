@@ -5,8 +5,8 @@ using UnityEngine;
 /// <summary>
 /// Room packs (enemy review 10/11/2026; approved after playtest 11/11/2026 and made the default): normal combat rooms get
 /// a role "pack" instead of the uniform draw. On in builds; in the Editor it can be switched off to compare
-/// (menu: Tech Guy ▸ Protótipo ▸ Salas-pacote). Room ids rotate Fornalha (id % 3 == 1), Anzol (== 2) and Mira (== 0,
-/// added 11/11/2026 so Shooter/SpreadShooter appear outside elite rooms). Elite and Boss rooms are untouched. Swarm and
+/// (menu: Tech Guy ▸ Protótipo ▸ Salas-pacote). <see cref="RoomPackPlan"/> draws them per run (21/12/2026; before, they
+/// followed the room id and every run was the same). Elite and Boss rooms are untouched. Swarm and
 /// Rush attack outside the melee token cap in pack rooms.
 /// </summary>
 public sealed partial class ProgressionDirector
@@ -35,17 +35,12 @@ public sealed partial class ProgressionDirector
     {
         _roomPackByNode.Clear();
         if (!RoomPacksEnabled || route == null) return;
+        var packs = RoomPackPlan.Assign(route);
         foreach (var node in route.Nodes)
         {
             if (node.Kind != ManualNodeKind.Combat) continue;
-            string packName = PackName(node.Id);
-            var roster = packName == "Fornalha"
-                // Etapa 3 (11/11/2026): Volátil (Fragile) in the Fornalha; Guarda (Mirror) and Shooter · Leque/Rajada in the Mira.
-                ? Pack((ArchetypeId.Heavy, 1), (ArchetypeId.Swarm, 7), (ArchetypeId.Fragile, 2), (ArchetypeId.HazardCaster, 1))
-                : packName == "Anzol"
-                    // Hooker added back (Etapa 2, 11/11/2026): its hook drags the player into the Rush and the bomb.
-                    ? Pack((ArchetypeId.Charger, 1), (ArchetypeId.Hooker, 1), (ArchetypeId.Bomber, 1), (ArchetypeId.Rush, 4))
-                    : Pack((ArchetypeId.Grunt, 2), (ArchetypeId.Mirror, 1), (ArchetypeId.Shooter, 3));
+            string packName = packs[node.Id];
+            var roster = Pack(RoomPackPlan.Roster(packName));
             if (roster == null) { Debug.LogWarning("[Salas-pacote] Prefab de arquétipo ausente; sala " + node.Id + " mantida.", this); continue; }
             var placed = PlacePack(node, roster);
             if (placed == null) { Debug.LogWarning("[Salas-pacote] Sem posições seguras na sala " + node.Id + "; mantida.", this); continue; }
@@ -55,10 +50,7 @@ public sealed partial class ProgressionDirector
 
     }
 
-    /// <summary>Fornalha, Anzol and Mira in rotation by room id.</summary>
-    public static string PackName(int nodeId) => nodeId % 3 == 1 ? "Fornalha" : nodeId % 3 == 2 ? "Anzol" : "Mira";
-
-    private List<ManualEnemySpawn> Pack(params (ArchetypeId id, int count)[] entries)
+    private List<ManualEnemySpawn> Pack(IReadOnlyList<(ArchetypeId id, int count)> entries)
     {
         var result = new List<ManualEnemySpawn>();
         foreach (var (id, count) in entries)

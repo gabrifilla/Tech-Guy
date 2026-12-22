@@ -66,7 +66,7 @@ namespace TechGuy.Tests
                         {var agent=actor.GetComponent<NavMeshAgent>();var navPath=new NavMeshPath();Assert.IsTrue(agent.CalculatePath(player.transform.position,navPath));Assert.AreEqual(NavMeshPathStatus.PathComplete,navPath.status);}
                         yield return new WaitForSeconds(.4f);yield return Capture("06-normal-node-"+nodeId+"-"+(content.HasCover(actualSeed,node)?"cover":"open")+"-weapon-"+weapon);
                     }
-                    foreach(var actor in director.GetComponentsInChildren<Actor>())actor.TakeDamage(1000000);
+                    EncounterTestKill.All(director,player);
                     float end=Time.realtimeSinceStartup+10;while(session.Phase==RunPhase.Encounter||session.Phase==RunPhase.FinalResolution){Assert.Less(Time.realtimeSinceStartup,end);yield return null;}
                     while(session.Phase==RunPhase.RewardPending)
                     {

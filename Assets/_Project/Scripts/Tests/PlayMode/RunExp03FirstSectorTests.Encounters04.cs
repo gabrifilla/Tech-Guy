@@ -40,7 +40,7 @@ namespace TechGuy.Tests
                 if(names.Contains("Hooker"))yield return VerifyMixedHookRecovery(director,node,player,names.Count(n=>n=="Hooker"));
                 if(seed==63&&names.Contains("Emissor")&&!names.Contains("Hooker"))yield return VerifyEmitterCover(director,node,player);
                 log.Add("seed="+seed+" roster="+string.Join("/",names)+" HP="+hp+"->"+player.health+" impacts="+string.Join("/",candidates.Select(p=>p.GetComponent<EnemyCombatActions>().ResolvedImpacts)));
-                foreach(var actor in director.GetComponentsInChildren<Actor>())actor.TakeDamage(1000000);
+                EncounterTestKill.All(director,player);
                 end=Time.realtimeSinceStartup+8;while(session.Phase==RunPhase.Encounter){Assert.Less(Time.realtimeSinceStartup,end);yield return null;}
                 Assert.AreEqual(RunPhase.RewardPending,session.Phase);
             }

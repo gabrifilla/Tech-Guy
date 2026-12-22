@@ -69,7 +69,7 @@ namespace TechGuy.Tests
                     if(session.Phase==RunPhase.RepairPending)
                     { Assert.IsTrue(director.TryResolveRepair(session.Id,node,false)); yield return null; continue; }
                     // Deterministic fixture kill; actual authored composition, Actor.Died and frontier execute.
-                    foreach(var enemy in director.GetComponentsInChildren<Actor>()) enemy.TakeDamage(1000000f);
+                    EncounterTestKill.All(director, player);
                     float deadline=Time.realtimeSinceStartup+3f;
                     while(session.Phase==RunPhase.Encounter||session.Phase==RunPhase.FinalResolution)
                     { Assert.Less(Time.realtimeSinceStartup,deadline); yield return null; }

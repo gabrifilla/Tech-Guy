@@ -24,7 +24,7 @@
   - **Vida:** Grunt 150; Rush 90; Charger 165; Heavy 600; Mirror 180; atiradores e controle 120; Swarm 45.
   - **Preparação dos golpes comuns:** 0,25–0,35 s. Tiros diretos: aviso de 0,8 s.
   - **Até 5 atacantes melee ao mesmo tempo;** Swarm e Rush fora desse limite nas salas-pacote.
-  - **Salas-pacote em rodízio:** Fornalha (Heavy + 9 Swarm + HazardCaster), Anzol (Charger + Bomber + 4 Rush), Mira (3 Grunt + 2 Shooter + 1 SpreadShooter). Elite e boss não mudam.
+  - **Salas-pacote sorteadas por run, sem repetir (21/12/2026):** Fornalha, Anzol, Mira, Colmeia, Fortaleza, Matilha, Enfermaria e Campo Minado (composição no STATUS). Elite e boss não mudam.
 - **Ferramentas de Editor:** menu **Tech Guy ▸ Protótipo ▸ Salas-pacote** (ligado; desligar para comparar) e **Nomes dos inimigos** (ligado: rótulo com o nome do arquétipo, colorido por papel). F9 pula para o boss.
 
 ---

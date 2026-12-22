@@ -21,6 +21,10 @@ O [ArchetypeId](../../Assets/_Project/Scripts/Characters/Enemy/ArchetypeId.cs) e
 
 Raridade visual (`Normal`, `Magic`, `Rare`) e rank/categoria de reação são eixos diferentes. [EnemyVisualStyle](../../Assets/_Project/Scripts/Characters/Enemy/EnemyVisualStyle.cs) usa branco/azul/amarelo e boss laranja, com escalas específicas; essa cor não substitui a configuração de resistência. `EnemyVariant` compõe afixos como gelo, aceleração e resistência pelo perfil/prefab.
 
+### Pacotes de sala (21/12/2026)
+
+Salas de combate comuns recebem um pacote de papéis sorteado por run, sem repetição: [RoomPackPlan](../../Assets/_Project/Scripts/Core/Run/RunVarietyPlan.cs) guarda as 8 composições e as regras (abertura só com Fornalha, Mira ou Matilha; Campo Minado só depois da primeira bifurcação). Elite e boss ficam fora. Swarm e Rush atacam fora do limite de atacantes melee nessas salas.
+
 ## IA, telegraph e ataques atuais
 
 [EnemyAI](../../Assets/_Project/Scripts/Characters/Enemy/EnemyAI.cs) coordena percepção, navegação, aproximação, retreat/standoff, jitter de cadência e ataque. A configuração é por inimigo; não afirmar que todos recuam ou usam a mesma distância. Controle de postura interrompe o caminho ofensivo apropriado, com retorno à navegação após liberação.

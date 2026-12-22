@@ -65,6 +65,12 @@ public sealed class ManualNodeDefinition
         _rewardSteps = new List<ManualRewardStep>();
         foreach (var step in steps) _rewardSteps.Add(step == null ? null : new ManualRewardStep(step.Kind, step.Quantity));
     }
+    /// <summary>Reward variety (21/12/2026): one acquisition of <paramref name="kind"/> in this run's copy.</summary>
+    internal void ConfigureSingleReward(RunRewardKind kind)
+    {
+        _reward = kind; _acquisitions = 1;
+        _rewardSteps = new List<ManualRewardStep> { new ManualRewardStep(kind, 1) };
+    }
     public int Id => _id;
     public string Label => _label;
     public ManualNodeKind Kind => _kind;

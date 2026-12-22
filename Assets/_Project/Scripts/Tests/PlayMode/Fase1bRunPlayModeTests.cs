@@ -74,7 +74,7 @@ namespace TechGuy.Tests
             float end = Time.realtimeSinceStartup + 8f;
             while (session.Phase == RunPhase.Encounter || session.Phase == RunPhase.FinalResolution)
             {
-                foreach (var actor in director.GetComponentsInChildren<Actor>()) if (actor && !actor.IsDead) actor.TakeDamage(1000000f);
+                EncounterTestKill.All(director, player);
                 Assert.Less(Time.realtimeSinceStartup, end, "Room " + room + " did not close.");
                 yield return null;
             }

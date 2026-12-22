@@ -60,6 +60,7 @@ public sealed partial class ProgressionDirector
         }
         route = TitanicConductorPlaytestRewards.Apply(route, selected);
         ApplyMetaRouteUpgrades(route);
+        if (_randomizeRooms) RewardVarietyPlan.Apply(route);
         ApplyPrototypeRoomPacks(route);
         ApplyEnemyVariety(route);
         ApplyMaestroRooms(route);
