@@ -29,7 +29,7 @@ using UnityEngine;
 /// </summary>
 public static class TextureImportOptimizer
 {
-    private const string MenuRoot = "Tech Guy/Cleanup/Texture Import/";
+    private const string MenuRoot = "Tech Guy/Limpeza/Texture Import/";
 
     // The heaviest set confirmed during investigation: STYLIZED MALE CHARACTER (81 textures, ~547 MB).
     private const string HeaviestPackageMarker = "/STYLIZED MALE CHARACTER/";

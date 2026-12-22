@@ -12,7 +12,6 @@ public static class ArsenalBuilder
     private const string Root = "Assets/_Project/ScriptableObjects/Arsenal";
     private const string Prefabs = "Assets/_Project/Prefabs/Arsenal";
 
-    [MenuItem("Tools/Tech Guy/Arsenal/Build Arsenal")]
     public static void Build()
     {
         Folder(Root);

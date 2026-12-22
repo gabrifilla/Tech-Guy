@@ -15,7 +15,7 @@ public static class CombatStudyBuilder
     private const string Art = "Assets/_Project/Art/CombatStudy";
     private const string Prefabs = "Assets/_Project/Prefabs/EnemyVariants";
 
-    [MenuItem("Tools/Tech Guy/Combat/Create Combat Study")]
+    [MenuItem("Tech Guy/Legado/Combat Study/Create Combat Study")]
     public static void Create()
     {
         if (File.Exists(ScenePath))

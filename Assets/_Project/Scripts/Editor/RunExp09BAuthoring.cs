@@ -21,21 +21,21 @@ public static class RunExp09BAuthoring
         }
         finally{EditorSceneManager.CloseScene(scene,true);SceneManager.SetActiveScene(current);}
     }
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/Next run/Seed 5")]
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/Next run/Seed 5")]
     public static void Seed5()=>Next(5);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/Next run/Seed 6")]
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/Next run/Seed 6")]
     public static void Seed6()=>Next(6);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/Clear next seed")]
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/Clear next seed")]
     public static void Clear()=>SessionState.EraseString(RunSeedSource.NextEditorSeedKey);
     public static void Next(ulong seed){SessionState.SetString(RunSeedSource.NextEditorSeedKey,seed.ToString());Debug.Log("09B next run seed="+seed+"; consumed once. Normal Nexus portal; no save write.");}
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/L/0") ] public static void L0()=>NextVariant(FirstSectorRoomFamily.LChamber,0);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/L/90") ] public static void L1()=>NextVariant(FirstSectorRoomFamily.LChamber,1);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/L/180") ] public static void L2()=>NextVariant(FirstSectorRoomFamily.LChamber,2);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/L/270") ] public static void L3()=>NextVariant(FirstSectorRoomFamily.LChamber,3);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/Courtyard/0") ] public static void C0()=>NextVariant(FirstSectorRoomFamily.AsymmetricCourtyard,0);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/Courtyard/90") ] public static void C1()=>NextVariant(FirstSectorRoomFamily.AsymmetricCourtyard,1);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/Courtyard/180") ] public static void C2()=>NextVariant(FirstSectorRoomFamily.AsymmetricCourtyard,2);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-09B/Courtyard/270") ] public static void C3()=>NextVariant(FirstSectorRoomFamily.AsymmetricCourtyard,3);
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/L/0") ] public static void L0()=>NextVariant(FirstSectorRoomFamily.LChamber,0);
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/L/90") ] public static void L1()=>NextVariant(FirstSectorRoomFamily.LChamber,1);
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/L/180") ] public static void L2()=>NextVariant(FirstSectorRoomFamily.LChamber,2);
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/L/270") ] public static void L3()=>NextVariant(FirstSectorRoomFamily.LChamber,3);
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/Courtyard/0") ] public static void C0()=>NextVariant(FirstSectorRoomFamily.AsymmetricCourtyard,0);
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/Courtyard/90") ] public static void C1()=>NextVariant(FirstSectorRoomFamily.AsymmetricCourtyard,1);
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/Courtyard/180") ] public static void C2()=>NextVariant(FirstSectorRoomFamily.AsymmetricCourtyard,2);
+    [MenuItem("Tech Guy/Salas RUN-EXP-09B/Courtyard/270") ] public static void C3()=>NextVariant(FirstSectorRoomFamily.AsymmetricCourtyard,3);
     public static ulong VariantSeed(FirstSectorRoomFamily family,int turns)
     {
         var c=AssetDatabase.LoadAssetAtPath<FirstSectorContentDefinition>("Assets/_Project/ScriptableObjects/Run/FirstSectorContent.asset");

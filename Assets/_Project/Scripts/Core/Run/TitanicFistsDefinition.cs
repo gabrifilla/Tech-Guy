@@ -16,9 +16,9 @@ public static class TitanicFistsDefinition
     public static BoonDefinition Create() => new BoonDefinition(Id, BoonFamily.Mutation,
         BoonWeaponMask.Gauntlet, BoonSlotMask.Basic, BoonCapability.MeleeHit, BoonCapability.AoE | BoonCapability.Projectile,
         enabledForOffers: true, title: "Punhos Titânicos",
-        description: "Ataque básico — LMB padrão: executar o último golpe do combo lança um tornado de vento, mesmo sem acertar o soco. " +
-            "Percorre até 5,5m a 3,5m/s; dano 60% do pacote não crítico capturado no terminal. Uma vez por alvo/geração, sem repetir vítimas nativas. " +
-            "Paredes bloqueiam; sem postura, recursos ou Protocols adicionais. Mantém cliques, ordem e cadência; alinhe inimigos na trajetória.",
+        description: "Ataque básico: o último golpe do combo solta um tornado de vento, mesmo se o soco errar. " +
+            "O tornado anda até 5,5m a 3,5m/s e causa 60% do dano do soco (sem crítico), uma vez por inimigo. " +
+            "Paredes param o tornado, e ele não quebra guarda nem enche o Asura. O combo continua igual; alinhe os inimigos no caminho.",
         isTransformative: true, presentation: BoonPresentationCriteria.ChangesGeometryOrOrigin | BoonPresentationCriteria.AddsConditionalInteraction,
         impactRules: new BoonImpactRules(producedImpact: BoonProducedImpact.Derived, maxInstancesPerCast: 1,
             maxDerivedImpactsPerCast: 32, maxDepth: 1));

@@ -65,6 +65,12 @@ public sealed class ManualNodeDefinition
         _rewardSteps = new List<ManualRewardStep>();
         foreach (var step in steps) _rewardSteps.Add(step == null ? null : new ManualRewardStep(step.Kind, step.Quantity));
     }
+    /// <summary>Reward variety (21/12/2026): one acquisition of <paramref name="kind"/> in this run's copy.</summary>
+    internal void ConfigureSingleReward(RunRewardKind kind)
+    {
+        _reward = kind; _acquisitions = 1;
+        _rewardSteps = new List<ManualRewardStep> { new ManualRewardStep(kind, 1) };
+    }
     public int Id => _id;
     public string Label => _label;
     public ManualNodeKind Kind => _kind;
@@ -90,6 +96,16 @@ public sealed class ManualNodeDefinition
         _spawns = new List<ManualEnemySpawn>(); _rewardSteps = new List<ManualRewardStep>();
         _repairFraction = Mathf.Clamp(restFraction, .01f, 1f); IsSerene = true;
     }
+    /// <summary>Etapa 5e: a shop room (a Repair room with a stand instead of a heal; like the serene room).</summary>
+    public bool IsShop { get; private set; }
+    internal void ConvertToShop()
+    {
+        ConvertToSerene(.01f); IsSerene = false; IsShop = true;
+    }
+    /// <summary>Etapa 5e: a combat room with an extra rule; meeting it grants a bonus transformation.</summary>
+    public ChallengeRule Challenge { get; private set; }
+    public bool IsChallenge => Challenge != ChallengeRule.None;
+    internal void MarkChallenge(ChallengeRule rule) { if (Kind == ManualNodeKind.Combat) Challenge = rule; }
     public float RepairFraction => _repairFraction;
     public IReadOnlyList<ManualEnemySpawn> Spawns => _spawns?.AsReadOnly();
     public bool IsEncounter => Kind == ManualNodeKind.Combat || Kind == ManualNodeKind.Elite || Kind == ManualNodeKind.Boss;

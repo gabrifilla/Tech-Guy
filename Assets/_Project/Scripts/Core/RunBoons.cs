@@ -12,7 +12,7 @@ public sealed partial class RunBoons : MonoBehaviour
         public readonly string Id, Title, Description;
         public readonly int SelectionWeight;
         public Offer(string id, string title, string description, int selectionWeight = 1)
-        { Id = id; Title = title; Description = description; SelectionWeight = Math.Max(1, Math.Min(2, selectionWeight)); }
+        { Id = id; Title = title; Description = description; SelectionWeight = Math.Max(1, Math.Min(GauntletFusions.DrawWeight, selectionWeight)); }
     }
     private readonly List<Offer> _choices = new List<Offer>();
     private readonly List<Offer> _acquired = new List<Offer>();
@@ -261,7 +261,14 @@ public sealed partial class RunBoons : MonoBehaviour
     {
         if (BoonExpansionCatalog.TryDefinition(offer.Id, out _))
         {
+            // Etapa 5b: Tempestade Titânica carries the Conductor + Detonation pair that used to drop as loose cards.
+            bool storm = offer.Id == GauntletFusions.TitanicStormId;
+            if (storm && (!InitializeProtocolInventory() || !Protocols.CanAcquire(ProtocolKind.Conductor) && !Protocols.CanAcquire(ProtocolKind.Detonation)))
+                return false;
             if (!BoonExpansionCatalog.TryAcquire(offer.Id, WeaponModifiers, _weapon, Protocols, out _)) return false;
+            if (storm)
+                foreach (var kind in new[] { ProtocolKind.Conductor, ProtocolKind.Detonation })
+                    if (Protocols.CanAcquire(kind)) Protocols.TryAcquire(Protocols.SessionId, kind, Protocols.Revision, rank => ApplyProtocolEffect(kind));
             CompleteOffer(offer, legacy); return true;
         }
         switch (offer.Id)

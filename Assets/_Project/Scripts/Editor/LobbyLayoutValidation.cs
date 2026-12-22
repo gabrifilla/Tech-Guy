@@ -40,7 +40,7 @@ public static class LobbyLayoutValidation
     private const string PrefabPath = "Assets/_Project/Prefabs/NexusEnvironment.prefab";
     private const string EnvironmentName = "NEXUS - Modular Environment";
 
-    [MenuItem("Tools/Tech Guy/Lobby/Validate Hades Layout")]
+    [MenuItem("Tech Guy/Legado/Lobby antigo/Validate Hades Layout")]
     public static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;

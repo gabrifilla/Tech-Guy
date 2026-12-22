@@ -91,7 +91,7 @@ public static class Rapport
     {
         switch (level)
         {
-            case 2: return "Artefato: " + Artifacts.SparringWrap.Name + " · boon Titan Fall nas ofertas";
+            case 2: return "Artefato: " + Artifacts.SparringWrap.Name + " · boon Queda dos Titãs nas ofertas";
             case 3: return "Boon Ritmo Perfeito nas ofertas";
             case 4: return "Artefato: " + Artifacts.Mouthguard.Name;
             case 5: return "Artefato assinatura: " + Artifacts.SecondRound.Name;
@@ -117,7 +117,6 @@ public sealed class Artifact
 public static class Artifacts
 {
     public const int SparringWrapRerolls = 1;
-    public const int MouthguardExtraChoices = 1;
     public const float SecondRoundHealFraction = .4f;
     public const float SecondRoundImmunitySeconds = 1.5f;
     public const float LuckyHookGiftChanceMultiplier = 2f;
@@ -127,7 +126,7 @@ public static class Artifacts
     public static readonly Artifact SparringWrap = new Artifact("faixa_sparring", "Faixa de Sparring",
         "+1 nova rolagem de oferta de boon por run. (Efeito provisório.)", "Ico — nível 2", Rapport.Ico, 1);
     public static readonly Artifact Mouthguard = new Artifact("protetor_bucal", "Protetor Bucal",
-        "As ofertas das salas elite mostram 1 opção a mais.", "Ico — nível 4", Rapport.Ico, 4);
+        "Guarda alta: o primeiro golpe que você levaria em cada sala é bloqueado.", "Ico — nível 4", Rapport.Ico, 4);
     public static readonly Artifact SecondRound = new Artifact("segundo_round", "Segundo Round",
         "Uma vez por run, você levanta do nocaute com 40% da vida.", "Ico — nível 5 (assinatura)", Rapport.Ico, 6);
     public static readonly Artifact LuckyHook = new Artifact("anzol_sorte", "Anzol da Sorte",

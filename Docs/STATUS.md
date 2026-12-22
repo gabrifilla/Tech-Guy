@@ -1,8 +1,8 @@
 # Tech Guy — STATUS
 
-**Atualizado:** 11/11/2026 · **Branch:** `gameplayOverhaul` · **Fase atual:** Etapas 4 e 4b (Fase 1c: rapport por presentes, sala serena de pesca, artefatos, armário de artefatos, mini-menus no Nexus, Desconhecido incompleto em gray-box) implementadas em 12/11/2026, aguardando playtest e ainda sem commit. Etapas 2 e 3 jogadas em 12/11 (correções do Bomber e do Volátil aguardando confirmação). Etapa 1 (caminhos curtos) sem retorno de playtest. 1b.1 aprovada em 10/11/2026. 1a aprovada em 09/11/2026. ([plano](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md))
+**Atualizado:** 21/12/2026 (trabalho de novembro junto com a limpeza) · **Branch:** `gameplayOverhaul` · **Fase atual:** Etapa 5N (Nexus em 5 salas pintadas) feita em 15/11/2026, aguardando playtest. Também aguardam playtest: 5b (fusões), 5c (eventos nos corredores), 5d.1 (Maestro) e 5e (loja e desafio). Próxima: Etapa 5f (Golpes). Os avisos "sem commit" nas seções abaixo são da época: tudo foi commitado até 21/12/2026. ([plano](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md))
 
-> Ponto de entrada único. `02_ESTADO_E_LACUNAS.md` e `03_PRIORIDADES.md` ficam como histórico e não são mais atualizados.
+> Ponto de entrada único.
 
 ## Onde estamos
 - **Combate base:** divertido, segundo o desenvolvedor. A Manopla é a única arma em foco.
@@ -12,6 +12,7 @@
 ## Jogável agora (o que testar)
 | O quê | Como |
 |---|---|
+| Prólogo narrativo (13/11) | MainMenu → **Repetir prólogo** (ou primeira vez) → cena `Prologue` → Nexus com a conversa de chegada. Abrir a cena `Prologue` direto no Editor também funciona |
 | Run completa com a Manopla | MainMenu → Nexus → portal First Sector → boss → faixa → portal → resultado "VITÓRIA" |
 | Fragmentos, NPC e terminal | Run 1: NPC preso (âmbar) na 2ª sala de combate desde o começo da luta, falando; destrava (ciano) ao vencer a sala; libertar cura 30%. Depois, na 1ª sala. No Nexus, a primeira conversa toca uma vez; depois o G abre o terminal direto |
 | Atalho do boss (Editor/Development) | Na escolha de rota do FirstSector, **F9** limpa as salas pela política real e entra na sala do boss |
@@ -20,14 +21,38 @@
 | Escolha de passagem pelas portas (10/11) | Sem menu: ao concluir a sala, cada porta mostra o ícone/recompensa da sala seguinte (número 1/2, cadeado no Boss sem Mutation); **encostar** na porta confirma. A faixa de percurso aparece no canto superior esquerdo só nesse momento (você → 3 salas; bifurcação com os dois ramos até reencontrarem) com a dica "Encoste em uma porta para seguir". O toque só vale depois de se afastar das portas uma vez |
 
 ## Decisões de 21/12/2026
-- **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; próximo universo **sorteado** depois de cada boss; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial de universos: tecnológico, noir, cartoon, pixel, mangá e realista.
+- **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; toda run passa por todos os universos, com o primeiro fixo e a ordem dos demais **sorteada**; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial: tecnológico, noir, cartoon, pixel, mangá e realista.
+- **Golpes** liberados por conquistas (concluir runs, segredos, combinações), como em Binding of Isaac. **Sem mestres:** só as armas ensinam, enquanto equipadas. **Sem sistema de elementos:** ficam os efeitos dos combos (lentidão que congela, choque que ricocheteia).
+- **Retorno sobre as salas:** genéricas, sem cara de jogo, e toda run parece ter as mesmas salas e recompensas. Primeira correção abaixo; a sala de referência visual vem em seguida.
+
+### Variação entre runs (21/12/2026) — implementada, aguardando playtest
+- **Causa medida (500 seeds):** a forma das salas já variava (497 sequências diferentes), mas os inimigos seguiam o número da sala e os tipos de recompensa eram iguais em 500 de 500 runs.
+- **Inimigos:** 8 pacotes em vez de 3, sorteados por run e **sem repetir na mesma run** (`RoomPackPlan`). Novos: **Colmeia** (Spawner + 2 Grunt + Sniper), **Fortaleza** (ShieldSupport + Heavy + 2 Grunt + 2 Shooter), **Matilha** (2 Charger + 5 Rush), **Enfermaria** (Healer + 2 Guarda + 3 Grunt) e **Campo Minado** (HazardCaster + Bomber + 4 Volátil + 2 Grunt). A primeira sala só recebe Fornalha, Mira ou Matilha; Campo Minado só aparece depois da primeira bifurcação.
+- **Recompensas:** a segunda transformação muda de lugar (salas 2, 5 ou 9). Continuam fixas a da abertura e a da elite; o total por run não muda (`RewardVarietyPlan`).
+- **Sem mudança:** mapa e bifurcações, geometria e seeds 09/09B, elite, boss e a quantidade de cartas por categoria (7 transformações e 9 reforços no início, ainda pouco).
+- **Testes (Unity MCP):** Console sem erros de compilação. EditMode 114/114. PlayMode: o teste novo luta e conclui os 8 pacotes em runs publicadas; runs, recompensas, loja/desafio, Maestro, rapport e as variantes 09/09B da Manopla passam. **Segue falhando, e já falhava no commit anterior:** `Spatial09Reinforcements…HookRecovery`. `Distribution09BNexusSeed5A/5B/6`, que também falhavam, foram corrigidos: o teste não conhecia a Guarda nem a carta extra da sala-desafio (5e). `Distribution09BNexusGauntlet` falhou uma vez numa confirmação de carta e passou ao repetir, sem causa confirmada. `Spatial09SceneViewInspectionHandshake` depende de uma ferramenta externa. Os testes que matavam inimigos de frente passaram a matar por trás, porque a Guarda agora pode aparecer na primeira sala. Suíte completa não rodada; não jogado.
+- **O que jogar para validar:** 2 ou 3 runs seguidas. As lutas parecem diferentes? Algum pacote ficou injusto ou chato?
+### Sala de referência visual "Núcleo do Servidor" (22/12/2026) — proposta, aguardando aprovação
+- **O que é:** cena separada (`Scenes/Review/ServerCoreRoom.unity`), fora das runs. Núcleo de dados rachado, racks caídos como cobertura, cabos, piso que se desfaz em blocos sobre o vazio, luz ciano e magenta só no que está corrompido. A câmera mostra o núcleo na chegada e volta ao jogador.
+- **Faixas elétricas:** avisam por 1 s em âmbar e dão um choque por descarga: 30 no jogador, 60 nos inimigos (números provisórios).
+- **Como abrir:** menu **Tech Guy ▸ Protótipo ▸ Sala de referência ▸ Abrir Núcleo do Servidor** e Play. As lutas se repetem com 4 pacotes reais; não mexe em save nem recompensas.
+- **Testes:** `ElectricFloorStripPlayModeTests` 1/1 (aviso de 1 s, um único dano no jogador e no inimigo); conferida no Play Mode por capturas. Sem playtest nem medição em build.
+- **Só depois da aprovação:** levar o estilo às salas do Universo 1.
+
 - **Limpeza do repositório** (detalhes em `Docs/05_MIGRACAO_E_LIMPEZA.md`): evidências de teste em `Docs/validation/artifacts/` saíram do Git (~1,9 GB; continuam ignoradas e os testes as recriam); relatórios antigos de etapa (GPR/RUN-EXP) e documentos históricos removidos; ~250 MB de texturas e materiais sem uso do STYLIZED MALE CHARACTER removidos; overrides órfãos da `Playground` limpos. **Não compilado nem testado no Unity** (sem Unity MCP nesta sessão).
 
+- **Junção local (21/12/2026):** o trabalho de 13 a 19/11 não estava no GitHub quando a limpeza foi feita. Os dois lados foram unidos; a ordem das etapas é a de novembro (Universo 1 primeiro) e as decisões do multiverso valem para a Etapa 8. Backup em `backup/antes-da-limpeza`.
+
 ## Congelado / pausado
-Lança, Arco, arte 2.5D/pictórica e prólogo. Os protótipos G1/G2/G3 (RUN-EXP-10) estão só no branch `proto/run-exp-10-g123`, fora do `gameplayOverhaul`.
+Lança e Arco. A arte 2.5D saiu da pausa no Nexus (Etapa 5N) e o prólogo saiu em 13/11/2026 (Etapa 4c, implementada). Os protótipos G1/G2/G3 (RUN-EXP-10) estão só no branch `proto/run-exp-10-g123`, fora do `gameplayOverhaul`.
 Preservar: Titanic → Conductor → Detonation, salas 09/09B, C05 e os controles WASD/mouse/Q/E/R.
 
 ## Saúde técnica
+- **21/12/2026, depois da junção e da limpeza (Editor aberto):** compila, Console sem erros. EditMode focado 106/106 (job `36b7a620`). PlayMode focado: 50 passaram, 5 falharam, 2 pulados (jobs `4cfd4513` e `f146935a`; os pulados são `NexusBlockout.Journey720/1080`, que pedem perfil liberado). Suíte completa não rodada; ninguém jogou ainda.
+- **As 5 falhas do fim da run foram corrigidas (21/12/2026):** eram dos testes, não do jogo. Quatro tratavam como combate uma sala que a run converteu em loja ou sala serena; a outra vinha do isolamento do save. Depois da correção: 37/37 (job `d59199d0`), e o fim da run passou de novo com outro sorteio (job `6f42984d`, 36/41).
+- **Save isolado nos testes PlayMode (corrigido em 21/12/2026):** havia dois `[SetUpFixture]` globais e o do save não era executado, então os testes gravavam no `MetaProgress.json` real. Agora há um só (`MetaProgressTestIsolation`); não criar outro sem namespace. O save ficou idêntico depois das duas execuções.
+- **Abertas no job `6f42984d`:** 3 testes da quarentena F0 e 2 ativos de recompensa, `ManualExhaustedTechnique…` e `ManualRewardStaleInventory…`, já descritos como falhas antigas em `Docs/validation/01_MATRIZ_DE_VALIDACAO.md`.
+- `Playground.unity` tem 1 script e 1 prefab ausentes; as mesmas referências já estavam quebradas antes da limpeza. As outras cenas do build e os 55 prefabs do jogo não têm script nem prefab ausente.
 - EditMode: 289/289 (10/11/2026, 1b.1: suíte completa 288/289 no job `1109d941`; a falha, um custo antigo fixo no teste, passou após correção no job `e31f058b`, 13/13). PlayMode da 1b: 5/5 (job `d31dd00b`).
 - PlayMode completo: último 828/879 (09/11/2026, job `861b5b32`, antes da 1a). Suítes focais da 1a: 43 testes passando (job `da07be45` 26/28; as 2 falhas, um erro do teste novo e um reload do Fast Script Reload, passaram após correção no job `17fa570c`; resultados 15/15 no `07e7e185`).
 - Atenção: a suíte completa grava em `Docs/validation/artifacts/` (caminhos fixos). Confira o `git status` antes de commitar depois de rodá-la.
@@ -246,9 +271,245 @@ Pedidos do playtest de 12/11. Substitui partes da Fase 1c descritas acima: **o p
 - **Não testado:** aparência em tela do mini-menu, do armário, do corpo do Desconhecido e do cartão; se a posição do armário atrapalha a circulação; clique do mouse no mini-menu do Desconhecido e do armário também dispara o ataque básico (no pedestal, não).
 - **O que jogar:** no Nexus, chegar perto da Manopla, do Desconhecido e do armário: os mini-menus são claros? Entregar Easter Eggs ao Desconhecido e ver o corpo se completar. Equipar e guardar artefatos no armário. O armário está num lugar bom?
 
-### Correções do playtest da Etapa 4b (12/11/2026) — **escritas, ainda não compiladas nem testadas** (o Editor estava em Play)
+### Correções do playtest da Etapa 4b (12/11/2026) — compiladas e testadas; commit `9e27e21f` (do desenvolvedor)
 - **Armário inacessível:** eu o tinha posto em (-7,5; -7,6), sobre o vazio entre as plataformas do Nexus (o piso da Oficina vai de x -15 a -6 e de z -5,5 a 3,5). Movido para (-8,6; 0; -4,8), encostado na borda sul da Oficina, de frente para dentro. Raio de interação reduzido de 2,4 para 1,7 m para não sobrepor o terminal e os pedestais. O teste agora exige piso na frente do armário e caminho a pé desde a chegada.
-- **Travado depois do dash:** o dash e o puxão do Hooker atravessam inimigos; andar, não. Terminando dentro do corpo de um inimigo, o teste de colisão do movimento já começava sobreposto e bloqueava todas as direções, até a de saída (habilidades e dash continuavam funcionando). `PlayerNavigationMotor` agora sempre deixa o jogador **sair** de uma sobreposição; entrar mais fundo continua bloqueado. É a causa mais provável pelo sintoma descrito, **não confirmada com o desenvolvedor** (falta saber onde acontece). Teste novo: jogador sobreposto a um inimigo consegue andar.
+- **Travado depois do dash:** o dash e o puxão do Hooker atravessam inimigos; andar, não. Terminando dentro do corpo de um inimigo, o teste de colisão do movimento já começava sobreposto e bloqueava todas as direções, até a de saída (habilidades e dash continuavam funcionando). `PlayerNavigationMotor` agora sempre deixa o jogador **sair** de uma sobreposição; entrar mais fundo continua bloqueado. Teste novo: jogador sobreposto a um inimigo consegue andar; **sem a correção o mesmo teste falha com 0,0 m andados**, o que confirma o defeito. Falta o desenvolvedor confirmar em jogo que era esse o travamento que ele via.
+- **Testes (Unity MCP, 12/11):** compilação sem erros; `Fase1cRapportPlayModeTests` 5/5 (inclui piso e caminho até o armário); ETAPA3 + RUN00 18/18. O lote final de movimento (`GPRDirect`, `SpacingRecoil`, `MeleeEngagement`) foi iniciado, mas o **resultado não foi lido**: o Unity MCP desconectou. Rodar de novo.
+
+### Etapa 4c — Prólogo narrativo em gray-box (13/11/2026) — implementada, aguardando playtest, sem commit
+Roteiro e decisões: `plano/ROTEIRO_PROLOGO.md`. Protagonista **Dante**.
+- **Feito:** cena nova `Prologue` (construída por **Tools ▸ Tech Guy ▸ Prólogo ▸ Construir cena do prólogo**; player e câmera copiados do FirstSector), logo depois do MainMenu no build. `PrologueTutorial` saiu do fluxo (desligada no build), mas continua no projeto como bancada de `CombatPolishValidation`. Fluxo (`Core/Prologue/PrologueDirector`, falas em `PrologueScript`): 0 painéis da madrugada (placeholders desenhados com retângulos; Enter avança, Esc pula); 1 despertar na sala quebrada (buracos no chão, parede magenta, rótulos `spawn_point_03`/`// TODO`, falas por proximidade); 2 sem arma: Grunt + 4 Swarm, só dash; 3 câmara com o objeto (cubos que nunca terminam de se montar), tecla de interação, fusão (câmera fechada, tremor, fios subindo do pulso à cabeça, JAB/CROSS/UPPERCUT, flash branco) e conversa Ico/Dante; 4 três ondas na mesma arena com a Ico comentando em balões que não param o jogo: básico (4 Swarm), Q → E → R liberadas uma por vez (3 Grunt + 3 Swarm), Heavy + 4 Swarm com o Asura (RMB) liberado quando o medidor enche (completado se o Heavy cair abaixo de 60%); 5 o "apagador" apaga a sala inicial, silhueta + "Mais um arquivo que não devia existir", fuga pelo corredor com o chão sumindo atrás (nunca alcança o jogador) e portal; 6 no Nexus, conversa de chegada (`RunResultsPresenter` + `PrologueHandoff`). Não dá para morrer no prólogo (`PrologueSurvivalGuard`: a vida não cai abaixo de 30%). A primeira conversa da Ico no Nexus (`ico.presente.0`) foi reescrita como continuação; chave mantida.
+- **Mudança em código compartilhado:** `AbilityHolder.SetPrologueLocks` (trava básico e skills por slot; padrão = tudo liberado, só o prólogo usa). `MainMenuUI._tutorialScene` = `Prologue`.
+- **Não feito:** escolha de boon (C05) no prólogo. As ofertas reais exigem uma sessão de run; a oferta antiga fora de run ainda mostra textos de mana. Proposta: a Ico comentar a primeira oferta C05 da primeira run. Arte final, sons, animação de dor/levantar e o "chão sumindo" com efeito melhor também ficam para depois.
+- **Testes (Unity MCP, 13/11):** compilação sem erros novos. EditMode focado 23/23 (`PrologueEditModeTests` + casos novos de rota e de rig em `TGCharacterIntegrationTests`). Play Mode no Editor, com teleporte e golpes injetados por código: todas as fases até a conversa no Nexus; travas e liberação de Q/E/R/Asura; retorno ao Nexus. Dois defeitos achados e corrigidos (Asura não completava porque o componente da Manopla é criado depois; enquadramento do apagador ilegível).
+- **Não testado:** jogado com as mãos (ritmo, legibilidade das falas, dificuldade das ondas, se o objetivo na tela é claro); a fusão vista inteira em tempo real; o fluxo pelo MainMenu (a cena foi aberta direto); outras resoluções.
+- **O que jogar:** MainMenu → Repetir prólogo, até o Nexus (8–12 min). Perguntas: a história fica clara? A fusão tem impacto? Alguma fala soa errada para a Ico ou o Dante? As ondas ensinam sem cansar? O apagador assusta?
+
+#### Etapa 4c.1 — ajustes do primeiro playtest do prólogo (13/11/2026) — sem commit
+- **Playtest (desenvolvedor e esposa):** gostaram muito. Problemas: silhueta do vilão parecia uma cruz num retângulo azul; não dava para entender que a Ico era a manopla; faltava dor antes da piada da Ico; os balões trocavam rápido demais ao andar ou quando inimigos apareciam; Easter Eggs que não chegavam à Ico.
+- **Manopla de verdade:** a arma usava o prefab de terceiros `MESH_HANDS Variant`, um par de mãos skinadas que renderizava longe da mão. Agora `Prefabs/Weapons/IcoGauntlet.prefab` (gray-box: bracelete, punho, placa dourada nos nós dos dedos e o "olho" da Ico, que pulsa e ilumina) é o `weaponPrefab` do `Gauntlet.asset` em todas as cenas. Construído por **Tools ▸ Tech Guy ▸ Prólogo ▸ Construir Manopla (Ico)**. O `pickupPrefab` e o hitbox não mudaram.
+- **Fusão:** Dante vira para o objeto e a câmera fica do lado da mão direita; segmento de dor (pulsos vermelhos, "AAAH— / MEU BRAÇO! / PARA! PARA!"); depois dos flashes a câmera aproxima do punho enquanto o olho da Ico acende; Dante pergunta o que está grudado no braço; a Ico fala como "??? (na sua mão)" até dizer o nome, e o olho pisca a cada fala dela.
+- **Balões em fila:** nenhuma fala corta outra; cada uma fica o tempo de leitura (~15 caracteres/s, mínimo 2,5 s). Antes de cada cena de corte (fusão, fim da luta, portal), o jogo espera a fala em andamento terminar (até 4–5 s).
+- **Silhueta:** figura curvada de capa, cabeça torta, um braço caído e outro estendido com garras, halo vermelho, fragmentos apagados flutuando e um brilho redondo ao fundo (sem retângulo).
+- **Testes (Unity MCP):** compilação sem erros; EditMode focado 23/23. Play Mode: fila de balões confirmada, a Manopla aparece na mão (Nexus e prólogo), a fusão chega até a conversa com a Manopla visível. Enquadramento da conversa e silhueta conferidos por captura de tela.
+- **Easter Eggs para a Ico — corrigido:** com o cursor sobre o cartão da arma ou o mini-menu da Ico (o normal, porque o cartão aparece perto do Dante), o bloqueio de "mouse sobre a interface" deixava o jogador "não pronto" e o `LobbyArsenal` descartava as teclas e os cliques do próprio menu; a tecla 1 nunca entregava. O bloqueio continua impedindo o soco, mas não o menu. O terminal do Desconhecido e o armário não tinham esse bloqueio. Teste novo `KeyOneGivesIcoAnEasterEggWithTheCursorOverHerMenu` (teclado e mouse virtuais, cursor sobre o menu, tecla 1): passa com a correção e **falha sem ela**, com o mesmo sintoma. `Fase1cRapportPlayModeTests` 6/6. O perfil real (10 Easter Eggs, Ico 0) não foi tocado.
+- **Não testado:** fusão vista inteira em tempo real com as mãos; a silhueta no fundo preto do jogo (a captura foi no Editor, com céu).
+
+### Playtest de 14/11/2026 e ajustes — sem commit
+- **Caminhos entre salas:** comprimento aprovado. Problema: são todos iguais, só caminhada sem nada para fazer → entra em "caminhos com relevância" (Etapa 5).
+- **Volátil:** explode corretamente (correção de 12/11 confirmada). O aviso era um anel vermelho gigante desde o primeiro quadro, rápido demais. **Ajuste:** pavio de 0,8 → 1,4 s; o anel começa fino, âmbar e piscando devagar (2/s) e acelera até 14/s, engrossando e ficando vermelho só perto do fim; o anel interno continua crescendo como contagem. Raio (2,5 m) e dano (30) iguais. O teste que fixava 0,8 s foi atualizado para o contrato novo.
+- **Vilão do prólogo:** a figura de primitivas ficou feia. **Ajuste (placeholder):** cópia do modelo do Dante, 8,5× maior, toda preta sem luz, braço erguido e cabeça torta, na frente do halo vermelho. Só o contorno aparece. Conferido por captura no Editor (fundo escuro). Reconstruir a cena: **Tech Guy ▸ Prólogo ▸ Construir cena do prólogo** (já reconstruída).
+- **Testes (Unity MCP):** EditMode `EnemyRedesignTests` + `PrologueEditModeTests` 15/15; PlayMode ETAPA3 4/4; lote de movimento pendente da 4b (`GPRDirect`, `MeleeEngagement`, `SpacingRecoil`) 28/28. Console sem erros.
+- **Não testado:** o aviso novo do Volátil e a silhueta jogados em tempo real.
+
+### Etapa 5a — boons barulhentos da Manopla e de dash (14/11/2026) — jogada e aprovada em 14/11, sem commit
+Lista aprovada pelo desenvolvedor em 14/11. Números provisórios. Catálogo em `Core/Run/GauntletLoudBoons.cs`; execução em `Abilities/Weapon/BreakerGauntletCombat.Loud.cs`.
+- **Mutations (uma por skill):** Avanço em Cadeia (Q: se acertar, Q de novo em até 1,5 s, 2 vezes, salta ao inimigo mais próximo até 7 m, sem cooldown); Furacão (E: giro de 360° com raio 2,6 m, anda a 3,5 m/s enquanto bate); Meteoro (R: salto de 0,4 s até o cursor, até 6 m, imune no ar, onda de 3 m na queda); Ímã de Choque (R: puxa até 2,5 m em 0,3 s num raio de 4 m antes de explodir; Heavy/Elite/Boss levam ¼ do puxão). Meteoro e Ímã ocupam o mesmo lugar.
+- **Augments:** Réplicas (Choque: anéis de 3,4 e 4,6 m aos 0,3 e 0,6 s, 40% cada); Rastro Elétrico (Avanço: faixa de 1,8 m pelo caminho, 4 pulsos de 25% em 2 s); Punho Colossal (Asura: punho gigante cai 3 m à frente aos 0,35 s, raio 3,2 m, 150% do último golpe).
+- **Dash (contam como Augments do básico → no máximo 2 por run):** Dash Duplo (2 cargas; HUD mostra "1/2 CARGAS"); Dash Explosivo (anel de 2,5 m no fim do dash, 50% e empurrão de 1,5 m); Ritmo de Luta (básico que acerta tira 0,3 s da recarga); Passo Fantasma (inimigos atravessados ficam marcados 3 s, com anel roxo; o próximo básico neles soma +100%).
+- **Regras mantidas:** todo dano extra é derivado (não gera Asura, mesma raiz causal, cancelado com o fim do encontro, morte ou troca de arma). IDs antigos intactos. Punhos Titânicos → Conductor → Detonation continua no pool. **Eco Temporal e Punho Ecoante saíram do sorteio** (continuam executáveis para runs salvas e testes).
+- **Compatibilidade:** Rastro Elétrico precisa do avanço do Q; por isso Uppercut do Eclipse deixa de ser oferecida depois dele (e Avanço em Cadeia não aparece com Eclipse). Réplicas vale com Meteoro ou Ímã.
+- **Testes (Unity MCP):** compilação limpa; EditMode `LoudBoonOfferTests` + ofertas/compatibilidade/rapport/expansão 58/58 (e Gpr015/Retained no lote anterior); PlayMode `ETAPA5A` 9/9 (cadeia, furacão atrás do jogador, meteoro no ponto pedido, ímã comum × elite, réplicas, rastro, punho colossal, cargas + ritmo, explosivo + fantasma) e regressão de Eclipse, ecos, dash/cancelamento, mana, recompensas manuais, input direto e rapport 73/73. Console sem erros.
+- **Testes alterados de propósito:** `BoonOfferCompatibilityTests` (lista esperada inclui os 11; Eclipse só é forçada quando o grafo permite); `EclipseUppercutAndFallAreAcquiredThroughRealManualTickets` (semente 1 → 2, porque o pool maior mudou o sorteio; o teste verifica tickets, não taxa). O dash agora respeita uma recarga armada por fora (usada por testes antigos).
+- **Não testado:** nada foi jogado com as mãos. Sensação, legibilidade dos efeitos (são gray-box: anéis, faixa e um cubo como punho), equilíbrio e a frequência com que cada boon aparece numa run real.
+- **O que jogar:** 2–3 runs normais pegando os boons novos quando aparecerem. Perguntas: cada um aparece em 10 s de vídeo? A Cadeia dá vontade de encadear? O Furacão e o Meteoro mudam o jeito de lutar? Os boons de dash valem uma escolha no lugar de um boon de skill? Algum ficou forte ou fraco demais?
+- **Playtest de 14/11 (desenvolvedor):** gostou de todos, "super divertido"; o favorito é o Punho Colossal. Pediu menos recompensas por sala e mais significativas, e que os elementais deixem de ser bônus soltos e venham misturados nos boons fortes → Etapa 5b.
+
+### Etapa 5b — 1 recompensa por sala e fusões (14/11/2026) — implementada, aguardando playtest, sem commit
+Regras e lista de 8 fusões aprovadas pelo desenvolvedor em 14/11. Números provisórios. Catálogo em `Core/Run/GauntletFusions.cs`; execução em `Abilities/Weapon/BreakerGauntletCombat.Fusion.cs`; gelo em `ProtocolRuntime.Fusion.cs`.
+- **Recompensas (`ManualRunRandomizer.PlanRewards`):** toda sala de combate dá **uma** escolha. Sala de abertura, a sala de Mutation da rota e as elites dão **transformação**; as elites mostram **4 cartas** (3 + 1; com "Quarta opção" já são 4) e incluem as fusões disponíveis. As demais salas dão **reforço**. A run passa a ter ~8 escolhas em vez de 12–14.
+- **Elementais só em fusões:** Ignite, Frost, Conductor e Detonation **não caem mais como carta solta** (nem como alternativa de categoria esgotada, que agora é um reforço ou "continuar"). IDs, runs salvas e o runtime dos Protocols continuam intactos.
+- **Portas:** dizem "TRANSFORMAÇÃO", "ELITE · TRANSFORMAÇÃO", "REFORÇO" ou **"FUSÃO"** (quando há uma fusão disponível, ela vem na frente das cartas daquela sala). O mapa e a faixa de rota mantêm as siglas antigas.
+- **Fusões (Resonance; no máximo 2 por run, regra antiga do grafo):**
+  - **Tempestade Titânica** (Punhos Titânicos + qualquer outra transformação): concede Conductor + Detonation juntos; é o combo Titanic → Conductor → Detonation de antes, numa carta.
+  - **Chuva de Meteoros** (Avanço em Cadeia + Meteoro, fogo): Q que acerta deixa cratera em chamas (2 m, 25% a cada 0,5 s por 3 s); o pouso do Meteoro chama um meteoro de fogo (2,6 m, 70%) em cada cratera recente (até 3, últimos 6 s).
+  - **Tornado de Fogo** (Furacão + Réplicas, fogo): no fim do giro fica um tornado de 2,2 m que pulsa 30% a cada 0,4 s por 3 s.
+  - **Olho do Ciclone** (Furacão + Ímã de Choque, gelo): o giro puxa até 2,5 m num raio de 4 m e congela o que acerta (2,5 s); no fim, cada congelado estilhaça (2 m, 60%).
+  - **Caçada Gelada** (Passo Fantasma + Avanço em Cadeia, gelo): o dash congela quem marca (3 s); a Cadeia salta primeiro para os marcados, e cada salto num marcado devolve a carga (e gasta a marca).
+  - **Punho do Juízo** (Punho Colossal + Réplicas, raio): quando o punho cai, um raio salta entre até 5 inimigos a até 7 m (35% cada).
+  - **Cerca Viva** (Rastro Elétrico + Dash Explosivo, raio): o dash também deixa rastro elétrico; cada rastro novo se liga ao anterior por uma cerca de raios (40% a cada 0,4 s por 2 s, até 9 m).
+  - **Queda dos Titãs** (já existia) continua como fusão, sem elemento.
+- **Regras mantidas:** dano das fusões é derivado (sem Asura, cancelado com o encontro). O gelo usa o mesmo status do Frost: comuns congelam; Heavy/Elite/Boss só desaceleram (tetos do Frost). Escolher uma fusão numa elite não conta como Mutation.
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. EditMode novos `FusionRewardTests` 4/4 e `LoudBoonOfferTests` 4/4. Lote de rota, sorteio, ofertas, rapport e recompensas: 117/131 na primeira passada; as 14 falhas eram da regra antiga e foram ajustadas (53/53 reexecutados; simulações longas Gpr015 e rota real com 300 seeds 6/6). PlayMode `ETAPA5B` 7/7 e `ETAPA5A` 9/9. Regressão de runs, recompensas, Eclipse, expansões e Protocols: 45/50; das 5 falhas, 2 eram da regra antiga (ajustadas) e 3 não são da 5b (abaixo).
+- **Testes alterados de propósito (regra antiga):** `ManualRunRandomizerTests` (recompensa não varia mais por seed; elite = 1 transformação; rota sem Protocol solto), `BoonRealRouteSimulationTests` (2–4 oportunidades de transformação, não 1), `Gpr015RewardAccessibilityTests` (≥1 Mutation e 0 Protocol solto), `BoonOfferCompatibilityTests` e `RetainedRunRewardTests` (categoria esgotada oferece "continuar", não Protocol), `BoonRewardSeedTests` (a sala 1 do teste vira reforço, porque agora é a abertura), `Fase1bRunPlayModeTests.OwnedUpgradesShapeTheNextRun` (a primeira sala tem pool maior que 4, então o reroll funciona; passou), `ManualPublishedRunPlayModeTests` (≥1 Mutation na sala 5). O peso máximo de carta (`Offer.SelectionWeight`) subiu de 2 para 1000, usado só pelas fusões.
+- **Falhas que não são da 5b:** em `ManualPublishedRunPlayModeTests`, 3 testes de Arco/Lança falham porque essas armas estão travadas até a Fase 1d; o teste dos 4 caminhos para numa sala com a Guarda ("Mirror"), que bloqueia pela frente o golpe de teste (Etapa 3), e depois também passaria por Arco/Lança.
+- **Não testado:** nada jogado com as mãos. Sensação, equilíbrio (a run tem ~40% menos boons; talvez a vida dos inimigos precise cair), legibilidade das fusões (gray-box: anéis, esfera de fogo, cilindro laranja, linhas de raio) e a frequência real com que uma fusão fica disponível. O artefato **Protetor Bucal** (+1 carta em elite) agora sobrepõe a regra nova e só vale sem "Quarta opção": precisa de um efeito novo.
+- **O que jogar:** 2–3 runs. A porta diz bem o que vem? Uma escolha por sala pesa mais? As elites (4 cartas) dão vontade de lutar contra elas? Conseguiu fechar uma fusão? Ela se vê em 10 s? A run ficou fácil ou difícil demais com menos boons?
+
+### Protetor Bucal — "Guarda alta" (14/11/2026) — implementado, aguardando playtest, sem commit
+Efeito novo escolhido pelo desenvolvedor, porque a elite já mostra 4 cartas na 5b. Com o artefato equipado, o primeiro golpe que você levaria em cada sala é bloqueado (sem dano, texto "BLOQUEADO" e anel ciano); o resto da sala segue normal. Usa o mesmo filtro de dano do bloqueio frontal da Guarda, então as i-frames do dash vêm antes. ID do artefato e save intactos. Código em `Core/Run/MouthguardHighGuard.cs`.
+- **Testes (Unity MCP):** PlayMode `ETAPA5BMouthguardBlocksOnlyTheFirstHitOfTheRoom` + `Fase1cRapportPlayModeTests` 7/7; EditMode `Fase1cRapportTests` 10/10. Console sem erros.
+- **O que jogar:** equipar o Protetor Bucal no armário e entrar numa sala: o primeiro golpe deve sumir com "BLOQUEADO", e o segundo deve doer.
+
+### Etapa 5c — eventos nos corredores (14/11/2026) — implementada, aguardando playtest, sem commit
+Pedido do playtest de 14/11 (corredores iguais, sem nada para fazer). Os 4 eventos foram aprovados pelo desenvolvedor. Números provisórios. Plano em `Core/Run/CorridorEventPlan.cs`, objeto em `Core/Run/CorridorEvent.cs`, efeitos em `Core/Run/ProgressionDirector.Corridors.cs`.
+- **Regra:** cerca de 60% dos corredores têm um evento, escolhido pela seed da run (a mesma rota sempre tem os mesmos eventos), nunca o mesmo tipo duas vezes seguidas. O evento fica no meio do trecho reto mais longo do corredor, com um anel no chão.
+- **Cache de dados** (cubo ciano girando; encostar): +3 a 6 Fragmentos.
+- **Memória do Dante** (monitor quebrado; encostar; 1 ou 2 por run, toda run com eventos tem pelo menos uma): uma lembrança curta da vida do Dante e, logo depois, a resposta da Ico. São 6 lembranças (primeira versão escrita por mim, em `DanteMemories`, para você revisar), sem repetir na run.
+- **Aposta corrompida** (cubo magenta tremendo; tecla de interação): perder 15% da vida máxima por 10 a 15 Fragmentos. Recusa se a vida estiver baixa demais. O custo é pago, não é um golpe: nunca mata e não é bloqueado pela Guarda alta nem pelas i-frames (`Actor.PayHealth`).
+- **Ponto de reparo** (cruz verde; encostar; no máximo 1 por run): +10% da vida máxima.
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. EditMode `CorridorEventPlanTests` 2/2 (seed, ~60%, limites, sem repetição, os 4 tipos aparecem). PlayMode `ETAPA5C` 1/1 numa run publicada de verdade (eventos criados nos corredores, cada um resolve uma vez, Fragmentos e vida corretos, pagamento de vida para em 1 HP). Regressão Fase 1b, Fase 1c, recompensas, RUN00 publicado, Etapa 3 e 5b: 26/26.
+- **Não testado:** nada jogado com as mãos. Se os eventos se veem bem na câmera, se o encostar dispara sem querer, o texto das lembranças e se 60% é a dose certa.
+- **O que jogar:** uma run olhando os corredores. Dá vontade de pegar os caches? As lembranças e a Ico funcionam? Você aceitou a aposta, e o trato pareceu justo?
+
+### Etapa 5d — elite "Maestro das Marionetes" (14/11/2026) — implementada, aguardando playtest, sem commit
+Ideia do desenvolvedor (uma elite que comanda os próprios soldados, como um mestre de marionetes), refinada em 14/11: a reposição é lenta e o Maestro ataca só através dos bonecos, com golpes coordenados ou individuais. Números provisórios. Código em `Characters/Enemy/MaestroOfPuppets.cs` e `Core/Run/ProgressionDirector.Maestro.cs`; modo comandado em `EnemyAI` (`SetCommanded`/`TryCommandAttack`).
+- **Sala de elite:** depois do sorteio, os comuns da sala viram **5 Marionetes** (Grunts com 60% da vida e 70% do dano, tingidos de lilás) nas posições sorteadas. A elite (o `Magic_Haste` de antes) vira o **Maestro**. O sorteio, as seeds e as salas 09/09B não mudam.
+- **Fios:** cada Marionete fica ligada ao Maestro por um fio de luz; o fio fica vermelho e grosso quando ela recebe uma ordem.
+- **Marionetes nunca atacam sozinhas:** chegam perto e esperam ordem.
+  - **Golpe individual:** a cada 2,5 s, a Marionete mais perto de você soca, com aviso de 0,8 s.
+  - **Golpe coordenado:** a cada 7 s, todas preparam o golpe juntas (aviso de 1 s) e batem no mesmo instante.
+- **Tropeço:** um dash começado até 0,35 s antes da batida coordenada deixa o Maestro **EXPOSTO** (dano dobrado por 2 s).
+- **O Maestro** não ataca. Mantém uns 7 m de distância e foge quando você chega a menos de 5 m.
+- **Reposição:** 1 Marionete a cada 12 s, só quando restam menos de 3. As repostas não dão moedas/Fragmentos.
+- **Quando o Maestro cai:** "FIOS CORTADOS" e todas as Marionetes desabam na hora.
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. EditMode `MaestroRoomPlanTests` 1/1. PlayMode `ETAPA5D` 2/2 com os prefabs reais da elite e do Grunt (comandadas, ataque coordenado sincronizado, tropeço no dash, dano dobrado, todas caem com o Maestro). Regressão PlayMode de IA, arquétipos, salas-pacote, variedade, Etapa 3, RUN00 publicado, Fase 1b/1c, 5b e 5c: 61/61. EditMode de sorteio e rota (Etapa 3, 03/04/09/09B, randomizer, corredores, fusões): 32/32.
+- **Não testado:** nada jogado com as mãos. O Maestro anda sem animação de caminhada (a IA dele fica desligada) e a fuga pode prendê-lo num canto; a leitura dos fios na câmera; se o tropeço no ritmo é perceptível; equilíbrio de 5 Marionetes batendo juntas.
+- **O que jogar:** numa run normal, escolher a porta "ELITE · TRANSFORMAÇÃO". Dá para ler quem manda? O golpe coordenado é desviável? O tropeço com dash aparece? Matar o Maestro e ver todas caírem dá a sensação certa?
+
+### Playtest da 5d (14/11/2026) e Etapa 5d.1 — Maestro mais pensado e inimigos travados — implementada, aguardando playtest, sem commit
+**Playtest:** todos caírem com o Maestro é legal; 5 Marionetes não é injusto, foi **fácil demais**. O Maestro só corria ("inimigo perto, saia de perto") e era chato de alcançar; os golpes das Marionetes não ameaçavam (dava para andar pela sala e nunca ser acertado). Alguns inimigos travavam parados no lugar, mesmo com o jogador perto.
+
+**Inimigos travados — duas causas achadas reproduzindo uma run no Editor:**
+- **Investida presa num laço infinito** (`EnemyCombatActions`, Charger e Lunge do Grunt/Rush): quando faltava menos de 1 mm de percurso, o NavMeshAgent não andava e a condição de saída ignorava passos tão pequenos. O inimigo ficava para sempre dentro do ataque. Corrigido: sem progresso, a investida termina.
+- **Investida bloqueada repetida no lugar:** encostado numa cobertura (Charger a 0,08 m da borda do NavMesh), o golpe desistia antes do aviso e recomeçava sem fim, parado. Agora o inimigo contorna andando até o jogador por 1,2 s antes de tentar de novo.
+- **Rede de segurança:** um ataque que durar mais de 8 s é cancelado com um aviso no Console ("attack stuck"). Se aparecer no seu playtest, me mande a linha.
+
+**Maestro, com a skill `game-ai` (máquina de estados + pontuação de posição):**
+- **Reposicionar:** a cada 0,8 s pontua 10 lugares possíveis (ficar a ~6,5 m de você, ter Marionetes entre vocês dois, fugir de paredes e cantos, não atravessar a sala por pouco ganho) e anda até o melhor, a **3,2 m/s** (você anda a 5): dá para alcançá-lo.
+- **Reger:** cada ordem planta os pés dele (0,5 s no golpe individual, ~1,2 s no coordenado). É a janela para chegar.
+- **Encurralado** (você a menos de 3 m): ele para de reger, chama as 2 Marionetes mais perto para o lado dele e dá passos curtos ao longo da parede, em vez de fugir correndo.
+- Ele usa a IA própria só para andar (anima a caminhada); a escolha de para onde ir é dele.
+
+**Marionetes mais ameaçadoras:**
+- Entre as ordens, mantêm um **cerco de 3,2 m em volta de você** e acompanham quando você anda (desvio entre elas desligado, porque elas se travavam apertadas em volta do jogador).
+- **Golpe individual a cada 1,6 s:** fio vermelho por 0,45 s e então uma **investida curta (até 4,5 m)**; soco se estiver colada.
+- **Golpe coordenado a cada 6 s:** fios vermelhos juntos por 0,7 s e todas investem ao mesmo tempo (1 s de aviso no total). Dash no ritmo continua deixando o Maestro **EXPOSTO**.
+- Vida 60% → **80%** e dano 70% → **100%** do Grunt.
+- **Medição ao vivo (Editor, jogador parado no meio da sala de elite):** ~120 de dano em 6,6 s com as Marionetes antigas presas em volta; depois da correção elas andam até o cerco (~2,5 m/s) e seguem batendo.
+
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. PlayMode `ETAPA5D` 3/3 (cerco, ordem coordenada e aviso juntos, Maestro parado ao reger, encurralado chama 2 guardas, velocidade 3,2, tropeço e queda de todas). Regressão de IA, arquétipos, Hooker, salas-pacote, Etapa 3, RUN00 publicado, Fase 1b/1c, 5b e 5c: 63/64; a falha (`ETAPA3PublishedGruntLungeClosesTheGapAndHits`) passou ao repetir — depende da seed: às vezes o Grunt do teste nasce com a faixa bloqueada pela geometria da sala.
+- **Não testado com as mãos:** se o Maestro agora "parece pensar", se alcançá-lo ficou bom, se as investidas das Marionetes são desviáveis e justas, e se a correção dos travados resolveu o que você viu.
+- **O que jogar:** uma sala de elite andando em volta do Maestro; e salas normais prestando atenção em inimigos parados (se algum travar, olhe o Console).
+
+### Etapa 5e — salas especiais: loja e desafio (14/11/2026) — implementada, aguardando playtest, sem commit
+As duas salas foram aprovadas pelo desenvolvedor. A elite já era opcional (fica numa bifurcação). Números provisórios. Plano em `Core/Run/SpecialRoomPlan.cs`; salas em `Core/Run/ProgressionDirector.SpecialRooms.cs`; balcão em `Core/Run/ShopStand.cs`.
+- **Como entram:** depois do sorteio e da sala serena, com seed própria, as salas são convertidas. Salas de transformação, elites e a sala serena nunca são convertidas; o sorteio e as salas 09/09B não mudam.
+- **Loja (toda run):** fica numa sala de bifurcação livre; se a sala serena já tiver ficado com ela, numa luta de reforço. A porta e o mapa dizem "LOJA". É uma sala sem luta com um vendedor (uma peça corrompida do Desconhecido). [tecla de interação] abre o menu; [1] cura de 30% por 15, [2] um reforço à escolha entre 3 por 30, [3] +1 nova rolagem para a próxima recompensa por 20. Só gasta os **Fragmentos desta run**, e o que é gasto **sai do saldo do Nexus** (`MetaProgressStore.TrySpendRunFragments`). O contador de Fragmentos da run mostra o saldo que sobra.
+- **Sala-desafio (60% das runs):** uma luta de reforço que não esteja na bifurcação da loja. A porta diz "DESAFIO TEMPO/INTOCADO/SÓ SKILLS · ...". Uma regra sorteada aparece no topo da tela durante a luta: **vencer em 35 s**, **tomar no máximo 3 golpes** ou **só dano de skills** (um soco básico que acerta perde o desafio). Cumpriu: depois da recompensa normal, abre uma **transformação extra** à escolha entre 3 (reforço, se não sobrar transformação). Falhou: só a recompensa normal.
+- **Escolha extra** (desafio e loja): uma escolha de cartas fora da recompensa da sala (`RunBoons.OfferBonusChoice`), na mesma tela C05.
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. EditMode `SpecialRoomPlanTests` 1/1 (80 seeds: loja em toda run, desafio em ~60%, as 3 regras aparecem, nunca na bifurcação da loja, nunca em sala de transformação). PlayMode `ETAPA5E` 2/2 numa run publicada (seeds fixas): andar até a loja, comprar cura, rolagem e carta, saldo descontado até acabar; andar até o desafio, cumprir e receber a transformação extra. Regressão: EditMode de rota, mapa, rapport, meta-progressão, corredores, fusões, Maestro 89/89; PlayMode de runs, recompensas, rapport, RUN00 publicado, Etapas 3, 5b, 5c e 5d 36/36.
+- **Não testado:** nada jogado com as mãos. Os preços, se a loja vale a pena contra guardar para o terminal, se as regras do desafio são justas (35 s pode ser apertado em sala grande) e a leitura do texto no topo da tela.
+- **O que jogar:** uma run passando pela loja e, se aparecer, pelo desafio. Você compraria algo ou guardaria para o Nexus? A regra do desafio é clara na porta e durante a luta? A transformação extra parece um prêmio que vale o risco?
+
+### Playtest da loja (14/11/2026) e ajuste — implementado e testado, aguardando playtest, sem commit
+- **Playtest:** compraria a cura e a rolagem; a carta de reforço não valeria a pena. Pediu a chance de vir um Easter Egg por um preço mais alto, e que a loja não apareça nas primeiras salas (não dá tempo de juntar Fragmentos).
+- **Feito:** a carta saiu. A loja agora vende [1] cura de 30% (15), [2] mais uma rolagem na próxima recompensa (20) e, em **40% das lojas**, [3] **um Easter Egg (60)**, um por loja, entregue como os outros presentes. A loja só aparece numa sala que, em qualquer caminho, vem depois de **pelo menos 3 lutas** (`SpecialRoomPlan.MinEncountersBeforeShop`); sem sala assim, a run fica sem loja.
+- **Testes (Unity MCP, depois de reconectar):** compilação limpa, Console sem erros. Junto com a revisão de textos: EditMode 93/93 (loja, mapa, ofertas, fusões, rapport, corredores) e PlayMode 20/20 (`ETAPA5E`, pausa/mapa, Punhos Titânicos, recompensas, rapport, 5b, 5c). Uma expectativa da revisão de textos foi corrigida: o mapa da pausa espera "Reforço" na primeira sala, mas desde a 5b ela é transformação; agora aceita os dois.
+
+### Revisão dos textos do jogador (14/11/2026) — feita, **não compilada nem testada** (Unity MCP desconectado), sem commit
+- **Feito:** passei a skill de humanizer em todo texto visível da Manopla e da run. Cartas com uma frase curta de efeito; "Detalhes" sem jargão interno (Launch, hurtbox, HP/postura, causal, Burn/Chill, Heavy/Elite/Boss, Protocol, Augment, Duo, skill); mapa, legenda e objetivo da run sem nomes em inglês ("Repair", "Boss", "Technique", "Protocol", "Mutation", e a fase/resultado, que apareciam como enum); tela de resultado, HUD, toasts, pausa e cabeçalho da recompensa. Números, IDs, nomes de boons, chaves de diálogo e comportamento não mudaram. Arquivos: `RewardChoicePresentation`, `RunModifierPresentation`, `ProtocolOfferPresentation`, `GauntletAuthoring`, `EclipseBoonCatalog`, `GauntletExpansionCatalog`, `TitanicFistsDefinition`, `ManualRewardCatalog`, `RunBoonOfferCatalog`, `ManualRouteMapPresentation` (novo `KindName`), `RunMapDiscoveryPresentation`, `ManualRunUI`, `RunRewardUI`, `RewardSelectionView.Synthesis05`, `RunResultsModel/View`, `PlayerHUD`, `PauseMenuUI`, `ProgressionDirector.Encounter/Rapport/SpecialRooms` (só toasts), `Rapport` ("Titan Fall" → "Queda dos Titãs"), `PrologueScript` ("nos dois" → "nós dois").
+- **Antes / depois (os mais visíveis):**
+
+| Onde | Antes | Depois |
+|---|---|---|
+| Família da carta | MUTAÇÃO / PROTOCOLO / TÉCNICA | TRANSFORMAÇÃO / EFEITO / REFORÇO |
+| Nível da carta nova | NOVA REESCRITA | NOVO |
+| Carta Condutor | Seus acertos encadeiam descargas entre inimigos. · Descargas respeitam paredes e alvos válidos. | Seus acertos soltam descargas que pulam entre inimigos. · Paredes bloqueiam as descargas. |
+| Carta Detonação | Abates por impacto detonam os inimigos próximos. | Inimigos que você mata explodem e ferem quem está perto. |
+| Carta Asura Cadenciada | Conduza a sequência de Asura com três pressionamentos. · …espera sem proteção. | Solte o Asura em três toques, no seu ritmo. · …na espera você fica sem proteção. |
+| Detalhes do Epicentro | E: impactos frontais → impactos radiais centrados no jogador… ShockRing é o mesmo conteúdo… | E: os impactos saem em círculo ao seu redor, com +20% de raio… |
+| Detalhes de Geada | …de chance de Chill… Heavy/Elite/Boss apenas desaceleram… | …de chance de gelar o alvo… pesados, elites e chefes só ficam lentos… |
+| Rodapé de efeito | Protocol • Rank 0 → 1/3 · Efeitos de Protocol não geram energia Asura. | Efeito · nível 0 → 1/3 · Estes efeitos não enchem o Asura. |
+| Mapa (resumo) | Technique + 2 Protocol · 1 adversários · Repair · Boss / extração | Reforço + 2 Efeitos · 1 inimigo · Recuperação · Chefe / extração |
+| Mapa (bloqueio) | Adquira uma Mutation nesta run antes de enfrentar o Boss. | Pegue uma transformação nesta run antes de enfrentar o chefe. |
+| Objetivo da run | C1 · Encounter · [M] mapa / Resultado: Dead | C1 · em combate · [M] mapa / Você caiu · voltando ao Nexus |
+| Resultado | Dano efetivo · Nativo · Secundário incluído · Overkill · Crédito letal confirmado | Dano causado · Direto · De efeitos · Dano além da vida do alvo · Inimigos derrotados por você |
+| Toast | Sala serena. Respire — e pesque, se quiser. | Sala serena. Respire e, se quiser, pesque. |
+
+- **Testes atualizados de propósito (não rodados):** `ManualRouteMapPresentationTests`, `RunMapDiscoveryPresentationTests`, `PauseMapVisibilityPlayModeTests` (agora "Refor"), `TitanicFistsPlayModeTests` (de "LMB" para "tornado"), `RunExp03RewardTests.Production06` ("SEM ESCOLHA"). Os outros testes de texto que achei por busca continuam batendo ("mais alvos", "tornados", "NÍVEL 1 → 2", "ASURA CADENCIADA", "recompensa pendente", "insuficientes").
+- **Não feito:** textos de Arco e Lança (pausados) e os rascunhos desligados de `BoonReworkCatalog`; abreviações do mapa TEC/PRO/MUT; diálogos do Nexus, prólogo, eventos de corredor e Maestro (já estavam bons, só uma correção de digitação); loja (`ShopStand`/`SpecialRoomPlan`, de outra sessão); travessões usados como separador em `MetaUpgrades` e nos artefatos, presos a testes.
+- **Testado depois (Unity MCP reconectado):** compilação limpa e os 5 testes acima passaram (um ajustado; ver a seção da loja). Legenda do mapa com "Transformação"/"Recuperação" pode ficar apertada em 103 px.
+- **O que jogar:** uma run até o chefe abrindo o mapa (resumo, legenda, bloqueio do chefe), lendo cartas e "Detalhes" de uma transformação e de um efeito (fogo/gelo), olhando o objetivo no topo e a tela de resultado no fim.
+
+### Etapa 5N · N1 — Nexus novo em blockout cinza (14/11/2026) — implementada, aguardando playtest, sem commit
+Planta aprovada em 14/11 (ver "Etapa 5N" no roteiro). Construída por **Tech Guy ▸ Nexus ▸ Construir ilha (Etapa 5N · N1)** (`Editor/NexusIslandBuilder.cs`), na cena `NexusBlockout` de sempre.
+- **Ilha única de 30 × 18 m**, com a câmera olhando para o norte. Parede alta só ao norte, muretas baixas nos lados e uma borda baixa ao sul (o lado da câmera fica aberto). As placas de texto saíram: cada área se lê pelo piso e pela forma.
+- **Onde ficou cada coisa:** chegada no meio da praça (0; −4,5) com o arquivo de resultados ao lado; **portal ao norte**, a 11 m da chegada (uns 2 s andando), sobre um tablado ciano com uma linha no chão até ele; **oficina da Ico a oeste**, com os 3 pedestais a 4 m um do outro (antes 3 m, com as áreas de interação se sobrepondo) e o **armário de artefatos** no canto noroeste; **canto do Desconhecido a leste**, com o terminal; **treino a sudoeste**, com o boneco; **3 vagas corrompidas** (piso magenta e cacos) a sudeste para os futuros NPCs resgatados.
+- **Preservado:** todos os objetos de jogo foram só movidos (pedestais, portal, arquivo, boneco, terminal, armário, jogador, câmera, UI), então referências, interações e save continuam os mesmos. O NavMesh foi refeito **no mesmo asset** (mesmo GUID). Sem scripts faltando na cena.
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. Caminho a pé da chegada até portal, pedestais, terminal, armário, treino e vagas: todos completos. PlayMode do Nexus, rapport, Fase 1b, prólogo, resultado e interação: 27 passaram, 2 ignorados por perfil; **6 falharam, todos testes de clique para mover que já estão na quarentena F0** (`NexusSpatialJourney` Journey720/1080 e 4 de `NexusUsability`). EditMode de cena e prólogo 36/36. Capturas em `Library/GameplayObservation/5N`.
+- **Não feito (fica para N2/N3):** arte 2.5D, silhuetas cobertas para Arco e Lança nos pedestais, presença visual dos NPCs resgatados nas vagas.
+- **Não testado:** nada jogado com as mãos. Se a planta se lê sem placas, se a distância até o portal é boa, se a câmera mostra o que precisa, e se a parede alta do norte esconde algo.
+- **O que jogar:** entrar no Nexus e ir direto ao portal; depois dar a volta pela oficina (pedestais e armário), pelo Desconhecido e pelo treino. Algo ficou longe, apertado ou difícil de achar?
+
+### Etapa 5N · N1b — o Nexus em 5 salas (14/11/2026) — implementada com pinturas em alta resolução (N2b), aguardando playtest
+**Playtest da N1:** a ilha ficou pequena e sem a sensação de andar entre salas com uma apresentação própria; o 2.5D parecia esquecido. Pesquisa do hub do Hades: casa com salas de função clara (salão, quarto, arena de treino com a única saída), que cresce com projetos, com NPCs circulando e cenário pintado em 2D sobre câmera fixa (fontes no resumo da conversa de 14/11). Trazemos os princípios, não a planta nem o visual.
+- **Planta aprovada (5 salas ligadas por passagens curtas):** **Saguão de Reconexão** (22 × 16 m, chegada e resultado), **Pátio da Travessia** ao norte (18 × 14, boneco de treino e o portal, a única saída), **Oficina da Ico** a oeste (16 × 12, pedestais a 4 m um do outro e armário), **Laboratório do Desconhecido** a leste (14 × 12, terminal) e **Quarto do Dante** ao norte do Laboratório (10 × 10, mesa com monitor, por enquanto só visual). Duas **portas seladas** (magenta) para as salas que os NPCs resgatados vão abrir.
+- **Apresentação por sala:** a câmera enquadra a sala em que você está (`NexusRoomFraming` + `NexusRoom`) e desliza até a próxima quando você passa pela porta; na primeira entrada de cada visita aparece o título e uma frase curta; cada sala tem a sua luz e o seu tom de piso.
+- **Construção:** **Tech Guy ▸ Nexus ▸ Construir casa em salas (Etapa 5N · N1b)** (`Editor/NexusHouseBuilder.cs`) na mesma cena `NexusBlockout`. Os objetos de jogo só foram movidos; NavMesh refeito no mesmo asset (mesmo GUID); caminho a pé até todas as estações; as portas seladas não deixam passar.
+- **2.5D — pintura com o Runware:** referências de cada sala capturadas no ângulo do jogo em `Assets/_Project/Art/Nexus/References`. O script `Tools/Art/runware_paint.py` (prompts em `Tools/Art/nexus_rooms.json`) envia cada referência ao Runware (imagem para imagem, mantendo planta e perspectiva) e salva as pinturas em `Assets/_Project/Art/Nexus/Painted`. A chave vem só da variável de ambiente `RUNWARE_API_KEY`. Teste a seco feito; **nenhuma imagem gerada ainda**.
+- **Pintura gerada localmente (grátis), 14/11 à noite:** o Runware pediu créditos, então instalamos o **ComfyUI** em `C:\Tools` com **SDXL base**, **ControlNet Union** (segura a planta pelos contornos da referência) e **DreamShaper XL Turbo** (modelo de ilustração). Script `Tools/Art/comfy_paint.py`. Melhor ajuste: `--model DreamShaperXL_Turbo_v2_1.safetensors --turbo --strength 0.9 --cn-strength 0.8 --cn-end 0.75`. Resultado em `Assets/_Project/Art/Nexus/Painted/*-ds-*.png`: planta respeitada, visual neon detalhado; o Quarto do Dante ainda confunde a mesa com a sala. Tudo que foi instalado e como remover: `Tools/Art/DESINSTALAR.md`.
+- **N2 — pinturas aplicadas (15/11/2026):** o desenvolvedor aprovou a versão 2 de cada sala. Cada pintura é **projetada** sobre o piso e as paredes da sua sala a partir da pose exata da captura (45°, campo de visão de 60° calibrado contra a referência, 16:9), com o shader `TechGuy/ProjectedPainting` (sem luz: a pintura já traz a iluminação). Menu **Tech Guy ▸ Nexus ▸ Aplicar pinturas 2.5D (Etapa 5N · N2)** (`Editor/NexusPaintingApplier.cs`), materiais em `Assets/_Project/Art/Nexus/Materials`. Colisores e NavMesh não mudaram. A matriz do projetor bate com a de uma câmera real (diferença < 0,00001).
+- **Testes (Unity MCP):** compilação limpa, Console sem erros; PlayMode do Nexus, rapport, Fase 1b, prólogo, resultado e interação 27/27; capturas pela câmera do jogo das 5 salas em `Library/GameplayObservation/5N`.
+- **Problemas vistos nas capturas:** (1) **Quarto do Dante** — a IA pintou a sala como uma mesa gigante com teclados; precisa de outra referência ou outro texto. (2) Objetos pintados no chão (ferramentas e a plataforma ciano da Oficina) não têm colisão: o jogador anda por cima. Pelo contrato do 2.5D, ou ganham colisor, ou a pintura deve deixar o chão livre. (3) Pedestais, armário, terminal, portal e boneco continuam com a aparência cinza por cima da pintura. (4) Quando a câmera chega mais perto que a captura, a pintura fica um pouco borrada (gerar em resolução maior resolve).
+- **Testes (Unity MCP):** compilação limpa, Console sem erros. PlayMode do Nexus, rapport, Fase 1b, prólogo, resultado e interação 27/27. Capturas da visão geral e do enquadramento em `Library/GameplayObservation/5N`.
+- **N2b — alta resolução e câmera nova (15/11/2026, feita sozinha de madrugada como combinado).**
+  - **Feito:**
+    - Pinturas em ~2016 × 1152 (antes 1024 × 576). O `comfy_paint.py` ganhou `--hires` (pinta em 1344 × 768, amplia 1,5× e repassa de leve, denoise 0,35) e `--upscale-from` (amplia uma pintura já aprovada com repasse leve 0,3).
+    - Saguão e Laboratório são as versões 2 aprovadas, só ampliadas. A figura no meio do Laboratório já estava na versão aprovada.
+    - Oficina, Pátio e Quarto foram refeitos com piso limpo e só o que existe no jogo; textos novos em `Tools/Art/nexus_rooms.json`, agora com um `negative` por sala. Oficina: bancada com 3 pedestais, armário e porta magenta. Pátio: portal no tablado, boneco sobre marcas e porta selada. Quarto: piso à vista e mesa pequena com monitor e cadeira na parede do fundo, sem mesa gigante.
+    - Escolhi a versão 1 de cada sala; as outras ficaram em `Painted/*-hd-2.png` para comparar. O jogo usa `Painted/*-hd.png`, com textura de até 4096 e sem reduzir para potência de 2.
+    - **Câmera** (`NexusRoomFraming`): segue sempre o jogador com amortecimento de 0,15 s, presa ao retângulo da sala atual com margem de 1,5 m. Na troca de sala, o próprio retângulo desliza em 0,6 s (smoothstep), em vez de a câmera "mirar" num ponto novo. Na borda ela continua acompanhando 40 % do movimento, então se inclina para a porta em vez de parar e depois atravessar a sala de uma vez. O foco é atualizado antes da câmera, para nunca ficar um quadro atrasado.
+  - **Testes (Unity MCP):**
+    - Compilação limpa e Console sem erros novos. PlayMode do rapport, Fase 1b, prólogo, resultado e interação: 27/27.
+    - Caminhada do Saguão até a Oficina com `SetDestination`: nenhuma inversão de direção; maior passo 0,07 m por quadro; pico de 9,4 m/s (≈0,16 m por quadro a 60 fps). O único quadro acima de 0,5 m foi uma travada de 0,4 s do próprio Editor durante a medição.
+    - Capturas das 5 salas pela Nexus Camera em `Library/GameplayObservation/5N2b`: nítidas, alinhadas e com piso limpo; o Quarto lê como quarto.
+  - **Não feito:** pedestais, armário, terminal, portal e boneco ainda são a geometria cinza por cima da pintura. A cadeira pintada no Quarto e a figura do Laboratório não têm colisão.
+  - **Não testado:** nada jogado com as mãos; a sensação da câmera nova é com você.
+  - **O que jogar:** atravessar Saguão → Oficina → Saguão → Pátio → Laboratório → Quarto. A troca de sala ainda incomoda? Se sim, diga se prefere mais rápida, mais lenta ou com a câmera presa mais firme à sala. A nitidez agora basta?
+- **Não testado:** nada jogado com as mãos. A sensação de andar entre salas, o tempo da transição da câmera, o tamanho de cada sala e a leitura dos títulos. O Laboratório ficou escuro demais no cinza (a pintura resolve).
+- **O que jogar:** entrar no Nexus e visitar as 5 salas. A câmera enquadrando cada sala agrada? Alguma sala está grande ou pequena demais? O caminho até o portal ficou longo?
+
+### Etapa 5N · N3 — estações pintadas e pinturas em 4032 × 2304 (15/11/2026) — implementada, aguardando playtest, sem commit
+- **Decidido com você:** as estações recebem a própria pintura da sala projetada sobre elas, em vez de cartões pintados à parte. O que brilha, se mexe ou mostra estado continua 3D.
+- **Feito:**
+  - **Nitidez:** as 5 pinturas ampliadas com o **Real-ESRGAN** para 4032 × 2304 (`Painted/*-uhd.png`), pelo novo `Tools/Art/comfy_tile_upscale.py --esrgan`.
+    - Testei antes um repasse em blocos com o modelo de pintura: em 0,3 quase não mudou, e em 0,42 começou a inventar (a base da cadeira virou um cabo). Descartado.
+    - O modelo foi baixado com sua autorização e está no `DESINSTALAR.md`.
+  - **Estações** (`Core/Meta/NexusPaintedStations.cs`): um quadro depois de a cena começar, as peças comuns de cada estação passam a usar a pintura da sala onde estão.
+    - Pintadas: pedestais, bancada, portal (arco e base), arquivo, armário, terminal, mesa e cadeira do Dante, parede do console.
+    - As passagens usam a sala mais próxima.
+    - Continuam 3D: textos, armas, peças que brilham (anéis e varredura do portal, luzes de status, monitor), a tela do terminal, os artefatos dos nichos, o Desconhecido e o boneco de treino (ele reage aos golpes).
+    - Hoje são 52 peças.
+  - O menu **Aplicar pinturas 2.5D** usa as `-uhd` e configura esse componente.
+- **Testes (Unity MCP):**
+  - Compilação limpa, Console sem erros.
+  - PlayMode do rapport, Fase 1b, prólogo, resultado, interação e Nexus: 27 aprovados e 2 ignorados (jornadas que pedem perfil desbloqueado).
+  - Capturas das 5 salas em `Library/GameplayObservation/5N3`.
+- **Não feito:**
+  - As placas laranja sob as armas da Oficina continuam com a cor chapada (são do tipo "sem luz", que a regra mantém 3D).
+  - As bordas das estações seguem o formato das peças cinza (quadradas).
+- **Não testado:** nada jogado com as mãos. Na troca entre salas, as passagens podem mostrar a pintura esticada.
+- **O que jogar:** andar pelas 5 salas e chegar perto das estações. A nitidez basta? Alguma peça ficou estranha pintada ou deveria ter continuado 3D?
+
+### Travadas no Editor a cada poucos segundos (15/11/2026) — corrigido, sem commit
+- **Causa medida (Unity MCP + Profiler, Nexus em Play Mode):**
+  - Coletas de lixo de **~0,5 s** a cada ~5–7 s.
+  - A coleta incremental estava desligada (`PlayerSettings.gcIncremental = false`) e a memória gerenciada do Editor estava em 1,48 GB. Cada coleta varria tudo de uma vez.
+  - O jogo alocava ~18 KB de lixo por quadro.
+- **Feito:**
+  - Coleta incremental ligada (Player Settings). **Só vale depois de reiniciar o Unity.**
+  - `GamePreferences`:
+    - Nomes das chaves montados uma vez.
+    - Teclas antigas lidas uma vez por quadro.
+    - A normalização das teclas WASD só é refeita quando o PlayerPrefs muda.
+    - Conversão KeyCode → tecla do Input System guardada em tabela.
+    - O jogo continua vendo na hora qualquer mudança no PlayerPrefs.
+  - `CameraOcclusionFader`: lembra as paredes que não podem ficar transparentes (as pintadas do Nexus) em vez de criar e descartar um objeto por quadro.
+  - Resultado: o jogo caiu de ~18 KB para ~5 KB por quadro. O resto é IMGUI: 2,5 KB do Unity e 2,2 KB do painel-guia do `LobbyInteraction`.
+- **Testes:** compilação limpa. EditMode `AsuraFinishControlTests` 15/15. PlayMode de entrada direta, Asura, resultado, Nexus e interação: 16 aprovados e 2 ignorados (os testes de jornada pedem um perfil já desbloqueado).
+- **Depois de reiniciar o Unity (medido):** coleta incremental ativa. Em 26 s andando no Nexus (213 fps no Editor): mediana de 4,6 ms por quadro e p99 de 8,3 ms. As coletas agora custam **36–54 ms** (antes ~500 ms), cerca de uma a cada 4 s. A memória do Editor já começa em ~1,2 GB logo após reiniciar, então não é vazamento acumulado.
+- **O que jogar:** andar no Nexus por um minuto. A trava a cada ~2 s sumiu? Ainda dá para notar um soluço leve de vez em quando?
 
 ## Roteiro de validação antes da próxima etapa (11/11/2026)
 Preparação: com o jogo fechado, apagar `MetaProgress.json` (e `MetaProgress.v1.json`, se existir) em `%USERPROFILE%\AppData\LocalLow\DefaultCompany\T.G - Tech Guy\`. Salas-pacote ligadas (padrão). Jogar a partir do MainMenu. F9 pula para o boss.
@@ -276,13 +537,21 @@ Perguntas para responder depois: a vida de 700 dá cuidado sem ficar injusta? O 
   4. **Ordem:** (a) legibilidade e ameaça: rótulo com o nome de cada inimigo, melee atacando dentro do alcance, avisos de longe mais fortes, HazardCaster ajustado; (b) mana, HUD e dash 2,0 s; (c) caminhos mais curtos. Uma frente por vez, cada uma jogável.
 
 ## Próxima etapa
-Passe de inimigos jogado em 10/11/2026: aggro e contorno de cobertura aprovados; ranged ficaram alcançáveis (às vezes ainda recuam). **Ainda não há perigo, nem no boss**; segundo o desenvolvedor, a causa é o papel de cada inimigo, não valores ou quantidade. Decisões da revisão aprovadas em 10/11/2026. Salas-pacote aprovadas em 11/11/2026; passe de ameaça 2 jogado em 11/11/2026. Frente de ameaça (passes 1–5) aprovada em 11/11/2026. Mana, HUD e dash aprovados em 11/11/2026. **Agora: playtest das Etapas 1–4 (caminhos curtos, Hooker, redesenhos de inimigos, Fase 1c)** → (se aprovado) Volátil, Guarda, gancho do Hooker, Shooter/Rajada e pool → Fase 1c (rapport da Ico). Bosses: frente própria, depois.
+**Decisão de 14/11/2026:** o Universo 2 fica para depois. Primeiro o prólogo e o Universo 1 têm de ficar muito bons de jogar; depois entram os próximos universos para fechar uma run completa.
+1. ~~Playtests pendentes~~ — feitos em 14/11 (ver "Playtest de 14/11/2026"); lote de movimento 28/28.
+2. **Etapa 5 — Fase 2: runs diferentes entre si** (escolhida em 14/11). 5a (boons barulhentos + dash) aprovada no playtest de 14/11. **5b (1 recompensa por sala + fusões) implementada em 14/11, aguardando playtest.** Depois: portas com tipo de recompensa e salas especiais, ~~caminhos com relevância~~ (5c, implementada em 14/11, aguardando playtest), ~~elite Comandante~~ (5d: Maestro das Marionetes, implementada em 14/11, aguardando playtest). ~~Salas especiais~~ (5e: loja e desafio, implementada em 14/11, aguardando playtest). **Etapa 5 completa no código; falta o playtest de 5b–5e.**
+3. **Etapa 5N — Nexus em 5 salas com pintura 2.5D:** N1b, N2b e N3 feitas; falta o playtest.
+   - **Depois: Etapa 5f — Golpes**, começando pelo protótipo descartável 5f.1.
+4. **Etapa 6 — boss do Universo 1** (direção A+C).
+5. **Etapa 7 — sala de referência visual do U1.**
+6. **Etapa 8 — Universo 2 noir** (Fase 1d), só depois disso.
+Detalhes em `plano/ROTEIRO_PROXIMAS_ETAPAS.md`.
 
 ## Backlog
 - Boss do Universo 1 aprovado tecnicamente, mas sem graça no playtest; redesign pendente (diagnóstico e direções A/B/C na revisão de inimigos de 10/11).
 - Revive por run → artefato na Fase 1c.
 - Inimigos passivos e ranged que fogem (playtest 1b): etapa 1 feita (aggro e orçamento de recuo); mix de papéis em aberto.
-- ~~Tela "Escolha sua próxima jornada"~~: substituída em 21/12/2026 pelo sorteio do próximo universo (plano, seção 8).
+- ~~Tela "Escolha sua próxima jornada"~~: substituída em 21/12/2026 pela ordem sorteada dos universos (plano, seção 8).
 
 ## Decisões em aberto (do desenvolvedor)
 - Nome do Desconhecido, se ele ganhar um ao ser "terminado". *(Decidido em 10/11/2026: o Desconhecido é um NPC inacabado do jogo do protagonista; ver `Docs/00_VISAO.md` → Narrativa.)*

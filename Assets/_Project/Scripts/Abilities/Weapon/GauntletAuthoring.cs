@@ -124,13 +124,13 @@ public sealed class GauntletContentAuthoring
             case GauntletMutation.EclipseUppercut:
                 return EclipseBoonCatalog.UppercutDescription;
             case GauntletMutation.DemolishingAdvance:
-                return "Q: avanço com golpes → travessia de corpos e uppercut final com o dano total. Launch somente na quebra. Mantém hurtbox, mana e cooldown; sólidos bloqueiam. Combina com Propulsor de combate; Punho sísmico não substitui Launch.";
+                return "Q: o avanço atravessa os inimigos e termina num uppercut com o dano total. Só joga para o alto quando quebra a guarda. Mana e recarga não mudam; paredes param o avanço. Combina com Propulsor de combate.";
             case GauntletMutation.PressureField:
-                return "W: sequência de golpes → sequência e zona no último impacto, com 4 pulsos em 2s a 25% do HP/postura final. Mantém mana e cooldown. Mil punhos não replica a zona; pulsos não geram Asura.";
+                return "W: o último golpe da sequência deixa uma zona que pulsa 4 vezes em 2s, cada pulso com 25% do dano e da quebra de guarda do golpe final. Mana e recarga não mudam. Mil punhos não repete a zona, e os pulsos não enchem o Asura.";
             case GauntletMutation.Epicenter:
-                return "E: impactos frontais → impactos radiais centrados no jogador, com +20% de raio. Mantém HP/postura por alvo, mana e cooldown. ShockRing é o mesmo conteúdo; até 2 quebras geram Asura por execução.";
+                return "E: os impactos saem em círculo ao seu redor, com +20% de raio. Dano, mana e recarga não mudam. Até 2 quebras de guarda por uso enchem o Asura.";
             case GauntletMutation.CadencedAsura:
-                return "R: sequência automática → 3 pressionamentos normais, golpes com 25%/25%/50% do dano de HP/postura nativo total de R. Até 0,8s para continuar. Finalizar sequência durante a espera após o 1º inicia o golpe final, omitindo 25% (total 75%); após o 2º mantém 100%. Custo único; espera permite movimento sem proteção. Asura reverberante replica somente o finalizador realizado; segurar R não continua.";
+                return "R: o Asura sai em 3 toques, com 25%, 25% e 50% do dano total. Você tem até 0,8s entre um toque e outro. Finalizar cedo depois do 1º toque solta o golpe final com 75% do total; depois do 2º, com 100%. Custa uma vez só. Na espera você pode andar, mas fica sem proteção. Asura reverberante repete só o golpe final. Segurar R não continua.";
             default: throw new ArgumentOutOfRangeException(nameof(mutation));
         }
     }
@@ -198,7 +198,7 @@ public sealed class GauntletContentAuthoring
     }
 }
 
-[CreateAssetMenu(menuName = "Tech-Guy/Weapons/Gauntlet Phase 3 Configuration")]
+[CreateAssetMenu(menuName = "Tech Guy/Weapons/Gauntlet Phase 3 Configuration")]
 public sealed class GauntletAuthoring : ScriptableObject
 {
     [SerializeField] private GauntletEnergyAuthoring _energy = new GauntletEnergyAuthoring();

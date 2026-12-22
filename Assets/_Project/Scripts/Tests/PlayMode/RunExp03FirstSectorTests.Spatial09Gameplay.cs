@@ -87,7 +87,7 @@ namespace TechGuy.Tests
                 }
                 var dash=AssetDatabase.LoadAssetAtPath<DashScript>("Assets/_Project/ScriptableObjects/Abilities/Dash/Dash.asset");player.mana=1500;Assert.IsTrue(holder.TryUseDash(dash));yield return new WaitForSeconds(.4f);
                 Assert.IsTrue(layout.Contains(player.transform.position-node.Center,.3f));Assert.IsTrue(nav.isOnNavMesh);yield return Capture("09-dash-recovered");
-                foreach(var actor in director.GetComponentsInChildren<Actor>())actor.TakeDamage(1000000);
+                EncounterTestKill.All(director,player);
                 until=Time.realtimeSinceStartup+12;while(session.Phase==RunPhase.Encounter){Assert.Less(Time.realtimeSinceStartup,until);yield return null;}
                 var run=player.GetComponent<RunBoons>();while(session.Phase==RunPhase.RewardPending)
                 {if(!run.IsChoosing)Assert.IsTrue(director.TryOpenManualReward(session.Id,1,session.RewardOrdinal));yield return null;yield return Capture("09-C05-ticket-"+session.RewardOrdinal);Assert.IsTrue(run.Choose(0));}

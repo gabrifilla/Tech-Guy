@@ -55,7 +55,7 @@ namespace TechGuy.Tests
                     if(witnessed)Assert.IsTrue(ApplyAudit06(run,offer),"Eligible native effect application "+id);
                 }
             }
-            yield return lab.Prepare(0);var exhausted=RunBoonOfferCatalog.ExhaustedOffer();var emptyModel=RewardChoicePresentation.For(lab.Run,exhausted);Assert.AreEqual("SEM AQUISIÇÃO",emptyModel.Level);Assert.AreEqual(5,emptyModel.Glyph);
+            yield return lab.Prepare(0);var exhausted=RunBoonOfferCatalog.ExhaustedOffer();var emptyModel=RewardChoicePresentation.For(lab.Run,exhausted);Assert.AreEqual("SEM ESCOLHA",emptyModel.Level);Assert.AreEqual(5,emptyModel.Glyph);
             var audit=new CatalogAudit06{fixture="Full retained manual-catalog declarations sourced from native weapon/expansion/mutation/protocol branches. Eligibility recipe witnesses use native current eligibility and ApplyOffer on disposable Lab inventory. Read-only presentation is explicit assistance, not normal RNG or end-to-end ticket evidence. Disabled declarations and out-of-pool art reported separately.",entries=entries.ToArray(),disabledExpansionIds=BoonExpansionCatalog.Definitions().Where(d=>!d.EnabledForOffers).Select(d=>d.Id).ToArray(),unusedIllustrationIds=new[]{"weapon_Piercing"}.Where(id=>!candidateIds.Contains(id)).ToArray()};
             File.WriteAllText(Path.Combine(_folder,"catalogue06.json"),JsonUtility.ToJson(audit,true));
         }

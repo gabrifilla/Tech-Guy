@@ -5,7 +5,7 @@ using System.Linq;
 public static class TitanicConductorPlaytestRewards
 {
     public const string SessionKey = "TechGuy.Playtest.TitanicConductorRewards";
-    private const string MenuPath = "Tools/Tech Guy/Testar Tornado + Conductor";
+    private const string MenuPath = "Tech Guy/Playtest/Testar Tornado + Conductor";
     public static bool Enabled
     {
         get

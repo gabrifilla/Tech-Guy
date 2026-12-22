@@ -58,6 +58,7 @@ public sealed partial class RunBoons
     {
         if (_manualRewards == null) return;
         _manualRewards.OfferCount = Mathf.Clamp(offerCount, 1, 4);
+        _manualBaseOfferCount = _manualRewards.OfferCount;
         _manualRewards.RerollsRemaining = Mathf.Max(0, rerolls);
     }
 
@@ -74,9 +75,14 @@ public sealed partial class RunBoons
     }
 
     /// <summary>Eligible offers for this run: the catalog's, minus the boons Ico's rapport has not unlocked yet.</summary>
-    private IReadOnlyList<Offer> ManualEligible(RunRewardKind kind)
+    private IReadOnlyList<Offer> ManualEligible(RunRewardKind kind, int nodeId = -1)
     {
         var eligible = ManualRewardCatalog.Eligible(kind, WeaponModifiers, _weapon, Protocols, _manualRoute.Session.ProtocolAcquisitions + 1);
+        // Etapa 5b: an elite's transformation reward also offers the fusions the run already qualifies for.
+        var node = nodeId < 0 ? null : _manualRoute.Session.Route.Node(nodeId);
+        if (kind == RunRewardKind.Mutation && node != null && node.Kind == ManualNodeKind.Elite && _manualRoute.Session.MutationAcquisitions > 0)
+            eligible = eligible.Concat(ManualRewardCatalog.Eligible(RunRewardKind.Technique, WeaponModifiers, _weapon, Protocols)
+                .Where(offer => GauntletFusions.IsFusion(offer.Id))).ToList().AsReadOnly();
         if (_manualIcoLevel >= Rapport.IcoMaxLevel) return eligible;
         return eligible.Where(offer => Rapport.IsBoonUnlocked(offer.Id, _manualIcoLevel)).ToList().AsReadOnly();
     }
@@ -117,12 +123,12 @@ public sealed partial class RunBoons
     {
         if(_manualRewards==null||!_player||_player.IsDead||_player.CurrentWeapon!=_weapon) return null;
         var node=_manualRoute.Session.Route.Node(request.NodeId); if(node==null) return null;
-        if (_manualEliteExtraChoices > 0)
-            _manualRewards.OfferCount = Mathf.Clamp(_manualBaseOfferCount + (node.Kind == ManualNodeKind.Elite ? _manualEliteExtraChoices : 0), 1, 4);
+        // Etapa 5b: elites show one more card (four with the default three), plus the artifact's extra, up to four.
+        _manualRewards.OfferCount = Mathf.Clamp(_manualBaseOfferCount + (node.Kind == ManualNodeKind.Elite ? 1 + _manualEliteExtraChoices : 0), 1, 4);
         var ticket = _manualRewards.Open(request, new RunActionContext(true),
             ManualInventoryKey(),
             TitanicConductorPlaytestRewards.Prioritize(_manualRoute.Session.Route, node.RewardAt(request.Ordinal),
-                ManualEligible(node.RewardAt(request.Ordinal)), Protocols),
+                ManualEligible(node.RewardAt(request.Ordinal), request.NodeId), Protocols),
             ManualRewardCatalog.Alternatives(node.RewardAt(request.Ordinal), WeaponModifiers, _weapon, Protocols));
         if (ticket == null) return null;
         _manualTicket = ticket;
@@ -136,14 +142,51 @@ public sealed partial class RunBoons
 
     public void CloseManualReward()
     {
-        if (_manualRewards == null || !IsChoosing || _manualTicket?.State == RunRewardTicketState.Committing) return;
+        if (_manualRewards == null || !IsChoosing || _bonusChoosing || _manualTicket?.State == RunRewardTicketState.Committing) return;
         if (_manualTicket != null) _dismissedManualReward = _manualTicket.Request;
         IsChoosing = false; _choices.Clear(); ReleaseManualRewardMovement();
         // The ticket and sealed route remain pending; opening it again preserves the frozen choices.
     }
 
+    // Etapa 5e: a choice outside the room's reward (challenge bonus, shop card). No ticket: applies the card directly.
+    private bool _bonusChoosing;
+    public bool IsBonusChoice => _bonusChoosing;
+    public event Action BonusChosen;
+
+    /// <summary>Opens <paramref name="count"/> cards of <paramref name="kind"/> (a transformation falls back to reforço when
+    /// none is left). False when another choice is open or nothing is eligible.</summary>
+    public bool OfferBonusChoice(RunRewardKind kind, int count, int seed)
+    {
+        if (_manualRoute == null || IsChoosing || !_player || _player.IsDead) return false;
+        var eligible = ManualEligible(kind).ToList();
+        if (eligible.Count == 0 && kind == RunRewardKind.Mutation) eligible = ManualEligible(RunRewardKind.Technique).ToList();
+        if (eligible.Count == 0) return false;
+        _choices.Clear(); _choices.AddRange(BoonOfferDraw.Draw(eligible, new System.Random(seed), Mathf.Clamp(count, 1, 4)));
+        _bonusChoosing = true;
+        if (_agent && _agent.enabled && _agent.isOnNavMesh) { _manualAgentWasStopped = _agent.isStopped; _agent.ResetPath(); _agent.isStopped = true; }
+        if (TryGetComponent(out CharControlScript controls)) { controls.RequireAttackRelease(); controls.CancelCombo(); }
+        IsChoosing = true;
+        return true;
+    }
+
+    /// <summary>Etapa 5e: one more reroll for the next room reward (bought in the shop).</summary>
+    public void AddManualReroll() { if (_manualRewards != null) _manualRewards.RerollsRemaining++; }
+
+    private bool ChooseBonus(int index)
+    {
+        if (!IsChoosing || !_manualSelectionGate.CanConfirm || index < 0 || index >= _choices.Count) return false;
+        var offer = _choices[index];
+        if (!ApplyOffer(offer, false)) return false;
+        _bonusChoosing = false; IsChoosing = false; _choices.Clear();
+        _manualSelectionGate.RequireRelease(Time.frameCount);
+        ReleaseManualRewardMovement();
+        BonusChosen?.Invoke();
+        return true;
+    }
+
     private bool ChooseManual(int index)
     {
+        if (_bonusChoosing) return ChooseBonus(index);
         if (!IsChoosing || !_manualSelectionGate.CanConfirm || _manualTicket == null || index < 0 || index >= _choices.Count) return false;
         var ticket = _manualTicket;
         // Refresh/revise a changed inventory before using the old index. A stale click must never select a new card.
@@ -155,7 +198,7 @@ public sealed partial class RunBoons
             () => _player.CurrentWeapon == _weapon && WeaponModifiers.Family == WeaponRunModifiers.Identify(_weapon) &&
                 ManualRewardContext().CanConfirm && (ticket.IsAlternative &&
                 ManualRewardCatalog.Alternatives(ticket.AnnouncedKind, WeaponModifiers, _weapon, Protocols).Any(o => o.Id == offer.Id) ||
-                ManualEligible(ticket.AnnouncedKind).Any(o => o.Id == offer.Id)),
+                ManualEligible(ticket.AnnouncedKind, ticket.Request.NodeId).Any(o => o.Id == offer.Id)),
             () =>
             {
                 if (offer.Id == RunBoonOfferCatalog.ExhaustedId) { IsChoosing = false; _choices.Clear(); }
@@ -210,5 +253,41 @@ public sealed partial class RunBoons
         WeaponModifiers = modifiers;
         _weapon=copy; _baseGauntletQ=copy.abilities[0] as BreakerGauntletAbility; _baseGauntletQFocused=false;
         prepared=copy; return true;
+    }
+}
+
+public sealed partial class RunBoons
+{
+    private int _fusionCacheRevision = -1, _fusionCacheProtocols = -1;
+    private bool _fusionCacheValue;
+
+    /// <summary>Etapa 5b: true when the next reforço reward would lead with a fusion card. Cached per inventory revision.</summary>
+    public bool HasEligibleFusion
+    {
+        get
+        {
+            if (_manualRoute == null || WeaponModifiers == null || !_weapon) return false;
+            int revision = _manualRoute.Session.InventoryRevision, protocols = Protocols?.Revision ?? 0;
+            if (revision != _fusionCacheRevision || protocols != _fusionCacheProtocols)
+            {
+                _fusionCacheRevision = revision; _fusionCacheProtocols = protocols;
+                _fusionCacheValue = ManualEligible(RunRewardKind.Technique).Any(offer => GauntletFusions.IsFusion(offer.Id));
+            }
+            return _fusionCacheValue;
+        }
+    }
+
+    /// <summary>Etapa 5b: what a door says about the next room's single reward, or null to keep the map label.</summary>
+    public string DoorRewardLabel(ManualNodeDefinition node)
+    {
+        if (node != null && node.IsShop) return "LOJA";
+        if (node == null || !node.IsEncounter || node.Kind == ManualNodeKind.Boss || node.IsSerene || node.TotalAcquisitions == 0) return null;
+        string challenge = node.IsChallenge ? "DESAFIO " + SpecialRoomPlan.RuleShort(node.Challenge) + " · " : "";
+        switch (node.RewardAt(0))
+        {
+            case RunRewardKind.Mutation: return challenge + (node.Kind == ManualNodeKind.Elite ? "ELITE · TRANSFORMAÇÃO" : "TRANSFORMAÇÃO");
+            case RunRewardKind.Technique: return challenge + (HasEligibleFusion ? "FUSÃO" : "REFORÇO");
+            default: return null;
+        }
     }
 }

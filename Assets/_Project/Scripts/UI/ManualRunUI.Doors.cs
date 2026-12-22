@@ -104,7 +104,7 @@ public sealed partial class ManualRunUI
             FillDiamond(center, 19f, border);
             FillDiamond(center, 16f, Panel);
             DrawIcon(new Rect(center.x - 9, center.y - 9, 18, 18), node, IconColor(node.Kind, node.Reward));
-            string label = RunMapDiscoveryPresentation.RewardAbbreviation(session, door.NodeId);
+            string label = (_run ? _run.DoorRewardLabel(node) : null) ?? RunMapDiscoveryPresentation.RewardAbbreviation(session, door.NodeId);
             if (!selectable && door.NodeId == session.Route.BossNode) label = "BLOQUEADO · PRECISA DE MUTATION";
             var labelRect = new Rect(center.x - 90, center.y + 22, 180, 16);
             Fill(new Rect(center.x - label.Length * 3.6f - 6, labelRect.y, label.Length * 7.2f + 12, 16), new Color(.02f, .03f, .05f, .7f));

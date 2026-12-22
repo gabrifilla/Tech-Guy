@@ -218,7 +218,8 @@ namespace TechGuy.Tests.Fluidity.EditMode
                 }
             }
             Assert.AreEqual(sequence.Length, opportunity, "Only the route's actual rewards are counted.");
-            Assert.AreEqual(1, result.mutations, "The published route supplies one Mutation opportunity, not four.");
+            // Etapa 5b: opening room, the authored Mutation room and elites are transformation rewards.
+            Assert.That(result.mutations, Is.InRange(2, 4), "The published route supplies a few transformation opportunities.");
             Assert.That(route.Session.MutationAcquisitions, Is.GreaterThanOrEqualTo(1));
             Assert.IsTrue(route.TryFinalizeBoss(route.Session.Id, context));
             Assert.IsTrue(route.TryRequestExtraction(route.Session.Id, context));

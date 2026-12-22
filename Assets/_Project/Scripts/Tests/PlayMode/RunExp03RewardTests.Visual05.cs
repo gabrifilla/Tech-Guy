@@ -18,7 +18,7 @@ namespace TechGuy.Tests
             yield return Load();var lab=Object.FindFirstObjectByType<RunExp03RewardLab>();
             foreach(int weapon in new[]{0,1,2})
             {
-                yield return lab.Prepare(weapon);Assert.IsTrue(UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Tech Guy/RUN-EXP-05/Revisão/Mostruário assistido de arte da arma atual (Play)"));
+                yield return lab.Prepare(weapon);Assert.IsTrue(UnityEditor.EditorApplication.ExecuteMenuItem("Tech Guy/Legado/RUN-EXP-05/Revisão/Mostruário assistido de arte da arma atual (Play)"));
                 float end=Time.realtimeSinceStartup+5;
                 while(!lab.AssistedShowcase){Assert.Less(Time.realtimeSinceStartup,end);yield return null;}
                 Assert.AreEqual(3,lab.Run.Choices.Count);Assert.AreEqual(0,lab.Run.Acquired.Count);Assert.AreEqual(RewardSelectionView.Layout.Synthesis05,lab.View.Concept);

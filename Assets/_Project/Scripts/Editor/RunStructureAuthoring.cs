@@ -20,7 +20,7 @@ public static class RunStructureAuthoring
         P(460,220), P(540,200), P(540,240), P(500,280), P(500,320) };
     private static Vector3 P(float x, float z) => new Vector3(x, 0, z);
 
-    [MenuItem("Tech Guy/Run Structure/Author isolated manual environment")]
+    [MenuItem("Tech Guy/Autoria/Run Structure/Author isolated manual environment")]
     public static void Build()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Authoring requires Edit Mode.");

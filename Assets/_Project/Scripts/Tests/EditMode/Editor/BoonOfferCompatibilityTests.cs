@@ -93,13 +93,20 @@ namespace TechGuy.Tests.Fluidity.EditMode
                 Assert.That(mutations, Is.Not.Empty, "Retained supports cannot consume the mandatory first transformation.");
                 Assert.That(BoonOfferCompatibility.TryBuild(modifiers, weapon, protocols, out var graph, out error), Is.True, error);
                 Assert.That(mutations.All(offer => BoonOfferCompatibility.CanAcquire(graph, offer.Id)), Is.True);
+                // Etapa 5b: an exhausted reforço has no loose Protocol to fall back on: it offers an explicit continue.
                 Assert.That(ManualRewardCatalog.Alternatives(RunRewardKind.Technique, modifiers, weapon, protocols)
-                    .All(offer => ProtocolInventory.TryKind(offer.Id, out _)), Is.True);
+                    .All(offer => offer.Id == RunBoonOfferCatalog.ExhaustedId), Is.True);
                 if (modifiers.Family == RunWeaponFamily.Gauntlet)
                 {
                     Assert.That(modifiers.GauntletMutations.Select(GauntletMutation.CadencedAsura), Is.True);
-                    Assert.That(modifiers.GauntletMutations.Select(GauntletMutation.EclipseUppercut), Is.True);
-                    Assert.That(modifiers.TryAcquireViolentFall(), Is.True);
+                    // Etapa 5a: Rastro Elétrico (filled above) needs the Avanço's gap-close, which Eclipse removes.
+                    // The real offer filter therefore never offers Eclipse after it; only force it when the graph allows.
+                    if (BoonOfferCompatibility.CanAcquire(graph, BoonReworkCatalog.UppercutId))
+                    {
+                        Assert.That(modifiers.GauntletMutations.Select(GauntletMutation.EclipseUppercut), Is.True);
+                        Assert.That(modifiers.TryAcquireViolentFall(), Is.True);
+                    }
+                    else Assert.That(modifiers.Expansion.Has(GauntletLoudBoons.LightningTrailId), Is.True);
                 }
                 else
                     foreach (var definition in WeaponRunModifiers.Catalog.Where(definition =>
@@ -314,7 +321,8 @@ namespace TechGuy.Tests.Fluidity.EditMode
             {
                 case 0: return new[] { WeaponRunModifiers.CatalogId(WeaponBoon.FlurryEcho), WeaponRunModifiers.CatalogId(WeaponBoon.AsuraEcho),
                     GauntletContentAuthoring.ForMutation(GauntletMutation.CadencedAsura).Id, BoonReworkCatalog.UppercutId,
-                    GauntletExpansionCatalog.EchoingFistId, GauntletExpansionCatalog.TemporalEchoId, TitanicFistsDefinition.Id };
+                    GauntletExpansionCatalog.EchoingFistId, GauntletExpansionCatalog.TemporalEchoId, TitanicFistsDefinition.Id }
+                    .Concat(GauntletLoudBoons.Definitions().Select(definition => definition.Id)); // Etapa 5a
                 case 1: return new[] { WeaponRunModifiers.CatalogId(WeaponBoon.Ricochet), WeaponRunModifiers.CatalogId(WeaponBoon.RapidBurst),
                     BowBoonCatalog.HuntingBondId, BowBoonCatalog.JudgmentArrowId, BowBoonCatalog.MineGardenId };
                 default: return new[] { WeaponRunModifiers.CatalogId(WeaponBoon.EchoThrust), WeaponRunModifiers.CatalogId(WeaponBoon.PhantomSpear),

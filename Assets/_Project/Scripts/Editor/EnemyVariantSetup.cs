@@ -6,7 +6,7 @@ public static class EnemyVariantSetup
     private const string Folder = "Assets/_Project/ScriptableObjects/Enemies";
     private const string AuraPath = "Assets/_Project/Prefabs/EnemyFrostAura.prefab";
 
-    [MenuItem("Tools/Tech Guy/Enemies/Create Example Profiles")]
+    [MenuItem("Tech Guy/Legado/Inimigos/Create Example Profiles")]
     public static void CreateExamples()
     {
         EnsureFolder("Assets/_Project/ScriptableObjects");
@@ -31,7 +31,7 @@ public static class EnemyVariantSetup
         Debug.Log("Enemy profiles ready in " + Folder);
     }
 
-    [MenuItem("Tools/Tech Guy/Enemies/Add Variant To Selected Enemy")]
+    [MenuItem("Tech Guy/Legado/Inimigos/Add Variant To Selected Enemy")]
     private static void AddToSelected()
     {
         GameObject selected = Selection.activeGameObject;

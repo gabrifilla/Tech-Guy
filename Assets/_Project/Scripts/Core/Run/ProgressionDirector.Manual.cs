@@ -60,9 +60,12 @@ public sealed partial class ProgressionDirector
         }
         route = TitanicConductorPlaytestRewards.Apply(route, selected);
         ApplyMetaRouteUpgrades(route);
+        if (_randomizeRooms) RewardVarietyPlan.Apply(route);
         ApplyPrototypeRoomPacks(route);
         ApplyEnemyVariety(route);
+        ApplyMaestroRooms(route);
         ApplySereneRoom(route);
+        ApplySpecialRooms(route);
         _manualPolicy = new ManualRoutePolicy(route);
         MarkStatisticsStart();
         ManualProjection = ManualRoomProjection.Create(route, _manualEnvironment);
@@ -141,6 +144,8 @@ public sealed partial class ProgressionDirector
         if (ManualSession.Phase == RunPhase.Encounter) SpawnManualEncounter(nodeId);
         else if (ManualSession.Phase == RunPhase.RepairPending && ManualSession.Route.Node(nodeId).IsSerene)
             EnterSereneRoom(ManualSession.Route.Node(nodeId));
+        else if (ManualSession.Phase == RunPhase.RepairPending && ManualSession.Route.Node(nodeId).IsShop)
+            EnterShopRoom(ManualSession.Route.Node(nodeId));
         return true;
     }
 
@@ -159,6 +164,7 @@ public sealed partial class ProgressionDirector
         _manualCompletionCandidate = false;
         ManualSession.IsEncounterClosing=false;
         var node = ManualSession.Route.Node(nodeId);
+        ClearShop();
         BeginEncounterFragments(node);
         _manualEncounterRoot = new GameObject("Manual encounter " + nodeId);
         _manualEncounterRoot.transform.SetParent(transform, false);
@@ -166,6 +172,7 @@ public sealed partial class ProgressionDirector
         var coordinator = _manualEncounterRoot.AddComponent<SwarmAttackCoordinator>();
         coordinator.ConfigureCapacity(_maxConcurrentMeleePerRoom);
         ConfigurePackCoordinator(coordinator, nodeId);
+        Actor maestro = null; var puppets = new List<Actor>();
         foreach (var spawn in node.Spawns)
         {
             GameObject instance = Instantiate(spawn.Prefab, node.Center + spawn.Offset, Quaternion.identity, _manualEncounterRoot.transform);
@@ -192,10 +199,13 @@ public sealed partial class ProgressionDirector
             _manualActors.Add(actor); actor.Died += OnManualEnemyDied;
             if (spawn.Rank == EnemyRank.Boss) actor.Died += OnManualBossDied;
             if (spawn.Rank == EnemyRank.Elite) actor.Died += OnManualEliteDied;
+            if (spawn.Rank == EnemyRank.Elite && !maestro) maestro = actor; else if (spawn.Rank == EnemyRank.Normal) puppets.Add(actor);
             _runStatistics?.Watch(actor);
             instance.SetActive(true);
         }
         _manualEncounterRoot.SetActive(true);
+        AttachMaestro(node, maestro, puppets);
+        BeginChallenge(node);
     }
 
     private void OnManualEnemyProduced(Actor actor)
@@ -255,6 +265,7 @@ public sealed partial class ProgressionDirector
         _manualEnvironment.ApplyGateState(ManualSession);
         if(ManualSession.Phase==RunPhase.RewardPending)
             TryOpenManualReward(ManualSession.Id,ManualSession.CurrentNode,ManualSession.RewardOrdinal);
+        else TryGrantChallengeBonus();
     }
 
     public bool TryAbortManualRun(Guid sessionId)

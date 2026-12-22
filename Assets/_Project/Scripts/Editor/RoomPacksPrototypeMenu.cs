@@ -3,7 +3,7 @@ using UnityEditor;
 /// <summary>Editor switch for room packs (Fornalha / Anzol). On by default since 11/11/2026; turn off to compare. Read at run start.</summary>
 public static class RoomPacksPrototypeMenu
 {
-    private const string MenuPath = "Tech Guy/Protótipo/Salas-pacote (Fornalha · Anzol)";
+    private const string MenuPath = "Tech Guy/Playtest/Salas-pacote (Fornalha · Anzol)";
 
     [MenuItem(MenuPath)]
     private static void Toggle()
@@ -24,7 +24,7 @@ public static class RoomPacksPrototypeMenu
 /// <summary>Editor switch for the enemy name labels (development aid). On by default.</summary>
 public static class EnemyLabelsMenu
 {
-    private const string MenuPath = "Tech Guy/Protótipo/Nomes dos inimigos";
+    private const string MenuPath = "Tech Guy/Playtest/Nomes dos inimigos";
 
     [MenuItem(MenuPath)]
     private static void Toggle()
@@ -44,8 +44,8 @@ public static class EnemyLabelsMenu
 /// <summary>Fase 1c test aids: force the rare serene fishing room into every run, and grant a rapport gift.</summary>
 public static class RapportPrototypeMenu
 {
-    private const string SerenePath = "Tech Guy/Protótipo/Sala serena em toda run (teste)";
-    private const string GiftPath = "Tech Guy/Protótipo/Ganhar 1 Easter Egg (teste)";
+    private const string SerenePath = "Tech Guy/Playtest/Sala serena em toda run (teste)";
+    private const string GiftPath = "Tech Guy/Playtest/Ganhar 1 Easter Egg (teste)";
 
     [MenuItem(SerenePath)]
     private static void ToggleSerene()

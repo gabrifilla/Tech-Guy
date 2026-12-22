@@ -211,6 +211,19 @@ public sealed class MetaProgressStore
         return profile;
     }
 
+    /// <summary>Etapa 5e: spends Fragmentos of this run in the shop; they never reach the Nexus balance.</summary>
+    public bool TrySpendRunFragments(int amount, string sessionId)
+    {
+        if (amount <= 0) return false;
+        var profile = Load();
+        if (profile.fragments < amount) return false;
+        profile.fragments -= amount;
+        var record = profile.FindRun(sessionId);
+        if (record != null) record.fragmentsEarned = Mathf.Max(0, record.fragmentsEarned - amount);
+        Save(profile);
+        return true;
+    }
+
     /// <summary>Buys an upgrade once. False when already owned, unknown cost, or the balance is short.</summary>
     public bool TryPurchase(string upgradeId, int cost, out MetaProgressProfile profile)
     {

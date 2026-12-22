@@ -12,7 +12,7 @@ public static class EnemyCombatSetup
     public const string LibraryPath="Assets/_Project/ScriptableObjects/Enemies/EnemyMotions.asset";
     private const string Folder="Assets/_Project/Art/Character/Animations/Enemy";
 
-    [MenuItem("Tools/Tech Guy/Enemies/Install Physical Attacks")]
+    [MenuItem("Tech Guy/Legado/Inimigos/Install Physical Attacks")]
     public static void Apply()
     {
         if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play Mode first.");

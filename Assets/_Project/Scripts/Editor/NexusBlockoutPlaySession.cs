@@ -19,7 +19,6 @@ public static class NexusBlockoutPlaySession
         SceneManager.sceneLoaded += OnScene;
     }
 
-    [MenuItem("Tools/Tech Guy/Nexus Blockout/Protect Next Review Session Save")]
     private static void ProtectNextReviewSession()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -57,7 +56,6 @@ public static class NexusBlockoutPlaySession
         }
     }
 
-    [MenuItem("Tools/Tech Guy/Nexus Blockout/Restore Interrupted Review Save")]
     public static void Restore()
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play Mode before restoring review data.");

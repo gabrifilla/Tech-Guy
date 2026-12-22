@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 /// <summary>Explicit migration of the published sector, preserving the scene and asset GUIDs.</summary>
 public static class NewRoomRunAuthoring
 {
-    [MenuItem("Tech Guy/Run Structure/Publish procedural new rooms")]
+    [MenuItem("Tech Guy/Autoria/Run Structure/Publish procedural new rooms")]
     public static void Publish()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Requires Edit Mode.");

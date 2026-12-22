@@ -17,11 +17,11 @@ public static class RunExp02Builder
     public const string ArenaA = Root + "/ArenaA.unity", ArenaB = Root + "/ArenaB.unity";
     private static Material _shell, _edge, _floor, _cover;
 
-    [MenuItem("Tools/Tech Guy/RUN-EXP-02/1 - Abrir arena aberta")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-02/1 - Abrir arena aberta")]
     public static void OpenA() { Open(ArenaA); }
-    [MenuItem("Tools/Tech Guy/RUN-EXP-02/2 - Abrir arena com cobertura")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-02/2 - Abrir arena com cobertura")]
     public static void OpenB() { Open(ArenaB); }
-    [MenuItem("Tools/Tech Guy/RUN-EXP-02/3 - Retornar ao Nexus")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-02/3 - Retornar ao Nexus")]
     public static void Return() { Open("Assets/_Project/Scenes/NexusBlockout.unity"); }
     private static void Open(string path)
     {

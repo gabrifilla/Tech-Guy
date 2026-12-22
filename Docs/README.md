@@ -2,7 +2,7 @@
 
 Uma fonte por tema. Para saber onde o projeto está e o que vem a seguir, leia nesta ordem:
 
-1. [`../CLAUDE.md`](../CLAUDE.md): regras vigentes. Prevalece sobre o [`../AGENTS.md`](../AGENTS.md).
+1. [`../CLAUDE.md`](../CLAUDE.md): regras vigentes.
 2. [`STATUS.md`](STATUS.md): estado atual, o que testar, saúde técnica e histórico das etapas.
 3. [`plano/TECH_GUY_PLANO_RESET_DE_LOOP.md`](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md): direção, fases e decisões.
 4. [`plano/ROTEIRO_PROXIMAS_ETAPAS.md`](plano/ROTEIRO_PROXIMAS_ETAPAS.md): próximas etapas, em ordem.

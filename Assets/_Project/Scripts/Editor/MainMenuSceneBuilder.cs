@@ -21,7 +21,6 @@ public static class MainMenuSceneBuilder
     private const string MenuArtPath = "Assets/_Project/Art/MainMenu";
     private const string MenuAtmospherePath = MenuArtPath + "/MainMenuAtmosphere.asset";
 
-    [MenuItem("Tools/Tech Guy/Scenes/Create Main Menu")]
     public static void Build()
     {
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

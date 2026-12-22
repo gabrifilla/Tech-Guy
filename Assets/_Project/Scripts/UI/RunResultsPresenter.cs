@@ -37,6 +37,20 @@ public sealed class RunResultsPresenter : MonoBehaviour
         _lobby.BindResults(this);if(_pause)_pause.BindResults(this);
         _view.Build(_font,_eventSystem,OpenManual,CloseFromInput);
         string expected=RunResultsHandoff.Consume();if(!string.IsNullOrEmpty(expected))OpenExpected(expected);
+        if(PrologueHandoff.ConsumeNexusArrival())StartCoroutine(PlayPrologueArrival());
+    }
+
+    // Prólogo, cena 6: first arrival in the Nexus. One panel per line so speakers alternate; Esc skips the rest.
+    private System.Collections.IEnumerator PlayPrologueArrival()
+    {
+        yield return new WaitForSeconds(1.2f);
+        foreach(var line in PrologueScript.NexusArrival)
+        {
+            bool closed=false,skipped=false;
+            DialoguePanel.Show(line.Speaker,new[]{line.Text},()=>{closed=true;skipped=Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame;},_controls);
+            while(!closed)yield return null;
+            if(skipped)yield break;
+        }
     }
     public void OpenManual() => Open(null);
     public void OpenExpected(string expectedSession) => Open(expectedSession);

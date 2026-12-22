@@ -66,7 +66,7 @@ namespace TechGuy.Tests
                         {var agent=actor.GetComponent<NavMeshAgent>();var navPath=new NavMeshPath();Assert.IsTrue(agent.CalculatePath(player.transform.position,navPath));Assert.AreEqual(NavMeshPathStatus.PathComplete,navPath.status);}
                         yield return new WaitForSeconds(.4f);yield return Capture("06-normal-node-"+nodeId+"-"+(content.HasCover(actualSeed,node)?"cover":"open")+"-weapon-"+weapon);
                     }
-                    foreach(var actor in director.GetComponentsInChildren<Actor>())actor.TakeDamage(1000000);
+                    EncounterTestKill.All(director,player);
                     float end=Time.realtimeSinceStartup+10;while(session.Phase==RunPhase.Encounter||session.Phase==RunPhase.FinalResolution){Assert.Less(Time.realtimeSinceStartup,end);yield return null;}
                     while(session.Phase==RunPhase.RewardPending)
                     {
@@ -89,6 +89,8 @@ namespace TechGuy.Tests
                         Assert.AreEqual(acquired+(id==RunBoonOfferCatalog.ExhaustedId?0:1),run.Acquired.Count);tickets++;
                         log.Add("node="+nodeId+" ordinal="+ordinal+" id="+id+" resolvedOnce=true view=C05");yield return null;
                     }
+                    // Etapa 5e: a won challenge room opens one extra choice after its normal reward.
+                    float bonusEnd=Time.realtimeSinceStartup+5;while(run.IsChoosing){Assert.Less(Time.realtimeSinceStartup,bonusEnd,"Challenge bonus of node "+nodeId);if(run.Choose(0))log.Add("node="+nodeId+" challenge bonus taken");yield return null;}
                 }
                 Assert.Greater(tickets,0);Assert.IsTrue(canceled);Assert.AreEqual(RunPhase.ExtractionAvailable,session.Phase);
                 if(seed.HasValue){Assert.IsTrue(sawCover);Assert.IsTrue(sawArt);}

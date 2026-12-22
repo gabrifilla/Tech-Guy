@@ -6,6 +6,25 @@ public sealed partial class ProgressionDirector
     private RunPhase? _manualDisplayedPhase;
     public event System.Action<RunRewardRequest> ManualEncounterResolved;
 
+    /// <summary>Player-facing text for the objective banner; the enums stay internal identities.</summary>
+    private static string PhaseLabel(RunPhase phase)
+    {
+        switch (phase)
+        {
+            case RunPhase.RouteChoice: return "escolha a próxima sala";
+            case RunPhase.Traversal: return "siga até a sala";
+            case RunPhase.Encounter: return "em combate";
+            case RunPhase.RewardPending: return "escolha a recompensa";
+            case RunPhase.RepairPending: return "recuperação";
+            case RunPhase.FinalResolution: return "fim da luta";
+            case RunPhase.Returning: return "voltando";
+            default: return "fim da run";
+        }
+    }
+
+    private static string OutcomeLabel(RunOutcome outcome) =>
+        outcome == RunOutcome.Extracted ? "Extração feita" : outcome == RunOutcome.Dead ? "Você caiu" : outcome == RunOutcome.Aborted ? "Run abandonada" : "Run encerrada";
+
     private void LateUpdate()
     {
         _runStatistics?.Progress(ManualSession);
@@ -13,9 +32,9 @@ public sealed partial class ProgressionDirector
         {
             _manualDisplayedPhase = ManualSession.Phase;
             _objective.text = "SETOR 01 / INCURSÃO\n" +
-                (ManualSession.Phase == RunPhase.ExtractionAvailable ? "Entre no portal para extrair ao Nexus." :
-                 ManualSession.IsClosed ? "Resultado: " + ManualSession.Outcome + " · retornando ao Nexus" :
-                 ManualSession.Route.Node(ManualSession.CurrentNode).Label + " · " + ManualSession.Phase + " · [M] mapa");
+                (ManualSession.Phase == RunPhase.ExtractionAvailable ? "Entre no portal para voltar ao Nexus." :
+                 ManualSession.IsClosed ? OutcomeLabel(ManualSession.Outcome) + " · voltando ao Nexus" :
+                 ManualSession.Route.Node(ManualSession.CurrentNode).Label + " · " + PhaseLabel(ManualSession.Phase) + " · [M] mapa");
         }
         if (ResolveManualLifecycle()) return;
         // Presentation can wait for confirmed hit-stop/cast recovery; no choice is queued or applied.
@@ -42,6 +61,7 @@ public sealed partial class ProgressionDirector
         _manualCleanupPending=false;
         if(!resolved) return;
         OnManualEncounterWonForMeta(request.NodeId);
+        ChallengeEncounterWon(request.NodeId);
         if(_boons) _boons.CloseProtocolEncounter();
         _manualCompletionCandidate=false;
         ManualSession.IsEncounterClosing=false;

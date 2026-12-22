@@ -28,6 +28,17 @@ public sealed class GauntletExecutionSnapshot
     public bool TemporalEcho { get; }
     public bool PerfectRhythm { get; }
     public bool TitanFall { get; }
+    /// <summary>Etapa 5a: expansion Mutation bound to this skill (Avanço em Cadeia, Furacão, Meteoro, Ímã de Choque).</summary>
+    public string SlotMutationId { get; }
+    public bool ChainAdvance => SlotMutationId == GauntletLoudBoons.ChainAdvanceId;
+    public bool Hurricane => SlotMutationId == GauntletLoudBoons.HurricaneId;
+    public bool Meteor => SlotMutationId == GauntletLoudBoons.MeteorId;
+    public bool MagnetShock => SlotMutationId == GauntletLoudBoons.MagnetShockId;
+    public bool Aftershocks { get; }
+    public bool LightningTrail { get; }
+    public bool ColossalFist { get; }
+    /// <summary>Seconds before the first impact spent leaping (Meteoro) or pulling (Ímã de Choque).</summary>
+    public float LeadTime { get; }
     public float HungrySecondsPerRank { get; } = .3f;
     public float PressurePulseInterval { get; } = .5f;
     public float CadencedWaitDuration { get; } = .8f;
@@ -47,6 +58,10 @@ public sealed class GauntletExecutionSnapshot
         TemporalEcho = modifiers?.Expansion.Has(GauntletExpansionCatalog.TemporalEchoId, slot) == true;
         PerfectRhythm = modifiers?.Expansion.Has(GauntletExpansionCatalog.PerfectRhythmId, slot) == true;
         TitanFall = modifiers?.Expansion.Has(GauntletExpansionCatalog.TitanFallId) == true;
+        SlotMutationId = slot >= GauntletActionSlot.Q && slot <= GauntletActionSlot.R ? modifiers?.Expansion.MutationId((BoonSlot)(int)slot) : null;
+        Aftershocks = modifiers?.Expansion.Has(GauntletLoudBoons.AftershocksId, slot) == true;
+        LightningTrail = modifiers?.Expansion.Has(GauntletLoudBoons.LightningTrailId, slot) == true;
+        ColossalFist = modifiers?.Expansion.Has(GauntletLoudBoons.ColossalFistId, slot) == true;
         var eclipseTuning = authoring ? authoring.Eclipse : new EclipseCombatTuning();
         if (!eclipseTuning.TrySnapshot(out var eclipse, out var diagnostic)) throw new ArgumentException(diagnostic);
         Eclipse = eclipse;
@@ -108,6 +123,16 @@ public sealed class GauntletExecutionSnapshot
                     foreach (var step in direct) step.delay = CadencedImpactTime;
                 }
             }
+        }
+        ApplyLoudMutation(direct);
+        if (Meteor || MagnetShock)
+        {
+            // Leap/pull first, impact after. The authored profile assumes an immediate slam, so this plan
+            // runs on the per-step delays instead (no scheduler); cancellation follows the unauthored path.
+            LeadTime = Meteor ? GauntletLoudBoons.MeteorLeapTime : GauntletLoudBoons.MagnetPullTime;
+            foreach (var step in direct) step.delay += LeadTime;
+            ActiveTime += LeadTime; AdvanceDistance = 0f; AdvanceDuration = 0f;
+            _profile = null;
         }
         DirectStepCount = direct.Count;
         _steps = frozen.ComposeGauntletSteps(direct, (int)slot, applyLegacyGeometry: false);
@@ -259,6 +284,18 @@ public sealed class GauntletExecutionSnapshot
         }
         // W's zone and R's manual continuation are execution plans, not extra direct producers.
         // Their schedulers are implemented in the respective Mutation stages.
+    }
+
+    private void ApplyLoudMutation(List<AreaHitStep> direct)
+    {
+        if (!Hurricane && !Meteor) return;
+        float radius = Hurricane ? GauntletLoudBoons.HurricaneRadius : GauntletLoudBoons.MeteorRadius;
+        foreach (var step in direct)
+        {
+            // Radial around the player, using the Epicenter convention (centre at the feet + 1 m).
+            step.hitShape = AreaHitShape.Sphere; step.sphereRadius = radius;
+            step.rangeOverride = .01f; step.localOffset = new Vector3(0f, 1f - radius, 0f);
+        }
     }
 
     private static bool FiniteNonnegative(float value) => !float.IsNaN(value) && !float.IsInfinity(value) && value >= 0f;

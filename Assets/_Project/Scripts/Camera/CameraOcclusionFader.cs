@@ -15,6 +15,9 @@ namespace TechGuy.Cameras
         private readonly Dictionary<Renderer, FadeState> _states = new Dictionary<Renderer, FadeState>();
         private readonly Dictionary<Collider, Renderer[]> _bindings = new Dictionary<Collider, Renderer[]>();
         private readonly HashSet<Renderer> _obstructing = new HashSet<Renderer>();
+        // Renderers whose materials cannot fade (e.g. the Nexus projected paintings). Remembered so a wall that stays in
+        // front of the camera does not allocate and discard a FadeState every frame (that garbage caused periodic GC hitches).
+        private readonly HashSet<Renderer> _unfadable = new HashSet<Renderer>();
         private readonly List<Renderer> _finished = new List<Renderer>();
         private Transform _lastTarget;
         private Vector3 _lastPosition, _travelDirection;
@@ -53,6 +56,7 @@ namespace TechGuy.Cameras
             // Bound cached hierarchy references when maps replace colliders under the same camera.
             _bindingRefreshTime += delta;
             if (_bindingRefreshTime >= 1f) { _bindings.Clear(); _bindingRefreshTime = 0f; }
+            if (_unfadable.Count > 256) _unfadable.Clear();
             Vector3 movement = target.position - _lastPosition;
             movement.y = 0f;
             if (movement.sqrMagnitude > .0001f) _travelDirection = movement.normalized;
@@ -111,10 +115,11 @@ namespace TechGuy.Cameras
                     || renderer.transform == target || renderer.transform.IsChildOf(target)
                     || renderer.GetComponentInParent<Actor>() || renderer.GetComponentInParent<Interactable>()
                     || renderer.bounds.max.y <= target.position.y + .3f) continue;
+                if (_unfadable.Contains(renderer)) continue;
                 if (!_states.ContainsKey(renderer))
                 {
                     FadeState state = FadeState.Create(renderer);
-                    if (state == null) continue;
+                    if (state == null) { _unfadable.Add(renderer); continue; }
                     _states.Add(renderer, state);
                 }
                 _obstructing.Add(renderer);
@@ -152,6 +157,7 @@ namespace TechGuy.Cameras
             _states.Clear();
             _bindings.Clear();
             _obstructing.Clear();
+            _unfadable.Clear();
             _bindingRefreshTime = 0f;
         }
 

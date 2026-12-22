@@ -26,7 +26,7 @@ public sealed class RunResultsModel
     public RunResultsModel WithProgress(MetaProgressProfile profile)
     { Progress = Available ? MetaProgressSummary.Describe(profile, SessionId) : null; return this; }
     public string Title => !Available ? "Resultado indisponível" : Outcome == "Victory" ? "VITÓRIA" : Outcome == "Death" ? "Morte na incursão" : "Incursão abandonada";
-    public string Subtitle => !Available ? "Nenhum resumo válido para esta consulta. Não é possível inferir o desfecho." : Outcome == "Victory" ? "Universo 1 concluído: boss derrotado e retorno pelo portal." : Outcome == "Death" ? "Seu personagem foi derrotado." : "Você encerrou o percurso antes da extração.";
+    public string Subtitle => !Available ? "Não há resumo desta run, então não dá para saber como ela terminou." : Outcome == "Victory" ? "Universo 1 concluído: chefe derrotado e volta pelo portal." : Outcome == "Death" ? "Dante caiu em combate." : "Você saiu da run antes da extração.";
     public string Identity { get; }
     public string Warning { get; }
     public double Total => _snapshot?.EffectiveDamage ?? 0;
@@ -46,7 +46,7 @@ public sealed class RunResultsModel
         if (value == null || value.SchemaVersion != 1 || !value.Finalized ||
             !new[] { "Victory", "Death", "Aborted" }.Contains(value.Outcome) ||
             (!string.IsNullOrEmpty(expectedSession) && value.SessionId != expectedSession))
-        { if (!string.IsNullOrEmpty(expectedSession)) Warning = "O resultado da run esperada não está disponível. Consulte separadamente o último registro salvo."; return; }
+        { if (!string.IsNullOrEmpty(expectedSession)) Warning = "Não achamos o resultado da run esperada. O último registro salvo ainda pode ser aberto à parte."; return; }
         _snapshot = JsonUtility.FromJson<RunSummary>(JsonUtility.ToJson(value));
         string localStart = DateTime.TryParse(_snapshot.StartedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var start) ? start.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "início indisponível";
         Identity = Weapon(_snapshot.InitialWeapon) + " / ARMA INICIAL  ·  " + Short(_snapshot.SessionId) + "  ·  " + localStart;
@@ -58,42 +58,43 @@ public sealed class RunResultsModel
             string label = Slot(first.Ability) + (first.Weapon == "Unknown" ? "" : " · " + Weapon(first.Weapon));
             string mutations = string.Join(", ", g.Select(x => x.MutationId).Where(x => !string.IsNullOrEmpty(x)).Distinct().Select(Boon));
             _abilities.Add(new AbilityRow { Key = g.Key, Label = label, Native = native, Secondary = secondary,
-                Detail = label + "\n\nDano efetivo: " + Number(native + secondary) + " HP\nNativo: " + Number(native) + " HP\nSecundário incluído: " + Number(secondary) +
-                " HP\nUsos: " + (ability == null ? "—" : ability.Uses.ToString()) + "\nAcertos nativos / secundários: " + (ability == null ? "—" : ability.NativeHpTransactions + " / " + ability.SecondaryHpTransactions) +
-                (mutations.Length > 0 ? "\nTransformação registrada: " + mutations : "") + "\n\nAcertos contam alvos que perderam HP, não precisão. Efeitos já pertencem ao total. Maior dano não mede importância tática." });
+                Detail = label + "\n\nDano causado: " + Number(native + secondary) + " HP\nDireto: " + Number(native) + " HP\nDe efeitos: " + Number(secondary) +
+                " HP\nUsos: " + (ability == null ? "—" : ability.Uses.ToString()) + "\nAcertos diretos / de efeitos: " + (ability == null ? "—" : ability.NativeHpTransactions + " / " + ability.SecondaryHpTransactions) +
+                (mutations.Length > 0 ? "\nTransformação registrada: " + mutations : "") + "\n\nAcertos contam inimigos que perderam vida, não a sua precisão. O dano dos efeitos já está no total. Mais dano não quer dizer mais importância na luta." });
         }
         _abilities.Sort((a,b) => { int n=b.Total.CompareTo(a.Total); return n!=0?n:string.CompareOrdinal(a.Key,b.Key); });
         var warnings = new List<string>();
-        if (_snapshot.ObserverErrors > 0) warnings.Add("Registro parcial: a coleta pode não cobrir toda a run.");
+        if (_snapshot.ObserverErrors > 0) warnings.Add("Registro incompleto: parte da run pode ter ficado de fora.");
         double uncertain = rows.Where(x => x.Ability == "Unattributed").Sum(x => x.Effective);
-        if (uncertain > 0) warnings.Add(Number(uncertain) + " HP de habilidade incerta, incluídos no total.");
-        if (_snapshot.UnattributedEnemyHpLoss > 0) warnings.Add(Number(_snapshot.UnattributedEnemyHpLoss) + " HP sem autoria confirmada, fora do seu total.");
+        if (uncertain > 0) warnings.Add(Number(uncertain) + " HP sem habilidade identificada, já no total.");
+        if (_snapshot.UnattributedEnemyHpLoss > 0) warnings.Add(Number(_snapshot.UnattributedEnemyHpLoss) + " HP que não deu para atribuir a você, fora do seu total.");
         Warning = string.Join(" ", warnings);
         Sources = rows.OrderByDescending(x => x.Effective).Select(x =>
-            (x.Secondary ? "SECUNDÁRIO" : "NATIVO") + "  ·  " + ProducerLabel(x) +
+            (x.Secondary ? "EFEITO" : "DIRETO") + "  ·  " + ProducerLabel(x) +
             "  ·  " + Slot(x.Ability) + " / " + Weapon(x.Weapon) + "  ·  " + Number(x.Effective) + " HP" + (string.IsNullOrEmpty(x.MutationId) ? "" : "\nTransformação: " + Boon(x.MutationId))).ToArray();
         Build = _snapshot.Build == null ? new[] { "Build indisponível" } : _snapshot.Build.Where(x => x != null).OrderBy(x => x.Family).Select(x =>
-            Family(x.Family) + "  ·  " + Boon(x.Id) + "  ·  " + x.Acquisitions + (x.Acquisitions == 1 ? " aquisição" : " aquisições")).ToArray();
+            Family(x.Family) + "  ·  " + Boon(x.Id) + "  ·  " + x.Acquisitions + (x.Acquisitions == 1 ? " vez" : " vezes")).ToArray();
         Rewards = _snapshot.Rewards == null ? new[] { "Histórico indisponível" } : _snapshot.Rewards.Where(x => x != null).Select(x =>
-            Boon(x.Id) + "  ·  nó " + x.Node + "  ·  " + Time(x.ScaledSeconds) + " de tempo simulado" + (x.Alternative ? " · alternativa" : "")).ToArray();
-        Facts = "Maior impacto efetivo: " + Number(_snapshot.LargestImpact) + " HP\nOverkill: " + (_snapshot.OverkillComplete ? Number(_snapshot.Overkill) + " HP" : "dado parcial") +
-            "\nCrédito letal confirmado: " + _snapshot.PlayerCreditedKills + "\nTempo simulado: " + Time(_snapshot.ScaledSeconds) + "\nID: " + _snapshot.SessionId + "\nSeed: " + _snapshot.Seed +
-            "\nFases registradas: " + (_snapshot.Progress?.Count.ToString() ?? "indisponível") + "\n" + string.Join(" > ", (_snapshot.Progress ?? new List<RunProgressSummary>()).Where(x => x != null).Select(x => "nó " + x.Node + ": " + x.Phase));
+            Boon(x.Id) + "  ·  sala " + x.Node + "  ·  " + Time(x.ScaledSeconds) + " de jogo" + (x.Alternative ? " · alternativa" : "")).ToArray();
+        Facts = "Maior golpe: " + Number(_snapshot.LargestImpact) + " HP\nDano além da vida do alvo: " + (_snapshot.OverkillComplete ? Number(_snapshot.Overkill) + " HP" : "incompleto") +
+            "\nInimigos derrotados por você: " + _snapshot.PlayerCreditedKills + "\nTempo de jogo, sem pausas: " + Time(_snapshot.ScaledSeconds) + "\nID: " + _snapshot.SessionId + "\nSeed: " + _snapshot.Seed +
+            "\nEtapas registradas: " + (_snapshot.Progress?.Count.ToString() ?? "indisponível") + "\n" + string.Join(" > ", (_snapshot.Progress ?? new List<RunProgressSummary>()).Where(x => x != null).Select(x => "sala " + x.Node + ": " + x.Phase));
     }
     private static string ProducerLabel(RunDamageBucket value)
     {
-        if(value.Producer=="Direct")return "Impacto nativo";
-        if(value.Producer=="BurnTick")return "Ignite · queimadura";
+        if(value.Producer=="Direct")return "Golpe direto";
+        if(value.Producer=="BurnTick")return "Queimadura";
         if(value.Producer=="ThermalShock")return "Choque térmico";
-        if(value.Producer=="Technique")return "Efeito de técnica";
+        if(value.Producer=="Technique")return "Efeito de reforço";
         return !string.IsNullOrEmpty(value.ProducerId)?Boon(value.ProducerId):value.Producer;
     }
     public static string Number(double n) => n > 0 && n < .1 ? "<0,1" : n.ToString("N1", CultureInfo.GetCultureInfo("pt-BR")).Replace(",0", "");
     public static string Time(double n) => ((int)n / 60).ToString("00") + ":" + ((int)n % 60).ToString("00");
     public static string Short(string id) => string.IsNullOrEmpty(id) ? "—" : id.Substring(0, Math.Min(8, id.Length)).ToUpperInvariant();
     public static string Weapon(string value) => value == "Gauntlet" ? "Manopla" : value == "Bow" ? "Arco" : value == "Spear" ? "Lança" : value ?? "—";
-    public static string Slot(string value) => value == "Basic" ? "Ataque básico" : value == "Unattributed" ? "Origem de habilidade incerta" : "Ação " + value;
-    public static string Family(string value) => value == "TechniqueOrLegacy" || value == "Technique" ? "Outros efeitos" : value ?? "Categoria indisponível";
+    public static string Slot(string value) => value == "Basic" ? "Ataque básico" : value == "Unattributed" ? "Habilidade não identificada" : "Ação " + value;
+    public static string Family(string value) => value == "TechniqueOrLegacy" || value == "Technique" ? "Outros" : value == "Protocol" ? "Efeito" :
+        value == "Mutation" ? "Transformação" : value == "Augment" ? "Aprimoramento" : value == "Resonance" ? "Fusão" : value ?? "Sem categoria";
     public static string Boon(string id)
     {
         if (string.IsNullOrEmpty(id)) return "Identidade indisponível";

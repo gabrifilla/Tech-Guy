@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Gauntlet
   m_EditorClassIdentifier: 
   weaponName: Gauntlet
-  weaponPrefab: {fileID: 7650408296148597918, guid: 418caccd4f71c5e419145c03c4b91889,
+  weaponPrefab: {fileID: 4964506748750278755, guid: 53e0a2830af883646b8eca9ebe1501d3,
     type: 3}
   pickupPrefab: {fileID: 7650408296148597918, guid: 418caccd4f71c5e419145c03c4b91889,
     type: 3}

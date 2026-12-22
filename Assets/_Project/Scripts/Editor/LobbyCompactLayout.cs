@@ -18,7 +18,7 @@ public static class LobbyCompactLayout
     private const string NavigationPath = "Assets/_Project/Art/NexusLobby/NexusNavMesh.asset";
     private static readonly Vector3 Spawn = new Vector3(-3f, 0.1f, -8.5f);
 
-    [MenuItem("Tools/Tech Guy/Lobby/Apply Compact Layout")]
+    [MenuItem("Tech Guy/Legado/Lobby antigo/Apply Compact Layout")]
     public static void Apply()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;

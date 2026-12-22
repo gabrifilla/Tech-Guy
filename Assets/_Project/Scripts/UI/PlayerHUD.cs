@@ -257,7 +257,10 @@ public sealed class PlayerHUD : MonoBehaviour
             string extensionStatus = i == 3 && _bowBoons && _bowBoons.IsCharging ? (_bowBoons.ChargeRatio * 100f).ToString("0") + "%" :
                 i == 3 && _spearBoons && _spearBoons.HasOrbit ? GamePreferences.BindingLabel(GameControl.FinishSequence) + " RETORNO" :
                 i == 2 && _bowBoons && _bowBoons.ActiveMines > 0 ? _bowBoons.ActiveMines + " MINAS" :
-                i == 2 && _spearBoons && _spearBoons.ActiveStakes > 0 ? _spearBoons.ActiveStakes + " HASTES" : null;
+                i == 2 && _spearBoons && _spearBoons.ActiveStakes > 0 ? _spearBoons.ActiveStakes + " HASTES" :
+                i == 0 && _breaker && _breaker.ChainChargesLeft > 0 ? "CADEIA ×" + _breaker.ChainChargesLeft :
+                i == 4 && ability is DashScript charged && charged.MaxCharges(_player.gameObject) > 1
+                    ? charged.ReadyCharges(_player.gameObject) + "/" + charged.MaxCharges(_player.gameObject) + " CARGAS" : null;
             _slots[i].Present(ability, i < 4 ? GamePreferences.KeyLabel(_holder.GetAbilityKey(i)) : GamePreferences.BindingLabel(GameControl.Dash), remaining, ratio,
                 active, ability && _player.HasMana(ability.ManaCost), requirement, actionName,
                 asuraSlot && hasAsura && _breaker.IsReady ? "BLOQUEADO" : null,
@@ -268,12 +271,12 @@ public sealed class PlayerHUD : MonoBehaviour
                 tooltip = PlayerActor.ManaEnabled ? HudFormatter.Tooltip(actionName, ability.ManaCost, ability.cooldownTime)
                     : $"{actionName}  ·  {ability.cooldownTime:0.#}s recarga";
                 if (i == 3 && _bowBoons && _bowBoons.Handles(ability as ArsenalAbility))
-                    tooltip += "\nSegure " + GamePreferences.KeyLabel(_holder.GetAbilityKey(3)) + ": concentração completa em 0,8s; solte para disparar.";
+                    tooltip += "\nSegure " + GamePreferences.KeyLabel(_holder.GetAbilityKey(3)) + ": carga completa em 0,8s; solte para disparar.";
                 if (i == 3 && _spearBoons && _spearBoons.HasOrbit)
-                    tooltip += "\n[" + GamePreferences.BindingLabel(GameControl.FinishSequence) + "] retornar cedo · passagens omitidas não são redistribuídas.";
+                    tooltip += "\n[" + GamePreferences.BindingLabel(GameControl.FinishSequence) + "] chamar a lança de volta mais cedo · as voltas que faltaram não são repostas.";
                 if (asuraSlot && _breaker && _breaker.IsCadencedAsura)
                     tooltip += "\n" + HudFormatter.CadencedWait(GamePreferences.KeyLabel(_holder.GetAbilityKey(3)),
-                        GamePreferences.BindingLabel(GameControl.FinishSequence)) + " · após 1º: 75%; após 2º: 100% do dano/postura nativos de R.";
+                        GamePreferences.BindingLabel(GameControl.FinishSequence)) + " · finalizar após o 1º toque: 75% do dano; após o 2º: 100%.";
             }
         }
         if (_tooltipCache.HasChanged(tooltip)) _tooltip.text = tooltip;
@@ -313,7 +316,7 @@ public sealed class PlayerHUD : MonoBehaviour
             if (_breaker && _breaker.isActiveAndEnabled && _breaker.IsEquipped) ObserveEnergyPolicy(_breaker.EnergyPolicy);
         }
         string message = ability is BreakerGauntletAbility gauntlet && gauntlet.AsuraBurst
-            ? (_breaker && _breaker.IsCadencedAsura ? "ASURA CADENCIADA · 3 pressionamentos · proteção só nos golpes" : "ASURA · 85% proteção · esquiva na janela")
+            ? (_breaker && _breaker.IsCadencedAsura ? "ASURA CADENCIADA · 3 toques · protegido só durante os golpes" : "ASURA · 85% proteção · esquiva na janela")
                 + $" · reserva {(_breaker ? _breaker.Energy : 0)}"
             : ability.ManaCost > 0 && PlayerActor.ManaEnabled ? $"{ActionName(index, ability)}  -{ability.ManaCost:0} mana" : ActionName(index, ability);
         ShowFeedback(message, new Color(.94f,.78f,.45f));
@@ -328,7 +331,7 @@ public sealed class PlayerHUD : MonoBehaviour
             reason == AbilityUseFailure.Cooldown ? "HABILIDADE EM RECARGA" :
             reason == AbilityUseFailure.Busy ? "AGUARDE O GOLPE ATUAL" :
             reason == AbilityUseFailure.Interaction ? "INTERAGINDO COM O TERMINAL" :
-            reason == AbilityUseFailure.Requirement ? "CARREGUE A ENERGIA ASURA" : "HABILIDADE INDISPONIVEL";
+            reason == AbilityUseFailure.Requirement ? "CARREGUE A ENERGIA ASURA" : "HABILIDADE INDISPONÍVEL";
         ShowFeedback(message, new Color(1f,.45f,.33f));
     }
 

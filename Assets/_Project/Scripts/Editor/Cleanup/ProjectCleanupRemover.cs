@@ -44,7 +44,7 @@ namespace TechGuy.EditorTools.Cleanup
     /// </summary>
     public sealed class ProjectCleanupRemover : EditorWindow
     {
-        private const string MenuItemPath = "Tech Guy/Cleanup/Remover (item-a-item, confirmado)";
+        private const string MenuItemPath = "Tech Guy/Limpeza/Remover (item-a-item, confirmado)";
 
         // Extensions whose text content Unity uses to store cross-asset GUID references (R7.1/R7.5).
         private static readonly string[] ReferenceExtensions = { ".unity", ".prefab", ".asset", ".meta" };

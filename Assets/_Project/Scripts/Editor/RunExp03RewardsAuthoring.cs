@@ -12,14 +12,14 @@ public static class RunExp03RewardsAuthoring
 {
     public const string ScenePath="Assets/_Project/Scenes/Review/RunExp03Rewards.unity";
     private const string GlyphPath="Assets/_Project/Resources/UI/RunExp03";
-    [MenuItem("Tools/Tech Guy/RUN-EXP-03/Recompensas/Abrir laboratório visual")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-03/Recompensas/Abrir laboratório visual")]
     public static void Open()
     {if(!EditorApplication.isPlaying&&EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())EditorSceneManager.OpenScene(ScenePath);}
-    [MenuItem("Tools/Tech Guy/RUN-EXP-03/Recompensas/Conceito A na run atual")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-03/Recompensas/Conceito A na run atual")]
     public static void PreviewA()=>Attach(RewardSelectionView.Layout.Artifacts);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-03/Recompensas/Conceito B na run atual")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-03/Recompensas/Conceito B na run atual")]
     public static void PreviewB()=>Attach(RewardSelectionView.Layout.Reconfiguration);
-    [MenuItem("Tools/Tech Guy/RUN-EXP-03/Recompensas/Restaurar interface atual")]
+    [MenuItem("Tech Guy/Legado/RUN-EXP-03/Recompensas/Restaurar interface atual")]
     public static void Restore()
     {foreach(var view in Object.FindObjectsByType<RewardSelectionView>(FindObjectsSortMode.None))Object.Destroy(view);}
     private static void Attach(RewardSelectionView.Layout layout)

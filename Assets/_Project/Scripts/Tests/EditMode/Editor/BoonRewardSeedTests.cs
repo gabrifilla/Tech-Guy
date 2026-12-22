@@ -96,6 +96,8 @@ namespace TechGuy.Tests.Fluidity.EditMode
         private (ManualRoutePolicy route, RunRewardPolicy policy, RunRewardTicket ticket) Open(ulong seed, bool reverse = false)
         {
             var generated = ManualRunRandomizer.Generate(_source, seed, Array.Empty<GameObject>());
+            // Etapa 5b: room 1 became the opening transformation; these seed tests exercise a reforço room.
+            generated.Node(1).ConfigureRewardSteps(new[] { new ManualRewardStep(RunRewardKind.Technique, 1) });
             var route = new ManualRoutePolicy(generated);
             var context = new RunActionContext(true);
             Assert.That(route.TryCommitDestination(route.Session.Id, 1, context), Is.True);

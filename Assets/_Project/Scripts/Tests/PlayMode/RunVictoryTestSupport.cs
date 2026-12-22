@@ -7,6 +7,8 @@ using UnityEngine;
 /// Assembly-wide (no namespace): every PlayMode test that runs a real ProgressionDirector writes the meta-progress
 /// profile into a throwaway folder, never into Application.persistentDataPath or Docs/. It also keeps the legacy
 /// weapon unlock flags readable for the existing bow/spear fixtures.
+/// Keep this the ONLY SetUpFixture in the global namespace: with two, the runner executed just one of them and the tests
+/// wrote to the developer's real save (21/12/2026). Other assembly-wide defaults are called from here.
 /// </summary>
 [SetUpFixture]
 public sealed class MetaProgressTestIsolation
@@ -21,6 +23,7 @@ public sealed class MetaProgressTestIsolation
         MetaProgressStore.DirectoryOverride = Directory;
         // Existing bow/spear fixtures select weapons through the legacy unlock flags (Fase 1b locks them in the game).
         WeaponLoadout.LegacyUnlockFlagsForTests = true;
+        ManaSystemTestDefaults.EnableManaForTests();
     }
 
     [OneTimeTearDown]
@@ -28,6 +31,7 @@ public sealed class MetaProgressTestIsolation
     {
         MetaProgressStore.DirectoryOverride = null;
         WeaponLoadout.LegacyUnlockFlagsForTests = false;
+        ManaSystemTestDefaults.RestoreGameDefault();
         try { System.IO.Directory.Delete(Directory, true); } catch (System.Exception) { }
     }
 }

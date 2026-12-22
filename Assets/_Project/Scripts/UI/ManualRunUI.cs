@@ -357,7 +357,7 @@ public sealed partial class ManualRunUI : MonoBehaviour
     {
         ManualNodeKind[] kinds = { ManualNodeKind.Combat, ManualNodeKind.Combat, ManualNodeKind.Combat, ManualNodeKind.Repair, ManualNodeKind.Elite, ManualNodeKind.Boss };
         RunRewardKind[] rewards = { RunRewardKind.Technique, RunRewardKind.Protocol, RunRewardKind.Mutation, RunRewardKind.None, RunRewardKind.None, RunRewardKind.None };
-        string[] names = { "Technique", "Protocol", "Mutation", "Repair", "Elite", "Boss" };
+        string[] names = { "Reforço", "Efeito", "Transformação", "Recuperação", "Elite", "Chefe" };
         for (int i = 0; i < names.Length; i++)
         {
             var icon = new Rect(rect.x + i * rect.width / 6, rect.y + 4, 22, 22);

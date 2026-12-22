@@ -12,6 +12,8 @@ A história está na seção [Narrativa](#narrativa) abaixo. O Nexus é o espaç
 
 *Definida pelo desenvolvedor em 10/11/2026. Substitui a sinopse antiga ("sugado para o próprio computador").*
 
+**Protagonista: Dante** (decidido em 13/11/2026). O nome é uma homenagem a *Devil May Cry* (só o nome, sem assets, visual, personagens ou marca) e também ecoa a travessia por mundos da *Divina Comédia*. Ele fala em voz alta com a Ico e com os outros personagens. O início da história é contado no prólogo: ver [roteiro do prólogo](plano/ROTEIRO_PROLOGO.md).
+
 **Premissa.** O protagonista é um desenvolvedor de jogos do mundo real. Numa madrugada de crunch, ele desmaia em frente ao computador enquanto trabalha no próprio jogo. Ao acordar, está **dentro do mundo do jogo que estava construindo**, só que fragmentado e confuso.
 
 **A Manopla.** Ele encontra um objeto desconhecido, que não tem forma de manopla. Ao ser tocado, o objeto se funde à mão dele de forma agressiva e invasiva e se conecta pelos nervos até o cérebro. A fusão causa muita dor, mas transfere todo o conhecimento da arma, principalmente a arte marcial para a qual ela foi "criada": o **boxe**. É assim que o jogador ganha as skills para sobreviver. Ainda atordoado, ele começa a conversar com ela.
@@ -19,7 +21,7 @@ A história está na seção [Narrativa](#narrativa) abaixo. O Nexus é o espaç
 - **Personalidade:** smug e sarcástica, mas solidária e amigável.
 - **Motivação:** ela também não sabe como foi parar ali. Os dois buscam juntos o caminho de volta ao mundo real.
 
-**Universos como caminho de volta.** Cada universo deixa o protagonista um pouco mais perto do mundo real. A ordem planejada é (1) tecnológico, (2) cartoonizado e (3) noir em preto e branco, conforme o plano.
+**Universos como caminho de volta.** Cada universo deixa o protagonista um pouco mais perto do mundo real. A ordem planejada é (1) tecnológico, (2) noir em preto e branco e, depois, cartoon, pixel, mangá e realista. Essa é a ordem de produção: na run, o primeiro é fixo e a ordem dos demais é sorteada.
 
 **Armas.** Cada arma tem personalidade própria, pertence a um universo diferente e se conecta ao jogador de um jeito diferente para transmitir a arte marcial que domina.
 - **Lança:** personalidade mais feminina, refinada, *lady-like*, por causa da leveza dos golpes.

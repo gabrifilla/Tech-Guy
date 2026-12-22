@@ -49,7 +49,8 @@ namespace TechGuy.Tests
             pause.Pause(); Assert.IsTrue(pause.TryShowMap());
             Assert.IsTrue(ui.TryInspectNode(next));
             Assert.AreEqual("?", RunMapDiscoveryPresentation.NodeLabel(session, next));
-            Assert.That(RunMapDiscoveryPresentation.RewardSummary(session, next), Does.Contain("Technique"));
+            // Etapa 5b: the first room is the opening transformation; any announced reward kind is fine here.
+            Assert.That(RunMapDiscoveryPresentation.RewardSummary(session, next), Does.Contain("Transforma").Or.Contain("Refor"));
             Assert.IsFalse(ui.TryConfirmInspection()); Assert.IsFalse(ui.TryChooseDestination(0));
             Assert.AreEqual(-1, session.PendingDestination);
             Assert.AreEqual(RunPhase.RouteChoice, session.Phase);

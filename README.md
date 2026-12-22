@@ -6,7 +6,7 @@ ARPG roguelite top-down em Unity. Um desenvolvedor de jogos desmaia no crunch e 
 
 | O quê | Onde |
 |---|---|
-| Regras para trabalhar no projeto | [CLAUDE.md](CLAUDE.md) (prevalece) e [AGENTS.md](AGENTS.md) |
+| Regras para trabalhar no projeto | [CLAUDE.md](CLAUDE.md) |
 | Estado atual, o que testar e saúde técnica | [Docs/STATUS.md](Docs/STATUS.md) |
 | Direção e fases | [Plano Reset de Loop](Docs/plano/TECH_GUY_PLANO_RESET_DE_LOOP.md) |
 | Próximas etapas, em ordem | [Roteiro](Docs/plano/ROTEIRO_PROXIMAS_ETAPAS.md) |

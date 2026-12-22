@@ -13,7 +13,7 @@ public static class TutorialSceneBuilder
 {
     public const string ScenePath = "Assets/_Project/Scenes/PrologueTutorial.unity";
     public const string ArtPath = "Assets/_Project/Art/PrologueTutorial";
-    [MenuItem("Tools/Tech Guy/Tutorial/Create Tutorial Scene")]
+    [MenuItem("Tech Guy/Legado/Tutorial antigo/Create Tutorial Scene")]
     public static void Build()
     {
         if (File.Exists(ScenePath)) { RegisterEntry(); Debug.Log("Tutorial exists; preserving scene edits."); return; }
@@ -105,7 +105,7 @@ public static class TutorialSceneBuilder
         Debug.Log("TUTORIAL_BUILD_SUCCESS: seven steps, navigation, HUD and tutorial-first build order.");
     }
 
-    [MenuItem("Tools/Tech Guy/Tutorial/Update Tutorial Content")]
+    [MenuItem("Tech Guy/Legado/Tutorial antigo/Update Tutorial Content")]
     public static void UpdateContent()
     {
         if (!File.Exists(ScenePath)) { Build(); return; }

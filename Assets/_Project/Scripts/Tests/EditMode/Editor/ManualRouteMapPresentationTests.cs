@@ -145,7 +145,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
         {
             var node = _definition.Nodes.Single(n => n.Id == 1);
             node.ConfigureRewardSteps(new[] { new ManualRewardStep(RunRewardKind.Technique, 1), new ManualRewardStep(RunRewardKind.Protocol, 2) });
-            Assert.AreEqual("Technique + 2 Protocol", ManualRouteMapPresentation.RewardSummary(node));
+            Assert.AreEqual("Reforço + 2 Efeitos", ManualRouteMapPresentation.RewardSummary(node));
             Assert.AreEqual("TEC + 2 PRO", ManualRouteMapPresentation.RewardAbbreviation(node));
         }
 
@@ -153,8 +153,8 @@ namespace TechGuy.Tests.Fluidity.EditMode
         {
             Assert.That(ManualRouteMapPresentation.ExcludedByChoice(_route, 6), Is.EqualTo(new[] { 7, 8 }));
             string cost = ManualRouteMapPresentation.OpportunityCost(_route, 6);
-            StringAssert.Contains("E1 (2 Technique)", cost);
-            StringAssert.Contains("E2 (Protocol)", cost);
+            StringAssert.Contains("E1 (2 Reforços)", cost);
+            StringAssert.Contains("E2 (Efeito)", cost);
             Assert.IsEmpty(ManualRouteMapPresentation.ExcludedByChoice(_route, 9));
         }
 
@@ -173,7 +173,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
         {
             var session = _policy.Session;
             Assert.IsFalse(ManualRouteMapPresentation.CanSelectDestination(session, 10));
-            StringAssert.Contains("Mutation", ManualRouteMapPresentation.BlockingReason(session, 10));
+            StringAssert.Contains("transformação", ManualRouteMapPresentation.BlockingReason(session, 10));
             foreach (int id in new[] { 1, 2, 3, 5, 6, 9 }) Complete(id);
             Assert.AreEqual(1, session.MutationAcquisitions);
             Assert.IsTrue(ManualRouteMapPresentation.CanSelectDestination(session, 10));

@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Volátil (Etapa 3, 11/11/2026; replaces the Fragile's role): when it dies it leaves a time bomb on the floor —
-/// a red ring that blinks faster and faster for <see cref="VolatileBlastModel.Fuse"/> seconds — then explodes,
+/// a ring that pulses faster and redder for <see cref="VolatileBlastModel.Fuse"/> seconds — then explodes,
 /// hurting only the player inside <see cref="VolatileBlastModel.Radius"/>. Punishes careless AoE in the middle
 /// of the group. Added at runtime by <see cref="EnemyVariant"/> for <see cref="ArchetypeId.Fragile"/>.
 /// </summary>
@@ -54,11 +54,13 @@ public sealed class VolatileBehavior : MonoBehaviour
 /// <summary>Pure timing/shape of the Volátil bomb, testable without a scene.</summary>
 public static class VolatileBlastModel
 {
-    public const float Fuse = .8f;
+    // Playtest 14/11/2026: .8 s read as a giant red alarm from the first frame. The fuse is longer and the warning
+    // builds up (slow, dim pulses that speed up and turn red) so leaving the radius is a readable decision.
+    public const float Fuse = 1.4f;
     public const float Radius = 2.5f;
     public const float Damage = 30f;
     /// <summary>Blink rate at the start and at the end of the fuse (blinks per second).</summary>
-    public const float StartBlinkRate = 4f, EndBlinkRate = 18f;
+    public const float StartBlinkRate = 2f, EndBlinkRate = 14f;
 
     /// <summary>True when the ring is in its bright half-cycle at <paramref name="elapsed"/>; the rate ramps up.</summary>
     public static bool IsLit(float elapsed)
@@ -81,7 +83,7 @@ public static class VolatileBlastModel
 /// <summary>The bomb left by a dead Volátil. Uses scaled time, so pause and hitstop freeze the fuse.</summary>
 public sealed class VolatileBlast : MonoBehaviour
 {
-    private static readonly Color Bright = new Color(1f, .12f, .08f), Dim = new Color(.35f, .03f, .02f);
+    private static readonly Color Bright = new Color(1f, .12f, .08f), Calm = new Color(.55f, .22f, .05f), Off = new Color(.12f, .03f, .02f);
     private CombatGroundRing _ring, _core;
     private PlayerActor _player;
     private float _elapsed;
@@ -107,9 +109,13 @@ public sealed class VolatileBlast : MonoBehaviour
         Vector3 center = transform.position + Vector3.up * .05f;
         bool lit = VolatileBlastModel.IsLit(_elapsed);
         float fraction = Mathf.Clamp01(_elapsed / VolatileBlastModel.Fuse);
-        if (_ring) { _ring.Draw(center, VolatileBlastModel.Radius, lit ? .16f : .1f); _ring.SetColor(lit ? Bright : Dim); }
+        // Starts as a thin, dim amber pulse and only becomes the thick bright red alarm near the end.
+        float heat = fraction * fraction;
+        Color litColor = Color.Lerp(Calm, Bright, heat);
+        Color color = lit ? litColor : Color.Lerp(Off, litColor * .45f, heat);
+        if (_ring) { _ring.Draw(center, VolatileBlastModel.Radius, Mathf.Lerp(.04f, lit ? .16f : .1f, heat)); _ring.SetColor(color); }
         // Inner ring grows toward the edge: how close the bomb is to going off.
-        if (_core) { _core.Draw(center, Mathf.Max(.15f, VolatileBlastModel.Radius * fraction), .08f); _core.SetColor(lit ? Bright : Dim); }
+        if (_core) { _core.Draw(center, Mathf.Max(.15f, VolatileBlastModel.Radius * fraction), .08f); _core.SetColor(litColor); }
     }
 
     private void Update()

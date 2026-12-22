@@ -1,10 +1,25 @@
-# Catálogo e gates: fontes principais
+# Catálogo de boons: código e fontes
 
-- [Boons](../../../../Docs/systems/04_BOONS.md): taxonomia, contratos, limites, gates, implementação inspecionada, divergências e propostas futuras. É a fonte documental principal.
-- Estado e lacunas: pendências e limites da evidência disponível.
-- [Matriz de validação](../../../../Docs/validation/01_MATRIZ_DE_VALIDACAO.md): critérios para declarar resultados e vínculo da evidência à revisão executada.
-- [Captura e inspeção](../../../../Docs/validation/02_CAPTURA_E_INSPECAO_VISUAL.md): destinos de artefatos e reprodução dos cenários.
+Caminhos relativos a `Assets/_Project/`. Confira se ainda existem antes de citar.
 
-O catálogo executável deve ser conferido em `Assets/_Project/Scripts/Core/Run/` e no asset `Assets/_Project/ScriptableObjects/Run/BoonReworkCatalog.asset`, incluindo compatibilidade, oferta, executor por arma e Protocols. Quantidade no asset não demonstra elegibilidade nem aceite humano. Verifique a implementação atual antes de usar nomes de API.
+## Código e dados
+| Assunto | Onde |
+|---|---|
+| Catálogo de autoria | `ScriptableObjects/Run/BoonReworkCatalog.asset`; `Scripts/Core/Run/BoonReworkCatalog.cs`, `BoonDefinition.cs`, `BoonCatalogDefinition.cs` |
+| Catálogos por arma | `Scripts/Core/Run/GauntletExpansionCatalog.cs`, `EclipseBoonCatalog.cs` (Spear/Bow pausados) |
+| Grafo de capacidades e compatibilidade | `Scripts/Core/Run/BoonCapabilityGraph.cs`, `BoonOfferCompatibility.cs` |
+| Sorteio de ofertas | `Scripts/Core/Run/BoonOfferDraw.cs`, `RunBoonOfferCatalog.cs`, `RunRewardPolicy.cs`, `ManualRewardCatalog.cs` |
+| Inventário da run | `Scripts/Core/RunBoons.cs`, `Scripts/Core/Run/RunBoons.Manual.cs`, `RunBoons.Protocols.cs`, `BoonExpansionInventory.cs` |
+| Protocols (Ignite, Frost, Conductor, Detonation) | `Scripts/Characters/Combat/Protocols/` |
+| Titanic Fists | `Scripts/Core/Run/TitanicFistsDefinition.cs`, `Protocols/ProtocolRuntime.TitanicFists.cs` |
+| Execução na Manopla | `Scripts/Abilities/Weapon/BreakerGauntletCombat*.cs`, `GauntletMutationSelection.cs` |
+| Boons liberados por rapport | `Scripts/Core/Meta/Rapport.cs`, `Scripts/Core/Run/ProgressionDirector.Rapport.cs` |
+| Tela C05 | `Scripts/UI/Rewards/`, `RunRewardUI.cs`, `ProtocolOfferPresentation.cs` |
 
-Não manter outra lista de status, ideias ou gates nesta skill. Acrescente a informação durável à seção correspondente do documento principal.
+Quantidade no asset não prova elegibilidade numa run nem aceite do desenvolvedor.
+
+## Fontes
+- [STATUS](../../../../Docs/STATUS.md) — pool atual, rapport e retorno de playtest.
+- [Plano](../../../../Docs/plano/TECH_GUY_PLANO_RESET_DE_LOOP.md) e [Roteiro](../../../../Docs/plano/ROTEIRO_PROXIMAS_ETAPAS.md) — Fase 2 e boons por rapport.
+- [Boons](../../../../Docs/systems/04_BOONS.md) — taxonomia, contratos, limites e gates. Acrescente informação durável aqui, não nesta skill.
+- Histórico, não usar como estado atual: `Docs/decisions/`, os arquivos `BoonRework*`.

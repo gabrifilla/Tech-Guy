@@ -97,34 +97,34 @@ public sealed class RunResultsView : MonoBehaviour
         _side.gameObject.SetActive(index==0&&_model.Available);
         var rt=(RectTransform)List.transform;rt.anchorMin=Vector2.zero;rt.anchorMax=new Vector2(index==0&&_model.Available ? .64f : 1,1);rt.offsetMin=rt.offsetMax=Vector2.zero;
         Canvas.ForceUpdateCanvases();
-        if(!_model.Available)AddText("Sem estatísticas disponíveis\n\nA ausência de resumo não indica vitória, morte ou abandono. Você pode continuar no Nexus.",110);
+        if(!_model.Available)AddText("Sem estatísticas\n\nSem resumo não dá para saber se foi vitória, derrota ou desistência. Você pode seguir no Nexus.",110);
         else if(index==0)
         {
             if(!string.IsNullOrEmpty(_model.Progress))AddText(_model.Progress,_model.Progress.Split((char)10).Length*30+12);
-            AddText("Dano por habilidade   /   Nativo + secundário incluído",22);
-            if(_model.Total==0)AddText("Nenhum dano efetivo registrado. Sem percentuais ou destaque.",75);
+            AddText("Dano por habilidade   /   direto + efeitos",22);
+            if(_model.Total==0)AddText("Nenhum dano registrado.",75);
             foreach(var row in _model.Abilities)
             {
                 var button=RowButton(row.Label+"   ·   "+RunResultsModel.Number(row.Total)+" HP   ·   "+RunResultsModel.Number(_model.Total>0?row.Total/_model.Total*100:0)+"%",43);
                 button.onClick.AddListener(()=>OpenDetail(row.Detail,button.gameObject));
                 button.GetComponentInChildren<TMP_Text>().rectTransform.offsetMin=new Vector2(18,-34);
-                Label(button.transform,"Nativo "+RunResultsModel.Number(row.Native)+"  +  secundário "+RunResultsModel.Number(row.Secondary),12,23,680,18,12,Muted);
+                Label(button.transform,"Direto "+RunResultsModel.Number(row.Native)+"  +  efeitos "+RunResultsModel.Number(row.Secondary),12,23,680,18,12,Muted);
                 var track=Box(button.transform,"Total share",new Color(.15f,.2f,.26f));track.anchorMin=new Vector2(.018f,.08f);track.anchorMax=new Vector2(.98f,.14f);track.offsetMin=track.offsetMax=Vector2.zero;
                 Fill(track,0,(float)(_model.Total>0?row.Native/_model.Total:0),Gold);Fill(track,(float)(_model.Total>0?row.Native/_model.Total:0),(float)(_model.Total>0?row.Total/_model.Total:0),Cyan);
             }
             var leader=_model.Abilities.FirstOrDefault(x=>!x.Key.EndsWith(":Unattributed")&&x.Total>0);
-            _sideText.text="MAIOR DANO REGISTRADO\n"+(leader==null?"Sem destaque":leader.Label+"\n"+RunResultsModel.Number(leader.Total)+" HP, incluindo filhos")+"\n\nADQUIRIDOS NA RUN\n"+string.Join("\n",_model.Build.Take(3))+"\n\nAquisição não comprova dano causado. Consulte fontes e build.";
+            _sideText.text="MAIOR DANO REGISTRADO\n"+(leader==null?"Sem destaque":leader.Label+"\n"+RunResultsModel.Number(leader.Total)+" HP, contando os efeitos")+"\n\nPEGOS NA RUN\n"+string.Join("\n",_model.Build.Take(3))+"\n\nPegar um boon não garante dano. Veja as fontes de dano e a build.";
         }
         else if(index==1)
         {
-            AddText("Outra leitura do mesmo dano. Não some ao total por habilidade.",36);
+            AddText("O mesmo dano, separado por origem. Não some com o total por habilidade.",36);
             foreach(var line in _model.Sources)AddText(line,62);
             if(_model.Sources.Count==0)AddText("Nenhum impacto registrado.",50);
             AddText("Total destas parcelas: "+_model.Damage+" HP · já incluído no total",45);
         }
         else
         {
-            AddText("ADQUIRIDOS NA RUN · quantidade não é rank ou configuração ativa",36);
+            AddText("PEGOS NA RUN · a quantidade não é o nível",36);
             foreach(var line in _model.Build)AddText(line,64);
             if(_model.Build.Count==0)AddText("Nenhum boon adquirido.",40);
             AddText("RECOMPENSAS CONFIRMADAS",36);

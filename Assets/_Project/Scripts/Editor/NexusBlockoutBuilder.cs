@@ -16,7 +16,6 @@ public static class NexusBlockoutBuilder
     private static Material Mat(string name) => AssetDatabase.LoadAssetAtPath<Material>(
         "Assets/_Project/Art/NexusLobby/Materials/" + name + ".mat");
 
-    [MenuItem("Tools/Tech Guy/Nexus Blockout/Create Isolated Scene")]
     public static void Create()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play Mode first.");
