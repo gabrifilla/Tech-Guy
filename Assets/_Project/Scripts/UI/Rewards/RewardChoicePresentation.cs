@@ -12,6 +12,8 @@ public sealed class RewardChoicePresentation
         if(slot=="R"&&GamePreferences.UsesDirectControls)return GamePreferences.BindingLabel(GameControl.Move);
         return GamePreferences.BindingLabel((GameControl)((int)GameControl.Skill1+"QWER".IndexOf(slot,StringComparison.Ordinal)));
     }
+    /// <summary>Swaps internal slot letters for the bound keys. One pass, so a swapped-in "E" is never swapped again.</summary>
+    public static string WithCurrentKeys(string text)=>Regex.Replace(text??"",@"\b[QWER]\b",match=>ControlLabel(match.Value));
     public static RewardChoicePresentation For(RunBoons run,RunBoons.Offer offer)
     {
         var view=RunModifierPresentation.For(offer);int rank=RunModifierPresentation.Count(run,offer.Id);
@@ -30,7 +32,7 @@ public sealed class RewardChoicePresentation
         model.Effect=text;
         if(Regex.IsMatch(view.Scope,@"\b[QWER]\b"))
             model.Scope=(view.Scope=="R"&&GamePreferences.UsesDirectControls?"ESPECIAL · ":"HABILIDADE · ")+Regex.Replace(view.Scope,@"\b[QWER]\b",match=>ControlLabel(match.Value));
-        model.Details=Regex.Replace(model.Details??"",@"\b[QWER]\b",match=>ControlLabel(match.Value));
+        model.Details=WithCurrentKeys(model.Details);
         bool titan=run.WeaponModifiers?.Expansion.Has(TitanicFistsDefinition.Id)==true;
         bool fire=RunModifierPresentation.Count(run,"ignite")>0,frost=RunModifierPresentation.Count(run,"frost")>0;
         if(ProtocolInventory.TryKind(offer.Id,out _))model.Name=offer.Title.Split('•').Last().Trim();

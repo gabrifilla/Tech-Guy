@@ -34,6 +34,19 @@ namespace TechGuy.Tests
             }
             finally{if(existed)PlayerPrefs.SetInt(key,old);else PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();}
         }
+        [UnityTest] public IEnumerator SlotLettersBecomeCurrentKeysInASinglePass()
+        {
+            yield return Load();Assert.IsTrue(GamePreferences.UsesDirectControls);
+            using(new BasicAttackR1PlayModeTests.ConfigPreferenceScope())
+            {
+                GamePreferences.SaveBindings(GamePreferences.DefaultDirectBindings());
+                string q=GamePreferences.BindingLabel(GameControl.Skill1),w=GamePreferences.BindingLabel(GameControl.Skill2),e=GamePreferences.BindingLabel(GameControl.Skill3);
+                Assert.AreEqual("E",w,"The default W slot key must be E for this test to detect chained swaps.");Assert.AreNotEqual(w,e);
+                Assert.AreEqual(w+": a Sequência",RewardChoicePresentation.WithCurrentKeys("W: a Sequência"));
+                Assert.AreEqual(q+" "+w+" "+e,RewardChoicePresentation.WithCurrentKeys("Q W E"));
+                Assert.AreEqual("",RewardChoicePresentation.WithCurrentKeys(null));
+            }
+        }
         [UnityTest] public IEnumerator KeyboardGamepadPauseReadOnlyAndChangedOfferRespectNativeChoice()
         {
             yield return Load();var lab=Object.FindFirstObjectByType<RunExp03RewardLab>();lab.ShowControls=false;yield return Size(1280,800);
