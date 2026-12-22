@@ -57,7 +57,7 @@ Settings oferece conflitos explicados, captura/cancelamento, padrões em draft e
 
 | Tema | Fonte |
 |---|---|
-| Regras para trabalhar no projeto | [AGENTS.md](AGENTS.md) |
+| Regras para trabalhar no projeto | [CLAUDE.md](CLAUDE.md) |
 | Índice e convenções de evidência | [Docs/README.md](Docs/README.md) |
 | Estado, conflitos e pendências | [Estado e lacunas](Docs/02_ESTADO_E_LACUNAS.md) |
 | Input, dano, recursos e reações | [Combate](Docs/systems/01_COMBATE.md) |

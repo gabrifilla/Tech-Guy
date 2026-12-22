@@ -12499,6 +12499,7 @@ MonoBehaviour:
   _followSeconds: 0.15
   _blendSeconds: 0.6
   _margin: 1.5
+  _edgeGive: 0.4
   _titleSeconds: 2.4
 --- !u!1 &1108042829
 GameObject:
@@ -18395,6 +18396,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1554539642}
+  - component: {fileID: 1554539643}
   m_Layer: 0
   m_Name: Geometry - House (5N)
   m_TagString: Untagged
@@ -18440,6 +18442,42 @@ Transform:
   - {fileID: 1423517440}
   m_Father: {fileID: 299658825}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1554539643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1554539641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 014d6d39d3b053e4e88977e4bf0bca16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TechGuy::NexusPaintedStations
+  _rooms:
+  - Room: {fileID: 2122894611}
+    Painting: {fileID: 2100000, guid: 06e8fa9a64dc2c34b840cd178d33d2d0, type: 2}
+  - Room: {fileID: 982677299}
+    Painting: {fileID: 2100000, guid: ee932520a883c5d49a36713a284a9fe4, type: 2}
+  - Room: {fileID: 1164274424}
+    Painting: {fileID: 2100000, guid: 9cd59ef781e16c34c9998dc46897e4e1, type: 2}
+  - Room: {fileID: 955919599}
+    Painting: {fileID: 2100000, guid: e8ddc751a734f3245b36fea65d2c202e, type: 2}
+  - Room: {fileID: 1715065903}
+    Painting: {fileID: 2100000, guid: 8737c38c654b3b44487f6d809083cd25, type: 2}
+  _stations:
+  - {fileID: 1241138384}
+  - {fileID: 1554539642}
+  - {fileID: 81845708}
+  - {fileID: 2072468882}
+  _keep3D:
+  - Weapon display
+  - artefato
+  - screen
+  - Label
+  - indicator
+  - Figure
+  - Desconhecido
 --- !u!1 &1570127108
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,7 +4,7 @@ Esta página registra o escopo da consolidação documental anterior. O pedido p
 
 ## Decisão vigente — 18/10/2026
 
-O desenvolvedor confirmou que removeu a documentação antiga intencionalmente para reduzir redundância, obsolescência e conflitos. **AGENTS.md e a estrutura atual de Docs são a base oficial.** Ausência de arquivos antigos não é motivo para restaurá-los, recriar requirements/design/tasks/relatórios ou bloquear manutenção. O roteiro anterior de recuperação integral foi substituído por esta decisão explícita.
+O desenvolvedor confirmou que removeu a documentação antiga intencionalmente para reduzir redundância, obsolescência e conflitos. **CLAUDE.md e a estrutura atual de Docs são a base oficial** (o AGENTS.md foi removido em 19/11/2026). Ausência de arquivos antigos não é motivo para restaurá-los, recriar requirements/design/tasks/relatórios ou bloquear manutenção. O roteiro anterior de recuperação integral foi substituído por esta decisão explícita.
 
 O escopo autorizado desta consolidação é atualizar documentos existentes e referências de skills/captura/validação. Não inclui alterar gameplay, tuning, saves, cenas, prefabs, ScriptableObjects ou confirmar exclusões pendentes. Nenhum documento antigo foi restaurado.
 

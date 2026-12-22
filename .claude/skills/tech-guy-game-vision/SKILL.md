@@ -8,7 +8,7 @@ description: Use ao decidir, revisar ou implementar design de produto do Tech Gu
 Use para decisões de produto. O código mostra o que existe; não aprova design.
 
 ## 1. Leia nesta ordem (e só o necessário)
-1. `CLAUDE.md` — regras vigentes; prevalece sobre `AGENTS.md` e `README.md`.
+1. `CLAUDE.md` — regras vigentes; prevalece sobre o `README.md` e documentos antigos.
 2. `Docs/plano/ROTEIRO_PROXIMAS_ETAPAS.md` — ordem das etapas e o que falta decidir.
 3. `Docs/STATUS.md` — estado real, números atuais e retorno dos playtests.
 4. `Docs/plano/TECH_GUY_PLANO_RESET_DE_LOOP.md` — fases 0–3 e decisões (seção 7).

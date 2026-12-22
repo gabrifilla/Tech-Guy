@@ -27,7 +27,7 @@ Os documentos de sistema descrevem contratos e invariantes, mas foram escritos a
 ## Históricos (não atualizar, não usar como estado atual)
 - `Docs/02_ESTADO_E_LACUNAS.md` e `Docs/03_PRIORIDADES.md` — substituídos pelo STATUS.
 - `Docs/decisions/` — relatórios das fases RUN-EXP.
-- Sinopse "developer trapped inside his own computer" do `AGENTS.md`/`README.md`; trechos com click-to-move, Q/W/E/R ou E para interagir.
+- Sinopse "developer trapped inside his own computer" do `README.md` e de documentos antigos; trechos com click-to-move, Q/W/E/R ou E para interagir.
 
 ## Onde a meta-progressão vive no código
 - `Assets/_Project/Scripts/Core/Meta/` — `MetaProgressStore` (JSON `MetaProgress.json` em `Application.persistentDataPath`, migra o v1), `MetaUpgrades`, `Rapport`, `NexusDialogues`.

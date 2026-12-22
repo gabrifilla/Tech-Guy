@@ -122,7 +122,17 @@
 - **Ordem:**
   - N1: blockout cinza jogável na cena `NexusBlockout`, preservando GUIDs, save e interações. **Feito em 14/11/2026** (`Editor/NexusIslandBuilder.cs`); no playtest a ilha ficou pequena e foi substituída pela **N1b: 5 salas ligadas por portas, câmera enquadrando cada sala** (`Editor/NexusHouseBuilder.cs`), aguardando playtest. A pintura 2.5D vem do Runware (`Tools/Art/runware_paint.py`).
   - N2: amostra pintada só do portal e do canto do Desconhecido. Com ela a pausa da arte 2.5D cai, e isso deve ser registrado no plano nesse momento.
-  - N3: o resto da ilha, só depois de o N2 ser aprovado.
+  - N3: o resto da ilha, só depois de o N2 ser aprovado. **Feito em 15/11/2026, aguardando playtest:** estações com a pintura da sala projetada sobre elas (`NexusPaintedStations`) e pinturas ampliadas para 4032 × 2304 com Real-ESRGAN.
+
+### Etapa 5f — Golpes: modificadores de impacto *(decidida em 18/11/2026: começa depois da 5N, antes da 6)*
+- **Ideia:** Golpes mudam o impacto que todo golpe da Manopla produz (básico, Q, E, R e Asura), como os itens do Isaac mudam a lágrima. Contrato em `Docs/systems/04_BOONS.md` → "Golpes e Ferramentas"; decisões no plano (entrada de 18/11/2026).
+- **Por que aqui:** antes do boss, para que ele seja desenhado contra a força final do jogador; depois da 5N, para manter uma frente por vez. O playtest da 5b (fusões) serve de base de comparação.
+- **Antes de começar:** commit do que já está aprovado (5a–5e e 5N estão sem commit), porque a 5f mexe no grafo, nos limites e no inventário de boons.
+- **Ordem:**
+  - 5f.1 — protótipo descartável: base dos Golpes no `GauntletImpactContext` e 3 Golpes de eixos diferentes (Soco de Ar, Peso-Pesado, Carga Plantada), atrás de um interruptor só do Editor. O desenvolvedor joga e decide se segue; se não, descarta sem mexer no catálogo.
+  - 5f.2 — migração: Réplicas, Rastro Elétrico, Punho Colossal e os elementos (Fogo, Gelo, Raio, Explosão) viram Golpes com os mesmos IDs; novos limites do grafo; Golpe repetido sobe de nível; opostos se multiplicam; ofertas mirando 2–3 Golpes por universo; cartas do C05 com os nomes novos e o alcance no topo.
+  - 5f.3 — catálogo de ~10–12 Golpes e falas da Ico sobre cada um.
+- **Depois da 5f.2, se aprovadas:** Ferramentas (item ativo na tela de recompensas), ganhas na loja (5e) ou na sala de descanso (Etapa 8).
 
 ### Etapa 6 — Frente de bosses (separada; começa pelo boss do Universo 1)
 - Cada boss com estilo único e épico. Referências: God of War, Phantom Blade Zero e Wukong adaptados ao isométrico, além de Lost Ark e Diablo, sem copiar.

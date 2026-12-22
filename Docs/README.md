@@ -4,7 +4,7 @@
 
 ## Leia nesta ordem
 
-1. `../AGENTS.md` — regras de execução e validade das evidências.
+1. `../CLAUDE.md` — regras de trabalho e validação.
 2. `00_VISAO.md` / `01_PILARES.md` — intenção estável do jogo.
 3. `02_ESTADO_E_LACUNAS.md` — implementação inspecionada, lacunas e conflitos; não atesta gameplay aprovada.
 4. `03_PRIORIDADES.md` — próximos gates de qualidade.

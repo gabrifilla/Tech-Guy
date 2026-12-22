@@ -442,6 +442,28 @@ Planta aprovada em 14/11 (ver "Etapa 5N" no roteiro). Construída por **Tech Guy
 - **Não testado:** nada jogado com as mãos. A sensação de andar entre salas, o tempo da transição da câmera, o tamanho de cada sala e a leitura dos títulos. O Laboratório ficou escuro demais no cinza (a pintura resolve).
 - **O que jogar:** entrar no Nexus e visitar as 5 salas. A câmera enquadrando cada sala agrada? Alguma sala está grande ou pequena demais? O caminho até o portal ficou longo?
 
+### Etapa 5N · N3 — estações pintadas e pinturas em 4032 × 2304 (15/11/2026) — implementada, aguardando playtest, sem commit
+- **Decidido com você:** as estações recebem a própria pintura da sala projetada sobre elas, em vez de cartões pintados à parte. O que brilha, se mexe ou mostra estado continua 3D.
+- **Feito:**
+  - **Nitidez:** as 5 pinturas ampliadas com o **Real-ESRGAN** para 4032 × 2304 (`Painted/*-uhd.png`), pelo novo `Tools/Art/comfy_tile_upscale.py --esrgan`.
+    - Testei antes um repasse em blocos com o modelo de pintura: em 0,3 quase não mudou, e em 0,42 começou a inventar (a base da cadeira virou um cabo). Descartado.
+    - O modelo foi baixado com sua autorização e está no `DESINSTALAR.md`.
+  - **Estações** (`Core/Meta/NexusPaintedStations.cs`): um quadro depois de a cena começar, as peças comuns de cada estação passam a usar a pintura da sala onde estão.
+    - Pintadas: pedestais, bancada, portal (arco e base), arquivo, armário, terminal, mesa e cadeira do Dante, parede do console.
+    - As passagens usam a sala mais próxima.
+    - Continuam 3D: textos, armas, peças que brilham (anéis e varredura do portal, luzes de status, monitor), a tela do terminal, os artefatos dos nichos, o Desconhecido e o boneco de treino (ele reage aos golpes).
+    - Hoje são 52 peças.
+  - O menu **Aplicar pinturas 2.5D** usa as `-uhd` e configura esse componente.
+- **Testes (Unity MCP):**
+  - Compilação limpa, Console sem erros.
+  - PlayMode do rapport, Fase 1b, prólogo, resultado, interação e Nexus: 27 aprovados e 2 ignorados (jornadas que pedem perfil desbloqueado).
+  - Capturas das 5 salas em `Library/GameplayObservation/5N3`.
+- **Não feito:**
+  - As placas laranja sob as armas da Oficina continuam com a cor chapada (são do tipo "sem luz", que a regra mantém 3D).
+  - As bordas das estações seguem o formato das peças cinza (quadradas).
+- **Não testado:** nada jogado com as mãos. Na troca entre salas, as passagens podem mostrar a pintura esticada.
+- **O que jogar:** andar pelas 5 salas e chegar perto das estações. A nitidez basta? Alguma peça ficou estranha pintada ou deveria ter continuado 3D?
+
 ### Travadas no Editor a cada poucos segundos (15/11/2026) — corrigido, sem commit
 - **Causa medida (Unity MCP + Profiler, Nexus em Play Mode):**
   - Coletas de lixo de **~0,5 s** a cada ~5–7 s.
