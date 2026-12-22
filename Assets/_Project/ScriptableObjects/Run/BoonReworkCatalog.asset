@@ -138,7 +138,7 @@ MonoBehaviour:
     _title: Punho Ecoante
     _description: "W: somente o finalizador que confirmar HP cria um soco atrasado
       em 0,25s no mesmo lugar, a 35% de dano/postura e 75% da largura. Sem novo W,
-      custo, controle ou Asura. Comp\xF5e com Mil punhos dentro do mesmo teto causal."
+      custo, controle ou Asura. Comp\xF5e com Sequ\xEAncia Estendida dentro do mesmo teto causal."
     _family: 1
     _weapons: 1
     _slots: 2
@@ -174,8 +174,8 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: augment_gauntlet_perfect_rhythm
-    _title: Ritmo Perfeito
-    _description: "Cadenciada: continuar R nas duas esperas entre 0,10s e 0,35s transforma
+    _title: Timing Perfeito
+    _description: "Cadenciado: continuar R nas duas esperas entre 0,10s e 0,35s transforma
       o \xFAltimo soco em onda circular de 3m. Mant\xE9m HP/postura, custo e prote\xE7\xE3o.
       Fora da janela mant\xE9m o golpe normal; finalizar cedo n\xE3o concede a onda."
     _family: 1
@@ -214,7 +214,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: augment_gauntlet_temporal_echo
-    _title: Eco Temporal
+    _title: Boxe de Sombra
     _description: "Q ou E: ap\xF3s o \xFAltimo contato nativo confirmar HP, uma silhueta
       repete somente esse hit em 0,45s na origem capturada, a 30% de dano/postura.
       N\xE3o repete avan\xE7o, Launch, marcas, gera\xE7\xE3o de Asura ou a skill
@@ -255,7 +255,7 @@ MonoBehaviour:
       _cooldown: 0
   - _id: augment_gauntlet_violent_fall
     _title: Queda Violenta
-    _description: "Augment de Q \u2014 Uppercut do Eclipse. Um finalizador nativo
+    _description: "Augment de Q \u2014 Uppercut Catapulta. Um finalizador nativo
       de outra execu\xE7\xE3o consome a marca. No alvo lan\xE7ado, arma uma onda
       na aterrissagem natural; no resistente, gera impacto/postura alternativo. Raio
       2,5m, 35% do roll de HP/postura do finalizador. Um consumo por marca; echoes,
@@ -577,7 +577,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: duo_gauntlet_titan_fall
-    _title: "Queda dos Tit\xE3s"
+    _title: Catapulta Violenta
     _description: "Uppercut + Queda Violenta: um finisher que armar a queda prepara
       um cruzado descendente ap\xF3s 0,12s. Metade do dano da Queda atinge o marcado;
       a outra metade e toda a postura permanecem na onda ao pousar. Heavy/Elite/Boss
@@ -699,7 +699,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: gauntlet_mutation_CadencedAsura
-    _title: Asura Cadenciada
+    _title: Asura Cadenciado
     _description: 
     _family: 0
     _weapons: 1
@@ -1161,7 +1161,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: mutation_gauntlet_counter_impact
-    _title: Contra-Impacto
+    _title: Contragolpe
     _description: "Receber golpe bloque\xE1vel durante a postura habilita resposta;
       golpes n\xE3o bloque\xE1veis mant\xEAm seu contrato."
     _family: 0
@@ -1199,7 +1199,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: mutation_gauntlet_eclipse_uppercut
-    _title: Uppercut do Eclipse
+    _title: Uppercut Catapulta
     _description: "Substitui Q \u2014 Avan\xE7o Rel\xE2mpago por uppercut frontal
       de 2,4m, sem avan\xE7o. Mant\xE9m dano/postura total, mana e recarga de Q.
       Launch s\xF3 na quebra autorizada; caso contr\xE1rio aplica marca de ascens\xE3o
@@ -1240,7 +1240,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: mutation_gauntlet_mass_press
-    _title: Prensa de Massa
+    _title: "Prensa Hidr\xE1ulica"
     _description: "Dois socos originam ondas convergentes; mira define a regi\xE3o
       de fechamento."
     _family: 0
@@ -1316,7 +1316,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: mutation_gauntlet_pugilist_step
-    _title: Passo do Pugilista
+    _title: "P\xEAndulo"
     _description: "Avan\xE7o curto com esquiva direcional precisa; confirma\xE7\xE3o
       real habilita o contra-gancho."
     _family: 0
@@ -1354,7 +1354,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: mutation_gauntlet_rupture_hook
-    _title: Gancho de Ruptura
+    _title: Gancho Armado
     _description: "Avan\xE7a at\xE9 alvo acess\xEDvel e deixa marca que um pr\xF3ximo
       golpe pode ativar."
     _family: 0
@@ -1392,7 +1392,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: mutation_gauntlet_two_beat_quake
-    _title: Sismo de Dois Tempos
+    _title: Abalo em Dois Tempos
     _description: "Um segundo pressionamento no ritmo correto detona a linha perpendicular;
       hold n\xE3o continua."
     _family: 0
@@ -1815,7 +1815,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: mutation_universal_rupture_orb
-    _title: Orbe de Ruptura
+    _title: Saco de Pancada
     _description: "Instala orbe est\xE1tico; skills confirmadas constroem marcas
       para a detona\xE7\xE3o."
     _family: 0
@@ -1853,7 +1853,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: mutation_universal_wandering_singularity
-    _title: Singularidade Errante
+    _title: "Clinche \xE0 Dist\xE2ncia"
     _description: "Lan\xE7a uma zona m\xF3vel; libera as outras a\xE7\xF5es e atrai
       somente inimigos autorizados pelo perfil."
     _family: 0
@@ -1891,7 +1891,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: weapon_AsuraEcho
-    _title: Asura reverberante
+    _title: Bis do Asura
     _description: "R: +1 r\xE9plica do golpe final por n\xEDvel, a 65% do dano e
       postura."
     _family: 1
@@ -2004,7 +2004,7 @@ MonoBehaviour:
       _overrideCooldown: 0
       _cooldown: 0
   - _id: weapon_FlurryEcho
-    _title: Mil punhos
+    _title: "Sequ\xEAncia Estendida"
     _description: "W: repete o \xFAltimo golpe +2 vezes por n\xEDvel, a 55% do dano
       e postura."
     _family: 1

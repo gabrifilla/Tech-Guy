@@ -43,7 +43,7 @@ namespace TechGuy.Tests
                 input.Release();yield return null;yield return null;view.ToggleDetails();yield return input.Press(KeyCode.Return);Assert.AreEqual(owned,run.Acquired.Count);Assert.IsTrue(view.DetailsVisible);
                 yield return input.Press(KeyCode.Escape);Assert.IsFalse(view.DetailsVisible);Assert.IsFalse(pause.IsPaused);
                 PlayerPrefs.SetInt(binding,(int)KeyCode.Return);pause.Pause();yield return null;pause.Resume();yield return null;yield return null;
-                var model=RewardChoicePresentation.For(run,new RunBoons.Offer(BoonReworkCatalog.UppercutId,"Uppercut do Eclipse","Q: descrição"));Assert.IsTrue(model.Scope.Contains(GamePreferences.BindingLabel(GameControl.Skill1)));
+                var model=RewardChoicePresentation.For(run,new RunBoons.Offer(BoonReworkCatalog.UppercutId,"Uppercut Catapulta","Q: descrição"));Assert.IsTrue(model.Scope.Contains(GamePreferences.BindingLabel(GameControl.Skill1)));
                 int casts=0,basics=0;player.GetComponent<AbilityHolder>().AbilityUsed+=slot=>casts++;player.GetComponent<CharControlScript>().BasicAttackPerformed+=()=>basics++;
                 string id=run.Choices[view.Selected].Id;input.Hold(Key.Enter);yield return null;yield return null;
                 Assert.AreEqual(RunRewardTicketState.Resolved,ticket.State);Assert.AreEqual(id,ticket.ResultId);Assert.AreEqual(owned+1,run.Acquired.Count);Assert.AreEqual(0,casts);Assert.AreEqual(0,basics);Assert.IsFalse(view.Confirm());

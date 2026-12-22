@@ -16,7 +16,7 @@ MonoBehaviour:
   cooldownTime: 5
   activeTime: 1.2
   _manaCost: 110
-  _displayName: Punhos
+  _displayName: "Sequ\xEAncia"
   _glyph: 1
   _accentColor: {r: 0.95, g: 0.72, b: 0.32, a: 1}
   _shockSkill: 0

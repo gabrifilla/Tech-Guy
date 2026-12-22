@@ -31,8 +31,7 @@ public static class ManualRewardCatalog
                 else
                 {
                     string id = ProtocolCatalogValidator.IdFor(protocol);
-                    string title = protocol == ProtocolKind.Ignite ? "Lâmina incandescente" : protocol == ProtocolKind.Frost ? "Toque glacial" :
-                        protocol == ProtocolKind.Conductor ? "Bobina encadeada" : "Reator de sucata";
+                    string title = ProtocolOfferPresentation.Title(protocol);
                     offers.Add(new RunBoons.Offer(id, title, "Efeito · " + title));
                 }
             }

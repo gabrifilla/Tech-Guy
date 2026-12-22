@@ -68,7 +68,7 @@ public static class Rapport
     public static int UnknownLayers(int giftsGiven) => Math.Max(0, Math.Min(UnknownMaxLayers, giftsGiven));
 
     // Gauntlet boons that only enter the offer pool at an Ico level (12/11/2026). Only the two that already need
-    // other boons first are locked: locking Eco Temporal and Punho Ecoante too left the first Technique offer with
+    // other boons first are locked: locking Boxe de Sombra and Punho Ecoante too left the first Technique offer with
     // 2 cards (its whole pool is 4), starving Reroll and Quarta opção. The initial boons will be redone later and the
     // new Fase 2 boons join these levels. The protected Titanic Fists → Conductor → Detonation combo is never locked.
     private static readonly Dictionary<string, int> BoonLevels = new Dictionary<string, int>
@@ -91,8 +91,8 @@ public static class Rapport
     {
         switch (level)
         {
-            case 2: return "Artefato: " + Artifacts.SparringWrap.Name + " · boon Queda dos Titãs nas ofertas";
-            case 3: return "Boon Ritmo Perfeito nas ofertas";
+            case 2: return "Artefato: " + Artifacts.SparringWrap.Name + " · boon Catapulta Violenta nas ofertas";
+            case 3: return "Boon Timing Perfeito nas ofertas";
             case 4: return "Artefato: " + Artifacts.Mouthguard.Name;
             case 5: return "Artefato assinatura: " + Artifacts.SecondRound.Name;
             default: return "";

@@ -111,7 +111,7 @@
 
 **Onda 1 — Básico.** Poucos Swarm.
 - Prompt: *[LMB] golpe*.
-- **Ico:** *"Jab, cross, uppercut. Igual no saco de pancada, só que esse saco bate de volta."*
+- **Ico:** *"Jab, direto, uppercut. Igual no saco de pancada, só que esse saco bate de volta."*
 - Depois do primeiro combo completo: *"Viu? Você tem talento. Ou eu tenho. Vamos dividir o crédito: 90 pra mim."*
 
 **Onda 2 — Skills.** Grunts + Swarm.

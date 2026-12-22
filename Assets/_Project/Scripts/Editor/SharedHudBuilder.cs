@@ -159,7 +159,7 @@ public static class SharedHudBuilder
         var timer = Label(root,"State",0,12,78,40,"",28,Ivory);
         Panel(root,"Key Backplate",0,-23,42,19,new Color(.08f,.08f,.08f));
         var key = Label(root,"Key",0,-23,48,19,index==4?"SPACE":new[]{"Q","W","E","R"}[index],14,Ivory);
-        var title = Label(root,"Name",0,-43,98,18,new[]{"AVANCO","PUNHOS","CHOQUE","ASURA","ESQUIVA"}[index],12,Ivory);
+        var title = Label(root,"Name",0,-43,98,18,new[]{"AVANÇO","SEQUÊNCIA","ABALO","ASURA","ESQUIVA"}[index],12,Ivory);
         var cost = Label(root,"Mana Cost",0,-59,95,17,"MANA",12,new Color(.52f,.73f,.92f));
         Bind(slot,"_glyph",glyph); Bind(slot,"_cooldown",cooldown); Bind(slot,"_flash",flash);
         Bind(slot,"_key",key); Bind(slot,"_name",title); Bind(slot,"_cost",cost); Bind(slot,"_timer",timer);
@@ -193,9 +193,9 @@ public static class SharedHudBuilder
 
     private static void ConfigureSkills()
     {
-        SetSkill("Weapon/BreakerAdvance",80,"Avanco",SkillGlyphKind.Strike,new Color(.95f,.65f,.23f));
-        SetSkill("Weapon/BreakerFlurry",150,"Punhos",SkillGlyphKind.Flurry,new Color(.95f,.72f,.32f));
-        SetSkill("Weapon/BreakerShock",140,"Choque",SkillGlyphKind.Shock,new Color(.32f,.8f,1f));
+        SetSkill("Weapon/BreakerAdvance",80,"Avanço",SkillGlyphKind.Strike,new Color(.95f,.65f,.23f));
+        SetSkill("Weapon/BreakerFlurry",150,"Sequência",SkillGlyphKind.Flurry,new Color(.95f,.72f,.32f));
+        SetSkill("Weapon/BreakerShock",140,"Abalo",SkillGlyphKind.Shock,new Color(.32f,.8f,1f));
         SetSkill("Weapon/BreakerAsura",0,"Asura",SkillGlyphKind.Asura,new Color(1f,.33f,.17f));
         SetSkill("Weapon/FrontAreaStrike",100,"Impacto",SkillGlyphKind.Strike,new Color(.95f,.65f,.23f));
         SetSkill("Weapon/SwordSlash",120,"Corte",SkillGlyphKind.Sword,new Color(.6f,.8f,1f));

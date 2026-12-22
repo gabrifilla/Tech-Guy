@@ -159,8 +159,8 @@ public sealed partial class RunBoons : MonoBehaviour
         RewardRoom = room;
         var pool = new List<Offer>
         {
-            new Offer("conductor", "Bobina encadeada", "Acertos saltam com 45% do dano e carregam fogo/gelo. Cada cópia: +1 alvo por salto e +0,5m de alcance (inicial: 3,5m)."),
-            new Offer("detonation", "Reator de sucata", "Mortes por impacto explodem: 75% do dano em 3,5m. Cópias: +25 pontos percentuais e +0,5m. Explosões continuam a cadeia."),
+            new Offer("conductor", "Condutor", "Acertos saltam com 45% do dano e carregam fogo/gelo. Cada cópia: +1 alvo por salto e +0,5m de alcance (inicial: 3,5m)."),
+            new Offer("detonation", "Detonação", "Mortes por impacto explodem: 75% do dano em 3,5m. Cópias: +25 pontos percentuais e +0,5m. Explosões continuam a cadeia."),
             new Offer("reactor", "Combustível instável", "Com fogo adquirido, sua queimadura ganha por segundo +12% do dano do acerto por cópia. Combine com críticos e descargas."),
             new Offer("resonance", "Ressonância térmica", "Descargas e explosões: +40% de dano por efeito de fogo/gelo já presente no alvo, por cópia. Prepare a horda com elementos!"),
             // impactful-weapon-boons R8: cross-family Elemental Overflow. Offered regardless of family, so it
@@ -169,8 +169,8 @@ public sealed partial class RunBoons : MonoBehaviour
             new Offer("vitality", "Coração de ferro", "+100 de vida máxima e recuperação completa de vida."),
             new Offer("focus", "Foco eficiente", "Q custa 25% menos mana e recarrega 35% mais rápido."),
             // Bizarre property-changing modifiers: they alter what basic attacks DO.
-            new Offer("ignite", "Lâmina incandescente", "BIZARRO: seus ataques agora causam QUEIMADURA, dano contínuo por 4s. Acumula."),
-            new Offer("frost", "Toque glacial", "BIZARRO: seus ataques agora CONGELAM — chance de imobilizar e lentidão pesada por 2.5s."),
+            new Offer("ignite", "Ignição", "BIZARRO: seus ataques agora causam QUEIMADURA, dano contínuo por 4s. Acumula."),
+            new Offer("frost", "Geada", "BIZARRO: seus ataques agora CONGELAM — chance de imobilizar e lentidão pesada por 2.5s."),
             new Offer("transform", _weapon.FiresArrows ? "Disparo prismático" : "Nova de impacto",
                 _weapon.FiresArrows ? "TRANSFORMA Q: troca o disparo duplo por cinco flechas perfurantes em leque." :
                 "TRANSFORMA Q: troca o avanço/estocada por uma explosão circular de 4m. Não gera Asura.")

@@ -36,12 +36,12 @@ public static class BoonReworkCatalog
         // Stable existing identities and their current offer gates are owned by the retained adapter.
         foreach (var definition in BoonOfferCompatibility.RetainedDefinitions()) yield return definition;
 
-        yield return Mutation("mutation_universal_wandering_singularity", "Singularidade Errante",
+        yield return Mutation("mutation_universal_wandering_singularity", "Clinche à Distância",
             BoonWeaponMask.Universal, BoonSlotMask.W,
             BoonCapability.Projectile | BoonCapability.PersistentZone | BoonCapability.PullEnemy | BoonCapability.AoE | StatusHit,
             GeometryAndRisk, "Lança uma zona móvel; libera as outras ações e atrai somente inimigos autorizados pelo perfil.",
             bossPolicy: BoonEnemyPolicy.PressureFallback);
-        yield return Mutation("mutation_universal_rupture_orb", "Orbe de Ruptura",
+        yield return Mutation("mutation_universal_rupture_orb", "Saco de Pancada",
             BoonWeaponMask.Universal, BoonSlotMask.W,
             BoonCapability.PersistentZone | BoonCapability.Mark | BoonCapability.DetonateMark | BoonCapability.AoE | StatusHit,
             GeometryAndInteraction, "Instala orbe estático; skills confirmadas constroem marcas para a detonação.");
@@ -51,24 +51,24 @@ public static class BoonReworkCatalog
             GeometryAndInteraction, "Abre espaço com repulsão autorizada e uma janela de contra-ataque.",
             bossPolicy: BoonEnemyPolicy.PostureFallback);
 
-        yield return Mutation("mutation_gauntlet_rupture_hook", "Gancho de Ruptura",
+        yield return Mutation("mutation_gauntlet_rupture_hook", "Gancho Armado",
             BoonWeaponMask.Gauntlet, BoonSlotMask.Q,
             BoonCapability.MeleeHit | BoonCapability.GapClose | BoonCapability.Mark | BoonCapability.DetonateMark | StatusHit,
             GeometryAndInteraction, "Avança até alvo acessível e deixa marca que um próximo golpe pode ativar.");
         yield return EclipseBoonCatalog.Uppercut();
-        yield return Mutation("mutation_gauntlet_pugilist_step", "Passo do Pugilista",
+        yield return Mutation("mutation_gauntlet_pugilist_step", "Pêndulo",
             BoonWeaponMask.Gauntlet, BoonSlotMask.Q,
             BoonCapability.Dash | BoonCapability.SelfReposition | BoonCapability.GuardCounter | BoonCapability.OnPerfectTiming | BoonCapability.MeleeHit | StatusHit,
             InputAndRisk, "Avanço curto com esquiva direcional precisa; confirmação real habilita o contra-gancho.");
-        yield return Mutation("mutation_gauntlet_mass_press", "Prensa de Massa",
+        yield return Mutation("mutation_gauntlet_mass_press", "Prensa Hidráulica",
             BoonWeaponMask.Gauntlet, BoonSlotMask.E,
             BoonCapability.MeleeHit | BoonCapability.PiercingLine | BoonCapability.AoE | BoonCapability.BreakPosture | StatusHit,
             GeometryAndRisk, "Dois socos originam ondas convergentes; mira define a região de fechamento.");
-        yield return Mutation("mutation_gauntlet_two_beat_quake", "Sismo de Dois Tempos",
+        yield return Mutation("mutation_gauntlet_two_beat_quake", "Abalo em Dois Tempos",
             BoonWeaponMask.Gauntlet, BoonSlotMask.E,
             BoonCapability.MeleeHit | BoonCapability.PiercingLine | BoonCapability.MultiPress | BoonCapability.OnPerfectTiming | BoonCapability.BreakPosture | StatusHit,
             InputAndRisk, "Um segundo pressionamento no ritmo correto detona a linha perpendicular; hold não continua.");
-        yield return Mutation("mutation_gauntlet_counter_impact", "Contra-Impacto",
+        yield return Mutation("mutation_gauntlet_counter_impact", "Contragolpe",
             BoonWeaponMask.Gauntlet, BoonSlotMask.E,
             BoonCapability.MeleeHit | BoonCapability.GuardCounter | BoonCapability.AoE | BoonCapability.BreakPosture | StatusHit,
             InputAndRisk, "Receber golpe bloqueável durante a postura habilita resposta; golpes não bloqueáveis mantêm seu contrato.");
@@ -168,7 +168,7 @@ public static class BoonReworkCatalog
             requiredBoonIds: new[] { MinesId }, title: "Selo do Predador",
             description: "Acerto nativo elegível marca alvo para interação com minas; explosão derivada não produz outra marca.",
             enabledForOffers: false, isTransformative: true, presentation: BoonPresentationCriteria.ChangesSkillOrder | BoonPresentationCriteria.AddsConditionalInteraction);
-        yield return Resonance("duo_gauntlet_titan_fall", "Queda dos Titãs", BoonWeaponMask.Gauntlet, BoonSlotMask.Q,
+        yield return Resonance("duo_gauntlet_titan_fall", "Catapulta Violenta", BoonWeaponMask.Gauntlet, BoonSlotMask.Q,
             new[] { UppercutId, ViolentFallId }, BoonCapability.AoE | BoonCapability.Finisher,
             "Finisher elegível transforma queda confirmada em golpe descendente; resistentes consomem marca para alternativa limitada.",
             requiredCapabilities: BoonCapability.AscensionMark | BoonCapability.ConsumeStatus);

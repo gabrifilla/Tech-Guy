@@ -20,6 +20,10 @@
 | Combo protegido | Titanic Fists → Conductor → Detonation |
 | Escolha de passagem pelas portas (10/11) | Sem menu: ao concluir a sala, cada porta mostra o ícone/recompensa da sala seguinte (número 1/2, cadeado no Boss sem Mutation); **encostar** na porta confirma. A faixa de percurso aparece no canto superior esquerdo só nesse momento (você → 3 salas; bifurcação com os dois ramos até reencontrarem) com a dica "Encoste em uma porta para seguir". O toque só vale depois de se afastar das portas uma vez |
 
+## Nomes exibidos (22/12/2026) — aprovados e aplicados
+- Kit, boons, fusões e efeitos da Manopla com os nomes novos em cartas, HUD, resultado, rapport e prólogo. IDs, enums e saves iguais; Arco e Lança intocados. Lista antigo → novo: [plano](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md), seção 8, decisão 3. As entradas antigas deste arquivo usam os nomes da época.
+- **Não validado no Unity:** não compilado, testes não rodados, textos não vistos na tela.
+
 ## Decisões de 21/12/2026
 - **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; toda run passa por todos os universos, com o primeiro fixo e a ordem dos demais **sorteada**; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial: tecnológico, noir, cartoon, pixel, mangá e realista.
 - **Golpes** liberados por conquistas (concluir runs, segredos, combinações), como em Binding of Isaac. **Sem mestres:** só as armas ensinam, enquanto equipadas. **Sem sistema de elementos:** ficam os efeitos dos combos (lentidão que congela, choque que ricocheteia).

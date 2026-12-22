@@ -24,7 +24,7 @@ public sealed partial class BreakerGauntletCombat
     private float _chainUntil;
     private Actor _chainTarget;
     private bool _chainRequested, _castIsChain, _castDamaged;
-    // Rastro Elétrico / Meteoro / Ímã
+    // Rastro Elétrico / Abalo Aéreo / Abalo Magnético
     private Vector3 _castStart, _leapDirection;
     private float _leapDistance;
     private bool _leapImmune;
@@ -41,7 +41,7 @@ public sealed partial class BreakerGauntletCombat
     public bool CanChainAdvance => _chainCharges > 0 && Time.time <= _chainUntil && !IsExecuting && IsEquipped;
     public int ChainChargesLeft => CanChainAdvance ? _chainCharges : 0;
     internal int PhantomMarkCount => _phantomMarks.Count;
-    /// <summary>Test seam: a fixed Meteoro landing request instead of the cursor.</summary>
+    /// <summary>Test seam: a fixed Abalo Aéreo landing request instead of the cursor.</summary>
     internal Vector3? LeapTargetOverride { get; set; }
     internal bool IsPhantomMarked(Actor actor) => actor && _phantomMarks.ContainsKey(actor);
 
@@ -80,7 +80,7 @@ public sealed partial class BreakerGauntletCombat
         if (_snapshot.MagnetShock)
         {
             _magnetPulled.Clear();
-            _magnetRing = CombatGroundRing.Create(null, "Ímã de Choque", MagnetColor);
+            _magnetRing = CombatGroundRing.Create(null, "Abalo Magnético", MagnetColor);
             _magnetRing.Draw(transform.position, GauntletLoudBoons.MagnetRadius, .12f);
         }
     }

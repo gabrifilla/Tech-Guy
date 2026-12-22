@@ -48,7 +48,7 @@ public static class RunRewardPreview
         {
             _run.OfferReward(2);
             var acquired = (List<RunBoons.Offer>)typeof(RunBoons).GetField("_acquired", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(_run);
-            acquired.Add(new RunBoons.Offer("ignite", "Lâmina incandescente", ""));
+            acquired.Add(new RunBoons.Offer("ignite", "Ignição", ""));
             var choices = (List<RunBoons.Offer>)typeof(RunBoons).GetField("_choices", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(_run);
             choices.Clear();
             choices.Add(new RunBoons.Offer("transform", "Nova de impacto", "TRANSFORMA Q: troca o avanço/estocada por uma explosão circular de 4m. Não gera Asura."));
