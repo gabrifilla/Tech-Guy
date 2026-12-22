@@ -50,8 +50,9 @@
 ### Nexus novo: praça com docas, etapa 1 (22/12/2026) — implementada, aguardando playtest
 - **Decidido:** o Nexus será refeito no estilo do Núcleo do Servidor: praça sobre o vazio, com docas que se montam quando cada NPC é resgatado. Substitui a direção das 5 salas pintadas (5N); as pinturas ficam no projeto e o `NexusBlockout` só muda depois da aprovação. Plano: https://claude.ai/artifact/EkWTSeZuPGsSeAgu25Fx7G
 - **Feito:** cena separada `Scenes/Review/NexusPlaza.unity` (fora do build) com praça, portal só visual e doca do Desconhecido (`NexusDock`: ausente, sinal, montada). Gerada por `Editor/NexusPlazaBuilder.cs`. Sem save, sem loja e sem som.
-- **Como abrir:** **Tech Guy ▸ Protótipo ▸ Nexus novo ▸ Abrir praça com docas** e Play. **T** muda o estado da doca.
-- **Testes:** `NexusDockPlayModeTests` 9/9 (job `7cc92bc9`): caminhada até o portal, barreira contra dash e Q, T repetido, desmonte com o jogador em cima. Sem playtest nem medição em build.
+- **Como abrir:** **Tech Guy ▸ Protótipo ▸ Nexus novo ▸ Abrir praça com docas** e Play. **T** resgata o Desconhecido ou recomeça.
+- **Caminho progressivo (pedido após o playtest):** a ponte tem 8 m e se monta placa por placa conforme o jogador se aproxima, depois o piso, os móveis e o NPC. Se ele para, a montagem espera; o que assentou não se desfaz. O desenvolvedor acompanhou os testes e viu dash e avanço funcionando.
+- **Testes:** `NexusDockPlayModeTests` 15/15 na entrega. A repetição independente foi interrompida a pedido do desenvolvedor; nela a caminhada falhou uma vez quando a janela do Unity perdeu o foco. Sem medição em build.
 - **Risco achado:** o `PlayerNavigationMotor` trava em vértice interno do NavMesh (borda com normal zero). Resolvido na praça pelo bake; outras cenas não foram verificadas.
 - **Próximas:** doca noir de amostra; Oficina, Quarto e treino; ligação com o save e o prólogo; troca da cena oficial.
 
