@@ -26,6 +26,14 @@ namespace TechGuy.Tests
         {
             foreach(int node in new[]{1,2,4,5,6,9})
             {
+                if(route.Session.Route.Node(node).Kind==ManualNodeKind.Repair)
+                {
+                    // The run may turn a branch or reforço room into the serene room or the shop: no fight and no reward there.
+                    Assert.IsTrue(route.TryCommitDestination(route.Session.Id,node,RewardReady));
+                    Assert.IsTrue(route.TryEnterNode(route.Session.Id,node,RewardReady));
+                    Assert.IsTrue(route.TryCompleteRepair(route.Session.Id,node,RewardReady));
+                    continue;
+                }
                 ReachManualReward(route,node);
                 Assert.IsTrue(route.TryCompleteReward(route.Session.Id,node,0,node==5,RewardReady));
             }
