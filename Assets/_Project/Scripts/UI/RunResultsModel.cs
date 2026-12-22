@@ -103,8 +103,7 @@ public sealed class RunResultsModel
         if (WeaponRunModifiers.TryDefinition(id, out var definition)) return definition.Title;
         if (BoonExpansionCatalog.TryDefinition(id, out var expansion)) return expansion.Title;
         if (ProtocolInventory.TryKind(id, out var protocol)) return ProtocolOfferPresentation.Title(protocol);
-        if (id == "mutation_gauntlet_eclipse_uppercut") return "Uppercut Catapulta";
-        if (id == "mutation_gauntlet_cadenced_asura") return "Asura Cadenciado";
+        if (GauntletContentAuthoring.TryMutation(id, out var mutation)) return GauntletContentAuthoring.MutationTitle(mutation);
         if (id == BoonReworkCatalog.ViolentFallId) return "Queda Violenta";
         return id;
     }

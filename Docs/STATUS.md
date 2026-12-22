@@ -22,6 +22,7 @@
 
 ## Nomes exibidos (22/12/2026) — aprovados e aplicados
 - Kit, boons, fusões e efeitos da Manopla com os nomes novos em cartas, HUD, resultado, rapport e prólogo. IDs, enums e saves iguais; Arco e Lança intocados. Lista antigo → novo: [plano](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md), seção 8, decisão 3. As entradas antigas deste arquivo usam os nomes da época.
+- Corrigido depois: o painel de build da pausa mostra as teclas atuais em vez das letras internas (e se atualiza ao remapear), e a tela de resultado mostra o nome das cinco transformações da Manopla em vez do ID.
 - **Não validado no Unity:** não compilado, testes não rodados, textos não vistos na tela.
 
 ## Decisões de 21/12/2026
