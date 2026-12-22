@@ -12,6 +12,9 @@ public sealed class FirstSectorContentDefinition : ScriptableObject
     [SerializeField] private Material _archiveMaterial,_archiveFloor,_archiveWall;
     [SerializeField] private FirstSectorRoomVarietyWeights _spatialVariety = new FirstSectorRoomVarietyWeights();
     public FirstSectorRoomVarietyWeights SpatialVariety => _spatialVariety ?? (_spatialVariety = new FirstSectorRoomVarietyWeights());
+    [Tooltip("Estilo visual das salas geradas. Vazio: aparência antiga.")]
+    [SerializeField] private ServerCoreStyle _roomStyle;
+    public ServerCoreStyle RoomStyle=>_roomStyle;
     public Mesh ArchiveCover=>_archiveCover;
     public Mesh ArchiveRack=>_archiveRack;
     public Material ArchiveMaterial=>_archiveMaterial;

@@ -10,6 +10,8 @@ public sealed partial class ManualStageEnvironment
     private NavMeshData _generatedNavigation;
     public bool HasGeneratedLayout => _generatedNavigation;
     public double LastNavigationBuildMilliseconds { get; private set; }
+    /// <summary>Universe look of the generated rooms; null when the content has no style.</summary>
+    public ServerCoreRoomArt RoomArt { get; private set; }
 
     /// <summary>Build a session-only deck using the materials of the new authored rooms.</summary>
     public bool BuildGenerated(ManualRouteSnapshot route, out string error, FirstSectorContentDefinition content = null)
@@ -106,6 +108,8 @@ public sealed partial class ManualStageEnvironment
             if (!_generatedNavigation || !Validate(route, out error) || !ValidateGeneratedPaths(route, out error))
                 throw new InvalidOperationException(error ?? "Generated navigation is missing.");
             foreach (var binding in _connections) binding.Barrier.SetActive(true);
+            // Visual only, after the bake. It is dressed with the session's route, once the special rooms are known.
+            RoomArt = content ? ServerCoreRoomArt.Create(this, content.RoomStyle) : null;
             return true;
         }
         catch (Exception exception)

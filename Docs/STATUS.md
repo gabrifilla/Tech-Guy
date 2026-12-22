@@ -39,6 +39,14 @@
 - **Testes:** `ElectricFloorStripPlayModeTests` 1/1 (aviso de 1 s, um único dano no jogador e no inimigo); conferida no Play Mode por capturas. Sem playtest nem medição em build.
 - **Só depois da aprovação:** levar o estilo às salas do Universo 1.
 
+### Salas do Universo 1 no estilo "Núcleo do Servidor" (22/12/2026) — implementada, aguardando playtest
+- **O que mudou:** todas as salas e corredores do FirstSector usam o estilo da sala de referência. Só aparência: colisão, NavMesh, portas, nascimentos e sorteio são os mesmos. Coberturas viraram racks caídos; corredores, pontes de dados; portão fechado, barreira de energia.
+- **Identidade por sala:** um marco fora do piso, sorteado por run (núcleo rachado, torre partida, nó de cabos, rasgo de corrupção, cascata de blocos, monólito). Início, loja, serena e boss têm marco próprio.
+- **Onde ajustar:** `Art/ServerCore/Estilo do Universo 1.asset` (materiais, luz, névoa). Tirar o estilo de `FirstSectorContent` devolve o visual antigo. Código em `Scripts/Effects/ServerCore/`.
+- **Custo (Editor, sala cheia, 11 inimigos, seed 101):** quadro mediano de 5,8–6,4 ms sem o estilo e 6,2–6,4 ms com ele; draw calls de 675 para 725; ~0,2 s a mais no carregamento da run. Sem medição em build.
+- **Pendente:** faixas elétricas nas salas (dev-runs). Inimigos comuns continuam pequenos e escuros; o piso mais claro ajuda, mas não resolve sozinho.
+- **O que jogar para validar:** 2 runs seguidas. As salas parecem lugares diferentes? Dá para ler inimigos e avisos no meio da luta?
+
 - **Limpeza do repositório** (detalhes em `Docs/05_MIGRACAO_E_LIMPEZA.md`): evidências de teste em `Docs/validation/artifacts/` saíram do Git (~1,9 GB; continuam ignoradas e os testes as recriam); relatórios antigos de etapa (GPR/RUN-EXP) e documentos históricos removidos; ~250 MB de texturas e materiais sem uso do STYLIZED MALE CHARACTER removidos; overrides órfãos da `Playground` limpos. **Não compilado nem testado no Unity** (sem Unity MCP nesta sessão).
 
 - **Junção local (21/12/2026):** o trabalho de 13 a 19/11 não estava no GitHub quando a limpeza foi feita. Os dois lados foram unidos; a ordem das etapas é a de novembro (Universo 1 primeiro) e as decisões do multiverso valem para a Etapa 8. Backup em `backup/antes-da-limpeza`.

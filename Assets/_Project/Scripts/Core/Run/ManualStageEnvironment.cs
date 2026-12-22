@@ -63,6 +63,7 @@ public sealed partial class ManualStageEnvironment : MonoBehaviour
 
     public void ApplyGateState(RunSessionState session)
     {
+        if (RoomArt) RoomArt.Dress(session.Route);
         foreach (var binding in _connections)
         {
             ManualConnectionDefinition edge = null;

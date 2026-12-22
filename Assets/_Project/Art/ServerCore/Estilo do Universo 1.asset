@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d55ddb481d18dc747ac0ff2a0ca7adf0, type: 3}
+  m_Name: Estilo do Universo 1
+  m_EditorClassIdentifier: TechGuy::ServerCoreStyle
+  _materials:
+    FloorA: {fileID: 2100000, guid: 25de00022e9baba4f99c53f587b3d0a3, type: 2}
+    FloorB: {fileID: 2100000, guid: f81912af6b68f2c418a4191e9bd51c74, type: 2}
+    FloorC: {fileID: 2100000, guid: b3447f74ac804a74ca00edd6e63862d6, type: 2}
+    Slab: {fileID: 2100000, guid: 15941b7cd56584b4b872d19ad7b5c395, type: 2}
+    FloorFight: {fileID: 2100000, guid: 10cb4c6319fa42944960d7b6d330b246, type: 2}
+    Rack: {fileID: 2100000, guid: ece864a7ebe95084eb395d5e002e89be, type: 2}
+    Blade: {fileID: 2100000, guid: c578599923b7d8449906bdf76d3418f2, type: 2}
+    Trim: {fileID: 2100000, guid: 357e027188e068249bbcb9d2a76edbab, type: 2}
+    Cable: {fileID: 2100000, guid: a2c73b812516fb445a3986b16905a2bb, type: 2}
+    Tower: {fileID: 2100000, guid: a9306a44e4ce3b74181ef955017d0993, type: 2}
+    Cyan: {fileID: 2100000, guid: 95b743e0f23a40a4181014b05ac1d7e0, type: 2}
+    CyanDim: {fileID: 2100000, guid: ed2dc229dd6b97840bafbf11e9ca1c0a, type: 2}
+    Magenta: {fileID: 2100000, guid: e6c68dbe519ac00409ad880ba5575358, type: 2}
+    MagentaDark: {fileID: 2100000, guid: 34fbf963b0aea6040be19c3b67658ad1, type: 2}
+    Core: {fileID: 2100000, guid: b679fa1eec1c4a649aa005a25a310f0c, type: 2}
+    CoreInner: {fileID: 2100000, guid: b9d6316ec40d549488ab2fbc089a997d, type: 2}
+    Strip: {fileID: 2100000, guid: e9e9f5e93afbaea4aa392c9f1a5aeb93, type: 2}
+    Arc: {fileID: 2100000, guid: 7c730f847479c07419ebd412208a9bd8, type: 2}
+    Barrier: {fileID: 2100000, guid: 0ba7619c5f93eaf4cb46e7b4ed5444ac, type: 2}
+  _atmosphere: {fileID: 8457221289240924614, guid: 2b55c2daa76d38a42bf73bcb55c85735,
+    type: 3}
+  _keyAngles: {x: 52, y: -38, z: 0}
+  _keyColor: {r: 0.66, g: 0.88, b: 1, a: 1}
+  _keyIntensity: 1.05
+  _keyShadow: 0.85
+  _rimAngles: {x: 19, y: 112, z: 0}
+  _rimColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  _rimIntensity: 7
+  _sky: {r: 0.26, g: 0.38, b: 0.5, a: 1}
+  _equator: {r: 0.1, g: 0.17, b: 0.24, a: 1}
+  _ground: {r: 0.02, g: 0.05, b: 0.08, a: 1}
+  _fog: {r: 0.015, g: 0.024, b: 0.043, a: 1}
+  _fogRange: {x: 31, y: 74}
