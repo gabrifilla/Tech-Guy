@@ -1,6 +1,6 @@
 # Visão de produto — Tech Guy
 
-**Status:** direção de produto; não é uma lista de funcionalidades entregues. Implementação e lacunas ficam em [02_ESTADO_E_LACUNAS.md](02_ESTADO_E_LACUNAS.md). Esta consolidação não concede novo aceite de gameplay.
+**Status:** direção de produto; não é uma lista de funcionalidades entregues. Implementação e lacunas ficam em 02_ESTADO_E_LACUNAS.md. Esta consolidação não concede novo aceite de gameplay.
 
 ## Conceito
 
@@ -61,7 +61,7 @@ As três armas resolvem os grupos de maneiras distintas: **Manopla** aproxima, p
 | Direção consolidada | Comando ativo, identidades distintas, causalidade legível, reação conforme alvo, boons transformadores e recursos visíveis. Critérios de diversão/leitura e vetos estão em [pilares](01_PILARES.md), sem presumir aprovação por testes. |
 | Implementação em avaliação | O feel da Manopla, a percepção das builds e o percurso integrado exigem observação e avaliação humana. Resultados técnicos das Gameplay Intelligence 1.0–1.3 estão na [matriz](validation/01_MATRIZ_DE_VALIDACAO.md); não aprovam automaticamente o conjunto. |
 | Hipóteses/propostas | Conteúdo desligado, Mythics e candidatos de boons; paleta, shader e ambiente finais; duração e composição ideais dos encontros. Ver [boons](systems/04_BOONS.md) e [arte](art/01_DIRECAO_VISUAL.md). Não são backlog autorizado. |
-| Escopo ainda por aprovar | Recorte do Vertical Slice 1.0, desfecho mínimo e conteúdo de resultados, conforme [plano](03_PRIORIDADES.md). O relatório por habilidade continua uma decisão de produto; eventual adiamento exige aprovação explícita. |
+| Escopo ainda por aprovar | Recorte do Vertical Slice 1.0, desfecho mínimo e conteúdo de resultados, conforme plano. O relatório por habilidade continua uma decisão de produto; eventual adiamento exige aprovação explícita. |
 
 Não existe uma segunda Bible a manter: esta visão/sinopse orienta os documentos canônicos por sistema. Os limites rejeitados abaixo continuam vigentes.
 

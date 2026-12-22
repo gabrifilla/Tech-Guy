@@ -16,7 +16,7 @@ Tickets reais A+B seed0 e A+C seed1; quatro ordens triplas assistidas explicitam
 
 Decisão01.4: estender os owners atuais com grants explícitos e identidade visual modular, sem quatro executores. MPB/_BaseColor reutiliza padrão ProtocolFeedbackPool e evita depender de vertex color ignorada por URP Unlit. Criar MPB em Awake. Dedupe nativo mantém precedência: alvo consumido por cascata nativa pode deixar de ser elegível para a derivada. Isso não autoriza elevar budgets ou mudar cascatas.
 
-[Consolidado](GPR-01.4_RELATORIO.md) · relatórios separados01.4a/b/c/d/e e evidências novas vinculadas nele.
+Consolidado · relatórios separados01.4a/b/c/d/e e evidências novas vinculadas nele.
 
 ## Histórico anterior — não sobrepõe o estado GPR-01.4
 
@@ -25,7 +25,7 @@ Decisão01.4: estender os owners atuais com grants explícitos e identidade visu
 
 GPR-C01 permanece **COMPLETA e aceita pelo desenvolvedor**; GPR-01.P1 aceita como planejamento. LMB básico, RMB especial permanente e exatamente três modulares Q/E/R, sem X. Moonwalk/cadência continuam refinamentos futuros não bloqueadores, sem tuning nesta etapa.
 
-Direção experimental A→A+B→A+B+C aceita, parâmetros1,5×/0,60× provisórios; autorizada **exclusivamente GPR-01.1**. [Relatório da fundação](GPR-01.1_RELATORIO.md) / [fatia e próximo escopo](../gameplay/GPR_01_VERTICAL_SLICE.md). Sem asset/boonTitanic Fists habilitado, onda ou transformação visual de produção. STOP para revisão antes de01.2;01.3–6 também exigem autorização posterior.
+Direção experimental A→A+B→A+B+C aceita, parâmetros1,5×/0,60× provisórios; autorizada **exclusivamente GPR-01.1**. Relatório da fundação / fatia e próximo escopo. Sem asset/boonTitanic Fists habilitado, onda ou transformação visual de produção. STOP para revisão antes de01.2;01.3–6 também exigem autorização posterior.
 
 Q/Avanço para aproximação é compatibilidade de ações, não sinergia mecânica nova. SwapAvanço→Uppercut adiado por redução aprovada de escopo; aquisição/substituição modular Q/E/R permanece requisito **NÃO IMPLEMENTADO/NÃO VALIDADO**, rastreado em GPR-03.1/RF-TROCA. Gates e decisões históricos abaixo não sobrepõem esta autorização.
 
@@ -41,7 +41,7 @@ Registro histórico de C01.4: implementação e116 casos cumulativos concluídos
 
 ## Histórico C01.3b — fechamento na data,28/10/2026
 
-**CONCLUÍDA TECNICAMENTE:105/105 casos distintos finais, zero ignorados**, via Unity MCP no checkout correto/Editor6000.5.10f1. Aceite humano anterior das últimas correções recebido para WASD, básicos, Q/E/R e Asura/RMB; básicos rápidos ficam como refinamento futuro, sem mudar cadência. [Relatório](GPR-C01.3b_RELATORIO.md).
+**CONCLUÍDA TECNICAMENTE:105/105 casos distintos finais, zero ignorados**, via Unity MCP no checkout correto/Editor6000.5.10f1. Aceite humano anterior das últimas correções recebido para WASD, básicos, Q/E/R e Asura/RMB; básicos rápidos ficam como refinamento futuro, sem mudar cadência. Relatório.
 
 Corrigidas fixtures que criavam dispositivos virtuais antes da política de foco, e o gate de soltura que descartava o primeiro comando novo no frame seguinte. Dois testes falharam0/2 antes da correção de produção;22 básicos/input+23 movimento+7 contextos+30 combate+8 dash+15 EditMode passaram após as correções. Ajustado teste Cadenciada para agir no frame de recovery observado, mantendo asserções/tempos. Outputs e falhas anteriores preservados em c01-3b/correcao e gate; não suíte global. Runtime publicado com input virtual:3 básicos0/1/2 e1 Asura por RMB,4 PNG; não novo teste físico.
 
@@ -51,7 +51,7 @@ F11 deixou de ativar Asura direta por decisão explícita; binding salva/executo
 
 ## Atualização vigente — C01.3a,27/10/2026
 
-[Autorização e ampliações](AUTORIZACAO_GPR_C01_3A_20261027.md) / [relatório](GPR-C01.3a_RELATORIO.md). C01.2c aceita tecnicamente;3a autorizada para LMB e depois ampliada diretamente para Asura no RMB.3a concluída tecnicamente102/102; revisão pendente, sem aceite físico final e sem iniciar3b.
+Autorização e ampliações / relatório. C01.2c aceita tecnicamente;3a autorizada para LMB e depois ampliada diretamente para Asura no RMB.3a concluída tecnicamente102/102; revisão pendente, sem aceite físico final e sem iniciar3b.
 
 | Decisão | Delta vigente |
 |---|---|
@@ -67,7 +67,7 @@ As seções antigas abaixo são históricas onde conflitam com este delta.
 
 ## Atualização vigente — C01.2c,27/10/2026
 
-C01.2a/2b aceitas pelo desenvolvedor no escopo técnico testado; C01.2c foi autorizada especificamente e agora está concluída tecnicamente, aguardando revisão.83/83 normais, falha negativa de hitch500 preservada, histórico de recovery não encerrado como corrigido. [Relatório](GPR-C01.2c_RELATORIO.md). As propostas históricas abaixo são superadas apenas pelos deltas explícitos desta seção.
+C01.2a/2b aceitas pelo desenvolvedor no escopo técnico testado; C01.2c foi autorizada especificamente e agora está concluída tecnicamente, aguardando revisão.83/83 normais, falha negativa de hitch500 preservada, histórico de recovery não encerrado como corrigido. Relatório. As propostas históricas abaixo são superadas apenas pelos deltas explícitos desta seção.
 
 | Decisão/delta | Estado vigente |
 |---|---|
@@ -78,7 +78,7 @@ C01.2a/2b aceitas pelo desenvolvedor no escopo técnico testado; C01.2c foi auto
 | TTL recovery sob hitch |0,35s preservados; hitch500 excede validade e o teste original falha nessa condição. Novo negativo verifica descarte. Investigar causa histórica/decidir semântica antes de chamar incidente definitivamente corrigido. |
 | Gate seguinte | STOP após C01.2c; pedir revisão antes de C01.3. LMB sem target é feedback para esse recorte; Settings/dash e demais migrações exigem etapa autorizada. |
 
-27/10/2026. Estado vigente: **C01.2a aceita para implementação; C01.2b e migração mínima das teclas de skills autorizadas e implementadas**. Validação técnica66/66 finais, sem aceite físico. Demais etapas não iniciadas. [Relatório C01.2b](GPR-C01.2b_RELATORIO.md), [C01.2a histórica](GPR-C01.2a_RELATORIO.md), [visão](../gameplay/TECH_GUY_GAMEPLAY_MUTACOES_SINERGIAS_E_SKILLS_MODULARES(1).md) e plano WASD v1.1. A decisão direta mais recente prevalece sobre fontes históricas.
+27/10/2026. Estado vigente: **C01.2a aceita para implementação; C01.2b e migração mínima das teclas de skills autorizadas e implementadas**. Validação técnica66/66 finais, sem aceite físico. Demais etapas não iniciadas. Relatório C01.2b, C01.2a histórica, visão.md) e plano WASD v1.1. A decisão direta mais recente prevalece sobre fontes históricas.
 
 ### D12/D14 — adoção C01.2b e exceção de teclas autorizada
 
@@ -112,9 +112,9 @@ Extração de Asura, X inicial e especiais Bow/Spear seguem abertos, **sem bloqu
 
 **Acoplamento comprovado:** BreakerGauntletCombat.TryBeginCast usa Array.IndexOf(_weapon.abilities,ability) para snapshot/causa; AbilityHolder.TryUseAbility trata index3 como continuação Cadenciada; cooldown/buffer/RunStatistics e boons R também dependem da identidade histórica. Simplesmente remover Asura do array geraria índice-1 e pode confundir Basic; duplicar binding em RMB/X criaria dois caminhos para uma execução. Não usar nenhuma dessas simplificações.
 
-Desenho de compatibilidade recomendado em [migração](../gameplay/GPR_CONTROL_MIGRATION.md): mesmo holder/executor, única referência e único estado de Asura, identidade histórica R preservada; visão modular de quatro slots independente da referência autorada legada. QuandoX receber conteúdo próprio, resolver identidade/capabilities explicitamente antes de ocupar o índice. Isso é proposta de engenharia, não implementação autorizada.
+Desenho de compatibilidade recomendado em migração: mesmo holder/executor, única referência e único estado de Asura, identidade histórica R preservada; visão modular de quatro slots independente da referência autorada legada. QuandoX receber conteúdo próprio, resolver identidade/capabilities explicitamente antes de ocupar o índice. Isso é proposta de engenharia, não implementação autorizada.
 
-**Gate vigente após C01.2b:** implementação do motor e teclas mínimas autorizada/entregue; físico e demais recortes pendentes. C01.2c é próxima proposta; C01.3–5/GPR-01 não iniciadas. D15–18/interação/remap completo serão resolvidas nas etapas correspondentes. [Relatório vigente](GPR-C01.2b_RELATORIO.md) / [prontidão histórica](GPR-C01.1_BASELINE_E_PRONTIDAO.md).
+**Gate vigente após C01.2b:** implementação do motor e teclas mínimas autorizada/entregue; físico e demais recortes pendentes. C01.2c é próxima proposta; C01.3–5/GPR-01 não iniciadas. D15–18/interação/remap completo serão resolvidas nas etapas correspondentes. Relatório vigente / prontidão histórica.
 
 ## Histórico preservado da proposta GPR-00 — NÃO vigente onde conflita com a revisão acima
 
@@ -151,7 +151,7 @@ APPROVED_EXISTING significa direção já expressa pelo desenvolvedor ou contrat
 | D13 NEEDS_DEVELOPER_DECISION — teclas auxiliares | Skill1 Q, Skill2 E, Skill3 R, Skill4 X; Interact G; FinishSequence F; Dash Space; Pause Esc. Asura fica index3/X; sem quinta skill | F para interagir exige mover finalização para outra tecla; manter E interação continua ambiguidade. F11 customizado deve ser preservado até migração explícita do jogador | 00.5 |
 | D14 NEEDS_DEVELOPER_DECISION — Settings | Um backend InputAction com fachada GamePreferences e painel existente ampliados; migração versionada de bindings, conflitos por contexto, primário+secundário opcional, Apply/Cancel/Reset | Ampliar apenas KeyCode é menor diff inicial, mas aumenta código próprio de composite/rebind/contexto. Não manter dois leitores simultâneos | 00.5 |
 
-O plano sugere Interact=F, WeaponSpecial=C e Finisher=V como recomendações, não decisões. A auditoria não encontrou Asura independente do index3: criar C além de X duplicaria a ativação. Por isso D13 recomenda G/F e Asura no index3/X; alternativa F-interação/V-finalização continua disponível para escolha explícita. A política detalhada de RMB (incluindo geometria curta/larga proposta, sem mudar timing/HP) está em [GPR_CONTROL_MIGRATION](../gameplay/GPR_CONTROL_MIGRATION.md); ela completa D11 e não é tuning aprovado.
+O plano sugere Interact=F, WeaponSpecial=C e Finisher=V como recomendações, não decisões. A auditoria não encontrou Asura independente do index3: criar C além de X duplicaria a ativação. Por isso D13 recomenda G/F e Asura no index3/X; alternativa F-interação/V-finalização continua disponível para escolha explícita. A política detalhada de RMB (incluindo geometria curta/larga proposta, sem mudar timing/HP) está em GPR_CONTROL_MIGRATION; ela completa D11 e não é tuning aprovado.
 
 ## Fatia mínima GPR-01 proposta
 

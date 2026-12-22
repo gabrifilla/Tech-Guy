@@ -25,7 +25,7 @@ Os documentos de sistema descrevem contratos e invariantes, mas foram escritos a
 | Direção visual (pausada) | [Direção visual](../../../../Docs/art/01_DIRECAO_VISUAL.md) |
 
 ## Históricos (não atualizar, não usar como estado atual)
-- `Docs/02_ESTADO_E_LACUNAS.md` e `Docs/03_PRIORIDADES.md` — substituídos pelo STATUS.
+- `Docs/02_ESTADO_E_LACUNAS.md` e `Docs/03_PRIORIDADES.md` foram removidos na limpeza de 21/12/2026; o STATUS os substitui.
 - `Docs/decisions/` — relatórios das fases RUN-EXP.
 - Sinopse "developer trapped inside his own computer" do `README.md` e de documentos antigos; trechos com click-to-move, Q/W/E/R ou E para interagir.
 

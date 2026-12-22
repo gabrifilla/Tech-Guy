@@ -6,7 +6,7 @@ Projeto MCP: D:/Dev/Personal/My_games/Tech-Guy, Unity6000.5.10f1, Tech-Guy@fccaf
 
 ## Atualização de uso — 28/10/2026
 
-Por solicitação do desenvolvedor, esta cena passa a ser o Nexus do fluxo normal. Menu, conclusão/skip do prólogo e retorno de run apontam para NexusBlockout. O progresso persiste normalmente no Editor; a proteção/restauração de uma sessão de revisão exige selecionar explicitamente `Tools → Tech Guy → Nexus Blockout → Protect Next Review Session Save` antes do Play. O texto abaixo descreve a entrega histórica isolada; controles atuais seguem GPR-C01.4 (WASD, interação G configurável, Q/E/R e especial RMB). Ver [restauração](../decisions/NEXUS_RESTAURACAO_20261028.md).
+Por solicitação do desenvolvedor, esta cena passa a ser o Nexus do fluxo normal. Menu, conclusão/skip do prólogo e retorno de run apontam para NexusBlockout. O progresso persiste normalmente no Editor; a proteção/restauração de uma sessão de revisão exige selecionar explicitamente `Tools → Tech Guy → Nexus Blockout → Protect Next Review Session Save` antes do Play. O texto abaixo descreve a entrega histórica isolada; controles atuais seguem GPR-C01.4 (WASD, interação G configurável, Q/E/R e especial RMB). Ver restauração.
 
 ## Planta construída
 

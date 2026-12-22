@@ -1,1 +1,0 @@
-Combat cover=357 open=539 Fragmento spawns=0 Emissor spawns=0 old families=16 runs with neither=128

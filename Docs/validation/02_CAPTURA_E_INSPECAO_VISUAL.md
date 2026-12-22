@@ -27,7 +27,7 @@ Evidências históricas ainda presentes em `Library/BoonReworkValidation/` são 
 
 ## Contrato do modo de observação (etapas A–F)
 
-Implementação autorizada pelo pedido do desenvolvedor de 18/10/2026; cenário de manopla validado tecnicamente, aprovação humana pendente. Contrato organizado conforme [template de tarefa](../templates/02_TAREFA.md), sem outro relatório.
+Implementação autorizada pelo pedido do desenvolvedor de 18/10/2026; cenário de manopla validado tecnicamente, aprovação humana pendente. Contrato organizado conforme template de tarefa, sem outro relatório.
 
 | Dado | Exigência implementada |
 |---|---|

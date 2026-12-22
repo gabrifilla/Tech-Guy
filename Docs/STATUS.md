@@ -20,6 +20,10 @@
 | Combo protegido | Titanic Fists → Conductor → Detonation |
 | Escolha de passagem pelas portas (10/11) | Sem menu: ao concluir a sala, cada porta mostra o ícone/recompensa da sala seguinte (número 1/2, cadeado no Boss sem Mutation); **encostar** na porta confirma. A faixa de percurso aparece no canto superior esquerdo só nesse momento (você → 3 salas; bifurcação com os dois ramos até reencontrarem) com a dica "Encoste em uma porta para seguir". O toque só vale depois de se afastar das portas uma vez |
 
+## Decisões de 21/12/2026
+- **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; próximo universo **sorteado** depois de cada boss; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial de universos: tecnológico, noir, cartoon, pixel, mangá e realista.
+- **Limpeza do repositório** (detalhes em `Docs/05_MIGRACAO_E_LIMPEZA.md`): evidências de teste em `Docs/validation/artifacts/` saíram do Git (~1,9 GB; continuam ignoradas e os testes as recriam); relatórios antigos de etapa (GPR/RUN-EXP) e documentos históricos removidos; ~250 MB de texturas e materiais sem uso do STYLIZED MALE CHARACTER removidos; overrides órfãos da `Playground` limpos. **Não compilado nem testado no Unity** (sem Unity MCP nesta sessão).
+
 ## Congelado / pausado
 Lança, Arco e arte 2.5D/pictórica. O **prólogo saiu da pausa em 13/11/2026** como Etapa 4c, antes do Universo 2 (roteiro em `plano/ROTEIRO_PROLOGO.md`; nada implementado). Os protótipos G1/G2/G3 (RUN-EXP-10) estão só no branch `proto/run-exp-10-g123`, fora do `gameplayOverhaul`.
 Preservar: Titanic → Conductor → Detonation, salas 09/09B, C05 e os controles WASD/mouse/Q/E/R.
@@ -522,7 +526,7 @@ Detalhes em `plano/ROTEIRO_PROXIMAS_ETAPAS.md`.
 - Boss do Universo 1 aprovado tecnicamente, mas sem graça no playtest; redesign pendente (diagnóstico e direções A/B/C na revisão de inimigos de 10/11).
 - Revive por run → artefato na Fase 1c.
 - Inimigos passivos e ranged que fogem (playtest 1b): etapa 1 feita (aggro e orçamento de recuo); mix de papéis em aberto.
-- **Depois da Fase 1d:** tela "Escolha sua próxima jornada" ao fim de um universo: 2–3 percursos lado a lado, cada um com sua rota em miniatura (reaproveitar `RouteStripModel` e o desenho da faixa de percurso). Referência: print do desenvolvedor de 10/11/2026.
+- ~~Tela "Escolha sua próxima jornada"~~: substituída em 21/12/2026 pelo sorteio do próximo universo (plano, seção 8).
 
 ## Decisões em aberto (do desenvolvedor)
 - Nome do Desconhecido, se ele ganhar um ao ser "terminado". *(Decidido em 10/11/2026: o Desconhecido é um NPC inacabado do jogo do protagonista; ver `Docs/00_VISAO.md` → Narrativa.)*

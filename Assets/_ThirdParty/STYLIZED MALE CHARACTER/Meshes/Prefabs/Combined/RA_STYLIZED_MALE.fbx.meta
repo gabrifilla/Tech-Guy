@@ -689,78 +689,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MAT_HAIR_01
-    second: {fileID: 2100000, guid: 96503572231002140a18627c7a4a33f9, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_HAIR_02
-    second: {fileID: 2100000, guid: bd13aaea86c32dc46a0c550cafa264ba, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_HAIR_03
-    second: {fileID: 2100000, guid: ebebb1e75b6433643addbe8526fa7763, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_HANDS
-    second: {fileID: 2100000, guid: 23de5890e836db04bbaa935a71529dbd, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_HAT_01
-    second: {fileID: 2100000, guid: 4260b241650180243b8944bffe88cf4d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_HAT_02
-    second: {fileID: 2100000, guid: 74260b9514ecd7647ae56e93be08b42f, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_HAT_03
-    second: {fileID: 2100000, guid: b4027b896cb5ddd478b6815a54f033e2, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_HEAD_01
-    second: {fileID: 2100000, guid: f196c81fbfe57084fa054acca1a06075, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: MAT_HEAD_02
     second: {fileID: 2100000, guid: 5864167e70592f34b861917f4933c3de, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_PANTS_01
-    second: {fileID: 2100000, guid: e42752fc1a8126449a57978d07e8cc1a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_PANTS_02
-    second: {fileID: 2100000, guid: 7dac9172eadad2b4eb4eb4fd12318b04, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_TORSO_01
-    second: {fileID: 2100000, guid: 56131308eeda1ea4e8ae0aa65d33d4c0, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_TORSO_02
-    second: {fileID: 2100000, guid: 923540df6c9888d4188af70087efcc54, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_TORSO_03
-    second: {fileID: 2100000, guid: 31a7acdf7236c9f4f9e0717c5acfb69a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_TORSO_04
-    second: {fileID: 2100000, guid: d7d0ebe64a31f8545b7f7dde95de3fdf, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

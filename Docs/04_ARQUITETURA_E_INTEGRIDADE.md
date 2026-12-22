@@ -1,6 +1,6 @@
 # Arquitetura: investigar antes de expandir
 
-**Mapa inspecionado em 18/10/2026**, sobre o workspace descrito em [02_ESTADO_E_LACUNAS.md](02_ESTADO_E_LACUNAS.md). São responsabilidades encontradas em código/configuração, não prova de execução ou unicidade global de todos os fluxos. Não substituir convenções existentes por novas abstrações.
+**Mapa inspecionado em 18/10/2026**, sobre o workspace descrito em 02_ESTADO_E_LACUNAS.md. São responsabilidades encontradas em código/configuração, não prova de execução ou unicidade global de todos os fluxos. Não substituir convenções existentes por novas abstrações.
 
 ## Responsabilidades, fontes e consumidores
 

@@ -1,1 +1,0 @@
-family=LChamber;degrees=0;seed=56

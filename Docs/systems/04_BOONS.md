@@ -39,7 +39,7 @@ Somente testes/documentação mudaram: diretórios de evidência criados pelos w
 
 Antes de encerrarGPR-01 ou autorizar01.6: diagnosticar pausa/recovery e obter revisão física das camadas/tripla/telegraphs. Auditoria futura dedicada de recompensas/ritmo, layouts, identidade visual de inimigos e bosses é apenas proposta. Singularity, tuning, economia nova, novasMutations/especiais/skills e redesign não foram executados.
 
-[Relatório consolidado e evidências](../decisions/GPR-01.5_RELATORIO.md). Relatórios01.5a/b/c/d preservam comandos, jobs, falhas e limites.
+Relatório consolidado e evidências. Relatórios01.5a/b/c/d preservam comandos, jobs, falhas e limites.
 
 ## Histórico anterior — não sobrepõe GPR-01.5
 
@@ -58,7 +58,7 @@ Validação real Unity6000.5.10f1/MCP no checkoutD:/Dev/Personal/My_games/Tech-G
 
 Tickets reais A+B seed0 e A+C seed1; quatro ordens triplas assistidas explicitamente. Rota normal exercitada oferece somente uma oportunidade Protocol: não foi ampliada para fabricar aquisição tripla natural. Capturas Game View, receipts separados, desempenho controlado8/32/64 e todas as tentativas no consolidado e artefatosGPR-01.4. Playtest físico de leitura/feel desta revisão continua pendente.
 
-[Consolidado](../decisions/GPR-01.4_RELATORIO.md) · relatórios separados01.4a/b/c/d/e e evidências novas vinculadas nele.
+Consolidado · relatórios separados01.4a/b/c/d/e e evidências novas vinculadas nele.
 
 ## Histórico anterior — não sobrepõe o estado GPR-01.4
 
@@ -73,17 +73,17 @@ Modo capturado no snapshot da run; toggle vale para novas incursões. SessionSta
 
 A/tornado01.2b aceita fisicamente.01.2c corrige somente a apresentação de terminais legítimos em Traversal de sala concluída, sem raiz/dano/recurso.01.3 permite uma emissão Conductor a partir do primeiro impacto efetivo do tornado, com ownershipA+B, ranks capturados, mesma raiz/parent e quota32. None permanece default; sem Detonation, recursão ou budget novo. Efeitos nativos deB e identidade/catálogo/IDs/recompensas preservados.
 
-[Relatório01.2c](../decisions/GPR-01.2c_RELATORIO.md) / [relatório01.3](../decisions/GPR-01.3_RELATORIO.md). Composição exige revisão humana. Tuning/variedade visual, economia e Singularity estão somente no backlog de design. **STOP após01.3**. Seções anteriores abaixo são históricas onde divergirem.
+Relatório01.2c / relatório01.3. Composição exige revisão humana. Tuning/variedade visual, economia e Singularity estão somente no backlog de design. **STOP após01.3**. Seções anteriores abaixo são históricas onde divergirem.
 
 ## Histórico — GPR-01.2b, 28/10/2026
 
-A onda instantânea anterior foi aceita tecnicamente pelo desenvolvedor após teste físico, mas rejeitada como gameplay final. Punhos Titânicos agora emite um **tornado móvel de vento** em cada contato terminal executado, inclusive whiff:5,5m/3,5m/s, dano0,60× pacote aceito não crítico, sweep/LOS e mesma raiz/caps. Sem novo grant de Conductor/Detonation (`ProtocolBasicEffects.None`), sem tuning do kit nativo ou mudança de controles. [Relatório da revisão, evidências e limitações](../decisions/GPR-01.2b_RELATORIO.md). **Aceite físico do tornado pendente; STOP antes de GPR-01.3.**
+A onda instantânea anterior foi aceita tecnicamente pelo desenvolvedor após teste físico, mas rejeitada como gameplay final. Punhos Titânicos agora emite um **tornado móvel de vento** em cada contato terminal executado, inclusive whiff:5,5m/3,5m/s, dano0,60× pacote aceito não crítico, sweep/LOS e mesma raiz/caps. Sem novo grant de Conductor/Detonation (`ProtocolBasicEffects.None`), sem tuning do kit nativo ou mudança de controles. Relatório da revisão, evidências e limitações. **Aceite físico do tornado pendente; STOP antes de GPR-01.3.**
 
 ## Histórico da entrega GPR-01.2 anterior à revisão
 
 ### Registro histórico — GPR-01.2,28/10/2026
 
-Punhos Titânicos (`mutation_gauntlet_titan_fists`) está registrada como Mutation Gauntlet/Basic no catálogo executável existente: uma onda frontal após HP nativo confirmado do terminal LMB, com reserva única na mesma raiz e `ProtocolBasicEffects.None`. Caixa1,5× e dano0,60× provisórios; sem novo recurso/postura/CC, grant de Protocol, ação ou tuning do básico. Sobrepeça e onda são reversíveis e locais à run. Oferta por ticket/seed foi exercitada sem grant do boon numa rota de fixture; economia de toda run e aceite físico continuam distintos. [Relatório e limitações](../decisions/GPR-01.2_RELATORIO.md). STOP antes de01.3.
+Punhos Titânicos (`mutation_gauntlet_titan_fists`) está registrada como Mutation Gauntlet/Basic no catálogo executável existente: uma onda frontal após HP nativo confirmado do terminal LMB, com reserva única na mesma raiz e `ProtocolBasicEffects.None`. Caixa1,5× e dano0,60× provisórios; sem novo recurso/postura/CC, grant de Protocol, ação ou tuning do básico. Sobrepeça e onda são reversíveis e locais à run. Oferta por ticket/seed foi exercitada sem grant do boon numa rota de fixture; economia de toda run e aceite físico continuam distintos. Relatório e limitações. STOP antes de01.3.
 
 
 
@@ -91,13 +91,13 @@ Punhos Titânicos (`mutation_gauntlet_titan_fists`) está registrada como Mutati
 
 GPR-C01 permanece **COMPLETA e aceita pelo desenvolvedor**; GPR-01.P1 aceita como planejamento. LMB básico, RMB especial permanente e exatamente três modulares Q/E/R, sem X. Moonwalk/cadência continuam refinamentos futuros não bloqueadores, sem tuning nesta etapa.
 
-Direção experimental A→A+B→A+B+C aceita, parâmetros1,5×/0,60× provisórios; autorizada **exclusivamente GPR-01.1**. [Relatório da fundação](../decisions/GPR-01.1_RELATORIO.md) / [fatia e próximo escopo](../gameplay/GPR_01_VERTICAL_SLICE.md). Sem asset/boonTitanic Fists habilitado, onda ou transformação visual de produção. STOP para revisão antes de01.2;01.3–6 também exigem autorização posterior.
+Direção experimental A→A+B→A+B+C aceita, parâmetros1,5×/0,60× provisórios; autorizada **exclusivamente GPR-01.1**. Relatório da fundação / fatia e próximo escopo. Sem asset/boonTitanic Fists habilitado, onda ou transformação visual de produção. STOP para revisão antes de01.2;01.3–6 também exigem autorização posterior.
 
 Q/Avanço para aproximação é compatibilidade de ações, não sinergia mecânica nova. SwapAvanço→Uppercut adiado por redução aprovada de escopo; aquisição/substituição modular Q/E/R permanece requisito **NÃO IMPLEMENTADO/NÃO VALIDADO**, rastreado em GPR-03.1/RF-TROCA. Gates e decisões históricos abaixo não sobrepõem esta autorização.
 
 ## Proposta histórica da fatia — A entregue acima; B/C ainda futuros
 
-[Fatia para revisão](../gameplay/GPR_01_VERTICAL_SLICE.md): A/Punhos Titânicos é conteúdo novo proposto para Basic, B=conductor e C=detonation reutilizam IDs/executores atuais. Sem catálogo habilitado ou asset criado nesta rodada. A hipótese geométrica1,5×/dano0,60× e restrições por linhagem exigem aprovação.
+Fatia para revisão: A/Punhos Titânicos é conteúdo novo proposto para Basic, B=conductor e C=detonation reutilizam IDs/executores atuais. Sem catálogo habilitado ou asset criado nesta rodada. A hipótese geométrica1,5×/dano0,60× e restrições por linhagem exigem aprovação.
 
 Basic existe como GauntletActionSlot=-1, mas BoonSlot/BoonSlotMask e o grafo ainda configuram quatro identidades históricas. A extensão proposta não converte o especial index3 em modular e não expande Any silenciosamente. Preservar uma Mutation por alvo, dois Augments por habilidade e duas Resonances/run; Mythics continuam gated. Restauração/snapshots/ofertas atuais devem permanecer compatíveis.
 

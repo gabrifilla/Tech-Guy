@@ -22,4 +22,4 @@ Quantidade no asset não prova elegibilidade numa run nem aceite do desenvolvedo
 - [STATUS](../../../../Docs/STATUS.md) — pool atual, rapport e retorno de playtest.
 - [Plano](../../../../Docs/plano/TECH_GUY_PLANO_RESET_DE_LOOP.md) e [Roteiro](../../../../Docs/plano/ROTEIRO_PROXIMAS_ETAPAS.md) — Fase 2 e boons por rapport.
 - [Boons](../../../../Docs/systems/04_BOONS.md) — taxonomia, contratos, limites e gates. Acrescente informação durável aqui, não nesta skill.
-- Histórico, não usar como estado atual: `Docs/02_ESTADO_E_LACUNAS.md`, `Docs/decisions/`, os arquivos `BoonRework*`.
+- Histórico, não usar como estado atual: `Docs/decisions/`, os arquivos `BoonRework*`.

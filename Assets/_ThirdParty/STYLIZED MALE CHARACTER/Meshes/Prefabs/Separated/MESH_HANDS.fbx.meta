@@ -3,12 +3,7 @@ guid: 788ea6b9afe4a9c4cba02f60d1a6a3d5
 ModelImporter:
   serializedVersion: 20200
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MAT_HANDS
-    second: {fileID: 2100000, guid: 23de5890e836db04bbaa935a71529dbd, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
