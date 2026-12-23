@@ -28,6 +28,7 @@ public sealed partial class ProgressionDirector
     private void LateUpdate()
     {
         _runStatistics?.Progress(ManualSession);
+        UpdateHazardPower();
         if (ManualSession != null && _objective && _manualDisplayedPhase != ManualSession.Phase)
         {
             _manualDisplayedPhase = ManualSession.Phase;

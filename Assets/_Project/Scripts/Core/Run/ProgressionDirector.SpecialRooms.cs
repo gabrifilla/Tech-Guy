@@ -102,6 +102,7 @@ public sealed partial class ProgressionDirector
     private void OnChallengeEnemyDamaged(Actor enemy, float amount)
     {
         if (!_challengeHud || _challengeHud.Rule != ChallengeRule.SkillsOnly || !_player) return;
+        if (EnvironmentDamage.IsBeingReported(enemy)) return;
         var context = _player.CurrentGauntletImpactContext;
         if (context != null && context.Slot == GauntletActionSlot.Basic) _challengeHud.Fail("um soco básico acertou");
     }
@@ -161,9 +162,10 @@ public sealed class ChallengeHud : MonoBehaviour
         if (_player) _player.DamageReceived += OnPlayerHit;
     }
 
-    private void OnPlayerHit(Actor _, float amount)
+    private void OnPlayerHit(Actor player, float amount)
     {
-        if (amount <= 0f || InHitBurst) return; // ignored hits do not renew the window
+        if (amount <= 0f || EnvironmentDamage.IsBeingReported(player)) return; // the scenery is not an enemy's hit
+        if (InHitBurst) return; // ignored hits do not renew the window
         _lastCountedHit = Time.time;
         HitsTaken++;
         if (Rule == ChallengeRule.Untouched && HitsTaken > MaxHits) Fail("golpes demais");

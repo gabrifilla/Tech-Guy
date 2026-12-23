@@ -156,4 +156,36 @@ public sealed class ServerCoreKit
         root.gameObject.SetActive(true);
         return strip;
     }
+
+    /// <summary>Round plate that shocks whoever stays on it (<see cref="FloorCapacitor"/>), ready to run. Its cyan ring means it is loaded.</summary>
+    public FloorCapacitor Capacitor(Transform parent, Vector3 point, float radius)
+    {
+        var root = new GameObject("Capacitor").transform; root.SetParent(parent, false); root.position = point;
+        MeshRenderer Flat(string name, Material material, Action<ServerCoreGeometry> draw)
+        { var part = Part(name, root, material, draw, Vector3.zero, Quaternion.identity); part.shadowCastingMode = ShadowCastingMode.Off; return part; }
+        void Circle(ServerCoreGeometry g, float at, float y, float width, int segments, float gap)
+        {
+            for (int i = 0; i < segments; i++)
+            {
+                var turn = Quaternion.Euler(0, i * 360f / segments, 0);
+                g.Block(turn * Vector3.forward * at + Vector3.up * y, new Vector3(2 * Mathf.PI * at / segments * gap, .03f, width), turn);
+            }
+        }
+        Flat("Placa", M.Slab, g => g.Loft(Vector3.zero, Quaternion.identity, 16, (-.02f, radius), (.02f, radius)));
+        Flat("Aro", M.Trim, g => Circle(g, radius - .06f, .035f, .12f, 32, 1.03f));
+        var ring = Flat("Carga", M.Strip, g => { Circle(g, radius - .26f, .04f, .14f, 24, .8f); Circle(g, .3f, .06f, .16f, 8, 1.05f); });
+        var fill = Flat("Aviso", M.Strip, g => g.Loft(Vector3.zero, Quaternion.identity, 16, (.025f, radius - .36f), (.045f, radius - .36f)));
+        var arcs = new LineRenderer[7];
+        for (int i = 0; i < arcs.Length; i++)
+        {
+            var arc = new GameObject("Arco " + i).AddComponent<LineRenderer>(); arc.transform.SetParent(root, false); arcs[i] = arc;
+            arc.useWorldSpace = false; arc.positionCount = 9; arc.widthMultiplier = .07f; arc.sharedMaterial = M.Arc;
+            arc.shadowCastingMode = ShadowCastingMode.Off; arc.enabled = false;
+        }
+        var light = PointLight(root, "Luz", Vector3.up * 1.4f, Color.white, 0f, radius * 2.6f); light.enabled = false;
+        root.gameObject.SetActive(false);
+        var capacitor = root.gameObject.AddComponent<FloorCapacitor>(); capacitor.Configure(radius, ring, fill, light, arcs);
+        root.gameObject.SetActive(true);
+        return capacitor;
+    }
 }

@@ -45,7 +45,9 @@
 - **Identidade por sala:** um marco fora do piso, sorteado por run (núcleo rachado, torre partida, nó de cabos, rasgo de corrupção, cascata de blocos, monólito). Início, loja, serena e boss têm marco próprio.
 - **Onde ajustar:** `Art/ServerCore/Estilo do Universo 1.asset` (materiais, luz, névoa). Tirar o estilo de `FirstSectorContent` devolve o visual antigo. Código em `Scripts/Effects/ServerCore/`.
 - **Custo (Editor, sala cheia, 11 inimigos, seed 101):** quadro mediano de 5,8–6,4 ms sem o estilo e 6,2–6,4 ms com ele; draw calls de 675 para 725; ~0,2 s a mais no carregamento da run. Sem medição em build.
-- **Pendente:** faixas elétricas nas salas (dev-runs). Inimigos comuns continuam pequenos e escuros; o piso mais claro ajuda, mas não resolve sozinho.
+- **Perigos de cenário (22/12/2026; números provisórios, aguardando playtest):** ~70% das lutas têm 1 ou 2 perigos, sorteados por run (`RoomHazardPlan`). Nunca na primeira luta, no boss, na loja ou na sala serena. **Faixa elétrica:** a mesma da sala de referência. **Capacitor (novo):** placa redonda que arma quando alguém pisa, avisa 1 s, descarrega uma vez e recarrega 6 s apagada; serve de isca. Ambos tiram 30 de Dante e 60 dos inimigos, e só funcionam durante a luta da sala atual. Dano de cenário não gasta golpe do INTOCADO.
+- **Testes dos perigos:** EditMode 1/1 (500 seeds: 69,6% das lutas com perigo), PlayMode 1/1 (capacitor, liga/desliga, INTOCADO, sala vencida pelo choque). Capturas em `Temp/Universo1/perigos/`.
+- **Pendente:** inimigos comuns continuam pequenos e escuros; o piso mais claro ajuda, mas não resolve sozinho.
 - **O que jogar para validar:** 2 runs seguidas. As salas parecem lugares diferentes? Dá para ler inimigos e avisos no meio da luta?
 
 ### Nexus novo: praça com docas, etapa 1 (22/12/2026) — implementada, aguardando playtest

@@ -75,6 +75,7 @@ public sealed partial class ProgressionDirector
         if (_environment) _environment.SetGeometryActive(false);
         _manualEnvironment.SetActive(true);
         _manualEnvironment.ApplyGateState(ManualSession);
+        BuildRoomHazards(route);
         if (!_player.gameObject.activeSelf)
         {
             _player.transform.position=ManualSession.Route.Node(ManualSession.Route.StartNode).Center;

@@ -5,7 +5,7 @@ using UnityEngine;
 /// Floor strip that warns for one second and then shocks whoever is on it, player and enemies alike, once per discharge.
 /// Reference room prototype. Runs on scaled time, so pause and hitstop hold it.
 /// </summary>
-public sealed class ElectricFloorStrip : MonoBehaviour
+public sealed class ElectricFloorStrip : MonoBehaviour, IRoomHazard
 {
     public enum State { Idle, Warning, Discharge }
 
@@ -46,6 +46,7 @@ public sealed class ElectricFloorStrip : MonoBehaviour
     }
 
     private void Awake() { _block = new MaterialPropertyBlock(); Restart(); }
+    private void OnDisable() { if (_block != null) Restart(); } // never resumes halfway after being culled
 
     private void Restart() { Current = State.Idle; _elapsed = -_startOffset; _hit.Clear(); ShowArcs(false); Paint(); }
 
@@ -76,7 +77,7 @@ public sealed class ElectricFloorStrip : MonoBehaviour
             // The feet decide, so a wide collider beside the strip is safe.
             Vector3 local = transform.InverseTransformPoint(actor.transform.position);
             if (Mathf.Abs(local.x) > _size.x * .5f || Mathf.Abs(local.z) > _size.y * .5f || !_hit.Add(actor)) continue;
-            actor.TakeDamage(actor is PlayerActor ? _playerDamage : _enemyDamage);
+            EnvironmentDamage.Deal(actor, actor is PlayerActor ? _playerDamage : _enemyDamage);
         }
     }
 

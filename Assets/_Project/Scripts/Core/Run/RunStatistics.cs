@@ -73,7 +73,7 @@ public sealed class RunStatistics : IDisposable
             if (actor.Affiliation != CombatAffiliation.Enemy) return;
             var source = tx.Source;
             bool owned = source != null && source.SessionId == _data.SessionId;
-            string attribution = owned ? source.Attribution : source == null ? "no_player_provenance" : "stale_session_provenance";
+            string attribution = owned ? source.Attribution : source == null ? "no_player_provenance" : ReferenceEquals(source, EnvironmentDamage.Source) ? source.Attribution : "stale_session_provenance";
             string weapon = owned ? source.Weapon : "Unknown", ability = owned ? source.Ability : "Unattributed";
             string mutation = owned ? source.MutationId : "", producer = owned ? source.Producer : "Unattributed";
             string producerId = owned ? source.ProducerId : "", modifiers = owned ? string.Join(",", source.Modifiers) : "";
