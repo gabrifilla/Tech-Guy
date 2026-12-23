@@ -244,7 +244,7 @@ namespace TechGuy.Tests
         {
             foreach (float z in new[] { 0f, 1.2f }) yield return CastAll("absent barrier", new Vector3(9.5f, .1f, z), Vector3.right, z > 0f);
             yield return CastAll("plaza south", new Vector3(0, .1f, -7.5f), Vector3.back);
-            yield return CastAll("plaza west", new Vector3(-10.5f, .1f, 0), Vector3.left, true);
+            yield return CastAll("plaza west", new Vector3(-10.5f, .1f, 4f), Vector3.left, true);
             yield return CastAll("plaza corner", new Vector3(10.8f, .1f, 5f), new Vector3(1, 0, .4f), true);
             yield return CastAll("crossing east", new Vector3(5.5f, .1f, 10.5f), Vector3.right, true);
             _dock.SetState(NexusDockState.Mounted, false); yield return null; yield return null;

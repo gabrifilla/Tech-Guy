@@ -20,6 +20,8 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
         Short = new Color(.90f, .63f, .60f, 1);
 
     [SerializeField] private Transform _player;
+    [SerializeField, Tooltip("Lugar do Desconhecido na cena. Vazio: terminal e corpo são montados com primitivas.")] private Transform _residentSpot;
+    [SerializeField, Tooltip("Aceso só com o terminal ativo.")] private GameObject _poweredVisual;
 
     private MetaProgressStore _store;
     private MetaProgressProfile _profile;
@@ -42,6 +44,10 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
     public bool IsActive => _active;
     public bool IsOpen => _open;
     public MetaProgressProfile Profile => _profile;
+
+    /// <summary>The scene brings the console; the resident is built on <paramref name="residentSpot"/>.</summary>
+    public void ConfigureScene(Transform player, Transform residentSpot, GameObject poweredVisual)
+    { _player = player; _residentSpot = residentSpot; _poweredVisual = poweredVisual; }
 
     private void Start()
     {
@@ -216,6 +222,16 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
 
     private void BuildWorld()
     {
+        if (_residentSpot)
+        {
+            if (_poweredVisual) _poweredVisual.SetActive(_active);
+            // Scene reload is off in this project: never leave a second body behind.
+            var old = _residentSpot.GetComponentInChildren<UnknownFigure>(true);
+            if (old) Destroy(old.gameObject);
+            // Built even before the rescue: his dock keeps the spot hidden until he is home.
+            _figure = UnknownFigure.Create(_residentSpot, Vector3.zero, Rapport.UnknownLayers(_profile.GiftsGivenTo(MetaAllies.Unknown)));
+            return;
+        }
         var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
         Material Mat(Color color, float emission)
         {

@@ -19,7 +19,7 @@ using Object = UnityEngine.Object;
 /// "Núcleo do Servidor", the crossing to the north and one dock that assembles itself. Own review scene, outside the Build
 /// Settings; rebuilding replaces its content. A new dock is one more <see cref="DockSpec"/>: the plaza is not touched.
 /// </summary>
-public static class NexusPlazaBuilder
+public static partial class NexusPlazaBuilder
 {
     public const string ScenePath = "Assets/_Project/Scenes/Review/NexusPlaza.unity";
     private const string SourceScene = "Assets/_Project/Scenes/FirstSector.unity";
@@ -67,7 +67,7 @@ public static class NexusPlazaBuilder
     private static readonly (Vector3 centre, float spread, bool grey)[] Sleeping =
     {
         (new Vector3(18, 0, 14), 5f, true), (new Vector3(-18, 0, 14), 5f, false), (new Vector3(18, 0, -14), 5f, false),
-        (new Vector3(-18, 0, -14), 5f, false), (new Vector3(0, 0, -16.5f), 4f, false), (new Vector3(-20, 0, 0), 5f, false)
+        (new Vector3(0, 0, -16.5f), 4f, false)
     };
 
     private static ServerCoreStyle _style;
@@ -102,17 +102,20 @@ public static class NexusPlazaBuilder
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         SceneManager.MoveGameObjectToScene(player, scene); SceneManager.MoveGameObjectToScene(camera.gameObject, scene);
         SceneManager.SetActiveScene(scene); EditorSceneManager.CloseScene(source, true);
-        SetUpPlayer(player, camera);
+        SetUpPlayer(player, camera); var dummy = CopyDummy(scene);
 
-        CreateMaterials(); _m = _style.Materials;
+        CreateMaterials(); CreateAreaMaterials(); _m = _style.Materials;
         _kit = new ServerCoreKit(_m, new System.Random(2212), true, SaveMesh) { Layer = 2 }; // same layer as the run's scenery: the rim light skips it
         var room = new GameObject("Nexus - praça com docas").transform;
         var fall = Child(room, "Cascata de dados"); fall.position = new Vector3(0, 0, 16.4f); ServerCoreLandmarks.Build(ServerCoreLandmark.DataFall, _kit, fall);
         BuildDeck(); BuildLooseEdge(); BuildVoid(); BuildSleepingDocks(); BuildPlazaFurniture(); BuildCrossing(room); BuildPylons(room);
         _kit.Flush(Child(room, "Cenário"));
+        var stations = new GameObject("Estações").transform;
+        BuildWorkshop(room, stations, player.transform); BuildBedroom(room); BuildTraining(room, stations, dummy); BuildArchive(room, stations); BuildRooms();
         BuildColliders(room);
         var agent = player.GetComponent<NavMeshAgent>();
         var docks = Docks.Select(spec => BuildDock(room, spec, agent)).ToArray();
+        BuildTerminal(stations, docks[0], player.transform);
         BakeNavigation(room);
         foreach (var dock in docks) dock.SetState(NexusDockState.Absent, false); // baked mounted, saved absent
         BuildLight(room);
@@ -158,11 +161,11 @@ public static class NexusPlazaBuilder
             Box(tile, centre + Vector3.down * .2f, new Vector3(1.94f, .4f, 1.94f), .05f);
             Box(m.Slab, centre + Vector3.down * .85f, new Vector3(border ? 1.7f : 2f, 1f, border ? 1.7f : 2f), .05f);
             if (border && Chance(.6f)) Box(m.Slab, centre + new Vector3(Range(-.4f, .4f), Range(-2.4f, -1.6f), Range(-.4f, .4f)), Vector3.one * Range(.5f, 1.1f), .05f);
-            if (!border || !Chance(.22f) || inCrossing || Docks.Any(k => Distance(k.Bridge, centre.x, centre.z) < 2.5f)) continue; // keeps the traces clean
+            if (!border || !Chance(.22f) || inCrossing || Docks.Select(k => k.Bridge).Append(WorkshopBridge).Any(k => Distance(k, centre.x, centre.z) < 2.5f)) continue; // keeps the traces clean
             Box(m.FloorB, centre + new Vector3(0, .012f, 0), new Vector3(1.2f, .03f, 1.2f), .012f);
             for (int i = -2; i <= 2; i++) Box(m.Slab, centre + new Vector3(0, .03f, i * .2f), new Vector3(.9f, .012f, .07f), .004f);
         }
-        foreach (var (a, b) in Edges(Deck, Deck)) EdgeLight(_kit, m.CyanDim, a, b);
+        foreach (var (a, b) in Edges(Deck, Fixed)) EdgeLight(_kit, m.CyanDim, a, b);
 
         // Arrival: a pale ring the player wakes up in; the traces start there and end at the portal.
         var start = new Vector3(Arrival.x, 0, Arrival.z);
@@ -176,6 +179,7 @@ public static class NexusPlazaBuilder
             float z = dock.Bridge.center.y;
             foreach (float side in new[] { -.55f, .55f }) Box(m.CyanDim, new Vector3(6.3f, .012f, z + side), new Vector3(11.3f, .025f, .06f), .008f);
         }
+        foreach (float side in new[] { -.55f, .55f }) Box(m.CyanDim, new Vector3(-6.3f, .012f, side), new Vector3(11.3f, .025f, .06f), .008f); // to the workshop
         _kit.Ring(m.Trim, new Vector3(0, .012f, 0), 2.6f, 48, .1f, 1f);
         _kit.Ring(m.CyanDim, new Vector3(0, .012f, 0), 2.85f, 48, .05f, .5f);
     }
@@ -256,7 +260,6 @@ public static class NexusPlazaBuilder
         DataTree(new Vector3(-8.6f, 0, 2.4f), 1.25f); DataTree(new Vector3(8.8f, 0, -6f), .9f); DataTree(new Vector3(-9.2f, 0, -5.8f), .8f);
         _kit.Tube(m.Cable, .1f, new Vector3(-9.6f, .1f, 7.4f), new Vector3(-9f, .1f, 6f), new Vector3(-10.4f, .1f, 5f), new Vector3(-9.4f, .15f, 3.4f));
         _kit.Tube(m.Cable, .1f, new Vector3(9.4f, .1f, 7.6f), new Vector3(8.4f, .1f, 6.8f), new Vector3(7.6f, .1f, 8.2f), new Vector3(6.4f, .1f, 8.8f));
-        _kit.Tube(m.Cable, .1f, new Vector3(-11.2f, .1f, -1.4f), new Vector3(-12f, .1f, -1.6f), new Vector3(-12.9f, -1.2f, -1.8f), new Vector3(-13f, -3.4f, -2f));
     }
 
     private static void Rack(Vector3 foot, Quaternion turn, float height)
@@ -363,9 +366,9 @@ public static class NexusPlazaBuilder
             _kit.Prism(_m.CyanDim, new Vector3(x, top - 1.68f, z), .5f, .5f, .07f, 8);
             Box(_m.CoreInner, new Vector3(x, top - .1f, z), Vector3.one * .3f, .06f); return new Vector3(x, top, z);
         }
-        Vector3 west = Pylon(-14.4f, 5.6f, 3f), south = Pylon(-14.6f, -4.6f, 1.6f), north = Pylon(-9.2f, 13.6f, 4.2f), farWest = Pylon(-21f, 8.2f, 1.6f);
+        Vector3 west = Pylon(-13.5f, 5.4f, 3f), south = Pylon(-13.5f, -4.8f, 1.4f), north = Pylon(-9.2f, 13.6f, 4.2f), farWest = Pylon(-21.6f, 9.6f, 1.6f), farSouth = Pylon(-11.2f, -11.6f, .4f); // no arc crosses the bridge to the workshop
         Vector3 east = Pylon(14.4f, 7f, 3f), northEast = Pylon(9.2f, 13.6f, 4.2f), southEast = Pylon(14.8f, -8.4f, .8f), farEast = Pylon(22f, -8.6f, .8f);
-        var ends = new[] { south, west, west, north, west, farWest, east, northEast, southEast, farEast };
+        var ends = new[] { south, farSouth, west, north, west, farWest, east, northEast, southEast, farEast };
         var root = Child(room, "Arcos do ambiente"); var arcs = new LineRenderer[2];
         for (int i = 0; i < arcs.Length; i++) arcs[i] = Arc(root, "Arco " + i, 18, .08f);
         root.gameObject.AddComponent<NexusAmbientArcs>().Configure(ends, arcs);
@@ -502,21 +505,23 @@ public static class NexusPlazaBuilder
         Furniture(dock, "Caixas", crate + Vector3.up * .5f, new Vector3(1.1f, 1f, .9f), askew);
         // He arrives last, on his own lit plate, turned to the bridge and to the camera.
         var spot = new Vector3(-1.1f, 0, .5f);
-        var resident = Hidden(Piece(dock, "Lugar do Desconhecido", spot, Quaternion.Euler(0, 40, 0), dock.Turn(1f), -1, k => { k.Prism(m.Blade, new Vector3(0, .03f, 0), .82f, .76f, .06f, 8); k.Ring(m.Cyan, new Vector3(0, .062f, 0), .62f, 24, .05f, 1f); }));
-        resident.Part.gameObject.AddComponent<NexusDockUnknown>();
+        Hidden(Piece(dock, "Lugar do Desconhecido", spot, Quaternion.Euler(0, 40, 0), dock.Turn(1f), -1, k => { k.Prism(m.Blade, new Vector3(0, .03f, 0), .82f, .76f, .06f, 8); k.Ring(m.Cyan, new Vector3(0, .062f, 0), .62f, 24, .05f, 1f); }));
         Furniture(dock, "Desconhecido", spot + Vector3.up, new Vector3(.8f, 2f, .8f), Quaternion.identity);
+        // Terminal on: a shard turning over the console. The dock brings the emitter; NexusUpgradeTerminal lights the shard.
+        var emitter = Hidden(Piece(dock, "Projeção do terminal", console, facing, dock.Turn(1f), -1, k => { k.Box(m.Rack, new Vector3(0, 2.24f, .36f), new Vector3(.5f, .16f, .3f), .04f); k.Box(m.Cyan, new Vector3(0, 2.33f, .36f), new Vector3(.34f, .04f, .18f), .01f); }));
+        var shard = Prop("Terminal ligado", emitter.Part, new Vector3(0, 2.62f, .36f), Quaternion.identity, () =>
+        {
+            _kit.Batch(m.Cyan).Loft(new Vector3(0, .16f, 0), Quaternion.identity, 4, (-.26f, .02f), (0f, .2f), (.34f, .02f)); _kit.Ring(m.Cyan, new Vector3(0, .16f, 0), .38f, 16, .04f, .5f);
+        });
+        Floats(shard, 40f, .05f); ServerCoreKit.PointLight(shard, "Luz do terminal", new Vector3(0, .1f, -.8f), new Color(.3f, .92f, 1f), 1.2f, 3f);
     }
 
     private static NexusDockPiece Piece(DockBuild dock, string name, Vector3 home, Quaternion turn, float reach, int stretch, Action<ServerCoreKit> draw)
     {
         var kit = dock.Kit; draw(kit);
-        // One object per block with one submesh per material: dozens of transforms to move, not hundreds.
-        var materials = kit.Batches.Keys.ToArray(); var parts = kit.Batches.Values.Select(g => new CombineInstance { mesh = g.ToMesh(name), transform = Matrix4x4.identity }).ToArray();
-        var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 }; mesh.CombineMeshes(parts, false, false);
-        foreach (var part in parts) Object.DestroyImmediate(part.mesh);
-        ((Dictionary<Material, ServerCoreGeometry>)kit.Batches).Clear();
+        var (mesh, materials) = Combine(kit, name);
         var block = Child(dock.Root, name); block.gameObject.layer = 2; block.localPosition = home; block.localRotation = turn;
-        block.gameObject.AddComponent<MeshFilter>().sharedMesh = SaveMesh(mesh); block.gameObject.AddComponent<MeshRenderer>().sharedMaterials = materials;
+        block.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh; block.gameObject.AddComponent<MeshRenderer>().sharedMaterials = materials;
         // Absent: a slow cloud beyond the dock. Signal: almost in place, sunk and crooked.
         Vector3 away = dock.Root.position.normalized; float drop = kit.Range(1.8f, 5.5f);
         var cloud = away * kit.Range(-1.5f, 5.5f) + Vector3.Cross(Vector3.up, away) * kit.Range(-6f, 6f) + Vector3.down * drop;
@@ -529,6 +534,15 @@ public static class NexusPlazaBuilder
             Signal = new NexusDockPose(near, turn * Quaternion.Euler(kit.Range(-13, 13), kit.Range(-14, 14), kit.Range(-13, 13)))
         };
         dock.Pieces.Add(piece); return piece;
+    }
+
+    /// <summary>What the kit holds as one saved mesh, one submesh per material: dozens of transforms to move, not hundreds. Empties the kit.</summary>
+    private static (Mesh mesh, Material[] materials) Combine(ServerCoreKit kit, string name)
+    {
+        var materials = kit.Batches.Keys.ToArray(); var parts = kit.Batches.Values.Select(g => new CombineInstance { mesh = g.ToMesh(name), transform = Matrix4x4.identity }).ToArray();
+        var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 }; mesh.CombineMeshes(parts, false, false);
+        foreach (var part in parts) Object.DestroyImmediate(part.mesh);
+        ((Dictionary<Material, ServerCoreGeometry>)kit.Batches).Clear(); return (SaveMesh(mesh), materials);
     }
 
     private static NexusDockPiece Hidden(NexusDockPiece piece) { piece.Absent = piece.Signal = new NexusDockPose(piece.Mounted.Position, piece.Mounted.Rotation, 0f); return piece; }
@@ -547,9 +561,10 @@ public static class NexusPlazaBuilder
         var root = Child(room, "Colisão");
         Solid(root, "Piso da praça", new Vector3(Plaza.center.x, -.5f, Plaza.center.y), new Vector3(Plaza.width, 1f, Plaza.height), Quaternion.identity);
         Solid(root, "Piso da travessia", new Vector3(0, -.5f, (Plaza.yMax + Crossing.yMax) * .5f), new Vector3(Crossing.width, 1f, Crossing.yMax - Plaza.yMax), Quaternion.identity);
+        foreach (var r in Annexes) Solid(root, "Piso", new Vector3(r.center.x, -.5f, r.center.y), new Vector3(r.width, 1f, r.height), Quaternion.identity);
         foreach (var (name, centre, size, turn) in Solids) Solid(root, name, centre, size, turn);
         // Invisible rail all around, open only where a dock connects; there the dock's own barrier takes over.
-        foreach (var (a, b) in Edges(Deck, Deck.Concat(Docks.Select(d => d.Bridge)).ToArray())) Rail(root, a, b);
+        foreach (var (a, b) in Edges(Fixed, Fixed.Concat(Docks.Select(d => d.Bridge)).ToArray())) Rail(root, a, b);
     }
 
     private static void Rail(Transform parent, Vector3 a, Vector3 b)
@@ -572,7 +587,7 @@ public static class NexusPlazaBuilder
         string path = Art + "/Navegação.asset";
         if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
         AssetDatabase.CreateAsset(surface.navMeshData, path);
-        FirstSectorBuilder.ValidatePaths(Arrival, new[] { PortalPoint + Vector3.back * 1.8f, new Vector3(-10, 0, -8), new Vector3(10.5f, 0, 5) }.Concat(Docks.Select(d => d.Centre + new Vector3(-2.5f, 0, -1.5f))).ToArray());
+        FirstSectorBuilder.ValidatePaths(Arrival, new[] { PortalPoint + Vector3.back * 1.8f, new Vector3(-10, 0, -8), new Vector3(10.5f, 0, 5), new Vector3(-22, 0, .2f), new Vector3(-17, 0, 3.6f), new Vector3(-29, 0, 10), new Vector3(-28, 0, 7), new Vector3(-14.5f, 0, -13.4f), new Vector3(-18.6f, 0, -16.5f), TerminalAt }.Concat(Docks.Select(d => d.Centre + new Vector3(-2.5f, 0, -1.5f))).ToArray());
         var broken = FindFalseEdges(out int rays);
         if (broken.Count > 0) throw new InvalidOperationException($"Nexus plaza NavMesh has {broken.Count} false edges in {rays} rays: " + string.Join("; ", broken.Take(8)));
         Debug.Log("NEXUS_PLAZA_NAVIGATION_CLEAN: " + rays + " rays");
@@ -589,7 +604,7 @@ public static class NexusPlazaBuilder
     public static List<string> FindFalseEdges(out int rays)
     {
         rays = 0; var broken = new List<string>(); const float step = .25f;
-        foreach (var area in Deck.Concat(Docks.SelectMany(d => new[] { d.Floor, d.Bridge })))
+        foreach (var area in Fixed.Concat(Docks.SelectMany(d => new[] { d.Floor, d.Bridge })))
             for (float x = area.xMin; x <= area.xMax; x += step)
                 for (float z = area.yMin; z <= area.yMax; z += step)
                 {
@@ -647,7 +662,7 @@ public static class NexusPlazaBuilder
     private static Vector3 Flat(Vector2 p) => new Vector3(p.x, 0, p.y);
     private static Rect Local(Rect r, Vector3 origin) => new Rect(r.x - origin.x, r.y - origin.z, r.width, r.height);
     private static float Distance(Rect r, float x, float z) => new Vector2(Mathf.Max(r.xMin - x, 0, x - r.xMax), Mathf.Max(r.yMin - z, 0, z - r.yMax)).magnitude;
-    private static bool ReservedForDocks(float x, float z, float margin) => Docks.Any(d => Distance(d.Floor, x, z) < margin || Distance(d.Bridge, x, z) < margin);
+    private static bool ReservedForDocks(float x, float z, float margin) => Docks.Any(d => Distance(d.Floor, x, z) < margin || Distance(d.Bridge, x, z) < margin) || Annexes.Any(r => Distance(r, x, z) < margin);
     private static float EdgeDistance(float x, float z) => Edges(Deck, Deck).Min(e => { var ab = e.b - e.a; var p = new Vector3(x, 0, z); return Vector3.Distance(p, e.a + ab * Mathf.Clamp01(Vector3.Dot(p - e.a, ab) / ab.sqrMagnitude)); });
 
     private static Transform Child(Transform parent, string name) { var child = new GameObject(name).transform; child.SetParent(parent, false); return child; }

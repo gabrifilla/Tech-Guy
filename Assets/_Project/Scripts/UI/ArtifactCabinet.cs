@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -5,7 +6,8 @@ using UnityEngine;
 /// The artifact cabinet of the Nexus (Etapa 4b, 12/11/2026): where the artifacts are kept and one is equipped for
 /// the next run. Each shelf niche holds one artifact — dark while unknown, lit once owned, gold when equipped.
 /// Standing next to it shows a mini menu (no full-screen panel): keys 1..N equip or put back the artifact of
-/// that niche; the interaction key puts the equipped one back. Visuals are primitives (no new asset).
+/// that niche; the interaction key puts the equipped one back. The scene may bring its own
+/// cabinet (<see cref="ConfigureVisuals"/>); without one it is built of primitives.
 /// </summary>
 public sealed class ArtifactCabinet : MonoBehaviour
 {
@@ -13,7 +15,18 @@ public sealed class ArtifactCabinet : MonoBehaviour
     private static readonly Color Body = new Color(.10f, .13f, .17f), Dark = new Color(.05f, .06f, .08f),
         Owned = new Color(.30f, .92f, 1f), Equipped = new Color(1f, .82f, .32f);
 
+    /// <summary>Scene pieces of one shelf niche, in the order of <see cref="Artifacts.All"/>.</summary>
+    [Serializable]
+    public sealed class Niche
+    {
+        public Renderer back;
+        [Tooltip("Só aparece quando o artefato é do jogador.")] public Renderer item;
+        [Tooltip("Só aparece no artefato equipado.")] public GameObject equippedMark;
+    }
+
     [SerializeField] private Transform _player;
+    [SerializeField, Tooltip("Peças da cena. Vazio: o armário é montado com primitivas.")] private Niche[] _niches = Array.Empty<Niche>();
+    [SerializeField] private Light _sceneGlow;
 
     private MetaProgressStore _store;
     private MetaProgressProfile _profile;
@@ -22,16 +35,19 @@ public sealed class ArtifactCabinet : MonoBehaviour
     private readonly List<Material> _nicheMaterials = new List<Material>();
     private readonly List<Material> _owned = new List<Material>();
     private Light _glow;
+    private MaterialPropertyBlock _tint;
 
     public MetaProgressProfile Profile => _profile;
 
     /// <summary>Scene builders and tests bind the player here (no scene lookup at runtime).</summary>
     public void Configure(Transform player) => _player = player;
 
+    public void ConfigureVisuals(Niche[] niches, Light glow) { _niches = niches; _sceneGlow = glow; }
+
     private void Start()
     {
         _store = MetaProgressStore.CreateDefault();
-        BuildWorld();
+        if (_niches.Length > 0) _glow = _sceneGlow; else BuildWorld();
         Reload();
     }
 
@@ -51,7 +67,24 @@ public sealed class ArtifactCabinet : MonoBehaviour
             bool owned = _profile.HasArtifact(artifact.Id), equipped = _profile.HasEquipped(artifact.Id);
             Paint(_nicheMaterials[i], equipped ? Equipped : owned ? Owned : Dark, equipped ? 2.2f : owned ? 1.1f : 0f);
         }
+        for (int i = 0; i < _niches.Length && i < Artifacts.All.Count; i++)
+            ShowNiche(_niches[i], _profile.HasArtifact(Artifacts.All[i].Id), _profile.HasEquipped(Artifacts.All[i].Id));
         if (_glow) _glow.color = _profile.equippedArtifact.Length > 0 ? Equipped : Owned;
+    }
+
+    /// <summary>Empty: a dark hole. Owned: the artifact on a lit back. Equipped: gold, with its frame.</summary>
+    private void ShowNiche(Niche niche, bool owned, bool equipped)
+    {
+        Color light = equipped ? Equipped : Owned;
+        if (niche.item) { niche.item.enabled = owned; Tint(niche.item, Color.Lerp(light, Color.white, .25f), light * (equipped ? .9f : .45f)); }
+        if (niche.back) Tint(niche.back, owned ? light * .3f : Dark, owned ? light * (equipped ? .28f : .14f) : Color.black);
+        if (niche.equippedMark) niche.equippedMark.SetActive(equipped);
+    }
+
+    private void Tint(Renderer target, Color color, Color emission)
+    {
+        _tint ??= new MaterialPropertyBlock();
+        _tint.SetColor("_BaseColor", color); _tint.SetColor("_EmissionColor", emission); target.SetPropertyBlock(_tint);
     }
 
     /// <summary>Equips the artifact of niche <paramref name="index"/>, or puts it back when it is the equipped one.</summary>
