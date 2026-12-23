@@ -22,7 +22,7 @@ public sealed partial class RewardSelectionView
     private static readonly Color Copper05=new Color(.72f,.46f,.27f),Panel05=new Color(.063f,.089f,.104f),Teal05=new Color(.40f,.83f,.80f);
     private void LoadArt05()
     {if(_art05.Count==0)foreach(string key in RewardIllustrationCatalog.Keys)_art05.Add(key,Resources.Load<Texture2D>("UI/RunExp05/"+key));_pause05=_run.GetComponent<PauseMenuUI>();}
-    private bool Reject05(){if(Visible&&Concept==Layout.Synthesis05)_rejectedUntil05=Time.unscaledTime+.45f;return false;}
+    private bool Reject05(){if(Visible&&(Concept==Layout.Synthesis05||Concept==Layout.Skills))_rejectedUntil05=Time.unscaledTime+.45f;return false;}
     private void Art05(Rect rect,RewardChoicePresentation model,float alpha=1)
     {
         string key=RewardIllustrationCatalog.KeyFor(model.Id);

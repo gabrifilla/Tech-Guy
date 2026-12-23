@@ -16,9 +16,16 @@
 | Run completa com a Manopla | MainMenu → Nexus → portal First Sector → boss → faixa → portal → resultado "VITÓRIA" |
 | Fragmentos, NPC e terminal | Run 1: NPC preso (âmbar) na 2ª sala de combate desde o começo da luta, falando; destrava (ciano) ao vencer a sala; libertar cura 30%. Depois, na 1ª sala. No Nexus, a primeira conversa toca uma vez; depois o G abre o terminal direto |
 | Atalho do boss (Editor/Development) | Na escolha de rota do FirstSector, **F9** limpa as salas pela política real e entra na sala do boss |
-| Recompensas C05 | Qualquer sala de combate |
+| Tela nova de escolha de habilidades (23/12) | Qualquer sala de combate |
 | Combo protegido | Titanic Fists → Conductor → Detonation |
 | Escolha de passagem pelas portas (10/11) | Sem menu: ao concluir a sala, cada porta mostra o ícone/recompensa da sala seguinte (número 1/2, cadeado no Boss sem Mutation); **encostar** na porta confirma. A faixa de percurso aparece no canto superior esquerdo só nesse momento (você → 3 salas; bifurcação com os dois ramos até reencontrarem) com a dica "Encoste em uma porta para seguir". O toque só vale depois de se afastar das portas uma vez |
+
+## Tela de escolha de habilidades (23/12/2026) — no jogo, aguardando playtest
+- **O que é:** silhueta do Dante com a Ico para cima, uma escama por carta, textos curtos e **Tab** para detalhes (valores por nível e combinações). Substitui a C05 em toda escolha de carta. Ofertas, sorteio, IDs e save iguais.
+- **Controles:** clique escolhe direto; setas ou W/S e Enter; 1 a 4 só focam; R troca as opções quando há troca; Backspace decide depois.
+- **Verificado:** compila; EditMode 5/5; PlayMode 2/2 (duas runs completas do Nexus ao boss); capturas em 1920x1080 com 3 e 4 cartas e em 1160x600. **Não verificado:** clique, controle, pausa com a tela aberta e ultrawide.
+- **Falta:** 25 cartas sem ilustração mostram o olho da Ico; Detonação é provisória e Punhos Titânicos ainda mostra a manopla antiga. O código da C05 sai depois da aprovação jogando.
+- **Fonte:** Rubik (OFL, licença junto do arquivo), em `Resources/UI/Habilidades`.
 
 ## Habilidades da Manopla (23/12/2026) — reformulação visual em andamento
 - **Pedido:** impacto como o da Forma Asura, mas no estilo do jogo e com espaço para as cartas mudarem cada golpe. Vale para Avanço, Sequência, Abalo e o Asura atual. Com a Manopla, a esquiva vira um weave de boxe no lugar do rolamento.
@@ -89,7 +96,7 @@
 
 ## Congelado / pausado
 Lança e Arco. A arte 2.5D saiu da pausa no Nexus (Etapa 5N) e o prólogo saiu em 13/11/2026 (Etapa 4c, implementada). Os protótipos G1/G2/G3 (RUN-EXP-10) estão só no branch `proto/run-exp-10-g123`, fora do `gameplayOverhaul`.
-Preservar: Titanic → Conductor → Detonation, salas 09/09B, C05 e os controles WASD/mouse/Q/E/R.
+Preservar: Titanic → Conductor → Detonation, salas 09/09B, tela de escolha de habilidades e os controles WASD/mouse/Q/E/R.
 
 ## Saúde técnica
 - **21/12/2026, depois da junção e da limpeza (Editor aberto):** compila, Console sem erros. EditMode focado 106/106 (job `36b7a620`). PlayMode focado: 50 passaram, 5 falharam, 2 pulados (jobs `4cfd4513` e `f146935a`; os pulados são `NexusBlockout.Journey720/1080`, que pedem perfil liberado). Suíte completa não rodada; ninguém jogou ainda.

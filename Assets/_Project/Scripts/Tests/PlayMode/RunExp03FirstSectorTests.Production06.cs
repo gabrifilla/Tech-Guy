@@ -105,7 +105,7 @@ namespace TechGuy.Tests
                         for(int frame=0;frame<3;frame++)yield return null;
                         var ui=player.GetComponent<RunRewardUI>();var view=player.GetComponent<RewardSelectionView>();
                         Assert.IsNotNull(view);Assert.AreSame(view,ui.SelectionView);Assert.AreEqual(1,player.GetComponents<RewardSelectionView>().Length);
-                        Assert.IsTrue(ui.enabled);Assert.IsTrue(view.enabled);Assert.IsFalse(view.ShowReviewControls);Assert.AreEqual(RewardSelectionView.Layout.Synthesis05,view.Concept);Assert.IsTrue(view.Visible);
+                        Assert.IsTrue(ui.enabled);Assert.IsTrue(view.enabled);Assert.IsFalse(view.ShowReviewControls);Assert.AreEqual(RewardSelectionView.Layout.Skills,view.Concept);Assert.IsTrue(view.Visible);
                         var ticket=run.ManualTicket;Assert.AreEqual(RunRewardTicketState.Pending,ticket.State);var ids=run.Choices.Select(o=>o.Id).ToArray();int acquired=run.Acquired.Count;
                         if(!canceled)
                         {

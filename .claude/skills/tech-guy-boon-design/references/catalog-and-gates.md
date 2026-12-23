@@ -14,7 +14,7 @@ Caminhos relativos a `Assets/_Project/`. Confira se ainda existem antes de citar
 | Titanic Fists | `Scripts/Core/Run/TitanicFistsDefinition.cs`, `Protocols/ProtocolRuntime.TitanicFists.cs` |
 | Execução na Manopla | `Scripts/Abilities/Weapon/BreakerGauntletCombat*.cs`, `GauntletMutationSelection.cs` |
 | Boons liberados por rapport | `Scripts/Core/Meta/Rapport.cs`, `Scripts/Core/Run/ProgressionDirector.Rapport.cs` |
-| Tela C05 | `Scripts/UI/Rewards/`, `RunRewardUI.cs`, `ProtocolOfferPresentation.cs` |
+| Tela de habilidades (substituiu a C05) | `Scripts/UI/Rewards/`, `RunRewardUI.cs`, `ProtocolOfferPresentation.cs` |
 
 Quantidade no asset não prova elegibilidade numa run nem aceite do desenvolvedor.
 

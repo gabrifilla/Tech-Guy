@@ -81,10 +81,10 @@ public sealed class RunRewardUI : MonoBehaviour
         {
             var view=GetComponent<RewardSelectionView>();
             if(!view)view=gameObject.AddComponent<RewardSelectionView>();
-            view.ShowReviewControls=false;view.Bind(_run,RewardSelectionView.Layout.Synthesis05,true);
+            view.ShowReviewControls=false;view.Bind(_run,RewardSelectionView.Layout.Skills,true);
         }
         // A disabled shared view is an explicit legacy comparison in development tools.
-        // The normal path always owns one active C05 view; the pause/build owner stays enabled.
+        // The normal path always owns one active skill screen; the pause/build owner stays enabled.
         if(_selectionView&&_selectionView.enabled)return;
         if (_knownRoom != _run.RewardRoom) { _knownRoom = _run.RewardRoom; _selected = 0; }
         var keyboard = Keyboard.current;

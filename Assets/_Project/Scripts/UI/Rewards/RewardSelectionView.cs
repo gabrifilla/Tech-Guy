@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 /// <summary>Shared reward presentation, installed by the native RunRewardUI owner. No lab dependency.</summary>
 public sealed partial class RewardSelectionView : MonoBehaviour
 {
-    public enum Layout { Artifacts, Reconfiguration, Synthesis, Synthesis05 }
+    public enum Layout { Artifacts, Reconfiguration, Synthesis, Synthesis05, Skills }
     private RunBoons _run;private RunRewardUI _native;private bool _allowCommit;
     private RunRewardTicket _ticket;private int _rewardRoom=-1;
     private RewardChoicePresentation[] _models=Array.Empty<RewardChoicePresentation>();
@@ -35,13 +35,13 @@ public sealed partial class RewardSelectionView : MonoBehaviour
         LoadArt05();
         Refresh();
     }
-    private void OnDestroy(){if(_native)_native.ReleaseSelectionView(this);}
+    private void OnDestroy(){if(_native)_native.ReleaseSelectionView(this);DisposeSkills();}
     public void Select(int index){if(index>=0&&index<_models.Length){if(_selected!=index)_selectedAt05=Time.unscaledTime;_selected=index;_scroll=Vector2.zero;}}
     public void ToggleDetails(){_details=!_details;_scroll=Vector2.zero;_detailsAt05=Time.unscaledTime;_rejectedUntil05=-100;}
     public bool Confirm()
     {
         // Modal/duplicate/read-only input is ignored; it does not make a legal offer unavailable.
-        if(!Visible||!_allowCommit||_lastConfirmFrame==Time.frameCount||(Concept==Layout.Synthesis05&&_details))return false;
+        if(!Visible||!_allowCommit||_lastConfirmFrame==Time.frameCount||((Concept==Layout.Synthesis05||Concept==Layout.Skills)&&_details))return false;
         if(_selected<0||_selected>=_ids.Length)return Reject05();
         if(_ticket!=_run.ManualTicket||_rewardRoom!=_run.RewardRoom||(_run.ManualTicket?.Revision??0)!=_revision||_run.Choices.Count!=_ids.Length||_run.Choices[_selected].Id!=_ids[_selected])return Reject05();
         _lastConfirmFrame=Time.frameCount;string chosen=_models[_selected].Name;bool committed=_run.Choose(_selected);
@@ -50,26 +50,29 @@ public sealed partial class RewardSelectionView : MonoBehaviour
     public void Refresh()
     {
         if(!_run)return;
-        if(_ticket!=_run.ManualTicket||_rewardRoom!=_run.RewardRoom){_details=false;_scroll=Vector2.zero;_selected=0;_selectedAt05=Time.unscaledTime;_rejectedUntil05=-100;}
+        // A bonus or shop choice has no ticket: having seen no open choice since the last one is what makes it new.
+        bool opened=_openPending&&_run.IsChoosing;if(opened)_openPending=false;
+        if(opened||_ticket!=_run.ManualTicket||_rewardRoom!=_run.RewardRoom){_details=false;_scroll=Vector2.zero;_selected=0;_selectedAt05=Time.unscaledTime;_rejectedUntil05=-100;OpenSkills();}
         _ticket=_run.ManualTicket;_rewardRoom=_run.RewardRoom;
         _ids=_run.Choices.Select(o=>o.Id).ToArray();_models=_run.Choices.Select(o=>RewardChoicePresentation.For(_run,o)).ToArray();
         _revision=_run.ManualTicket?.Revision??0;_owned=_run.Acquired.Count;_selected=Mathf.Clamp(_selected,0,Mathf.Max(0,_models.Length-1));
-        RefreshStatus05();
+        RefreshStatus05();_skillsDirty=true;
     }
     private void Update()
     {
-        if(!Visible){_wasVisible=false;return;}
+        if(!Visible){_wasVisible=false;if(!_run||!_run.IsChoosing)_openPending=true;return;}
         if(!_hasFocus)return;
         if(_waitForUiRelease)
         {
             var keyboard=Keyboard.current;var mouse=Mouse.current;var gamepad=Gamepad.current;
-            bool held=keyboard!=null&&(keyboard.enterKey.isPressed||keyboard.tabKey.isPressed||keyboard.backspaceKey.isPressed||keyboard.digit1Key.isPressed||keyboard.digit2Key.isPressed||keyboard.digit3Key.isPressed||keyboard.leftArrowKey.isPressed||keyboard.rightArrowKey.isPressed||keyboard.upArrowKey.isPressed||keyboard.downArrowKey.isPressed)||mouse!=null&&mouse.leftButton.isPressed||gamepad!=null&&(gamepad.buttonSouth.isPressed||gamepad.buttonWest.isPressed||gamepad.buttonEast.isPressed||gamepad.dpad.ReadValue().sqrMagnitude>.1f);
+            bool held=keyboard!=null&&(keyboard.enterKey.isPressed||keyboard.tabKey.isPressed||keyboard.backspaceKey.isPressed||keyboard.digit1Key.isPressed||keyboard.digit2Key.isPressed||keyboard.digit3Key.isPressed||keyboard.digit4Key.isPressed||keyboard[RerollKey].isPressed||keyboard.leftArrowKey.isPressed||keyboard.rightArrowKey.isPressed||keyboard.upArrowKey.isPressed||keyboard.downArrowKey.isPressed)||mouse!=null&&mouse.leftButton.isPressed||gamepad!=null&&(gamepad.buttonSouth.isPressed||gamepad.buttonWest.isPressed||gamepad.buttonEast.isPressed||gamepad.buttonNorth.isPressed||gamepad.dpad.ReadValue().sqrMagnitude>.1f);
             if(held)return;_waitForUiRelease=false;_uiReleaseFrame=Time.frameCount;return;
         }
         if(_uiReleaseFrame==Time.frameCount)return;
         // Settings lives under pause; rebuild labels once on return so rebound controls are current.
         if(!_wasVisible){Refresh();_wasVisible=true;}
         if(_ticket!=_run.ManualTicket||_rewardRoom!=_run.RewardRoom||_owned!=_run.Acquired.Count||_revision!=(_run.ManualTicket?.Revision??0)||_ids.Length!=_run.Choices.Count||!_ids.SequenceEqual(_run.Choices.Select(o=>o.Id)))Refresh();
+        if(Concept==Layout.Skills){UpdateSkillsInput();return;}
         var k=Keyboard.current;var pad=Gamepad.current;
         if(k!=null)
         {
@@ -118,6 +121,7 @@ public sealed partial class RewardSelectionView : MonoBehaviour
     }
     private void OnGUI()
     {
+        if(Concept==Layout.Skills){DrawSkills();return;}
         if(!Visible){DrawCommitted05();return;}Styles();
         // GUI.depth sorts this entire MonoBehaviour, not a scoped group of drawing commands.
         // Keep its assigned depth so detached damage popups cannot cover the reward modal.
@@ -134,7 +138,8 @@ public sealed partial class RewardSelectionView : MonoBehaviour
                 if(GUI.Button(new Rect(794,10,92,28),"A"))Concept=Layout.Artifacts;
                 if(GUI.Button(new Rect(892,10,92,28),"B"))Concept=Layout.Reconfiguration;
                 if(GUI.Button(new Rect(990,10,112,28),"C / 04"))Concept=Layout.Synthesis;
-                if(GUI.Button(new Rect(1108,10,140,28),"C / 05"))Concept=Layout.Synthesis05;
+                if(GUI.Button(new Rect(1108,10,70,28),"C / 05"))Concept=Layout.Synthesis05;
+                if(GUI.Button(new Rect(1182,10,90,28),"Habilidades"))Concept=Layout.Skills;
             }
             if(Concept==Layout.Synthesis05){DrawSynthesis05();return;}
             Label(new Rect(44,58,1050,28),"MEMÓRIA RECUPERADA   /   "+(_run.RewardRoom).ToString("00"),_small,new Color(.7f,.64f,.49f));

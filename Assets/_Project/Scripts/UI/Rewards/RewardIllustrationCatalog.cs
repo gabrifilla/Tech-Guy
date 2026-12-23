@@ -13,4 +13,16 @@ public static class RewardIllustrationCatalog
             case "weapon_Piercing":return "Piercing";default:return null;
         }
     }
+    /// <summary>Resources path used by the skill screen, or null when the card still has no drawing.</summary>
+    public static string PathFor(string id)
+    {
+        switch(id)
+        {
+            case "conductor":return SkillScreenArt.Folder+"condutor_azul";
+            case "detonation":return SkillScreenArt.Folder+"detonacao_provisoria";
+            default:string key=KeyFor(id);return key==null?null:"UI/RunExp05/"+key;
+        }
+    }
+    /// <summary>Drawn to the edge of its canvas, so it is shown smaller than the others.</summary>
+    public static bool FillsCanvas(string path)=>path==SkillScreenArt.Folder+"detonacao_provisoria";
 }
