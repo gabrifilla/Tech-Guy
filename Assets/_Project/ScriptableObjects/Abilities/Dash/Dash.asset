@@ -19,9 +19,6 @@ MonoBehaviour:
   _displayName: Esquiva
   _glyph: 4
   _accentColor: {r: 0.68, g: 0.77, b: 0.85, a: 1}
-  dashVelocity: 20
-  dashTime: 0.25
-  dashAnimation: Dash
   _combatProfile:
     startupEnd: 0.05
     activeEnd: 0.7
@@ -39,3 +36,8 @@ MonoBehaviour:
       end: 1
     impactEvents: []
     hitStopProfiles: []
+  dashVelocity: 20
+  dashTime: 0.25
+  dashAnimation: Dash
+  _iframeWindow: 0.2
+  _weave: {fileID: 11400000, guid: 9e78d69f0b745d247be4c3eab326dc20, type: 2}

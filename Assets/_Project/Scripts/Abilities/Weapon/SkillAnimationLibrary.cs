@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum SkillMotion { PunchLeft, PunchRight, Slam, BowShot, BowRain, SpearThrust, SpearSweep }
+public enum SkillMotion { PunchLeft, PunchRight, Slam, BowShot, BowRain, SpearThrust, SpearSweep, DashWeave }
 
 public sealed class SkillAnimationLibrary : ScriptableObject
 {

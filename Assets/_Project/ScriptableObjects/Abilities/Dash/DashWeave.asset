@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7dda3df47115a946bcfb53708b60b58, type: 3}
+  m_Name: DashWeave
+  m_EditorClassIdentifier: TechGuy::DashWeaveSet
+  _weaveLeft:
+    motion: 7
+    clip: {fileID: 7400000, guid: c4077c640de13934c84530a55d5e58f3, type: 2}
+    contact: 0.735
+  _weaveRight:
+    motion: 7
+    clip: {fileID: 7400000, guid: c42bcb7353c293e48a24c3b66ee8e5d8, type: 2}
+    contact: 0.735
+  _slipLeft:
+    motion: 7
+    clip: {fileID: 7400000, guid: f5006961227d6c945bf2345fb295b411, type: 2}
+    contact: 0.735
+  _slipRight:
+    motion: 7
+    clip: {fileID: 7400000, guid: 18e00e3054c48c84c9cb5bbb870c3ad4, type: 2}
+    contact: 0.735
+  _pullBack:
+    motion: 7
+    clip: {fileID: 7400000, guid: 3cc2c8e25c6df7249b3623624ed06c1a, type: 2}
+    contact: 0.735
+  _ghostMaterial: {fileID: 2100000, guid: 704f6e7721e373b4e84c9e4a330466be, type: 2}

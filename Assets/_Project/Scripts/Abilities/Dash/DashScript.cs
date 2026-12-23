@@ -23,6 +23,10 @@ public class DashScript : Ability
     [Header("I-frames (independent of displacement — R6.7)")]
     [SerializeField, Min(0f)] private float _iframeWindow = 0.2f;
 
+    [Header("Manopla: weave de boxe no lugar do rolamento")]
+    [Tooltip("Só apresentação. Vazio, ou com outra arma, toca o rolamento de sempre.")]
+    [SerializeField] private DashWeaveSet _weave;
+
     /// <summary>
     /// The configured Janela_de_i-frames in seconds (R6.7), independent of <see cref="dashTime"/>.
     /// A value of <c>0</c> means the dash grants no immunity.
@@ -104,7 +108,7 @@ public class DashScript : Ability
         Vector3 dashDirection = ResolveDashDirection(parent.transform, mainCamera, parent.transform.forward);
         if (dashDirection.sqrMagnitude <= Mathf.Epsilon) return;
 
-        parent.transform.rotation = Quaternion.LookRotation(dashDirection);
+        parent.transform.rotation = Quaternion.LookRotation(ResolveFacing(parent, mainCamera, dashDirection));
 
         MonoBehaviour runner = parent.GetComponent<AbilityHolder>();
         if (runner == null)
@@ -144,6 +148,18 @@ public class DashScript : Ability
         return Mathf.Max(0f, cooldownTime * cooldownMultiplier);
     }
 
+    /// <summary>
+    /// The roll turns the body to where it goes. The boxer keeps the guard on the aim, so in Movement mode the weave
+    /// slides sideways or backwards; it is also where the body looks again as soon as the dash ends.
+    /// </summary>
+    private Vector3 ResolveFacing(GameObject parent, Camera mainCamera, Vector3 dashDirection)
+    {
+        if (GamePreferences.DashDirection != DashDirectionMode.Movement || !DashWeave.Applies(parent, _weave) ||
+            !parent.TryGetComponent(out CharControlScript control) || !control.DirectMovementEnabled) return dashDirection;
+        Vector3 aim = ResolveCursorDirection(parent.transform, mainCamera, parent.transform.forward);
+        return aim.sqrMagnitude > .0001f ? aim : dashDirection;
+    }
+
     private static Vector3 ResolveDashDirection(Transform parentTransform, Camera mainCamera, Vector3 fallbackDirection)
     {
         var control = parentTransform.GetComponent<CharControlScript>();
@@ -154,6 +170,11 @@ public class DashScript : Ability
             return Flatten(fallbackDirection).normalized;
         }
         // Cursor mode preserves the original cursor policy; movement mode falls back to facing.
+        return ResolveCursorDirection(parentTransform, mainCamera, fallbackDirection);
+    }
+
+    private static Vector3 ResolveCursorDirection(Transform parentTransform, Camera mainCamera, Vector3 fallbackDirection)
+    {
         Ray ray = mainCamera.ScreenPointToRay(GetMousePosition());
         Plane groundPlane = new Plane(Vector3.up, parentTransform.position);
         if (!groundPlane.Raycast(ray, out float distance))
@@ -209,12 +230,15 @@ public class DashScript : Ability
             immunityArmed = true;
         }
 
+        DashWeave weave = null;
+        bool completed = true;
         try
         {
             Animator animator = parent.GetComponent<Animator>();
             if (animator != null && !string.IsNullOrWhiteSpace(dashAnimation))
             {
-                animator.Play(dashAnimation);
+                weave = DashWeave.TryBegin(parent, _weave, dashDirection, dashTime);
+                if (!weave) animator.Play(dashAnimation);
             }
 
             NavMeshAgent agent = parent.GetComponent<NavMeshAgent>();
@@ -226,7 +250,6 @@ public class DashScript : Ability
 
             float endTime = Time.time + Mathf.Max(0f, dashTime);
             Vector3 start = parent.transform.position;
-            bool completed = true;
             CharControlScript control = parent.GetComponent<CharControlScript>();
             while (Time.time < endTime)
             {
@@ -279,6 +302,7 @@ public class DashScript : Ability
             // cleanup safe.
             if (immunityArmed && dashingActor != null) dashingActor.RemoveDamageImmunity(this);
             activeDashOwners.Remove(parent);
+            if (weave) weave.EndDash(completed);
         }
     }
 

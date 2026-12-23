@@ -29,6 +29,10 @@ public sealed class SkillAnimationPlayer : MonoBehaviour
     }
     public void Contact(SkillMotion motion)
     { var entry=_library ? _library.Get(motion) : null; if (entry!=null) Sample(entry,entry.contact); }
+    /// <summary>Samples an entry its owner carries, outside the library. False when this body cannot play it.</summary>
+    internal bool Pose(SkillAnimationLibrary.Entry entry,float phase)
+    { if (entry==null) return false; Sample(entry,phase); return IsPlayingEntry(entry); }
+    internal bool IsPlayingEntry(SkillAnimationLibrary.Entry entry) => _graph.IsValid() && _entry==entry;
     private void Sample(SkillAnimationLibrary.Entry entry,float phase)
     {
         if (!_animator || !_animator.isActiveAndEnabled || !_animator.avatar || !entry.clip) return;
@@ -54,14 +58,16 @@ public sealed class SkillAnimationPlayer : MonoBehaviour
     {
         if (_graph.IsValid() && _animator && _animator.isActiveAndEnabled) _graph.Evaluate(0f);
     }
-    public void Release()
+    public void Release() => Release(true);
+    /// <param name="returnToIdle">False when the controller was never taken out of locomotion.</param>
+    internal void Release(bool returnToIdle)
     {
         if (!_graph.IsValid()) return;
         _graph.Destroy(); _entry=null;
         if (_animator)
         {
             _animator.applyRootMotion=_rootMotion;
-            if (_animator.isActiveAndEnabled && _animator.HasState(0,Animator.StringToHash("Idle")))
+            if (returnToIdle && _animator.isActiveAndEnabled && _animator.HasState(0,Animator.StringToHash("Idle")))
                 _animator.CrossFadeInFixedTime("Idle",.08f);
         }
     }

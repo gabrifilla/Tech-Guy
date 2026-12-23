@@ -20,12 +20,20 @@
 | Combo protegido | Titanic Fists → Conductor → Detonation |
 | Escolha de passagem pelas portas (10/11) | Sem menu: ao concluir a sala, cada porta mostra o ícone/recompensa da sala seguinte (número 1/2, cadeado no Boss sem Mutation); **encostar** na porta confirma. A faixa de percurso aparece no canto superior esquerdo só nesse momento (você → 3 salas; bifurcação com os dois ramos até reencontrarem) com a dica "Encoste em uma porta para seguir". O toque só vale depois de se afastar das portas uma vez |
 
-## Forma Asura (23/12/2026) — protótipo em cena de teste, aguardando playtest
+## Habilidades da Manopla (23/12/2026) — reformulação visual em andamento
+- **Pedido:** impacto como o da Forma Asura, mas no estilo do jogo e com espaço para as cartas mudarem cada golpe. Vale para Avanço, Sequência, Abalo e o Asura atual. Com a Manopla, a esquiva vira um weave de boxe no lugar do rolamento.
+- **Esquiva (no jogo, aguardando playtest):** weave de boxe com guarda alta e rastro roxo; para os lados é slip, para trás é pull back. 5 m, recarga e i-frames iguais. Arco e Lança seguem com o rolamento. PlayMode 2/2 e capturas conferidas; Esquiva Dupla e Ritmo de Luta não testadas com ela.
+- **Golpes (imagens aprovadas em 23/12/2026, ainda fora do projeto):** a força vem das escamas roxas da Ico. Avanço, Abalo e Sequência mudam só na aparência.
+- **Asura novo (decisão do desenvolvedor, 23/12/2026):** deixa de ser rajada, que repetia a Sequência, e vira um único soco que acerta todos em volta. Trava até 16 inimigos em 6 m com linha livre, segura e soca em 0,70 s; 6,2x por alvo e +0,6x por punho extra no mesmo alvo, sem inimigo não gasta a barra. IDs das cartas iguais.
+- **Imagens:** `SourceArt/Conceitos/2026-12-23/golpe_*.png`.
+
+## Forma Asura (23/12/2026) — jogada; guardada para um possível boss, fora das runs
+- **Retorno (23/12/2026):** sensação, impacto e animações aprovados; não combina com o estilo do jogo nem deixa espaço para boons; sons ruins, sem prioridade. Cena e código ficam como estão.
 - **O que é:** cena separada (`Scenes/Review/AsuraFormTest.unity`) para comparar o Asura atual, com o golpe final corrigido, e a Forma Asura. Fora das runs, do Build Settings, das cartas e do save.
 - **Como abrir:** menu **Tech Guy ▸ Protótipo ▸ Forma Asura ▸ Abrir cena de teste** e Play. **1** troca o modo, **2** enche a barra, **3** recria os inimigos, **4** chama o boss.
 - **Forma:** barra cheia + RMB, 6 s; os braços repetem cada golpe com metade do dano, sem outros efeitos; cada abate soma 0,5 s (até +3 s); RMB de novo solta a chuva e o golpe final, maior com 12 e com 30 acertos. Números provisórios, no componente `AsuraFormTest` do jogador.
 - **Defeito que continua nas runs:** em `BreakerAsura.asset`, o golpe final sai em 1,47 s em vez de 1,8 s e sem pausa de impacto. Corrigido só na cópia do teste.
-- **Retorno do playtest (23/12/2026):** ideia aprovada; a entrada era fraca e nada épica. Refeita na mesma cena, **aguardando novo playtest**: entrada de 1,12 s (o mundo escurece e quase para, três pares de braços grandes surgem em batidas e estouram numa onda que derruba comuns sem dano), Dante imune só nesse trecho, socos maiores, e um punho gigante no golpe final com três tamanhos de cratera, escuridão e som. Os 6 s contam depois da entrada. Dano, duração e regras iguais. Ajustes em **Look**, no `AsuraFormTest` do jogador (`flash`, `shake`, `volume`).
+- **Retorno do playtest (23/12/2026):** ideia aprovada; a entrada era fraca e nada épica. Refeita na mesma cena: entrada de 1,12 s (o mundo escurece e quase para, três pares de braços grandes surgem em batidas e estouram numa onda que derruba comuns sem dano), Dante imune só nesse trecho, socos maiores, e um punho gigante no golpe final com três tamanhos de cratera, escuridão e som. Os 6 s contam depois da entrada. Dano, duração e regras iguais. Ajustes em **Look**, no `AsuraFormTest` do jogador (`flash`, `shake`, `volume`).
 - **Testes:** compila; PlayMode 3/3 na segunda rodada (a primeira falhou por um erro na rotação das pedras, corrigido). EditMode 4/4 é da versão anterior. Capturas conferidas; pausa na entrada e morte na Forma voltam ao tempo normal. **Ninguém ouviu o som**; troca de arma e recarga da cena no meio da entrada não testadas.
 - **A investigar (visto só no código):** pausar durante uma pausa de impacto pode deixar o jogo congelado ao continuar (`HitStopRunner` + `PauseMenuUI`).
 
