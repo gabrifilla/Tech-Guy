@@ -31,7 +31,7 @@ public class DashScript : Ability
 
     private readonly HashSet<GameObject> activeDashOwners = new HashSet<GameObject>();
     // Run-time only (never serialized): when the next charge comes back, and how many are ready.
-    // Etapa 5a: Dash Duplo raises the charge count; Ritmo de Luta shortens the pending recharge.
+    // Etapa 5a: Esquiva Dupla raises the charge count; Ritmo de Luta shortens the pending recharge.
     private readonly Dictionary<GameObject, float> nextReadyTimes = new Dictionary<GameObject, float>();
     private readonly Dictionary<GameObject, int> readyCharges = new Dictionary<GameObject, int>();
 
@@ -42,7 +42,7 @@ public class DashScript : Ability
         readyCharges.Clear();
     }
 
-    /// <summary>Charges this owner can hold (1, or 2 with the Dash Duplo boon of the current run).</summary>
+    /// <summary>Charges this owner can hold (1, or 2 with the Esquiva Dupla boon of the current run).</summary>
     public int MaxCharges(GameObject parent) => parent && parent.TryGetComponent(out PlayerActor player) &&
         player.RunModifiers?.Expansion.Has(GauntletLoudBoons.DoubleDashId) == true ? GauntletLoudBoons.DoubleDashCharges : 1;
 
@@ -266,7 +266,7 @@ public class DashScript : Ability
                     agent.ResetPath();
                 }
             }
-            // Etapa 5a: Dash Explosivo / Passo Fantasma react to a dash that actually ended.
+            // Etapa 5a: Esquiva Explosiva / Passo Fantasma react to a dash that actually ended.
             if (completed && parent && parent.TryGetComponent(out BreakerGauntletCombat gauntlet))
                 gauntlet.OnDashFinished(start, parent.transform.position);
         }

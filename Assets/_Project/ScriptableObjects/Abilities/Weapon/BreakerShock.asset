@@ -16,7 +16,7 @@ MonoBehaviour:
   cooldownTime: 6
   activeTime: 0.8
   _manaCost: 140
-  _displayName: Choque
+  _displayName: Abalo
   _glyph: 2
   _accentColor: {r: 0.32, g: 0.8, b: 1, a: 1}
   _shockSkill: 1

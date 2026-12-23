@@ -103,9 +103,9 @@ public sealed partial class BreakerGauntletCombat
         _iceMarks.Clear();
     }
 
-    // ------------------------------------------------------------------ Caçada Gelada
+    // ------------------------------------------------------------------ Cadeia Fantasma
 
-    /// <summary>Caçada Gelada: the chain prefers a phantom-marked enemy in reach.</summary>
+    /// <summary>Cadeia Fantasma: the chain prefers a phantom-marked enemy in reach.</summary>
     private Actor FusionChainTarget()
     {
         _chainTargetMarked = false;
@@ -127,7 +127,7 @@ public sealed partial class BreakerGauntletCombat
         if (HasLoud(GauntletFusions.FrozenHuntId)) Chill(enemy, GauntletFusions.HuntFreeze);
     }
 
-    // ------------------------------------------------------------------ Olho do Ciclone
+    // ------------------------------------------------------------------ Furacão Magnético
 
     private void FusionTickCast(float delta)
     {
@@ -165,7 +165,7 @@ public sealed partial class BreakerGauntletCombat
         }
     }
 
-    // ------------------------------------------------------------------ Punho do Juízo
+    // ------------------------------------------------------------------ Réplica Colossal
 
     private void FusionOnColossalFist(GauntletImpactContext context, Vector3 point)
     {
@@ -194,7 +194,7 @@ public sealed partial class BreakerGauntletCombat
                 struck.Add(next);
                 Vector3 at = next.transform.position;
                 var bolt = FusionZone(.7f, GauntletFusions.JudgementFraction); bolt.localOffset = new Vector3(0f, -.2f, 0f);
-                var line = CombatGroundRing.Create(null, "Raio do Juízo", BoltColor);
+                var line = CombatGroundRing.Create(null, "Raio da Réplica Colossal", BoltColor);
                 line.DrawPath(new[] { current, at }, .35f);
                 Destroy(line.gameObject, .35f);
                 GauntletImpactVfx.Spawn(at + Vector3.up, Vector3.forward, 1.6f, 1.6f, BoltColor, false, true, 1, true);
@@ -227,7 +227,7 @@ public sealed partial class BreakerGauntletCombat
     {
         if (snapshot == null || _castContext == null || !_player || _player.IsDead) return;
         Vector3 feet = transform.position;
-        // Chuva de Meteoros: a Q that hit leaves a burning crater; the Meteoro landing calls meteors onto them.
+        // Abalo em Cadeia: a Q that hit leaves a burning crater; the Abalo Aéreo landing calls meteors onto them.
         if (HasLoud(GauntletFusions.MeteorRainId))
         {
             if (snapshot.Slot == GauntletActionSlot.Q && _castDamaged)
@@ -252,7 +252,7 @@ public sealed partial class BreakerGauntletCombat
                 _rainPoints.Clear();
             }
         }
-        // Tornado de Fogo: the spin leaves a burning tornado where it ended.
+        // Furacão em Brasa: the spin leaves a burning tornado where it ended.
         if (snapshot.Hurricane && HasLoud(GauntletFusions.FireTornadoId))
         {
             int pulses = Mathf.Max(1, Mathf.RoundToInt(GauntletFusions.TornadoLifetime / GauntletFusions.TornadoPulse));
@@ -261,7 +261,7 @@ public sealed partial class BreakerGauntletCombat
                 Matrix4x4.TRS(feet, Quaternion.identity, Vector3.one), Quaternion.identity, GauntletFusions.TornadoPulse, pulses, FireColor, null,
                 GauntletImpactOrigin.Persistent);
         }
-        // Olho do Ciclone: everything the spin froze shatters.
+        // Furacão Magnético: everything the spin froze shatters.
         if (snapshot.Hurricane && _cycloneFrozen.Count > 0)
         {
             foreach (var enemy in _cycloneFrozen)
@@ -275,7 +275,7 @@ public sealed partial class BreakerGauntletCombat
             }
             _cycloneFrozen.Clear();
         }
-        // Caçada Gelada: a chained hop that hit a marked enemy hands back its charge.
+        // Cadeia Fantasma: a chained hop that hit a marked enemy hands back its charge.
         if (_castIsChain && _chainTargetMarked && _castDamaged)
         {
             _chainCharges = Mathf.Min(GauntletLoudBoons.ChainRecasts, _chainCharges + 1);
@@ -299,9 +299,9 @@ public sealed partial class BreakerGauntletCombat
             GauntletImpactOrigin.Persistent);
     }
 
-    // ------------------------------------------------------------------ Cerca Viva
+    // ------------------------------------------------------------------ Ringue Elétrico
 
-    /// <summary>Records a new electric trail; with Cerca Viva it links to the previous live one by a fence.</summary>
+    /// <summary>Records a new electric trail; with Ringue Elétrico it links to the previous live one by a fence.</summary>
     private void FusionOnTrail(GauntletImpactContext parent, Vector3 start, Vector3 end)
     {
         if (!HasLoud(GauntletFusions.LiveFenceId)) return;
@@ -317,7 +317,7 @@ public sealed partial class BreakerGauntletCombat
                 fence.localOffset = Vector3.zero;
                 Quaternion rotation = Quaternion.LookRotation(path / length);
                 int pulses = Mathf.Max(1, Mathf.RoundToInt(GauntletFusions.FenceLifetime / GauntletFusions.FencePulse));
-                var line = CombatGroundRing.Create(null, "Cerca Viva", BoltColor);
+                var line = CombatGroundRing.Create(null, "Ringue Elétrico", BoltColor);
                 line.DrawPath(new[] { _lastTrailMid, mid }, GauntletFusions.FenceWidth * .5f);
                 Destroy(line.gameObject, GauntletFusions.FenceLifetime);
                 ScheduleFusionChild(parent, GauntletFusions.LiveFenceId, fence, Matrix4x4.TRS(_lastTrailMid, rotation, Vector3.one), rotation,
@@ -327,7 +327,7 @@ public sealed partial class BreakerGauntletCombat
         _hasLastTrail = true; _lastTrailMid = mid; _lastTrailTime = Time.time;
     }
 
-    /// <summary>Cerca Viva: the dash leaves the same electric trail as the Avanço.</summary>
+    /// <summary>Ringue Elétrico: the dash leaves the same electric trail as the Avanço.</summary>
     private void FusionDashTrail(GauntletImpactContext root, Vector3 start, Vector3 end)
     {
         if (!HasLoud(GauntletFusions.LiveFenceId)) return;
@@ -384,12 +384,12 @@ public sealed partial class BreakerGauntletCombat
     private IEnumerator TornadoVisual(Vector3 point, float lifetime)
     {
         var column = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        column.name = "Tornado de Fogo";
+        column.name = "Furacão em Brasa";
         Destroy(column.GetComponent<Collider>());
         var renderer = column.GetComponent<Renderer>();
         var material = UnlitMaterial(new Color(1f, .5f, .15f));
         renderer.sharedMaterial = material; renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        var ring = CombatGroundRing.Create(null, "Tornado de Fogo", FireColor);
+        var ring = CombatGroundRing.Create(null, "Furacão em Brasa", FireColor);
         float elapsed = 0f;
         try
         {

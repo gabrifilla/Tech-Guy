@@ -60,7 +60,7 @@ namespace TechGuy.Tests
             var behind = EclipseTarget(Vector3.back * 1.6f);
             float health = behind.health;
             Assert.IsTrue(_eclipseHolder.TryUseAbility(1)); yield return ExpansionIdle();
-            Assert.Less(behind.health, health, "The spin reaches enemies behind; the native Punhos only strike forward.");
+            Assert.Less(behind.health, health, "The spin reaches enemies behind; the native Sequência only strikes forward.");
         }
 
         [UnityTest, Category("ETAPA5A")]

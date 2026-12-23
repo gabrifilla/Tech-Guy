@@ -20,21 +20,21 @@ public static class GauntletFusions
     /// <summary>A fusion card that is eligible is drawn ahead of the rest of a reward (the door announces it).</summary>
     public const int DrawWeight = 1000;
 
-    // Chuva de Meteoros
+    // Abalo em Cadeia
     public const float CraterRadius = 2f, CraterLifetime = 3f, CraterPulse = .5f, CraterFraction = .25f;
     public const float RainMemory = 6f, RainRadius = 2.6f, RainDelay = .35f, RainFraction = .7f;
     public const int RainMaxPoints = 3;
-    // Tornado de Fogo
+    // Furacão em Brasa
     public const float TornadoRadius = 2.2f, TornadoLifetime = 3f, TornadoPulse = .4f, TornadoFraction = .3f;
-    // Olho do Ciclone
+    // Furacão Magnético
     public const float CyclonePullRadius = 4f, CyclonePullSpeed = 6f, CycloneMaxPull = 2.5f;
     public const float CycloneFreeze = 2.5f, ShatterRadius = 2f, ShatterFraction = .6f;
-    // Caçada Gelada
+    // Cadeia Fantasma
     public const float HuntFreeze = 3f;
-    // Punho do Juízo
+    // Réplica Colossal
     public const int JudgementJumps = 5;
     public const float JudgementRange = 7f, JudgementStep = .08f, JudgementFraction = .35f;
-    // Cerca Viva
+    // Ringue Elétrico
     public const float FenceLifetime = 2f, FencePulse = .4f, FenceWidth = 1.4f, FenceFraction = .4f, FenceMaxLength = 9f;
 
     public static bool IsFusion(string id) => BoonExpansionCatalog.TryDefinition(id, out var definition) &&
@@ -57,17 +57,17 @@ public static class GauntletFusions
         yield return Fusion(TitanicStormId, BoonSlotMask.Basic, new[] { TitanicFistsDefinition.Id },
             "Tempestade Titânica", "Punhos Titânicos + qualquer transformação: seus acertos encadeiam raios entre inimigos e cada abate explode (Condutor + Detonação). Os tornados levam os raios pela horda.");
         yield return Fusion(MeteorRainId, BoonSlotMask.Q, new[] { GauntletLoudBoons.ChainAdvanceId, GauntletLoudBoons.MeteorId },
-            "Chuva de Meteoros", "Avanço em Cadeia + Meteoro: cada Avanço que acerta deixa uma cratera em chamas por 3 s. Ao cair com o Meteoro, um meteoro de fogo cai em cada cratera recente (até 3).");
+            "Abalo em Cadeia", "Avanço em Cadeia + Abalo Aéreo: cada Avanço que acerta deixa uma cratera em chamas por 3 s. Ao cair com o Abalo Aéreo, um meteoro de fogo cai em cada cratera recente (até 3).");
         yield return Fusion(FireTornadoId, BoonSlotMask.W, new[] { GauntletLoudBoons.HurricaneId, GauntletLoudBoons.AftershocksId },
-            "Tornado de Fogo", "Furacão + Réplicas: quando o giro termina, um tornado de fogo fica girando ali por 3 s, queimando quem estiver dentro.");
+            "Furacão em Brasa", "Furacão + Réplicas: quando o giro termina, um tornado de fogo fica girando ali por 3 s, queimando quem estiver dentro.");
         yield return Fusion(CycloneEyeId, BoonSlotMask.W, new[] { GauntletLoudBoons.HurricaneId, GauntletLoudBoons.MagnetShockId },
-            "Olho do Ciclone", "Furacão + Ímã de Choque: o giro puxa inimigos de até 4 m e congela quem ele acerta. No fim do giro, os congelados estilhaçam e ferem quem está perto.");
+            "Furacão Magnético", "Furacão + Abalo Magnético: o giro puxa inimigos de até 4 m e congela quem ele acerta. No fim do giro, os congelados estilhaçam e ferem quem está perto.");
         yield return Fusion(FrozenHuntId, BoonSlotMask.Q, new[] { GauntletLoudBoons.PhantomStepId, GauntletLoudBoons.ChainAdvanceId },
-            "Caçada Gelada", "Passo Fantasma + Avanço em Cadeia: inimigos marcados pelo dash congelam. A Cadeia salta primeiro para os marcados, e cada salto num marcado devolve uma carga.");
+            "Cadeia Fantasma", "Passo Fantasma + Avanço em Cadeia: inimigos marcados pela esquiva congelam. A Cadeia salta primeiro para os marcados, e cada salto num marcado devolve uma carga.");
         yield return Fusion(JudgementFistId, BoonSlotMask.R, new[] { GauntletLoudBoons.ColossalFistId, GauntletLoudBoons.AftershocksId },
-            "Punho do Juízo", "Punho Colossal + Réplicas: quando o punho gigante cai, solta um raio que salta entre até 5 inimigos próximos.");
+            "Réplica Colossal", "Punho Colossal + Réplicas: quando o punho gigante cai, solta um raio que salta entre até 5 inimigos próximos.");
         yield return Fusion(LiveFenceId, BoonSlotMask.Q, new[] { GauntletLoudBoons.LightningTrailId, GauntletLoudBoons.BlastDashId },
-            "Cerca Viva", "Rastro Elétrico + Dash Explosivo: o dash também deixa rastro elétrico, e cada rastro novo se liga ao anterior por uma cerca de raios por 2 s.");
+            "Ringue Elétrico", "Rastro Elétrico + Esquiva Explosiva: a esquiva também deixa rastro elétrico, e cada rastro novo se liga ao anterior por uma cerca de raios por 2 s.");
     }
 
     private static BoonDefinition Fusion(string id, BoonSlotMask slot, string[] required, string title, string description)

@@ -178,7 +178,13 @@ Cada universo é literalmente outro mundo, no espírito do Aranhaverso, sem copi
 **Decisões do desenvolvedor:**
 1. **Ordem:** noir antes do cartoon, por enquanto. É quase todo pós-processamento e prova o pilar pelo caminho mais barato.
 2. **Toda run passa por todos os universos:** o Universo 1 é a entrada fixa e a ordem dos demais é sorteada a cada run, sem repetir nem escolher. A sala de descanso revela o próximo. Substitui a tela "Escolha sua próxima jornada".
-3. **Nomes exibidos de boons:** mistura de boxe e artes marciais com alguns nomes de tecnologia (Titanic, Conductor e Detonation podem ficar). IDs internos não mudam. Revisão nome por nome em aberto.
+3. **Nomes exibidos de boons:** mistura de boxe e artes marciais com alguns nomes de tecnologia. IDs internos não mudam. **Revisão nome por nome concluída e aprovada em 22/12/2026** (o que não está na lista ficou como estava):
+   - *Kit:* Punhos → Sequência; Choque → Abalo; cross → direto.
+   - *Transformações:* Uppercut do Eclipse → Uppercut Catapulta; Meteoro → Abalo Aéreo; Ímã de Choque → Abalo Magnético; Asura Cadenciada → Asura Cadenciado.
+   - *Reforços:* Ritmo Perfeito → Timing Perfeito; Mil punhos → Sequência Estendida; Asura reverberante → Bis do Asura; Dash Duplo → Esquiva Dupla; Dash Explosivo → Esquiva Explosiva; Eco Temporal → Boxe de Sombra; Punhos titânicos (o reforço de alcance) → Envergadura.
+   - *Fusões:* Chuva de Meteoros → Abalo em Cadeia; Tornado de Fogo → Furacão em Brasa; Olho do Ciclone → Furacão Magnético; Caçada Gelada → Cadeia Fantasma; Punho do Juízo → Réplica Colossal; Cerca Viva → Ringue Elétrico; Queda dos Titãs → Catapulta Violenta.
+   - *Efeitos, só em português:* Ignição, Geada, Condutor, Detonação, Reator, Ressonância e Transbordamento.
+   - *Rascunhos desligados:* Gancho de Ruptura → Gancho Armado; Passo do Pugilista → Pêndulo; Orbe de Ruptura → Saco de Pancada; Singularidade Errante → Clinche à Distância; Prensa de Massa → Prensa Hidráulica; Sismo de Dois Tempos → Abalo em Dois Tempos; Contra-Impacto → Contragolpe.
 4. **Lista inicial de universos:** tecnológico, noir, cartoon, pixel, mangá e realista. Revisar depois.
 5. **Golpes são liberados por conquistas**, como em Binding of Isaac: concluir runs, descobrir segredos, descobrir combinações. Não são ensinados nem aprendidos com o tempo.
 6. **Sem mestres.** Só as armas ensinam a sua arte marcial, enquanto equipadas, porque se conectam ao cérebro do jogador.

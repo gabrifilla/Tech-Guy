@@ -32,9 +32,9 @@ namespace TechGuy.Tests.Fluidity.EditMode
             var modifiers = new WeaponRunModifiers(RunWeaponFamily.Gauntlet);
             Assert.IsTrue(BoonExpansionCatalog.TryAcquire(GauntletLoudBoons.MeteorId, modifiers, weapon, null, out string error), error);
             Assert.IsFalse(BoonExpansionCatalog.TryAcquire(GauntletLoudBoons.MagnetShockId, modifiers, weapon, null, out _),
-                "Meteoro and Ímã de Choque both replace the Choque.");
+                "Abalo Aéreo and Abalo Magnético both replace the Abalo.");
             Assert.IsTrue(BoonExpansionCatalog.TryAcquire(GauntletLoudBoons.AftershocksId, modifiers, weapon, null, out error),
-                "Réplicas still fits a Choque replaced by Meteoro: " + error);
+                "Réplicas still fits an Abalo replaced by Abalo Aéreo: " + error);
             Assert.IsTrue(BoonExpansionCatalog.TryAcquire(GauntletLoudBoons.DoubleDashId, modifiers, weapon, null, out error), error);
             Assert.IsTrue(BoonExpansionCatalog.TryAcquire(GauntletLoudBoons.FightRhythmId, modifiers, weapon, null, out error), error);
             Assert.IsFalse(BoonExpansionCatalog.TryAcquire(GauntletLoudBoons.BlastDashId, modifiers, weapon, null, out _),

@@ -87,6 +87,6 @@ public static class BoonExpansionCatalog
         id == BoonReworkCatalog.ViolentFallId && modifiers.HasViolentFall ||
         GauntletContentAuthoring.TryMutation(id, out var mutation) && modifiers.GauntletMutations.TryGet(GauntletMutationSelection.SlotOf(mutation), out var selected) && selected == mutation;
     private static string Title(string id) => TryDefinition(id, out var definition) ? definition.Title :
-        id == BoonReworkCatalog.ViolentFallId ? "Queda Violenta" : id == BoonReworkCatalog.UppercutId ? "Uppercut do Eclipse" : id;
+        id == BoonReworkCatalog.ViolentFallId ? "Queda Violenta" : id == BoonReworkCatalog.UppercutId ? "Uppercut Catapulta" : id;
     private static BoonWeaponMask Mask(RunWeaponFamily family) => family == RunWeaponFamily.Bow ? BoonWeaponMask.Bow : family == RunWeaponFamily.Spear ? BoonWeaponMask.Spear : BoonWeaponMask.Gauntlet;
 }

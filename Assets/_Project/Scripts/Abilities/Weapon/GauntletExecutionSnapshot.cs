@@ -28,7 +28,7 @@ public sealed class GauntletExecutionSnapshot
     public bool TemporalEcho { get; }
     public bool PerfectRhythm { get; }
     public bool TitanFall { get; }
-    /// <summary>Etapa 5a: expansion Mutation bound to this skill (Avanço em Cadeia, Furacão, Meteoro, Ímã de Choque).</summary>
+    /// <summary>Etapa 5a: expansion Mutation bound to this skill (Avanço em Cadeia, Furacão, Abalo Aéreo, Abalo Magnético).</summary>
     public string SlotMutationId { get; }
     public bool ChainAdvance => SlotMutationId == GauntletLoudBoons.ChainAdvanceId;
     public bool Hurricane => SlotMutationId == GauntletLoudBoons.HurricaneId;
@@ -37,7 +37,7 @@ public sealed class GauntletExecutionSnapshot
     public bool Aftershocks { get; }
     public bool LightningTrail { get; }
     public bool ColossalFist { get; }
-    /// <summary>Seconds before the first impact spent leaping (Meteoro) or pulling (Ímã de Choque).</summary>
+    /// <summary>Seconds before the first impact spent leaping (Abalo Aéreo) or pulling (Abalo Magnético).</summary>
     public float LeadTime { get; }
     public float HungrySecondsPerRank { get; } = .3f;
     public float PressurePulseInterval { get; } = .5f;
