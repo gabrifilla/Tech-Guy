@@ -37,14 +37,14 @@ Material:
     - _Cull: 2
     - _Cutoff: 0.5
     - _OcclusionOpacity: 1
-    - _OutlineWidth: 0.012
+    - _OutlineWidth: 0.007
     - _PigmentStrength: 0.025
-    - _ShadowThreshold: 0.48
+    - _ShadowThreshold: 0.35
     m_Colors:
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColor: {r: 1.45, g: 1.45, b: 1.45, a: 1}
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
-    - _HighlightColor: {r: 1.05, g: 1, b: 0.87, a: 1}
-    - _OutlineColor: {r: 0.018, g: 0.031, b: 0.034, a: 1}
-    - _ShadowColor: {r: 0.3, g: 0.41, b: 0.46, a: 1}
+    - _HighlightColor: {r: 1, g: 0.98, b: 1, a: 1}
+    - _OutlineColor: {r: 0.1, g: 0.09, b: 0.2, a: 1}
+    - _ShadowColor: {r: 0.62, g: 0.6, b: 0.74, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

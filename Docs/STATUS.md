@@ -30,8 +30,13 @@
 ## Dante novo (23/12/2026) — em cena de teste, fora do jogo
 - **Como abrir:** menu **Tech Guy ▸ Protótipo ▸ Dante novo ▸ Abrir cena de teste** e Play. **1** troca entre o novo e o atual, **2** repõe inimigos, **3** limpa. O personagem do jogo não mudou.
 - **Verificado:** esqueleto e avatar compatíveis, sem deformação feia parado, correndo e nos socos; 50.210 triângulos e 2 materiais, contra 102.439 e 6. Golpes disparados por script; ninguém jogou.
-- **Falta no modelo:** fica escuro demais na câmera do jogo (corrigir primeiro no material) e o cabo do braço sobra com o cotovelo dobrado.
-- **Defeito das animações, não do modelo:** o dano sai com o braço ainda na preparação (jab ~3 quadros antes, cruzado ~5); o terceiro golpe repete o jab em vez de uppercut; no Abalo o punho fica a 0,98 m do chão.
+- **Material clareado (23/12/2026):** rosto visível nos dois pisos e jaqueta ainda preta. Falta encurtar o cabo do braço, que sobra com o cotovelo dobrado.
+
+## Animações da Manopla (23/12/2026) — no jogo, aguardando playtest
+- **O que mudou:** jab (esquerda), cruzado, uppercut no terceiro golpe e Abalo com o punho no chão. Valem para o Dante atual também. Clipes em `Art/Characters/Dante/Animacoes`, fonte em `SourceArt/Characters/TechGuy/Animacoes_Manopla`.
+- **Medido na cena de teste:** com o passo ligado, os três socos encostam no Grunt a 1,7 m no quadro do dano. PlayMode 5/5; golpes disparados por script.
+- **Pontos fracos:** um quadro da pose antiga aparece entre um soco e outro; com o inimigo colado o punho o atravessa; o pé da frente arrasta na volta. Avanço, Sequência e o primeiro golpe do Abalo ainda usam os clipes antigos.
+- **Não usar** o menu "Build Skill Animation Library": ele apaga a entrada do uppercut.
 
 ## Habilidades da Manopla (23/12/2026) — no jogo, aguardando playtest
 - **Pedido:** impacto como o da Forma Asura, mas no estilo do jogo e com espaço para as cartas mudarem cada golpe. A força vem das escamas roxas da Ico. Imagens aprovadas: `SourceArt/Conceitos/2026-12-23/golpe_*.png`.

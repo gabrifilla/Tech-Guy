@@ -1,0 +1,11 @@
+Dante do jogo - importar no Unity
+
+1. Copie Dante_Jogo.fbx e os 4 PNG para uma pasta nova (ex.: Assets/_Project/Art/Characters/Dante). Nao sobrescreva TG_Rigged.fbx.
+2. FBX > Model: Scale Factor 1, Use File Scale ligado, Bake Axis Conversion desligado, Normals = Import (iguais ao TG_Rigged).
+3. FBX > Rig: Humanoid, Copy From Other Avatar = avatar do TG_Rigged. Skin Weights: 4 bones.
+4. Texturas: Dante_Corpo_* em 2048, sRGB, com mipmaps. Dante_Ico_* em 64, sRGB, Filter Point, sem compressao e sem mipmaps (e paleta).
+5. Materiais (2): Dante_Corpo e Dante_Ico no shader toon do jogo; *_Cor na cor base e *_Brilho na emissao.
+6. Ico_Fechada e Ico_Aberta vem juntas: deixe so uma ligada. Fechada e a padrao; Aberta e a da Asura.
+7. Desligue o visual do IcoGauntlet na mao direita, senao aparecem duas manoplas.
+
+Fonte: Dante_Jogo.blend (texturas em caminho relativo).

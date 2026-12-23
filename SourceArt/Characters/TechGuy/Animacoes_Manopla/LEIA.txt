@@ -1,0 +1,47 @@
+ANIMACOES DA MANOPLA - jab, cruzado, uppercut e Abalo
+Esqueleto TG_Rig (o mesmo de TG_Rigged e Dante_Jogo). Feitas do zero no Blender, por script; nenhum asset externo.
+Importadas em 23/12/2026 em Assets/_Project/Art/Characters/Dante/Animacoes. No Unity as poses batem com o Blender ao milimetro.
+
+ARQUIVOS
+Manopla_Golpes.blend        as quatro acoes, com o Dante novo
+Manopla_*.fbx               um clipe por arquivo, so a armacao, 60 fps
+quadros_de_contato.json     contato, tempos, alcance e origem de cada tempo
+previa_*.png, .mp4          folhas e video (video: tempo real duas vezes, depois 4x mais lento)
+golpes.py, previa.py, montar.py   geram tudo de novo. montar.py nao grava por cima de arquivo existente.
+
+IMPORTAR NO UNITY
+1. Copie os quatro FBX para Assets/_Project/Art/Characters/Dante/Animacoes/ (pasta sugerida).
+2. Aba Rig: Animation Type = Humanoid; Avatar Definition = Copy From Other Avatar; Source = TG_RiggedAvatar.
+   Nao use "Create From This Model": a pose de descanso gravada nestes FBX e a guarda, nao o T.
+   Aba Model: marque PRESERVE HIERARCHY (obrigatorio). Sem isso o Unity junta a armacao com a raiz e o corpo voa
+   para centenas de metros de altura.
+3. Aba Animation: intervalo 0-36 (Abalo 0-40), Loop Time desligado, Anim. Compression = Off na primeira conferencia.
+4. Root Transform Rotation, Position (Y) e Position (XZ): marque Bake Into Pose nos tres, Based Upon = Original.
+   Sem isso o quadril nao vai a frente nem abaixa, porque o tocador roda com applyRootMotion = false.
+5. Aba Materials: None.
+
+ONDE CADA CLIPE ENTRA
+Nao e no Animator Controller: Attack1/2/3 sao cobertos na hora pelo SkillAnimationPlayer.
+
+Combo basico: Assets/_Project/Resources/Combat/SkillAnimations.asset (os inimigos usam outra biblioteca)
+  PunchRight (motion 1)  Manopla_Jab       contact 0.3333  (nao muda)
+  PunchLeft  (motion 0)  Manopla_Cruzado   contact 0.3333  (nao muda)
+  Uppercut               Manopla_Uppercut  contact 0.3333  NAO TEM ENTRADA HOJE
+  O terceiro golpe do combo repete PunchRight. Falta um valor novo em SkillMotion, a escolha dele em
+  CharControlScript.BasicImpact.cs (BasicMotion, indice 2) e a entrada na biblioteca. Isso e codigo, do dev-combate.
+
+Abalo (R): Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerShock.asset, campo _poses
+  _poses[1] (motion 2)   Manopla_Abalo     contact 0.55    (nao muda)
+  _poses[0] (motion 0)   Manopla_Cruzado   contact 0.3333  para o primeiro golpe do Abalo combinar
+  O campo _poses foi criado em 23/12/2026, em alteracao ainda sem commit. Quando esta preenchido, vale ele e nao a
+  biblioteca. Por isso trocar so a biblioteca NAO muda Avanco, Punhos, Abalo nem Asura.
+  Mantenha o motion de cada item: se nao bater com o esperado, o codigo volta para a biblioteca.
+
+Avanco, Punhos e Asura tem _poses proprias. Nos dois primeiros, jab e cruzado entram com contact 0.3333.
+A Asura esta com contact 0.6, ajustado aos clipes antigos: se receber estes clipes, precisa voltar a 0.3333.
+
+ATENCAO: os nomes PunchLeft/PunchRight estao ao contrario da mao que bate. Ja e assim com os clipes atuais.
+
+CONFERIR DEPOIS DE IMPORTAR
+- No contato, ponta do punho a frente da raiz: jab 1.26 m, cruzado 1.34 m, uppercut 1.05 m.
+- No Abalo, ponto mais baixo da Ico em y = 0 no quadro 22. O retarget humanoide pode mudar isso alguns centimetros.

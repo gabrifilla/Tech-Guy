@@ -92,7 +92,10 @@ public static class DanteTestBuilder
         model.SaveAndReimport();
     }
 
-    /// <summary>Same shader and ink as today's player; only the maps change. An existing material keeps its tuning.</summary>
+    /// <summary>
+    /// Same shader as today's player with its own maps and light: his clothes are black, so the shade is lighter and the ink
+    /// thinner, or face and jacket close up at the game camera. An existing material keeps its tuning.
+    /// </summary>
     private static Material Toon(string name)
     {
         string path = $"{Art}/{name}.mat"; var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -101,6 +104,10 @@ public static class DanteTestBuilder
         material.SetTexture("_BaseMap", Require<Texture2D>($"{Art}/{name}_Cor.png"));
         material.SetTexture("_EmissionMap", Require<Texture2D>($"{Art}/{name}_Brilho.png"));
         material.SetColor("_EmissionColor", Color.white);
+        material.SetColor("_BaseColor", new Color(1.45f, 1.45f, 1.45f));
+        material.SetColor("_ShadowColor", new Color(.62f, .60f, .74f)); material.SetFloat("_ShadowThreshold", .35f);
+        material.SetColor("_HighlightColor", new Color(1f, .98f, 1f));
+        material.SetColor("_OutlineColor", new Color(.10f, .09f, .20f)); material.SetFloat("_OutlineWidth", .007f);
         AssetDatabase.CreateAsset(material, path);
         return material;
     }
