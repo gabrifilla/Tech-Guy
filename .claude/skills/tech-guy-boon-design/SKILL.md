@@ -1,6 +1,6 @@
 ---
 name: tech-guy-boon-design
-description: Use ao criar, mudar, balancear, auditar ou testar boons do Tech Guy — Mutations, Augments, Protocols (Ignite, Frost, Conductor, Detonation), Duos, Mythics, ofertas de recompensa, rerolls, pool liberado por rapport, artefatos que mexem em ofertas, a tela de recompensas C05 ou o catálogo ScriptableObject de boons em Unity. Preserva IDs, o combo Titanic → Conductor → Detonation e evita combinações inválidas.
+description: Use ao criar, mudar, balancear, auditar ou testar boons do Tech Guy — Mutations, Augments, Protocols (Ignite, Frost, Conductor, Detonation), Duos, Mythics, ofertas de recompensa, rerolls, pool liberado por rapport, artefatos que mexem em ofertas, a tela de escolha de habilidades ou o catálogo ScriptableObject de boons em Unity. Preserva IDs, o combo Titanic → Conductor → Detonation e evita combinações inválidas.
 ---
 
 # Tech Guy: boons e ofertas
@@ -9,7 +9,7 @@ description: Use ao criar, mudar, balancear, auditar ou testar boons do Tech Guy
 - **Só a Manopla** está em foco. Catálogos de Lança/Arco existem, mas estão pausados.
 - **Fase 2 do plano:** ~10 boons "barulhentos" da Manopla, boons de dash, portas com tipo de recompensa. Os boons iniciais serão refeitos.
 - **Rapport libera boons no pool** (por nível da Ico). Trancar boons demais deixa a oferta com poucas cartas: confira o tamanho do pool em cada nível.
-- **Preservar:** IDs de boons, o combo Titanic Fists → Conductor → Detonation (livre desde o início) e a tela C05.
+- **Preservar:** IDs de boons, o combo Titanic Fists → Conductor → Detonation (livre desde o início) e a tela de escolha de habilidades (silhueta do Dante com a Ico, 23/12/2026).
 
 ## 2. Regras de design
 - **Teste dos 10 s:** se a mudança não aparece numa gravação de 10 s, não serve.

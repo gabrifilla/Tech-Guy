@@ -17,7 +17,7 @@ ARPG roguelite isométrico em Unity 6 (C#), single-player. Este arquivo é a fon
 - **Estado, números atuais e retorno de playtest:** `Docs/STATUS.md`.
 - **Contratos por sistema:** `Docs/systems/` (combate, armas, inimigos, boons, run, HUD).
 - **Pausados** até decisão nova: Lança, Arco e os protótipos G1/G2/G3 (branch `proto/run-exp-10-g123`, fora do pool normal). Código de Lança/Arco existe: não estender nem "consertar de passagem".
-- **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B (seeds e geometria); tela de recompensas C05; IDs de boons.
+- **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B (seeds e geometria); tela de escolha de habilidades (silhueta do Dante com a Ico, 23/12/2026); IDs de boons.
 - Documentos em `Docs/decisions/`, `Docs/gameplay/`, os `BoonRework*` e as seções "histórico" dos docs de sistema são registro do passado, não estado atual.
 
 ## Skills

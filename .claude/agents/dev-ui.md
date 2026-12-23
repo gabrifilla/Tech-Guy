@@ -16,7 +16,7 @@ Você é o programador de interface do Tech Guy. A tela tem que ser entendida no
 
 **Como trabalhar**
 - Leia `Docs/systems/06_HUD_E_UI.md`.
-- Preserve a tela de recompensas C05. A mana está desligada: não a mostre.
+- Preserve a tela de escolha de habilidades (silhueta do Dante com a Ico, 23/12/2026); a C05 anterior só fica no código até o desenvolvedor aprovar jogando. A mana está desligada: não a mostre.
 - Carta de recompensa responde rápido: qual golpe muda, como muda e com o que combina.
 - Teclas exibidas vêm do binding atual, nunca fixas no texto.
 - Confira 720p, 1080p e ultrawide, texto longo em português, navegação por teclado e o jogo pausado.

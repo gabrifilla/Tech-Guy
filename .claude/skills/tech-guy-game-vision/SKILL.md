@@ -24,7 +24,7 @@ Mapa completo e o que é histórico: [fontes](references/vision-and-constraints.
 - **NPCs resgatados** povoam o Nexus e cada um traz uma função clara. Diálogo em texto curto, sem voz.
 - **Pausados:** Lança, Arco, arte 2.5D/pictórica, protótipos G1/G2/G3.
 - **Prólogo narrativo** (13/11/2026): início da história com o protagonista **Dante**, antes do Universo 2. Roteiro e decisões em `Docs/plano/ROTEIRO_PROLOGO.md`.
-- **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B; tela de recompensas C05; controles WASD + mouse + Q/E/R + RMB especial/Asura + dash remapeável.
+- **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B; tela de escolha de habilidades (silhueta do Dante com a Ico, 23/12/2026); controles WASD + mouse + Q/E/R + RMB especial/Asura + dash remapeável.
 
 ## 3. Como propor e entregar
 - Escolha relevante de design, escopo, prioridade ou economia → pergunte **com opções clicáveis**, recomendação primeiro e o trade-off de cada uma. Detalhe óbvio: decida e avise.

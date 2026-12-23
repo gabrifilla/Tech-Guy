@@ -12,7 +12,7 @@
 - **Decisões do desenvolvedor:** quando houver escolha relevante (design, escopo, prioridade, balanceamento), perguntar **com opções clicáveis**, a recomendação em primeiro e o trade-off de cada uma. Detalhes óbvios: decidir e avisar.
 - **Testes:** rodar uma vez só os testes focados na mudança, pelo Unity MCP; passou, seguir para a próxima atividade. O resto o desenvolvedor testa jogando.
 - **Commit e push só quando o desenvolvedor pedir.**
-- **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B; tela de recompensas C05; controles (WASD, mouse mira, botão esquerdo básico, botão direito especial/Asura, Q/E/R, dash remapeável); GUIDs/.meta, saves, PlayerPrefs e IDs de boons.
+- **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B; tela de escolha de habilidades (silhueta do Dante com a Ico, 23/12/2026); controles (WASD, mouse mira, botão esquerdo básico, botão direito especial/Asura, Q/E/R, dash remapeável); GUIDs/.meta, saves, PlayerPrefs e IDs de boons.
 - **Pausados:** Lança, Arco, protótipos G1/G2/G3. (O prólogo saiu da pausa na Etapa 4c e a arte 2.5D, no Nexus, na 5N.)
 
 ## 2. Onde estamos (21/12/2026)
