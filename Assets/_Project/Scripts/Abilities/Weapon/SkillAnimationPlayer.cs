@@ -20,6 +20,7 @@ public sealed class SkillAnimationPlayer : MonoBehaviour
 
     public void Strike(SkillMotion motion,float elapsed,float start,float impact,float end) => Strike(Default(motion),elapsed,start,impact,end);
     internal SkillAnimationLibrary.Entry Default(SkillMotion motion) => _library ? _library.Get(motion) : null;
+    internal bool Has(SkillMotion motion) { var entry=Default(motion); return entry!=null && entry.clip; }
     internal void Strike(SkillAnimationLibrary.Entry entry,float elapsed,float start,float impact,float end)
     {
         if (entry==null || !entry.clip) return;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Local break-only ring and sound. Presentation never publishes combat hooks or applies hit-stop.</summary>
@@ -10,12 +11,32 @@ public sealed class StanceBreakPresentation : MonoBehaviour
     private CombatGroundRing _ring;
     private float _born;
     private Vector3 _point;
-    public void Show(Vector3 point)
+
+    // One blow breaks everyone it hits in the same frame. Past this many, their rings would cover the screen: only the
+    // first one broken keeps it (the Asura strikes its principal first).
+    private const int MaxRingsPerBlow = 3;
+    private static readonly List<StanceBreakPresentation> Blow = new List<StanceBreakPresentation>();
+    private static int _blowFrame;
+    private static Actor _blowAttacker;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetBlow() { Blow.Clear(); _blowFrame = -1; _blowAttacker = null; }
+
+    private void JoinBlow(Actor attacker)
+    {
+        if (!attacker) return;
+        if (_blowFrame != Time.frameCount || _blowAttacker != attacker) { Blow.Clear(); _blowFrame = Time.frameCount; _blowAttacker = attacker; }
+        if (!Blow.Contains(this)) Blow.Add(this);
+        if (Blow.Count <= MaxRingsPerBlow) return;
+        for (int i = 1; i < Blow.Count; i++) if (Blow[i]) Blow[i].CleanupRing();
+    }
+
+    public void Show(Vector3 point, Actor attacker = null)
     {
         if (!isActiveAndEnabled) return;
         CleanupRing(); _point = point; _point.y = transform.position.y; _born = Time.realtimeSinceStartup;
         _ring = CombatGroundRing.Create(null, "Stance break ring", new Color(1f, 0.85f, 0.35f));
         _ring.Draw(_point, 0.4f, 0.15f);
+        JoinBlow(attacker);
         if (!_source)
         {
             var audio = new GameObject("Stance break audio"); audio.transform.SetParent(transform, false);

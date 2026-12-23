@@ -48,6 +48,7 @@ public partial class CharControlScript
         _basicAnimation = GetComponent<SkillAnimationPlayer>() ?? gameObject.AddComponent<SkillAnimationPlayer>();
         _basicScheduler = new ActionImpactScheduler(ExecutionId.Next(), new ExecutionImpactLedger(),
             _basicProfile.BuildTimeline(), _basicProfile.ImpactEvents, EmitGauntletBasicImpact, EmitGauntletBasicImpact);
+        BeginBasicStep(attackIndex, range * scale);
         SampleGauntletBasicPose(); // Immediate acceptance/anticipation; no damage here.
         return true;
     }
@@ -67,7 +68,10 @@ public partial class CharControlScript
         foreach (var impact in _basicProfile.ImpactEvents)
         {
             if (impact.At > _basicProgress && impact.At <= progress)
-            { _basicProgress = impact.At; scheduler.Advance(impact.At); }
+            {
+                AdvanceBasicStep(1f); // The body has arrived before the contact is resolved.
+                _basicProgress = impact.At; scheduler.Advance(impact.At);
+            }
             if (_basicScheduler != scheduler) return; // Reentrant legitimate cancellation during confirmation.
         }
         _basicProgress = progress;
@@ -79,7 +83,7 @@ public partial class CharControlScript
         if (!BasicOwnerIsLive() || _basicContext == null || !_basicEnergy.IsLive(_basicContext)) return;
         var context = _basicContext; var energy = _basicEnergy;
         var acceptedWeapon = _basicWeapon; float acceptedTornadoDamage = _basicTornadoDamage;
-        Vector3 contactOrigin = transform.position, contactForward = transform.forward;
+        Vector3 contactOrigin = BasicAreaOrigin, contactForward = transform.forward;
         _basicContactFrame = Time.frameCount;
         _basicAnimation.Contact(BasicMotion);
         _basicResolving = true;
@@ -92,7 +96,7 @@ public partial class CharControlScript
             using (playerActor.RunStatistics?.BeginAction("Basic"))
             using (playerActor.BeginImpactFeedback(stop, context.Execution, impact.Index))
             {
-                int damaged = playerActor.TryApplyGauntletAreaDamage(transform.position, transform.forward,
+                int damaged = playerActor.TryApplyGauntletAreaDamage(contactOrigin, contactForward,
                     _basicRange * _basicScale, _basicBox * _basicScale, AreaHitShape.Box, 0,
                     attackLayers, _basicDamage, 1, 0, BuildBasicAttackReaction(_basicAttackIndex, _basicRange),
                     true, null, context, energy, impact.Index);
@@ -123,7 +127,9 @@ public partial class CharControlScript
         }
     }
 
-    private SkillMotion BasicMotion => _basicAttackIndex % 2 == 1 ? SkillMotion.PunchLeft : SkillMotion.PunchRight;
+    // Jab, cruzado, uppercut. Until the library has the uppercut clip the third punch repeats the jab.
+    private SkillMotion BasicMotion => _basicAttackIndex % 2 == 1 ? SkillMotion.PunchLeft :
+        _basicAttackIndex == 2 && _basicAnimation && _basicAnimation.Has(SkillMotion.Uppercut) ? SkillMotion.Uppercut : SkillMotion.PunchRight;
     private void SampleGauntletBasicPose()
     {
         if (!_basicAnimation || _basicProfile == null || Time.timeScale <= 0) return;
@@ -140,12 +146,14 @@ public partial class CharControlScript
         SampleDirectMovement();
         if (_basicScheduler == null) return;
         if (!BasicOwnerIsLive()) { CancelCombo(); return; }
+        if (_basicContactFrame < 0)
+            AdvanceBasicStep(Mathf.Clamp01((Time.time - _basicStartedAt) / Mathf.Max(.0001f, _basicProfile.ImpactEvents[0].At * _basicDuration)));
         SampleGauntletBasicPose(); _basicAnimation.ReapplyPose();
     }
     private void EndGauntletBasicImpact()
     {
         if (_basicScheduler == null) return;
-        _basicScheduler.StopAndCloseWindows(); _basicScheduler = null;
+        _basicScheduler.StopAndCloseWindows(); _basicScheduler = null; EndBasicStep();
         var context = _basicContext; _basicContext = null;
         if (!_basicResolving && context != null) _basicEnergy.Close(context);
         if (_basicAnimation) _basicAnimation.Release();

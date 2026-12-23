@@ -163,7 +163,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
                     _wave=CombatGroundRing.Create(null,"Ground impact",Warm);
                     _wave.Draw(area.Center,area.Reach,.18f);
                 }
-                else GauntletImpactVfx.Spawn(origin,forward,reach,1,Warm,false,false,motion==SkillMotion.PunchLeft?-1:1);
+                else GauntletImpactVfx.Spawn(origin,forward,reach,1,Warm,false,false,motion.Side());
             }, t=>_animation.Strike(motion,t*windup,0,windup,windup+.5f), showWarning:heavy, impactHold:0);
         if (!_warning.Completed || !valid()) yield break;
         yield return Recover(motion,windup,heavy ? .85f : .3f,valid);

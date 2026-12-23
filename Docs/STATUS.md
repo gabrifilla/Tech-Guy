@@ -33,12 +33,18 @@
 - **Falta no modelo:** fica escuro demais na câmera do jogo (corrigir primeiro no material) e o cabo do braço sobra com o cotovelo dobrado.
 - **Defeito das animações, não do modelo:** o dano sai com o braço ainda na preparação (jab ~3 quadros antes, cruzado ~5); o terceiro golpe repete o jab em vez de uppercut; no Abalo o punho fica a 0,98 m do chão.
 
-## Habilidades da Manopla (23/12/2026) — reformulação visual em andamento
-- **Pedido:** impacto como o da Forma Asura, mas no estilo do jogo e com espaço para as cartas mudarem cada golpe. Vale para Avanço, Sequência, Abalo e o Asura atual. Com a Manopla, a esquiva vira um weave de boxe no lugar do rolamento.
-- **Esquiva (no jogo, aguardando playtest):** weave de boxe com guarda alta e rastro roxo; para os lados é slip, para trás é pull back. 5 m, recarga e i-frames iguais. Arco e Lança seguem com o rolamento. PlayMode 2/2 e capturas conferidas; Esquiva Dupla e Ritmo de Luta não testadas com ela.
-- **Golpes (imagens aprovadas em 23/12/2026, ainda fora do projeto):** a força vem das escamas roxas da Ico. Avanço, Abalo e Sequência mudam só na aparência.
-- **Asura novo (decisão do desenvolvedor, 23/12/2026):** deixa de ser rajada, que repetia a Sequência, e vira um único soco que acerta todos em volta. Trava até 16 inimigos em 6 m com linha livre, segura e soca em 0,70 s; 6,2x por alvo e +0,6x por punho extra no mesmo alvo, sem inimigo não gasta a barra. IDs das cartas iguais.
-- **Imagens:** `SourceArt/Conceitos/2026-12-23/golpe_*.png`.
+## Habilidades da Manopla (23/12/2026) — no jogo, aguardando playtest
+- **Pedido:** impacto como o da Forma Asura, mas no estilo do jogo e com espaço para as cartas mudarem cada golpe. A força vem das escamas roxas da Ico. Imagens aprovadas: `SourceArt/Conceitos/2026-12-23/golpe_*.png`.
+- **Esquiva:** weave de boxe com guarda alta e rastro roxo; para os lados é slip, para trás é pull back. 5 m, recarga e i-frames iguais. Arco e Lança seguem com o rolamento.
+- **Avanço, Sequência e Abalo:** só a aparência mudou. Arte nova também em Avanço em Cadeia, Rastro Elétrico, Furacão, Réplicas, Abalo Magnético e Abalo Aéreo. Efeito antigo: ecos, Shockwave, Campo de Pressão, fusões, Uppercut Catapulta e cartas de dash.
+- **Asura novo (decisão do desenvolvedor):** um único soco que acerta todos em volta, porque a rajada repetia a Sequência. Trava até 16 inimigos em 6 m com linha livre, segura e soca em 0,70 s; 6,2x por alvo e +0,6x por punho extra (um alvo só recebe 8). Comum travado não age até o soco. Atravessa o escudo do Guarda. Sem inimigo, não gasta a barra. Um alvo: cerca de 208, como antes (210).
+- **Cartas do Asura (IDs iguais):** Cadenciado são três salvas que travam de novo; Timing Perfeito abre onda no alvo principal; Bis repete o soco nos vivos; Colossal cai no alvo principal; Queda Violenta consome a marca de todos os travados.
+- **Combo básico:** passo curto à frente quando falta pouco para o soco encostar (`Gauntlet.asset` ▸ Passo do golpe básico; `Enabled` desliga). `SkillMotion.Uppercut` pronto para o terceiro golpe; repete o jab até o clipe entrar. Sincronia do braço depende das animações novas em `SourceArt/Characters/TechGuy/Animacoes_Manopla`.
+- **Também:** quando um golpe quebra mais de 3 inimigos, só o principal mostra o anel; o custo em mana saiu da barra de habilidades, porque a mana está desligada.
+- **Ajustes sem código:** instante do dano em `_combatProfile.impactEvents` (Abalo Aéreo e Magnético em `_hitSteps[].delay`; Asura em `_asuraVolley.impact`); pose em `_poses`; visual em `Resources/Combat/IcoScaleLook.asset`.
+- **Testes:** esquiva 2/2; golpes e Asura passaram, com um caso corrigido e repetido; passo e terceiro soco 2/2. Capturas numa sala do Universo 1. 15 inimigos: 6,0 ms por quadro sem o Asura e 6,5 com ele, no Editor.
+- **A observar:** na sala de elite, um Asura pode limpar tudo (Marionete tem 120 de vida e o Maestro parece ter o mesmo). O soco básico atravessa muro fino, porque a área dele não checa parede; já era assim.
+- **Não testado:** Esquiva Dupla e Ritmo de Luta com o weave; passo contra boss e no puxão do Hooker; pausa e morte no meio do passo; build.
 
 ## Forma Asura (23/12/2026) — jogada; guardada para um possível boss, fora das runs
 - **Retorno (23/12/2026):** sensação, impacto e animações aprovados; não combina com o estilo do jogo nem deixa espaço para boons; sons ruins, sem prioridade. Cena e código ficam como estão.

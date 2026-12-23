@@ -1,7 +1,16 @@
 using System;
 using UnityEngine;
 
-public enum SkillMotion { PunchLeft, PunchRight, Slam, BowShot, BowRain, SpearThrust, SpearSweep, DashWeave }
+public enum SkillMotion { PunchLeft, PunchRight, Slam, BowShot, BowRain, SpearThrust, SpearSweep, DashWeave, Uppercut }
+
+public static class SkillMotionHand
+{
+    /// <summary>
+    /// Side of the hand that really strikes: 1 right (the Ico), -1 left. The names are crossed: the PunchRight clip throws
+    /// the left hand and PunchLeft the right one. It holds for the original clips and for the Manopla ones.
+    /// </summary>
+    public static int Side(this SkillMotion motion) => motion == SkillMotion.PunchRight ? -1 : 1;
+}
 
 public sealed class SkillAnimationLibrary : ScriptableObject
 {

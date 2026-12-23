@@ -59,6 +59,16 @@ MonoBehaviour:
     hitStopProfiles:
     - duration: 0.05
       hitStopClass: 0
+  _basicStep:
+    enabled: 1
+    corridor: 0.4
+    punches:
+    - fistReach: 1.257
+      maxStep: 0.35
+    - fistReach: 1.341
+      maxStep: 0.3
+    - fistReach: 1.051
+      maxStep: 0.55
   _basicReactionVersion: 1
   _overrideBasicReaction: 1
   _basicReaction: 2

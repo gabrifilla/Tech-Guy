@@ -272,7 +272,7 @@ public class CombatReactionController : MonoBehaviour
         if (ShouldShowStanceBar) StanceBreakPopup.Show(point);
         PlayBreakFlash();
         var presentation = GetComponent<StanceBreakPresentation>() ?? gameObject.AddComponent<StanceBreakPresentation>();
-        presentation.Show(point);
+        presentation.Show(point, request.Attacker);
     }
     private void StartPhysical(StanceBreakEffect effect, HitReactionRequest request)
     {

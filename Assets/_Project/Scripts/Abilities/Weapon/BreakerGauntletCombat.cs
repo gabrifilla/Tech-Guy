@@ -801,7 +801,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         Vector3 origin=transform.TransformPoint(step.localOffset)+(radial ? Vector3.up*(step.sphereRadius-1f) : Vector3.zero);
         GauntletImpactVfx.Spawn(origin,transform.forward,
             step.hitShape==AreaHitShape.Sphere ? step.sphereRadius*2 : step.rangeOverride,
-            radial ? step.sphereRadius*2 : step.boxSize.x,snapshot.EffectColor,snapshot.Shock && finisher,snapshot.Asura && finisher,index%2==0 ? -1 : 1,radial);
+            radial ? step.sphereRadius*2 : step.boxSize.x,snapshot.EffectColor,snapshot.Shock && finisher,snapshot.Asura && finisher,Motion(ability,index).Side(),radial);
         return enemiesDamaged;
     }
 

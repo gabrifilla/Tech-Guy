@@ -34,7 +34,8 @@ public sealed class SkillSlotView : MonoBehaviour
         _glyph.SetKind(ability.Glyph);
         _name.text = (actionName ?? ability.DisplayName).ToUpperInvariant();
         _name.enableAutoSizing = true; _name.fontSizeMin = 8; _name.fontSizeMax = 14;
-        _cost.text = ability.ManaCost > 0 ? $"{ability.ManaCost:0} MANA" : "GRATIS";
+        // Mana switched off for the player: no cost line at all, not even "GRATIS".
+        _cost.text = !PlayerActor.ManaEnabled ? "" : ability.ManaCost > 0 ? $"{ability.ManaCost:0} MANA" : "GRATIS";
         _cost.color = hasMana ? new Color(.52f,.73f,.92f) : new Color(1f,.38f,.3f);
         Color accent = ability.AccentColor;
         _glyph.color = remaining > 0 || !hasMana || !requirement ? new Color(accent.r*.35f,accent.g*.35f,accent.b*.35f) : accent;
