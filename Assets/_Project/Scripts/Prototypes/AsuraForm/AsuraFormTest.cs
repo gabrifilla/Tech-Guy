@@ -20,6 +20,8 @@ public sealed class AsuraFormTest : MonoBehaviour, IAsuraFormHook
     [SerializeField] private BreakerGauntletAbility _correctedAsura;
     [SerializeField] private AsuraTestMode _mode = AsuraTestMode.Current;
     [SerializeField] private AsuraFormSettings _settings = new AsuraFormSettings();
+    [Tooltip("Só imagem, som e ritmo: nada aqui muda dano ou duração.")]
+    [SerializeField] private AsuraFormLook _look = new AsuraFormLook();
 
     private readonly List<PendingRepeat> _repeats = new List<PendingRepeat>();
     private readonly List<Actor> _struck = new List<Actor>();
@@ -29,12 +31,19 @@ public sealed class AsuraFormTest : MonoBehaviour, IAsuraFormHook
     private WeaponScript _weapon;
     private BreakerGauntletAbility _currentAsura, _formAsura;
     private AsuraFormState _state;
-    private AsuraFormArms _arms;
+    private AsuraFormPresentation _show;
+    private readonly AsuraFormShockwave _wave = new AsuraFormShockwave();
     private AsuraFinisherSize _burstSize;
+    private Vector3 _burstArea; // Width, seconds until the blow, length.
+    private bool _entering, _expired;
 
     public AsuraTestMode Mode => _mode;
     public AsuraFormSettings Settings => _settings;
+    public AsuraFormLook Look => _look;
+    internal AsuraFormPresentation Presentation => _show;
     public bool FormActive => _state != null && _state.IsActive;
+    /// <summary>The entrance is playing: active, protected, and the clock of the form still full.</summary>
+    public bool Entering => _entering;
     public float Remaining => _state != null ? _state.Remaining : 0f;
     public int Hits => _state != null ? _state.Hits : 0;
     public AsuraFinisherSize FinisherSize => _state != null ? _state.FinisherSize : AsuraFinisherSize.Small;
@@ -54,7 +63,7 @@ public sealed class AsuraFormTest : MonoBehaviour, IAsuraFormHook
         _weapon = Instantiate(_gauntlet); ((Object)_weapon).name = _gauntlet.name;
         _weapon.abilities = (Ability[])_gauntlet.abilities.Clone();
         _weapon.abilities[AsuraSlot] = _mode == AsuraTestMode.Form ? _formAsura : _currentAsura;
-        _arms = AsuraFormArms.Create(transform);
+        _show = AsuraFormPresentation.Create(transform, _look);
     }
 
     private void OnEnable() { _holder.AttackHitsResolved += OnDirectHits; _player.Died += OnPlayerDied; }
@@ -69,7 +78,7 @@ public sealed class AsuraFormTest : MonoBehaviour, IAsuraFormHook
 
     private void OnDestroy()
     {
-        if (_arms) Destroy(_arms.gameObject);
+        if (_show) Destroy(_show.gameObject);
         if (_weapon) Destroy(_weapon);
         if (_currentAsura) Destroy(_currentAsura);
         if (_formAsura) Destroy(_formAsura);
@@ -100,16 +109,41 @@ public sealed class AsuraFormTest : MonoBehaviour, IAsuraFormHook
     {
         BindHook();
         if (!Live) { StopForm(); return; }
+        if (_entering)
+        {
+            // The six seconds and the repeats wait for the end of the entrance.
+            if (_show && _show.Entering) { _wave.Tick(Time.deltaTime); return; }
+            EndEntrance();
+        }
+        FollowBurst(); // Before the hit-stop gate: the frozen frame is the one to show.
         // Menu pause and hit-stop hold the form's clock and the repeats, like every other combat clock.
         if (Time.timeScale <= 0f || _player.IsCombatHitStopped) return;
         float delta = Time.deltaTime;
         if (_state.IsActive)
         {
-            if (_state.Tick(delta)) _combat.ReleaseAsuraLevel(0);
+            if (_state.Tick(delta)) { _combat.ReleaseAsuraLevel(0); _expired = true; }
             else ShowRemaining();
         }
-        TickRepeats(delta);
-        _arms.Present(_state.IsActive || _repeats.Count > 0, _state.IsActive ? _state.Remaining : 0f);
+        TickRepeats(delta); _wave.Tick(delta);
+        if (!_show) return;
+        if (_state.IsActive) _show.Sustain(_state.Remaining, _settings.duration);
+        else if (_expired && _repeats.Count == 0) { _expired = false; _show.Expire(); }
+    }
+
+    // The blow belongs to the cast. Its hit-stop marks the exact frame; a whiff has none, so the clock decides.
+    private void FollowBurst()
+    {
+        if (!_show || !_show.AwaitingFinisher || Time.timeScale <= 0f) return;
+        if (!_combat.IsExecuting) { _show.CancelFinisher(); return; }
+        bool struck = _player.IsCombatHitStopped && _show.FinisherAge >= _burstArea.y - .08f;
+        if (struck || _show.FinisherAge >= _burstArea.y + Time.fixedDeltaTime) _show.LandFinisher();
+    }
+
+    private void EndEntrance()
+    {
+        if (!_entering) return;
+        _entering = false;
+        if (_player) _player.RemoveDamageImmunity(this);
     }
 
     // Never 100 while the form runs, so nothing reads the clock as a charged Asura.
@@ -123,7 +157,7 @@ public sealed class AsuraFormTest : MonoBehaviour, IAsuraFormHook
             repeat.Wait -= delta;
             if (repeat.Wait > 0f) { _repeats[i] = repeat; continue; }
             _repeats.RemoveAt(i--);
-            _arms.Punch(repeat.Strike);
+            if (_show) _show.Punch(repeat.Strike);
             _player.RepeatStrikeDamageOnly(repeat.Strike, _settings.repeatDamage, _struck);
             RegisterKills(_struck);
         }
@@ -146,19 +180,20 @@ public sealed class AsuraFormTest : MonoBehaviour, IAsuraFormHook
 
     private void StopForm()
     {
-        _repeats.Clear();
+        _repeats.Clear(); _wave.Stop(); _expired = false; EndEntrance();
         if (_state != null && _state.IsActive)
         {
             _state.End();
             if (_combat) _combat.ReleaseAsuraLevel(0);
         }
-        if (_arms) _arms.Present(false, 0f);
+        if (_show) _show.Stop();
     }
 
     // ---------------------------------------------------------------- IAsuraFormHook
     AsuraFormPress IAsuraFormHook.PressSpecial()
     {
         if (!Live) return AsuraFormPress.NotReady;
+        if (_entering) return AsuraFormPress.Busy;
         if (_state.IsActive)
         {
             _burstSize = _state.FinisherSize;
@@ -167,19 +202,30 @@ public sealed class AsuraFormTest : MonoBehaviour, IAsuraFormHook
         }
         if (_combat.IsAsuraActive) return AsuraFormPress.Busy;
         if (!_combat.IsReady) return AsuraFormPress.NotReady;
-        _state.Begin(); ShowRemaining();
+        _state.Begin(); _expired = false; ShowRemaining();
+        if (_show)
+        {
+            _entering = true; _player.AddDamageImmunity(this);
+            _show.BeginEntrance(() => _wave.Release(transform.position, _look.waveRadius, _look.wavePush));
+        }
         return AsuraFormPress.Started;
     }
 
     void IAsuraFormHook.ResolveBurst(bool started)
     {
-        if (started) _state.End();
+        if (started)
+        {
+            _state.End();
+            if (_show) _show.BeginFinisher(_burstSize, _burstArea.y, _burstArea.x, _burstArea.z);
+        }
         else if (_state.IsActive && _combat) ShowRemaining(); // Refused (e.g. mid-swing): the form simply goes on.
     }
 
     void IAsuraFormHook.OnDirectStrike(in GauntletStrike strike)
     {
-        if (_state.IsActive) _repeats.Add(new PendingRepeat { Strike = strike, Wait = _settings.repeatDelay });
+        if (!_state.IsActive) return;
+        _repeats.Add(new PendingRepeat { Strike = strike, Wait = _settings.repeatDelay });
+        if (_show) _show.Prepare(strike);
     }
 
     void IAsuraFormHook.ShapeBurst(List<AreaHitStep> steps, int finisherIndex)
@@ -190,5 +236,6 @@ public sealed class AsuraFormTest : MonoBehaviour, IAsuraFormHook
         finisher.rangeOverride *= area; finisher.sphereRadius *= area;
         finisher.boxSize = new Vector3(finisher.boxSize.x * area, finisher.boxSize.y, finisher.boxSize.z * area);
         finisher.damageMultiplier *= _settings.DamageScale(_burstSize);
+        _burstArea = new Vector3(finisher.boxSize.x, finisher.delay, finisher.rangeOverride);
     }
 }

@@ -25,7 +25,9 @@
 - **Como abrir:** menu **Tech Guy ▸ Protótipo ▸ Forma Asura ▸ Abrir cena de teste** e Play. **1** troca o modo, **2** enche a barra, **3** recria os inimigos, **4** chama o boss.
 - **Forma:** barra cheia + RMB, 6 s; os braços repetem cada golpe com metade do dano, sem outros efeitos; cada abate soma 0,5 s (até +3 s); RMB de novo solta a chuva e o golpe final, maior com 12 e com 30 acertos. Números provisórios, no componente `AsuraFormTest` do jogador.
 - **Defeito que continua nas runs:** em `BreakerAsura.asset`, o golpe final sai em 1,47 s em vez de 1,8 s e sem pausa de impacto. Corrigido só na cópia do teste.
-- **Testes:** compila; EditMode 4/4 e PlayMode 2/2; boss chamado uma vez no Play Mode, sem erro. Teclado e mouse físicos ainda não usados.
+- **Retorno do playtest (23/12/2026):** ideia aprovada; a entrada era fraca e nada épica. Refeita na mesma cena, **aguardando novo playtest**: entrada de 1,12 s (o mundo escurece e quase para, três pares de braços grandes surgem em batidas e estouram numa onda que derruba comuns sem dano), Dante imune só nesse trecho, socos maiores, e um punho gigante no golpe final com três tamanhos de cratera, escuridão e som. Os 6 s contam depois da entrada. Dano, duração e regras iguais. Ajustes em **Look**, no `AsuraFormTest` do jogador (`flash`, `shake`, `volume`).
+- **Testes:** compila; PlayMode 3/3 na segunda rodada (a primeira falhou por um erro na rotação das pedras, corrigido). EditMode 4/4 é da versão anterior. Capturas conferidas; pausa na entrada e morte na Forma voltam ao tempo normal. **Ninguém ouviu o som**; troca de arma e recarga da cena no meio da entrada não testadas.
+- **A investigar (visto só no código):** pausar durante uma pausa de impacto pode deixar o jogo congelado ao continuar (`HitStopRunner` + `PauseMenuUI`).
 
 ## Nomes exibidos (22/12/2026) — aprovados e aplicados
 - Kit, boons, fusões e efeitos da Manopla com os nomes novos em cartas, HUD, resultado, rapport e prólogo. IDs, enums e saves iguais; Arco e Lança intocados. Lista antigo → novo: [plano](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md), seção 8, decisão 3. As entradas antigas deste arquivo usam os nomes da época.
