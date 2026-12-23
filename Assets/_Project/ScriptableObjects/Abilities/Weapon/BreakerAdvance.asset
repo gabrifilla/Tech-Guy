@@ -65,11 +65,11 @@ MonoBehaviour:
     canAirJuggle: 0
     canRagdoll: 0
   _poses:
-  - motion: 0
-    clip: {fileID: 7400000, guid: 89f3a9cedd9eb494f8ae77e76c385d5d, type: 2}
-    contact: 0.3333
   - motion: 1
-    clip: {fileID: 7400000, guid: 4b32ea970ead94b439f652fd18dff761, type: 2}
+    clip: {fileID: -5059356509494995031, guid: 42cdbd10c5703ff4398e1622acbd44a1, type: 3}
+    contact: 0.3333
+  - motion: 0
+    clip: {fileID: 2503589215983080500, guid: a3bb5fe3db3f5e7498a20a1ea280aa36, type: 3}
     contact: 0.3333
   _combatProfile:
     startupEnd: 0.22

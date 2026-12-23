@@ -66,7 +66,7 @@ MonoBehaviour:
     canRagdoll: 0
   _poses:
   - motion: 0
-    clip: {fileID: 7400000, guid: 89f3a9cedd9eb494f8ae77e76c385d5d, type: 2}
+    clip: {fileID: 2503589215983080500, guid: a3bb5fe3db3f5e7498a20a1ea280aa36, type: 3}
     contact: 0.3333
   - motion: 2
     clip: {fileID: -1888802650791384711, guid: cdde3303c106096469ce3eb5c28ca852, type: 3}

@@ -59,6 +59,6 @@ public sealed class TutorialHUD : MonoBehaviour
         ? "Aproxime-se com " + GamePreferences.MovementLabel + " e use " + GamePreferences.BindingLabel(GameControl.Primary) + " para atacar. Acompanhe o contato e a reação."
         : _tutorial.Stage == TutorialStage.BasicAttack
         ? TutorialDirector.BasicAttackInstruction
-        : _tutorial.Stage == TutorialStage.Skill ? "Aponte para o alvo e use a habilidade 1. Observe a mana e a recarga."
+        : _tutorial.Stage == TutorialStage.Skill ? "Aponte para o alvo e use a habilidade 1. Observe a recarga."
         : _tutorial.CurrentBeat.instruction;
 }

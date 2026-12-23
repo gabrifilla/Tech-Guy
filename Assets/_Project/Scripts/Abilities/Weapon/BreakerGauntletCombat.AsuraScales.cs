@@ -55,8 +55,9 @@ public sealed partial class BreakerGauntletCombat
     {
         var entry = _activeAbility.PoseOf(_cadencedStrike, AsuraMotion) ?? _animation.Default(AsuraMotion);
         if (entry == null) return;
-        var settings = _snapshot.Volley; float impact = _volley.Impact, contact = entry.contact, held = Mathf.Min(settings.poseHold, contact), phase;
-        float leaves = Mathf.Max(impact * .5f, impact - settings.poseRelease), coil = Mathf.Max(.01f, Mathf.Min(settings.poseWindUp, leaves * .8f));
+        var settings = _snapshot.Volley; bool opening = _volley.Salvo == 0; float impact = _volley.Impact, contact = entry.contact, phase;
+        float held = opening ? Mathf.Min(settings.poseHold, contact) : settings.salvoPoseHold * contact;
+        float leaves = Mathf.Max(impact * .5f, impact - (opening ? settings.poseRelease : settings.salvoPoseRelease)), coil = Mathf.Max(.01f, Mathf.Min(opening ? settings.poseWindUp : settings.salvoPoseWindUp, leaves * .8f));
         if (_volley.Punched) { float after = Mathf.InverseLerp(impact, _volley.Duration, _elapsed); phase = Mathf.Lerp(contact, 1f, after * after); }
         else if (_elapsed < coil) { float t = _elapsed / coil; phase = held * t * (2f - t); }
         else phase = Mathf.Lerp(held, contact, Mathf.InverseLerp(leaves, impact, _elapsed));

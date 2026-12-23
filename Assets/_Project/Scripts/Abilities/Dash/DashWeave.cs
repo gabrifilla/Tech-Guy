@@ -15,15 +15,12 @@ public sealed class DashWeave : MonoBehaviour
     private enum Stage { None, Weaving, HandingOff }
 
     private Animator _animator;
-    private Avatar _bonesOf;
     private SkillAnimationPlayer _poses;
     private PlayerActor _player;
     private CharControlScript _controls;
     private DashWeaveTrail _trail;
     private SkillAnimationLibrary.Entry _entry;
-    private Transform[] _bones = new Transform[0];
-    private Quaternion[] _from, _last;
-    private Vector3 _fromHips, _lastHips;
+    private readonly BodyPose _body = new BodyPose();
     private Stage _stage;
     private float _elapsed, _dashTime, _fade, _fadeLength;
     private bool _dashing, _right;
@@ -45,12 +42,12 @@ public sealed class DashWeave : MonoBehaviour
     private bool Begin(DashWeaveSet set, Vector3 direction, float dashTime)
     {
         if (!isActiveAndEnabled || !FindBody()) return false;
-        Capture(_from, out _fromHips);
+        _body.CaptureFrom();
         _entry = set.Pick(Vector3.SignedAngle(transform.forward, direction, Vector3.up), _right);
         if (!_poses.Pose(_entry, 0f)) return false;
         _right = !_right;
         _elapsed = 0f; _dashTime = Mathf.Max(.01f, dashTime); _dashing = true; _stage = Stage.Weaving;
-        Blend(0f); Capture(_last, out _lastHips);
+        _body.Blend(0f); _body.CaptureLast();
         if (set.GhostMaterial) (_trail ??= new DashWeaveTrail()).Begin(set.GhostMaterial, transform.position, direction, _dashTime);
         return true;
     }
@@ -77,7 +74,7 @@ public sealed class DashWeave : MonoBehaviour
         {
             _fade += delta;
             if (_fade >= _fadeLength || !_animator || !_animator.isActiveAndEnabled) _stage = Stage.None;
-            else Blend(_fade / _fadeLength);
+            else _body.Blend(_fade / _fadeLength);
         }
         if (_trail == null) return;
         if (_dashing) _trail.Follow(transform.position, _elapsed, _animator);
@@ -97,8 +94,8 @@ public sealed class DashWeave : MonoBehaviour
         // Sampled every frame, paused ones too: the controller writes its own pose first.
         if (!_poses.Pose(_entry, phase)) { EndTrail(); _stage = Stage.None; return; }
         _poses.ReapplyPose();
-        if (_elapsed < EntryFade) Blend(_elapsed / EntryFade);
-        Capture(_last, out _lastHips);
+        if (_elapsed < EntryFade) _body.Blend(_elapsed / EntryFade);
+        _body.CaptureLast();
     }
 
     private void EndTrail()
@@ -111,23 +108,8 @@ public sealed class DashWeave : MonoBehaviour
     {
         // The controller never left locomotion, so it is not sent to Idle: that would stutter a run.
         if (_poses.IsPlayingEntry(_entry)) _poses.Release(false);
-        (_from, _last) = (_last, _from); _fromHips = _lastHips;
+        _body.BlendFromLast();
         _fade = 0f; _fadeLength = seconds; _stage = Stage.HandingOff;
-    }
-
-    // Blends from the stored pose to the pose the bones have now.
-    private void Blend(float weight)
-    {
-        weight = Mathf.SmoothStep(0f, 1f, weight);
-        for (int i = 0; i < _bones.Length; i++)
-            if (_bones[i]) _bones[i].localRotation = Quaternion.Slerp(_from[i], _bones[i].localRotation, weight);
-        if (_bones.Length > 0 && _bones[0]) _bones[0].localPosition = Vector3.Lerp(_fromHips, _bones[0].localPosition, weight);
-    }
-
-    private void Capture(Quaternion[] pose, out Vector3 hips)
-    {
-        for (int i = 0; i < _bones.Length; i++) if (_bones[i]) pose[i] = _bones[i].localRotation;
-        hips = _bones.Length > 0 && _bones[0] ? _bones[0].localPosition : Vector3.zero;
     }
 
     private bool FindBody()
@@ -137,16 +119,7 @@ public sealed class DashWeave : MonoBehaviour
         if (!_controls) _controls = GetComponent<CharControlScript>();
         if (!_animator || !_animator.isActiveAndEnabled || !_animator.isHuman) return false;
         if (!_poses && !TryGetComponent(out _poses)) _poses = gameObject.AddComponent<SkillAnimationPlayer>();
-        if (_bonesOf == _animator.avatar && _bones.Length > 0 && _bones[0]) return true;
-        var found = new System.Collections.Generic.List<Transform>((int)HumanBodyBones.LastBone);
-        for (int i = 0; i < (int)HumanBodyBones.LastBone; i++) // Hips come first.
-        {
-            Transform bone = _animator.GetBoneTransform((HumanBodyBones)i);
-            if (bone) found.Add(bone);
-        }
-        _bones = found.ToArray(); _from = new Quaternion[_bones.Length]; _last = new Quaternion[_bones.Length];
-        _bonesOf = _animator.avatar;
-        return _bones.Length > 0;
+        return _body.Bind(_animator);
     }
 
     private void OnDisable()

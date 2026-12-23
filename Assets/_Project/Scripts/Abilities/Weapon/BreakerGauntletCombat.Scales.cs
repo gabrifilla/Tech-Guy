@@ -34,7 +34,7 @@ public sealed partial class BreakerGauntletCombat
         if (_snapshot.Slot == GauntletActionSlot.W)
         {
             _scales.Fists.Begin();
-            for (int i = 0; i < steps.Count; i++) { AreaOf(steps[i], out float range, out float width); _scales.Fists.Plan(ContactTime(steps, i), range, width, steps[i].localOffset.x); }
+            for (int i = 0; i < steps.Count; i++) { AreaOf(steps[i], out float range, out float width); _scales.Fists.Plan(ContactTime(steps, i), range, width, steps[i].localOffset.x, Motion(_activeAbility, i).Side()); }
             if (_snapshot.Hurricane) _scales.Fists.BeginOrbit(steps[0].sphereRadius);
             return;
         }

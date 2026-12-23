@@ -124,11 +124,11 @@ public sealed class GauntletContentAuthoring
             case GauntletMutation.EclipseUppercut:
                 return EclipseBoonCatalog.UppercutDescription;
             case GauntletMutation.DemolishingAdvance:
-                return "Q: o avanço atravessa os inimigos e termina num uppercut com o dano total. Só joga para o alto quando quebra a guarda. Mana e recarga não mudam; paredes param o avanço. Combina com Propulsor de combate.";
+                return "Q: o avanço atravessa os inimigos e termina num uppercut com o dano total. Só joga para o alto quando quebra a guarda. Paredes param o avanço. Combina com Propulsor de combate.";
             case GauntletMutation.PressureField:
-                return "W: o último golpe da Sequência deixa uma zona que pulsa 4 vezes em 2s, cada pulso com 25% do dano e da quebra de guarda do golpe final. Mana e recarga não mudam. A Sequência Estendida não repete a zona, e os pulsos não enchem o Asura.";
+                return "W: o último golpe da Sequência deixa uma zona que pulsa 4 vezes em 2s, cada pulso com 25% do dano e da quebra de guarda do golpe final. A Sequência Estendida não repete a zona, e os pulsos não enchem o Asura.";
             case GauntletMutation.Epicenter:
-                return "E: os impactos saem em círculo ao seu redor, com +20% de raio. Dano, mana e recarga não mudam. Até 2 quebras de guarda por uso enchem o Asura.";
+                return "E: os impactos saem em círculo ao seu redor, com +20% de raio. O dano não muda. Até 2 quebras de guarda por uso enchem o Asura.";
             case GauntletMutation.CadencedAsura:
                 return "R: o Asura sai em 3 toques, com 25%, 25% e 50% do dano total, e cada toque trava os alvos de novo. Você tem até 0,8s entre um toque e outro. Finalizar cedo solta a última salva: o total fica em 75% depois do 1º toque e em 100% depois do 2º. Na espera você pode andar, mas fica sem proteção. O Bis do Asura repete só a última salva. Segurar R não continua.";
             default: throw new ArgumentOutOfRangeException(nameof(mutation));

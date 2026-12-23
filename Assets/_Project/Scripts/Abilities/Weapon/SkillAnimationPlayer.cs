@@ -14,6 +14,8 @@ public sealed class SkillAnimationPlayer : MonoBehaviour
     public bool IsPlaying => _graph.IsValid();
     public SkillMotion CurrentMotion { get; private set; }
     public float NormalizedTime { get; private set; }
+    /// <summary>The clip that owns the body now, or null.</summary>
+    internal SkillAnimationLibrary.Entry CurrentEntry => _graph.IsValid() ? _entry : null;
     private void Awake()
     { _animator=GetComponent<Animator>(); _library=Resources.Load<SkillAnimationLibrary>(SkillAnimationLibrary.ResourcePath); }
     public void Configure(SkillAnimationLibrary library) { Release(); _library=library; }

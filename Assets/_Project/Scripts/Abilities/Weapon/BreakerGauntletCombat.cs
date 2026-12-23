@@ -280,6 +280,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         _contexts = new GauntletContextRegistry(_player);
         _energyPolicy = new GauntletEnergyPolicy(_momentum, _contexts, _phase3Authoring ? _phase3Authoring.Energy : new GauntletEnergyAuthoring());
         _animation = GetComponent<SkillAnimationPlayer>() ?? gameObject.AddComponent<SkillAnimationPlayer>();
+        PunchCarry.Ensure(gameObject);
         // Feedback scopes close once per scheduler batch; PlayerActor owns the shared runner.
         _agent = GetComponent<NavMeshAgent>();
         _player.Died += OnDeath;
@@ -766,7 +767,9 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
     {
         if (_snapshot.Mutation == GauntletMutation.EclipseUppercut) return SkillMotion.PunchRight;
         if (_snapshot.Shock && index >= _snapshot.DirectStepCount-1) return SkillMotion.Slam;
-        return index%2==0 ? SkillMotion.PunchLeft : SkillMotion.PunchRight;
+        // Avanço: the jab goes in and the hand of the Ico closes it.
+        if (_snapshot.Slot == GauntletActionSlot.Q) return index >= _snapshot.LastDirectProducer ? SkillMotion.PunchLeft : SkillMotion.PunchRight;
+        return index%2==0 || index >= _snapshot.LastDirectProducer ? SkillMotion.PunchLeft : SkillMotion.PunchRight;
     }
     // Returns the number of enemies this impact resolved damage on, so the authored-ImpactEvent path
     // (EmitAuthoredImpact) can feed HitStop.ShouldApply and apply a hit-stop once per ImpactEvent

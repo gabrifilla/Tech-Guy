@@ -167,7 +167,7 @@ public sealed partial class RunBoons : MonoBehaviour
             // lives in the inline pool next to the other synergy/element offers rather than the family catalog.
             new Offer("overflow", "Sobrecarga elemental", "Acertos em alvos com fogo/gelo ativo disparam um burst de 50% do dano do golpe por cópia, sem remover o efeito."),
             new Offer("vitality", "Coração de ferro", "+100 de vida máxima e recuperação completa de vida."),
-            new Offer("focus", "Foco eficiente", "Q custa 25% menos mana e recarrega 35% mais rápido."),
+            new Offer("focus", "Foco eficiente", "Q recarrega 35% mais rápido."),
             // Bizarre property-changing modifiers: they alter what basic attacks DO.
             new Offer("ignite", "Ignição", "BIZARRO: seus ataques agora causam QUEIMADURA, dano contínuo por 4s. Acumula."),
             new Offer("frost", "Geada", "BIZARRO: seus ataques agora CONGELAM — chance de imobilizar e lentidão pesada por 2.5s."),

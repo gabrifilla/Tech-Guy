@@ -34,6 +34,14 @@ public sealed class AsuraVolleySettings
     [Tooltip("Segundos do braço armado até o impacto.")]
     [Min(.01f)] public float poseRelease = .06f;
 
+    [Header("Pose das salvas 2 e 3 do Cadenciado")]
+    [Tooltip("Segundos até o braço chegar armado.")]
+    [Min(0f)] public float salvoPoseWindUp = .04f;
+    [Tooltip("Braço armado, em fração do caminho até o contato: 0 é o começo do clipe, 1 é o soco.")]
+    [Range(0f, .95f)] public float salvoPoseHold = .46f;
+    [Tooltip("Segundos do braço armado até o impacto.")]
+    [Min(.01f)] public float salvoPoseRelease = .07f;
+
     [Header("Trava")]
     [Tooltip("Raio no chão, em metros.")]
     [Min(.1f)] public float range = 6f;

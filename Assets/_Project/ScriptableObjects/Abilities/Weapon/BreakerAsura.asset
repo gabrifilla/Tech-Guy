@@ -36,6 +36,12 @@ MonoBehaviour:
     salvoImpact: 0.12
     salvoDuration: 0.4
     salvoHitStop: 0.07
+    poseWindUp: 0.28
+    poseHold: 0.3333
+    poseRelease: 0.35
+    salvoPoseWindUp: 0.04
+    salvoPoseHold: 0.46
+    salvoPoseRelease: 0.07
     range: 6
     chestHeight: 1.1
     minFists: 8
@@ -79,14 +85,14 @@ MonoBehaviour:
     knockbackDistance: 3
   _poses:
   - motion: 1
-    clip: {fileID: 7400000, guid: 4b32ea970ead94b439f652fd18dff761, type: 2}
-    contact: 0.6
+    clip: {fileID: -1034050028228044132, guid: b32e1e393d7d4b669b7541ffd0566f7c, type: 3}
+    contact: 0.7222
   - motion: 0
-    clip: {fileID: 7400000, guid: 89f3a9cedd9eb494f8ae77e76c385d5d, type: 2}
-    contact: 0.6
+    clip: {fileID: 2503589215983080500, guid: a3bb5fe3db3f5e7498a20a1ea280aa36, type: 3}
+    contact: 0.3333
   - motion: 1
-    clip: {fileID: 7400000, guid: 4b32ea970ead94b439f652fd18dff761, type: 2}
-    contact: 0.6
+    clip: {fileID: -1034050028228044132, guid: b32e1e393d7d4b669b7541ffd0566f7c, type: 3}
+    contact: 0.7222
   _combatProfile:
     startupEnd: 0.579
     activeEnd: 0.74

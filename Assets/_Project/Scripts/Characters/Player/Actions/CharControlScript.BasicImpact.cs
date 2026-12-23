@@ -46,10 +46,21 @@ public partial class CharControlScript
                 momentum && momentum.isActiveAndEnabled ? momentum.BatchMultiplier(rank) : 1f).Amount;
         }
         _basicAnimation = GetComponent<SkillAnimationPlayer>() ?? gameObject.AddComponent<SkillAnimationPlayer>();
+        PunchCarry.Ensure(gameObject);
         _basicScheduler = new ActionImpactScheduler(ExecutionId.Next(), new ExecutionImpactLedger(),
             _basicProfile.BuildTimeline(), _basicProfile.ImpactEvents, EmitGauntletBasicImpact, EmitGauntletBasicImpact);
         BeginBasicStep(attackIndex, range * scale);
         SampleGauntletBasicPose(); // Immediate acceptance/anticipation; no damage here.
+        return true;
+    }
+
+    // The clip drives the body, so the controller waits in Idle below it. Its old attack state would show between punches.
+    private bool RestControllerUnderPunch()
+    {
+        if (!_basicAnimation || !_basicAnimation.IsPlaying) return false;
+        if (animator && animator.runtimeAnimatorController && animator.layerCount > 0 && animator.HasState(0, Animator.StringToHash(IDLE)) &&
+            (animator.IsInTransition(0) || !animator.GetCurrentAnimatorStateInfo(0).IsName(IDLE)))
+            animator.CrossFadeInFixedTime(IDLE, .08f, 0);
         return true;
     }
 

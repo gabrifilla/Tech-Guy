@@ -56,7 +56,7 @@ public static class IcoFist
 /// </summary>
 public sealed class FistScales : IIcoScaleMotion
 {
-    private struct Punch { public float Contact, Range, Width, Offset; }
+    private struct Punch { public float Contact, Range, Width, Offset; public int Side; }
     private struct Landed { public bool Live, Eye; public Vector3 Point; public Quaternion Rotation; public float Size, Age; }
 
     private const int MaximumPunches = 16, MaximumLanded = 8, Orbit = 6;
@@ -77,10 +77,10 @@ public sealed class FistScales : IIcoScaleMotion
 
     public void Begin() { _casting = true; _orbiting = false; _count = _next = 0; _elapsed = 0f; _reach = -1f; }
 
-    /// <summary>One call per punch, in order. <paramref name="offset"/> is how far to the side its real box is.</summary>
-    public void Plan(float contact, float range, float width, float offset)
+    /// <summary>One call per punch, in order. <paramref name="offset"/> is how far to the side its real box is; <paramref name="side"/> is the hand that strikes (-1 left, 1 right).</summary>
+    public void Plan(float contact, float range, float width, float offset, int side)
     {
-        if (_count < MaximumPunches) _punches[_count++] = new Punch { Contact = contact, Range = range, Width = width, Offset = offset };
+        if (_count < MaximumPunches) _punches[_count++] = new Punch { Contact = contact, Range = range, Width = width, Offset = offset, Side = side };
     }
 
     public void BeginOrbit(float radius) { _orbiting = true; _radius = radius; _turn = 0f; _beat = 0f; _grown = 0f; }
@@ -179,7 +179,7 @@ public sealed class FistScales : IIcoScaleMotion
             knuckles = feet + side * punch.Offset + forward * (_reach > 0f ? _reach : punch.Range) + Vector3.up * 1.15f; direction = forward;
             return;
         }
-        int sign = punch.Offset < -.01f ? -1 : punch.Offset > .01f ? 1 : index % 2 == 0 ? -1 : 1;
+        int sign = punch.Side;
         float far = (index / 2) / Mathf.Max(1f, (_count - 2) / 2);
         float across = punch.Offset + sign * (punch.Width * .5f - _field.Look.fist * .5f);
         knuckles = feet + side * across + forward * (punch.Range * Mathf.Lerp(.72f, 1f, far)) + Vector3.up * (sign < 0 ? 1.4f : .85f);

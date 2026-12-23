@@ -13,7 +13,7 @@ public static class GauntletExpansionCatalog
     {
         yield return new BoonDefinition(EchoingFistId, BoonFamily.Augment, BoonWeaponMask.Gauntlet, BoonSlotMask.W,
             BoonCapability.MeleeHit | BoonCapability.Finisher, BoonCapability.Echo, enabledForOffers: true,
-            title: "Punho Ecoante", description: "W: quando o golpe final acerta, um soco se repete no mesmo lugar 0,25s depois, com 35% do dano e da quebra de guarda e 75% da largura. Não gasta mana nem enche o Asura. Combina com Sequência Estendida.",
+            title: "Punho Ecoante", description: "W: quando o golpe final acerta, um soco se repete no mesmo lugar 0,25s depois, com 35% do dano e da quebra de guarda e 75% da largura. Não enche o Asura. Combina com Sequência Estendida.",
             isTransformative: true, presentation: BoonPresentationCriteria.ChangesTimingOrRisk | BoonPresentationCriteria.ChangesGeometryOrOrigin,
             impactRules: new BoonImpactRules(producedImpact: BoonProducedImpact.Echo, maxDerivedImpactsPerCast: 32, maxDepth: 4));
         yield return new BoonDefinition(TemporalEchoId, BoonFamily.Augment, BoonWeaponMask.Gauntlet, BoonSlotMask.Q | BoonSlotMask.E,

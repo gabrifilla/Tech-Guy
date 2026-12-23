@@ -1020,12 +1020,7 @@ public partial class CharControlScript : MonoBehaviour
             attackName = attackAnimations[currentComboCount];
         }
 
-        bool played = TryPlayAttackAnimation(attackName);
-        if (!played && debugClickLog)
-        {
-            Debug.LogWarning($"Attack animation not found: {attackName}");
-        }
-
+        bool posed = false;
         int attackIndex = currentComboCount;
         float busyDuration = attackBusyDuration > 0 ? attackBusyDuration : attackInterval;
         if (busyDuration <= 0f) busyDuration = 0.1f;
@@ -1071,7 +1066,11 @@ public partial class CharControlScript : MonoBehaviour
                 0f,
                 BuildBasicAttackReaction(attackIndex, range));
             if (!scheduled) { _runBasicCount++; TryProcComboNova(); }
+            posed = scheduled && RestControllerUnderPunch();
         }
+
+        if (!posed && !TryPlayAttackAnimation(attackName) && debugClickLog)
+            Debug.LogWarning($"Attack animation not found: {attackName}");
 
         if (attackAnimations != null && attackAnimations.Length > 0)
         {

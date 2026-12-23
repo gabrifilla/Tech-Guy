@@ -4,7 +4,7 @@ using System.Collections.Generic;
 public static class EclipseBoonCatalog
 {
     public const string UppercutDescription = "Q: o Avanço vira um uppercut frontal de 2,4m, sem avançar. Só joga o inimigo para o alto quando quebra a guarda; senão, marca o alvo por 3s. Golpes finais e a Queda Violenta continuam a partir daí. Você perde o avanço até o inimigo.";
-    public const string FallDescription = "Aprimora o Uppercut Catapulta. O golpe final de outra habilidade consome a marca: no inimigo jogado para o alto, solta uma onda quando ele cai; no inimigo grande, dá um impacto direto. Raio 2,5m, com 35% do dano e da quebra de guarda do golpe final. Uma vez por marca; ecos, queimadura e o próprio pouso não ativam. Sem custo nem recarga extra.";
+    public const string FallDescription = "Aprimora o Uppercut Catapulta. O golpe final de outra habilidade consome a marca: no inimigo jogado para o alto, solta uma onda quando ele cai; no inimigo grande, dá um impacto direto. Raio 2,5m, com 35% do dano e da quebra de guarda do golpe final. Uma vez por marca; ecos, queimadura e o próprio pouso não ativam.";
     public static IEnumerable<BoonDefinition> Definitions()
     { yield return Uppercut(); yield return ViolentFall(); }
     public static BoonDefinition Uppercut() => new BoonDefinition(BoonReworkCatalog.UppercutId,

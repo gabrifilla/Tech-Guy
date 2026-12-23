@@ -13,7 +13,7 @@ public sealed class TutorialDirector : MonoBehaviour
     public const string BasicAttackTitle = "Ataques básicos";
     public static string BasicAttackControl => GamePreferences.BindingLabel(GameControl.Primary);
     public const string BasicAttackInstruction = "Clique no alvo para se aproximar e atacar. Mantenha o ataque pressionado para repetir e acerte 3 golpes. Shift é opcional para atacar parado.";
-    public const string BasicAttackTransmission = "Básicos não gastam mana. Soltar encerra a repetição; clicar no chão volta a mover. Use-os entre as habilidades.";
+    public const string BasicAttackTransmission = "Soltar encerra a repetição; clicar no chão volta a mover. Use os básicos entre as habilidades.";
 
     [Serializable]
     public sealed class Beat
@@ -41,7 +41,7 @@ public sealed class TutorialDirector : MonoBehaviour
         new Beat("Saia da linha de perigo", "ESPAÇO", "Aponte para uma área livre e execute uma esquiva.", "Esquivar reposiciona você. Observe a recarga na barra inferior."),
         // Serialized defaults must not read PlayerPrefs; Awake resolves the current binding.
         new Beat(BasicAttackTitle, "ATAQUE", BasicAttackInstruction, BasicAttackTransmission),
-        new Beat("Libere uma habilidade", "Q", "Aponte para o alvo e acerte com Q. Observe o gasto de mana e a recarga.", "Q, W e E são suas habilidades. Alterne golpes para carregar Asura, usada com R."),
+        new Beat("Libere uma habilidade", "Q", "Aponte para o alvo e acerte com Q. Observe a recarga.", "Q, W e E são suas habilidades. Alterne golpes para carregar Asura, usada com R."),
         new Beat("Complete a simulação", "ATAQUE + ESQUIVA", "Derrote os dois drones. Saia das áreas marcadas antes dos impactos.", "Combine ataques e habilidades. Os drones desta calibração causam pouco dano."),
         new Beat("Escolha sua evolução", "1 / 2 / 3", "Escolha um dos três modificadores. Leia o efeito e a habilidade afetada.", "Nas incursões, as escolhas se acumulam e criam novas combinações. Elas duram somente aquela run."),
         new Beat("Entre no Nexus", "BOTÃO DIREITO", "Caminhe até o portal dourado. Você também pode testar seu novo modificador no alvo.", "Calibração concluída. No Nexus, prepare seu equipamento e use o portal para iniciar uma incursão.")

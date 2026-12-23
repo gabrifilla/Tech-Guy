@@ -136,9 +136,7 @@ MonoBehaviour:
       _cooldown: 0
   - _id: augment_gauntlet_echoing_fist
     _title: Punho Ecoante
-    _description: "W: somente o finalizador que confirmar HP cria um soco atrasado
-      em 0,25s no mesmo lugar, a 35% de dano/postura e 75% da largura. Sem novo W,
-      custo, controle ou Asura. Comp\xF5e com Sequ\xEAncia Estendida dentro do mesmo teto causal."
+    _description: "W: quando o golpe final acerta, um soco se repete no mesmo lugar 0,25s depois, com 35% do dano e da quebra de guarda e 75% da largura. N\xE3o enche o Asura. Combina com Sequ\xEAncia Estendida."
     _family: 1
     _weapons: 1
     _slots: 2
@@ -253,13 +251,7 @@ MonoBehaviour:
       _cooldown: 0
   - _id: augment_gauntlet_violent_fall
     _title: Queda Violenta
-    _description: "Augment de Q \u2014 Uppercut Catapulta. Um finalizador nativo
-      de outra execu\xE7\xE3o consome a marca. No alvo lan\xE7ado, arma uma onda
-      na aterrissagem natural; no resistente, gera impacto/postura alternativo. Raio
-      2,5m, 35% do roll de HP/postura do finalizador. Um consumo por marca; echoes,
-      ticks, pouso e timeout n\xE3o ativam. Sem custo ou recarga adicional. Nesta
-      combina\xE7\xE3o, ecos mant\xEAm dano/postura e suas quebras usam Stun permitido
-      pelo perfil, sem renovar Launch."
+    _description: "Aprimora o Uppercut Catapulta. O golpe final de outra habilidade consome a marca: no inimigo jogado para o alto, solta uma onda quando ele cai; no inimigo grande, d\xE1 um impacto direto. Raio 2,5m, com 35% do dano e da quebra de guarda do golpe final. Uma vez por marca; ecos, queimadura e o pr\xF3prio pouso n\xE3o ativam."
     _family: 1
     _weapons: 1
     _slots: 1
