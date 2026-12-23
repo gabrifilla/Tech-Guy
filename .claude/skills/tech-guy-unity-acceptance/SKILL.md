@@ -12,7 +12,8 @@ description: Use para validar mudanças do Tech Guy no Unity — compilar, ler o
 - Não rode batchmode no mesmo checkout aberto no Editor.
 
 ## 2. O que rodar
-- **Só testes focados na mudança.** A suíte completa é do desenvolvedor.
+- **Só testes focados na mudança, uma vez.** Passaram, siga em frente; falharam, corrija e rode só o que falhou, mais uma vez. A suíte completa e o resto são do desenvolvedor, jogando.
+- Escolha testes pelo nome. Selecionar uma classe grande (`BasicAttackR1PlayModeTests`, `RunExp03FirstSectorTests`) roda centenas de casos e a quarentena junto: não faça.
 - Antes: `git status`, erros já existentes no Console. Nunca limpe o Console para parecer verde.
 - Depois: compilação, Console, testes focados (EditMode/PlayMode), e Play Mode quando a mudança é de runtime. Saia do Play Mode e preserve a cena aberta.
 - Dados serializados (assets, prefabs, `.meta`): confira no Editor; ler o YAML não substitui.

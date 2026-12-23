@@ -10,7 +10,7 @@
 - **Uma frente por vez.** Cada etapa termina com algo **jogável**; o desenvolvedor joga antes de seguir.
 - **Relatório de uma página, em PT-BR:** Feito / Não feito / Não testado / O que jogar para validar. Atualizar `Docs/STATUS.md` e o plano; não criar arquivos em `Docs/decisions/`.
 - **Decisões do desenvolvedor:** quando houver escolha relevante (design, escopo, prioridade, balanceamento), perguntar **com opções clicáveis**, a recomendação em primeiro e o trade-off de cada uma. Detalhes óbvios: decidir e avisar.
-- **Testes:** rodar só os testes focados na mudança, pelo Unity MCP. A suíte completa é do desenvolvedor.
+- **Testes:** rodar uma vez só os testes focados na mudança, pelo Unity MCP; passou, seguir para a próxima atividade. O resto o desenvolvedor testa jogando.
 - **Commit e push só quando o desenvolvedor pedir.**
 - **Preservar:** combo Titanic Fists → Conductor → Detonation; salas RUN-EXP-09/09B; tela de recompensas C05; controles (WASD, mouse mira, botão esquerdo básico, botão direito especial/Asura, Q/E/R, dash remapeável); GUIDs/.meta, saves, PlayerPrefs e IDs de boons.
 - **Pausados:** Lança, Arco, protótipos G1/G2/G3. (O prólogo saiu da pausa na Etapa 4c e a arte 2.5D, no Nexus, na 5N.)
@@ -142,6 +142,8 @@
 
 ### Etapa 8 — Fase 1d: Universo 2 em gray-box *(adiada em 14/11/2026: só depois que o Universo 1 estiver muito bom de jogar)*
 - *Decidido em 21/12/2026:* o Universo 2 é o **noir** (P&B com pós-processamento e a regra da luz), com as salas atuais e os inimigos reaproveitados. O protagonista mantém o próprio estilo (câmera overlay). Ver plano, seção 8.
+- *Design aprovado em 22/12/2026* (resumo no plano, seção 8; [texto completo](https://claude.ai/artifact/6wJV7NSMi18BYSNMCYadMU)): sangue preto, luz como regra só em duas salas de blecaute e no boss O Acendedor, e a Fotógrafa como NPC.
+- **Primeiro teste jogável:** duas salas em cena separada, em sequência: uma comum com o fio na poça e uma de blecaute com 3 postes, 3 Capangas, 5 Ratos e 2 Pistoleiros, sem boss nem NPC. Segue se a comum divertir sozinha e os postes forem estourados de propósito; volta ao papel se houver golpe sem entender, perseguição ou postes ignorados.
 - **Sala de descanso** entre universos: troca de artefato e cura parcial.
 - **Lança liberada** ao vencer o Universo 1 (e Universo 2 liberado). Corrigir junto os testes `ManualPublishedRunPlayModeTests`, que ainda desbloqueiam armas pelo método antigo (flags no PlayerPrefs) e falham desde a 1b.
 - *Substituído em 21/12/2026:* em vez da tela "Escolha sua próxima jornada", a run passa por **todos** os universos destravados, com a ordem **sorteada** depois do primeiro; a sala de descanso revela o próximo.

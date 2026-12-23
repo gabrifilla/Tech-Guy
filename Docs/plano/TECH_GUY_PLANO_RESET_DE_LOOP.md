@@ -212,11 +212,20 @@ Recomendação: salvar e continuar a run na sala de descanso a partir do terceir
 | Universo | Estilo | Regra de combate | Custo |
 |---|---|---|---|
 | Tecnológico | Neon, mundo fragmentado do jogo do protagonista | Base | Já existe |
-| Noir | P&B, alto contraste, chuva; só o protagonista e o sangue têm cor | A luz revela: inimigos na sombra só aparecem perto de postes e lanternas | Baixo (pós-processamento) |
+| Noir (design aprovado, ver abaixo) | P&B, alto contraste, chuva; só o protagonista tem cor e o sangue é preto. Vermelho só no aviso de ataque inimigo | Luta normal na maioria das salas; a luz expõe os dois lados em duas salas de blecaute e no boss | Médio (regra da luz, bonde e boss, além do pós-processamento) |
 | Cartoon anos 30 | Tinta preta, membros de borracha, granulado | Knockback exagerado, inimigos quicam nas paredes | Médio |
 | Pixel 16-bit | Render em baixa resolução, paleta limitada | Padrões fixos e telegrafados; vidas extras no lugar de cura | Baixo a médio |
 | Mangá | Retícula, linhas de velocidade, onomatopeias | Combos longos enchem um painel que congela a tela num golpe especial | Médio |
 | Realista | PBR, iluminação dramática | Golpes pesados, armaduras que quebram, HUD mínimo | Alto |
+
+**Noir: design aprovado em 22/12/2026.** Texto completo e números: [Universo noir: proposta](https://claude.ai/artifact/6wJV7NSMi18BYSNMCYadMU). Os números são provisórios até o primeiro teste jogável.
+- **Cores:** sangue preto, com borda branca no escuro. Vermelho é só o aviso de ataque inimigo; perigo de cenário usa listras brancas e pretas piscando. Dante e os golpes dele mantêm a cor.
+- **Luz:** nas salas comuns, os postes são só cenário. Em duas salas de blecaute e no boss, quem está na luz fica exposto: o inimigo perde 25% mais postura, e os atiradores veem Dante. Q, E, R ou Asura estouram um poste aceso e o clarão atordoa. A primeira sala ensina a estourar postes; a segunda, a lutar no escuro.
+- **Inimigos:** os atuais, com corpo noir. Healer e Hooker ficam fora das salas de blecaute.
+- **Perigos:** fio na poça, bonde e letreiro, no máximo um por sala comum e nenhum nas de blecaute. O dano deles não conta no desafio de limite de golpes.
+- **Boss:** O Acendedor, em três fases (Ronda, Blecaute, Farol), testando a primeira antes. O golpe final dá cor à cidade por alguns segundos.
+- **NPC:** a Fotógrafa, com um quadro de pistas sobre o que falta liberar. Depende dos desbloqueios por conquistas.
+- **Segredos:** Último bonde e Três clarões; cada um põe um Golpe no sorteio.
 
 **Técnica do estilo fixo do protagonista (proposta):** câmera base com o perfil de pós-processamento do universo e câmera overlay só com a camada do protagonista. Um `UniverseDefinition` (ScriptableObject) junta perfil, renderer, música, pool de inimigos e regra.
 

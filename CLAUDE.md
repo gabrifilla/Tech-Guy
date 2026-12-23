@@ -47,4 +47,5 @@ ARPG roguelite isométrico em Unity 6 (C#), single-player. Este arquivo é a fon
 - Preservar GUIDs/.meta, saves (`MetaProgress.json`), PlayerPrefs e IDs de boons. Mover/renomear asset junto com o `.meta`, de preferência pelo Editor. Mudança de formato de save exige migração.
 - Não commitar, fazer push ou apagar arquivos sem pedido explícito do desenvolvedor.
 - Mudança que toca Unity: usar o Unity MCP para compilar, ler o Console, rodar **só os testes focados** e conferir cenas/assets (procedimento na `tech-guy-unity-acceptance`). Se o MCP não conectar, dizer isso e marcar o que ficou pendente. Nunca limpar o Console para parecer verde.
+- **Limite de testes (22/12/2026):** compilar, ler o Console e rodar **uma vez** os poucos testes da parte alterada. Passou, seguir para a próxima atividade. Falhou, corrigir e rodar **só o que falhou**, mais uma vez; se continuar falhando, registrar e seguir ou avisar. Nada de classes grandes, regressão ampla ou comparação antes/depois. O resto o desenvolvedor testa jogando.
 - Distinguir compilou / testes passaram / rodou no Play Mode / o desenvolvedor aprovou jogando. Só o último prova sensação.

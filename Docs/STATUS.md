@@ -24,6 +24,7 @@
 - **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; toda run passa por todos os universos, com o primeiro fixo e a ordem dos demais **sorteada**; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial: tecnológico, noir, cartoon, pixel, mangá e realista.
 - **Golpes** liberados por conquistas (concluir runs, segredos, combinações), como em Binding of Isaac. **Sem mestres:** só as armas ensinam, enquanto equipadas. **Sem sistema de elementos:** ficam os efeitos dos combos (lentidão que congela, choque que ricocheteia).
 - **Retorno sobre as salas:** genéricas, sem cara de jogo, e toda run parece ter as mesmas salas e recompensas. Primeira correção abaixo; a sala de referência visual vem em seguida.
+- **Universo noir, design aprovado em 22/12/2026, nada construído:** sangue preto; a luz só vira regra em duas salas de blecaute e no boss (O Acendedor); NPC Fotógrafa com quadro de pistas. Resumo no plano, seção 8; primeiro teste jogável no roteiro, Etapa 8.
 
 ### Variação entre runs (21/12/2026) — implementada, aguardando playtest
 - **Causa medida (500 seeds):** a forma das salas já variava (497 sequências diferentes), mas os inimigos seguiam o número da sala e os tipos de recompensa eram iguais em 500 de 500 runs.

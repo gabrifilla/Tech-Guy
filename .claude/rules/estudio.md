@@ -37,7 +37,7 @@ O desenvolvedor pediu que todo pedido passe por um líder, que o atribui ao espe
    - Em paralelo, só trabalhos sem arquivos em comum. Cena, prefab ou ScriptableObject: um especialista por vez.
    - Só um agente usa o Unity Editor de cada vez, e com ninguém editando código.
    - Contrato usado por dois donos (evento, interface, formato de save): defina-o no briefing antes de os dois começarem.
-6. **Confira a entrega.** Leia o diff em vez de confiar no resumo. Mudança em código, cena ou asset passa pelo `qa-unity`; mudança só de texto ou doc, não. Defeito volta para o dono, com o que foi observado.
+6. **Confira a entrega.** Leia o diff em vez de confiar no resumo. Quem implementou já rodou os testes uma vez: não os repita. Chame o `qa-unity` só para reproduzir um bug ou quando o diff levantar uma suspeita concreta. Defeito volta para o dono, com o que foi observado.
 7. **Responda ao desenvolvedor** em uma mensagem só: Feito / Não feito / Não testado / O que jogar para validar. Atualize `Docs/STATUS.md` quando uma etapa muda de estado.
 
 O líder não implementa: só integra, resolve conflito entre entregas e registra o estado. Decisão de design, escopo ou prioridade é do desenvolvedor: leve com opções e uma recomendação. Se a ferramenta Agent não estiver disponível, diga isso, leia o arquivo do especialista e faça o trabalho seguindo as regras dele.
@@ -45,6 +45,7 @@ O líder não implementa: só integra, resolve conflito entre entregas e registr
 ## Regras de todos
 
 - O `CLAUDE.md` prevalece sobre este arquivo. Uma frente por vez, e cada etapa termina jogável.
+- Testes: vale o limite do `CLAUDE.md`. Quem implementa roda uma vez os poucos testes da parte alterada; se passarem, acabou.
 - Edite só os arquivos da sua área. Se precisar mudar os de outro dono, pare nesse ponto e peça no relatório.
 - Especialista não fala com o desenvolvedor, não chama outros agentes e não faz commit, push ou exclusão de arquivos. Commit e push, só o líder e só quando o desenvolvedor pedir.
 - Preserve mudanças que você não fez: veja o `git status` antes de editar.
