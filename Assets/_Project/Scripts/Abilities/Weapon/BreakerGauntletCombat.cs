@@ -510,8 +510,8 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
                     elapsed = holdActiveEnd * duration;
                     _elapsed = elapsed;
                 }
-                // Native Q/W/E presentation is committed in LateUpdate from the authored events.
-                // R, mutations and unauthored actions retain their existing sampling path.
+                // Native Q/W/E and Uppercut Catapulta presentation is committed in LateUpdate from the authored events.
+                // R, the other mutations and unauthored actions retain their existing sampling path.
                 if (!UsesAuthoredPresentation)
                 {
                     while (animatedStep+1 < steps.Count && elapsed > steps[animatedStep].delay + Mathf.Min(.04f,(steps[animatedStep+1].delay-steps[animatedStep].delay)*.25f)) animatedStep++;
@@ -729,7 +729,8 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
 
     // Presentation reads the accepted action clock; it never advances or signals the scheduler.
     private bool UsesAuthoredPresentation => _scheduler != null && _snapshot != null &&
-        !_snapshot.Mutation.HasValue && _snapshot.Slot >= GauntletActionSlot.Q && _snapshot.Slot <= GauntletActionSlot.E;
+        (!_snapshot.Mutation.HasValue || _snapshot.Mutation == GauntletMutation.EclipseUppercut) &&
+        _snapshot.Slot >= GauntletActionSlot.Q && _snapshot.Slot <= GauntletActionSlot.E;
 
     private float PresentationEnd(int index)
     {
@@ -765,7 +766,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
 
     private SkillMotion Motion(BreakerGauntletAbility ability,int index)
     {
-        if (_snapshot.Mutation == GauntletMutation.EclipseUppercut) return SkillMotion.PunchRight;
+        if (_snapshot.Mutation == GauntletMutation.EclipseUppercut) return SkillMotion.Uppercut;
         if (_snapshot.Shock && index >= _snapshot.DirectStepCount-1) return SkillMotion.Slam;
         // Avanço: the jab goes in and the hand of the Ico closes it.
         if (_snapshot.Slot == GauntletActionSlot.Q) return index >= _snapshot.LastDirectProducer ? SkillMotion.PunchLeft : SkillMotion.PunchRight;
