@@ -18,17 +18,18 @@ public sealed class SkillAnimationPlayer : MonoBehaviour
     { _animator=GetComponent<Animator>(); _library=Resources.Load<SkillAnimationLibrary>(SkillAnimationLibrary.ResourcePath); }
     public void Configure(SkillAnimationLibrary library) { Release(); _library=library; }
 
-    public void Strike(SkillMotion motion,float elapsed,float start,float impact,float end)
+    public void Strike(SkillMotion motion,float elapsed,float start,float impact,float end) => Strike(Default(motion),elapsed,start,impact,end);
+    internal SkillAnimationLibrary.Entry Default(SkillMotion motion) => _library ? _library.Get(motion) : null;
+    internal void Strike(SkillAnimationLibrary.Entry entry,float elapsed,float start,float impact,float end)
     {
-        if (!_library) return;
-        var entry=_library.Get(motion);
         if (entry==null || !entry.clip) return;
         float phase=elapsed<=impact ? Mathf.Lerp(0,entry.contact,Mathf.InverseLerp(start,impact,elapsed)) :
             Mathf.Lerp(entry.contact,1,Mathf.InverseLerp(impact,Mathf.Max(impact+.01f,end),elapsed));
         Sample(entry,phase);
     }
     public void Contact(SkillMotion motion)
-    { var entry=_library ? _library.Get(motion) : null; if (entry!=null) Sample(entry,entry.contact); }
+    => Contact(Default(motion));
+    internal void Contact(SkillAnimationLibrary.Entry entry) { if (entry!=null) Sample(entry,entry.contact); }
     /// <summary>Samples an entry its owner carries, outside the library. False when this body cannot play it.</summary>
     internal bool Pose(SkillAnimationLibrary.Entry entry,float phase)
     { if (entry==null) return false; Sample(entry,phase); return IsPlayingEntry(entry); }

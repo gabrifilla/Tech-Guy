@@ -24,7 +24,7 @@ public static class GauntletExpansionCatalog
         yield return new BoonDefinition(PerfectRhythmId, BoonFamily.Augment, BoonWeaponMask.Gauntlet, BoonSlotMask.R,
             BoonCapability.MultiPress | BoonCapability.MeleeHit | BoonCapability.Finisher,
             requiredBoonIds: new[] { GauntletContentAuthoring.ForMutation(GauntletMutation.CadencedAsura).Id }, enabledForOffers: true,
-            title: "Timing Perfeito", description: "Asura Cadenciado: se você continuar R nas duas esperas entre 0,10s e 0,35s, o último soco vira uma onda circular de 3m. Dano, custo e proteção não mudam. Fora da janela o golpe sai normal; finalizar cedo não gera a onda.",
+            title: "Timing Perfeito", description: "Asura Cadenciado: continue R nas duas esperas entre 0,10s e 0,35s, e a terceira salva abre uma onda de 3m no alvo principal. Fora do ritmo ou finalizando cedo, não há onda.",
             isTransformative: true, presentation: BoonPresentationCriteria.ChangesInput | BoonPresentationCriteria.ChangesGeometryOrOrigin | BoonPresentationCriteria.AddsConditionalInteraction,
             impactRules: new BoonImpactRules(producedImpact: BoonProducedImpact.Native, maxDerivedImpactsPerCast: 32, maxDepth: 4));
         yield return new BoonDefinition(TitanFallId, BoonFamily.Resonance, BoonWeaponMask.Gauntlet, BoonSlotMask.Q,

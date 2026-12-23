@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aad5680d8be42aaa609ad40da0e93d7, type: 3}
+  m_Name: IcoScaleLook
+  m_EditorClassIdentifier: TechGuy::IcoScaleLook
+  scaleShader: {fileID: 4800000, guid: e52e18fb92ff4e5f893eff074d246336, type: 3}
+  warningShader: {fileID: 4800000, guid: 6634ffc8914a434cb423104dcb851dcb, type: 3}
+  warningMarkShader: {fileID: 4800000, guid: e15e7b05b227462f89d52175ec4a8724, type: 3}
+  shadow: {r: 0.2196078, g: 0, b: 0.5019608, a: 1}
+  main: {r: 0.4392157, g: 0, b: 0.972549, a: 1}
+  ground: {r: 0.4705882, g: 0.345098, b: 0.972549, a: 1}
+  lightFacet: {r: 0.6901961, g: 0.5019608, b: 0.972549, a: 1}
+  edge: {r: 0.9686275, g: 0.9098039, b: 1, a: 1}
+  trail: {r: 0.8392157, g: 0.7882353, b: 1, a: 1}
+  crack: {r: 0.05882353, g: 0.03529412, b: 0.1686275, a: 1}
+  star: {r: 0.35, g: 1.05, b: 1.3, a: 1}
+  starCore: {r: 1.6, g: 1.6, b: 1.6, a: 1}
+  ink: {r: 0.01960784, g: 0.01176471, b: 0.05882353, a: 1}
+  inkWidth: 0.02
+  shake: 1
+  kick: 0.11
+  kickSeconds: 0.24
+  impactFlash: 0.06
+  lightStar: 0.3
+  strongStar: 0.62
+  lanceLength: 1.4
+  lanceRadius: 0.46
+  lanceAhead: 0.22
+  trailStep: 0.24
+  trailReturn: 0.5
+  nearHeight: 0.72
+  farHeight: 1.7
+  lightHeight: 0.42
+  rowDelay: 0.03
+  sproutSeconds: 0.1
+  sproutHold: 0.2
+  sinkSeconds: 0.22
+  ringHeight: 0.95
+  fist: 0.66
+  fistHold: 0.2
+  strongFist: 1.2
+  fistFlight: 0.115
+  strongFlight: 0.16
+  fistReturn: 0.25
+  orbitFist: 0.78
+  orbitDegrees: 420
+  asuraFist: 1.2
+  asuraFistCrowd: 0.75
+  asuraSpareFist: 0.52
+  asuraFlight: 0.06
+  asuraPetal: 0.62
+  asuraStar: 0.62
+  asuraKick: 2.2
+  asuraZoom: 0.55
+  colossalFist: 2.6

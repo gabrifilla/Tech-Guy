@@ -17,7 +17,7 @@ namespace TechGuy.Tests
             Assert.IsTrue(modifiers.GauntletMutations.Select(GauntletMutation.CadencedAsura));
             typeof(RunBoons).GetProperty("WeaponModifiers").SetValue(run, modifiers);
             SetPrivate(_player, "baseMaxMana", 500f); _player.RefreshResourceStats(); _player.mana = 500;
-            var combat = _player.GetComponent<BreakerGauntletCombat>(); combat.AddAsuraEnergy(100);
+            var combat = _player.GetComponent<BreakerGauntletCombat>(); AsuraTargetNear(); combat.AddAsuraEnergy(100);
             Assert.IsTrue(holder.TryUseAbility(3)); long execution = combat.CadencedExecution;
             float mana = _player.mana, deadline = Time.realtimeSinceStartup + 3;
             while (!combat.IsCadencedWaiting) { Assert.Less(Time.realtimeSinceStartup, deadline); yield return null; }

@@ -56,7 +56,7 @@ public sealed class RewardChoicePresentation
             case "weapon_TwinShot":model.Effect="Acrescente flechas ao seu disparo básico.";break;
             case "weapon_EchoThrust":model.Effect="Repita suas estocadas para manter a pressão à distância.";break;
             case "weapon_FlurryEcho":model.Effect="O último golpe da Sequência vira uma rajada de socos.";break;
-            case "weapon_AsuraEcho":model.Effect="O golpe final do Asura se repete mais uma vez.";break;
+            case "weapon_AsuraEcho":model.Effect="Os punhos do Asura voltam e acertam de novo quem ainda está de pé.";break;
         }
         if(GauntletContentAuthoring.TryMutation(offer.Id,out var mutation))
             switch(mutation)
@@ -75,7 +75,7 @@ public sealed class RewardChoicePresentation
             case GauntletLoudBoons.MagnetShockId:model.Effect="Puxe os inimigos para perto antes de explodir.";model.Restriction="Pesados, elites e chefes resistem ao puxão.";break;
             case GauntletLoudBoons.AftershocksId:model.Effect="Depois do Abalo vêm mais 2 anéis, cada um maior.";break;
             case GauntletLoudBoons.LightningTrailId:model.Effect="O caminho do Avanço fica eletrificado por 2 s.";break;
-            case GauntletLoudBoons.ColossalFistId:model.Effect="O último golpe do Asura derruba um punho gigante à sua frente.";break;
+            case GauntletLoudBoons.ColossalFistId:model.Effect="Depois do soco do Asura, um punho gigante cai no alvo principal.";break;
             case GauntletLoudBoons.DoubleDashId:model.Effect="Ganhe uma segunda carga de esquiva.";break;
             case GauntletLoudBoons.BlastDashId:model.Effect="O fim da esquiva solta um anel que empurra os inimigos.";break;
             case GauntletLoudBoons.FightRhythmId:model.Effect="Cada soco básico que acerta adianta a próxima esquiva.";break;
@@ -84,7 +84,7 @@ public sealed class RewardChoicePresentation
         if(GauntletLoudBoons.IsDashBoon(offer.Id)){model.Scope="ESQUIVA";model.Restriction=string.IsNullOrEmpty(model.Restriction)?"Até 2 boons de esquiva por run.":model.Restriction;}
         if(offer.Id==GauntletExpansionCatalog.EchoingFistId){model.Effect="Se o golpe final acertar, um soco ecoa no mesmo lugar logo depois.";model.Restriction="Só o golpe final ecoa, e só quando acerta.";}
         if(offer.Id==GauntletExpansionCatalog.TemporalEchoId){model.Effect="O último golpe da habilidade se repete logo depois, no mesmo lugar.";}
-        if(offer.Id==GauntletExpansionCatalog.PerfectRhythmId){model.Effect="Acerte o ritmo e o último soco do Asura vira uma onda.";model.Restriction="Precisa do Asura Cadenciado.";}
+        if(offer.Id==GauntletExpansionCatalog.PerfectRhythmId){model.Effect="Acerte o ritmo e a terceira salva abre uma onda no alvo principal.";model.Restriction="Precisa do Asura Cadenciado.";}
         switch(offer.Id)
         {
             case GauntletFusions.TitanicStormId:model.Effect="Raios saltam entre inimigos e cada abate explode.";model.Restriction="Exige Punhos Titânicos e outra transformação.";break;

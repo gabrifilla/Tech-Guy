@@ -239,7 +239,7 @@ namespace TechGuy.Tests
             _player.RefreshResourceStats(); _player.mana = 500f;
             var combat = _player.GetComponent<BreakerGauntletCombat>();
             Assert.IsTrue(combat);
-            combat.AddAsuraEnergy(100);
+            AsuraTargetNear(); combat.AddAsuraEnergy(100);
             int uses = 0;
             holder.AbilityUsed += slot => { if (slot == 3) uses++; };
             Assert.IsTrue(holder.TryUseAbility(3));
@@ -247,10 +247,10 @@ namespace TechGuy.Tests
             float manaAfterStart = _player.mana;
             Assert.AreEqual(1, uses);
             // The shipped pulse recovers for 180 ms, while offensive input lasts 120 ms.
-            // Issue this fresh continuation in the last 15% (at most 60 ms) of the real pulse,
+            // Issue this fresh continuation in the last 10% (at most 95 ms) of the real pulse,
             // so the assertion exercises priority/consumption rather than legitimate input expiry.
             Vector3 queued = Vector3.right * 9f;
-            yield return WaitForMovementRecovery(holder, .85f, () =>
+            yield return WaitForMovementRecovery(holder, .9f, () =>
             {
                 // Act in the observed recovery frame. Returning from a nested coroutine
                 // first can advance into the wait state, where movement is immediate.

@@ -56,30 +56,18 @@ namespace TechGuy.Tests
             var source = ScriptableObject.CreateInstance<Ability>();
             try
             {
-                var profile = CombatActionProfile.CadencedStrike(0);
-                JsonUtility.FromJsonOverwrite("{\"startupEnd\":0.25,\"activeEnd\":0.6,\"impactEvents\":[{\"index\":0,\"at\":0.25,\"areaHitStepIndex\":0,\"hitStopProfileIndex\":-1}]}", profile);
-                SetPrivate(source, "_combatProfile", profile);
+                // The strike times belong to the ability (AsuraVolley); the authoring still owns the wait.
                 var r = authoring.FindContent(GauntletContentAuthoring.ForMutation(GauntletMutation.CadencedAsura).Id);
-                JsonUtility.FromJsonOverwrite("{\"_overrideDuration\":true,\"_duration\":0.8,\"_overrideInterval\":true,\"_interval\":0.4,\"_overrideProfile\":true}", r);
-                SetPrivate(r, "_profileSource", source); SetPrivate(combat, "_phase3Authoring", authoring);
+                JsonUtility.FromJsonOverwrite("{\"_overrideInterval\":true,\"_interval\":0.4}", r);
+                SetPrivate(combat, "_phase3Authoring", authoring);
                 _player.mana = 500f; combat.AddAsuraEnergy(100);
                 var enemy = BuildEnemy(Vector3.forward * 1.2f, 10000f).actor;
                 int hits = 0; enemy.DamageReceived += (_, __) => hits++;
                 Physics.SyncTransforms(); Assert.IsTrue(holder.TryUseAbility(3));
-                Assert.AreEqual(.8f, combat.ExecutionSnapshot.ActiveTime);
-                JsonUtility.FromJsonOverwrite("{\"_duration\":0.1}", r);
-                // Drive the real scheduler on both sides of the captured boundary, without
-                // depending on Editor frame duration or a coroutine wait overshooting it.
-                var fixedTick = typeof(BreakerGauntletCombat).GetMethod("FixedUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
-                SetPrivate(combat, "_elapsed", .199f); fixedTick.Invoke(combat, null);
-                Assert.AreEqual(0, hits, "captured .2 s impact must not emit early");
-                SetPrivate(combat, "_elapsed", .2f); fixedTick.Invoke(combat, null);
-                Assert.AreEqual(1, hits, "captured impact emits exactly once at its boundary");
-                Assert.IsFalse(combat.IsCadencedWaiting);
-                Assert.AreEqual(.8f, combat.ExecutionSnapshot.ActiveTime);
+                JsonUtility.FromJsonOverwrite("{\"_interval\":5}", r);
                 float deadline = Time.realtimeSinceStartup + 2f;
                 while (!combat.IsCadencedWaiting && Time.realtimeSinceStartup < deadline) yield return null;
-                Assert.IsTrue(combat.IsCadencedWaiting);
+                Assert.IsTrue(combat.IsCadencedWaiting); Assert.AreEqual(1, hits);
                 Time.timeScale = 0f; yield return new WaitForSecondsRealtime(.5f);
                 Assert.IsTrue(combat.IsCadencedWaiting); Time.timeScale = 1f;
                 yield return new WaitForSeconds(.2f); Assert.IsTrue(combat.IsCadencedWaiting);
@@ -152,7 +140,7 @@ namespace TechGuy.Tests
             Time.timeScale = 1f; Assert.IsTrue(holder.TryUseAbility(0)); yield return new WaitForSecondsRealtime(.07f);
             StringAssert.Contains("AGUARDE", hud.AsuraText);
             combat.FinishForDodge(); holder.RefreshLoadout();
-            Assert.IsTrue(holder.TryUseAbility(3)); Assert.AreEqual(2, used);
+            AsuraTargetNear(); Assert.IsTrue(holder.TryUseAbility(3)); Assert.AreEqual(2, used);
             combat.FinishForDodge(); yield return null; yield return null;
             float cooldownDeadline = Time.realtimeSinceStartup + 5f;
             while (holder.GetRemainingCooldown(3) <= 0f && Time.realtimeSinceStartup < cooldownDeadline) yield return null;
@@ -418,7 +406,7 @@ namespace TechGuy.Tests
             {
                 _player.CurrentWeapon.abilities[0] = legacyQ; holder.RefreshLoadout();
                 var combat = _player.GetComponent<BreakerGauntletCombat>(); var arsenal = _player.GetComponent<ArsenalCombat>();
-                combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3));
+                AsuraTargetNear(); combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3));
                 float deadline = Time.realtimeSinceStartup + 3f;
                 while (!combat.IsCadencedWaiting && Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.IsTrue(combat.IsCadencedWaiting); arsenal.enabled = false;
@@ -450,10 +438,10 @@ namespace TechGuy.Tests
             SetPrivate(dash, "_iframeWindow", 0f); dash.ConfigureRunPresentation("Cadenced dash", 10f, dash.Glyph);
             try
             {
-                _player.mana = 500f; combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3));
-                SetPrivate(combat, "_elapsed", .309f); Assert.IsFalse(combat.CanDodgeCancel);
+                AsuraTargetNear(); _player.mana = 500f; combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3));
+                SetPrivate(combat, "_elapsed", .699f); Assert.IsFalse(combat.CanDodgeCancel);
                 Assert.IsFalse(holder.TryUseDash(dash)); Assert.IsTrue(combat.IsExecuting);
-                SetPrivate(combat, "_elapsed", .311f); Assert.IsTrue(combat.CanDodgeCancel);
+                SetPrivate(combat, "_elapsed", .701f); Assert.IsTrue(combat.CanDodgeCancel);
                 typeof(AbilityHolder).GetMethod("TickDashBuffer", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(holder, null);
                 Assert.IsFalse(combat.IsExecuting); Assert.AreEqual(0, combat.PendingChildCount);
                 yield return new WaitForSeconds(.1f);
@@ -491,14 +479,14 @@ namespace TechGuy.Tests
                 var combat = _player.GetComponent<BreakerGauntletCombat>();
                 var source = new GameObject("other mitigation owner"); _spawned.Add(source);
                 _player.SetDamageTakenMultiplier(source, .5f);
-                combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3)); long execution = combat.CadencedExecution;
+                AsuraTargetNear(); combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3)); long execution = combat.CadencedExecution;
                 if (scenario >= 3)
                 {
                     float deadline = Time.realtimeSinceStartup + 3f;
                     while (!combat.IsCadencedWaiting && Time.realtimeSinceStartup < deadline) yield return null;
                     Assert.IsTrue(combat.IsCadencedWaiting);
                 }
-                else { SetPrivate(combat, "_elapsed", .32f); Assert.IsTrue(holder.TryUseAbility(3)); }
+                else { SetPrivate(combat, "_elapsed", .88f); Assert.IsTrue(holder.TryUseAbility(3)); }
                 if (scenario % 3 == 0) _player.EquipWeapon(Resources.Load<WeaponScript>("Weapons/Ranged/Bow_arrow/Bow"));
                 else if (scenario % 3 == 1) combat.enabled = false;
                 else _player.TakeDamage(_player.health * 100f);
@@ -525,6 +513,7 @@ namespace TechGuy.Tests
             var mods = new WeaponRunModifiers(RunWeaponFamily.Gauntlet); mods.GauntletMutations.Select(GauntletMutation.CadencedAsura);
             typeof(RunBoons).GetProperty("WeaponModifiers").SetValue(run, mods);
             var combat = _player.GetComponent<BreakerGauntletCombat>();
+            AsuraTargetNear(); 
             for (int boundary = 0; boundary < 3; boundary++)
             {
                 holder.RefreshLoadout(); _player.mana = 500f; combat.AddAsuraEnergy(100);
@@ -540,7 +529,7 @@ namespace TechGuy.Tests
             }
             holder.RefreshLoadout(); _player.mana = 500f; combat.AddAsuraEnergy(100);
             Assert.IsTrue(holder.TryUseAbility(3));
-            SetPrivate(combat, "_elapsed", .32f);
+            SetPrivate(combat, "_elapsed", .88f);
             Assert.IsTrue(holder.TryUseAbility(3), "new recovery press uses the existing single-slot buffer");
             Time.timeScale = 0f; yield return new WaitForSecondsRealtime(.2f);
             Assert.IsTrue(combat.IsExecuting); Time.timeScale = 1f;
@@ -1028,7 +1017,7 @@ namespace TechGuy.Tests
                     if (ctx.Origin == GauntletImpactOrigin.Echo)
                     {
                         echoes++; Assert.IsTrue(childIds.Add(ctx.Execution)); Assert.IsFalse(ctx.EnergyEligible);
-                        Assert.AreEqual(directDamage * (slot == 1 ? .55f : .65f), damage, .01f);
+                        Assert.AreEqual(directDamage * (slot == 1 ? .55f : 2.48f / (6.2f + 7 * .6f)), damage, .01f);
                         Assert.IsFalse(combat.IsExecuting); Assert.IsFalse(combat.IsAsuraActive);
                     }
                 };
@@ -1058,7 +1047,8 @@ namespace TechGuy.Tests
             var weapon = _player.CurrentWeapon; var combat = _player.GetComponent<BreakerGauntletCombat>();
             SetPrivate(_player, "baseMaxMana", 500f); SetPrivate(_player, "_manaRegenerationPercentPerSecond", 0f);
             _player.RefreshResourceStats();
-            foreach (int slot in new[] { 1, 3 })
+            // The Asura is a single punch: it has no earlier strike to be cancelled after.
+            foreach (int slot in new[] { 1 })
             {
                 combat.Configure(null); combat.Configure(weapon); holder.RefreshLoadout(); _player.mana = 500f;
                 var mods = new WeaponRunModifiers(RunWeaponFamily.Gauntlet);
@@ -1251,7 +1241,7 @@ namespace TechGuy.Tests
             var surge = _player.gameObject.AddComponent<AsuraSurge>(); surge.Configure(_player, hooks, combat, 1);
             var enemy = BuildEnemy(Vector3.forward * 1.5f).actor;
             var pending = combat.BeginBasicExecution(); combat.AddAsuraEnergy(100);
-            Assert.IsTrue(holder.TryUseAbility(3)); SeedGauntletCooldowns(holder, 2f); Physics.SyncTransforms();
+            Physics.SyncTransforms(); Assert.IsTrue(holder.TryUseAbility(3)); SeedGauntletCooldowns(holder, 2f); Physics.SyncTransforms();
             Assert.AreEqual(1, ResolveGauntletTestBatch(combat, pending, 0));
             Assert.AreEqual(1.7f, holder.GetRemainingCooldown(0), .0001f);
             Assert.AreEqual(2f, holder.GetRemainingCooldown(3)); Assert.AreEqual(0, combat.Energy);
@@ -1392,13 +1382,13 @@ namespace TechGuy.Tests
             {
                 int dashUses = 0; holder.AbilityUsed += slot => { if (slot == 4) dashUses++; };
                 float rCost = holder.ActiveAbilities[3].ManaCost;
-                combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3));
+                AsuraTargetNear(); combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3));
                 // The cast/cost are real; drive progress deterministically across the authored boundary.
                 // A frame can skip this short window, which is unsuitable for a boundary assertion.
-                SetPrivate(combat, "_elapsed", combat.ExecutionDuration * .049f);
+                SetPrivate(combat, "_elapsed", combat.ExecutionDuration * .73f);
                 Assert.IsFalse(combat.CanDodgeCancel); Assert.IsFalse(holder.TryUseDash(dash), "early press buffers without executing");
                 Assert.IsTrue(combat.IsExecuting); Assert.AreEqual(500f - rCost, _player.mana);
-                SetPrivate(combat, "_elapsed", combat.ExecutionDuration * .051f);
+                SetPrivate(combat, "_elapsed", combat.ExecutionDuration * .74f);
                 typeof(AbilityHolder).GetMethod("TickDashBuffer", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(holder, null);
                 float deadline = Time.realtimeSinceStartup + 2f;
                 while (dashUses == 0 && Time.realtimeSinceStartup < deadline) yield return null;
@@ -1425,7 +1415,7 @@ namespace TechGuy.Tests
             var resolve = typeof(PlayerActor).GetMethod("TryApplyGauntletAreaDamage", BindingFlags.Instance | BindingFlags.NonPublic);
             object[] args = { Vector3.zero, Vector3.forward, 2.2f, new Vector3(2f, 2f, 2f), AreaHitShape.Box,
                 0f, (LayerMask)Physics.DefaultRaycastLayers, 10f, 1f, 0f, null, false, null, context, combat.EnergyPolicy, 0 };
-            combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3)); Physics.SyncTransforms();
+            Physics.SyncTransforms(); combat.AddAsuraEnergy(100); Assert.IsTrue(holder.TryUseAbility(3)); Physics.SyncTransforms();
             Assert.AreEqual(1, (int)resolve.Invoke(_player, args)); Assert.AreEqual(0, combat.Energy);
             typeof(BreakerGauntletCombat).GetMethod("CancelCast", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(combat, null);
             float health = enemy.health;
@@ -1523,6 +1513,7 @@ namespace TechGuy.Tests
             _player.Stats.armor = 0f;
             var combat = _player.GetComponent<BreakerGauntletCombat>();
             _player.SetDamageTakenMultiplier(weapon, .5f);
+            AsuraTargetNear(); 
             for (int path = 0; path < 4; path++)
             {
                 combat.enabled = true; _player.EquipWeapon(weapon); holder.RefreshLoadout();

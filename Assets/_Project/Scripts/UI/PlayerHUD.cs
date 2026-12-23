@@ -316,7 +316,7 @@ public sealed class PlayerHUD : MonoBehaviour
             if (_breaker && _breaker.isActiveAndEnabled && _breaker.IsEquipped) ObserveEnergyPolicy(_breaker.EnergyPolicy);
         }
         string message = ability is BreakerGauntletAbility gauntlet && gauntlet.AsuraBurst
-            ? (_breaker && _breaker.IsCadencedAsura ? "ASURA CADENCIADO · 3 toques · protegido só durante os golpes" : "ASURA · 85% proteção · esquiva na janela")
+            ? (_breaker && _breaker.IsCadencedAsura ? "ASURA CADENCIADO · 3 toques · protegido só durante os golpes" : "ASURA · 85% proteção · esquiva após o soco")
                 + $" · reserva {(_breaker ? _breaker.Energy : 0)}"
             : ability.ManaCost > 0 && PlayerActor.ManaEnabled ? $"{ActionName(index, ability)}  -{ability.ManaCost:0} mana" : ActionName(index, ability);
         ShowFeedback(message, new Color(.94f,.78f,.45f));
@@ -331,6 +331,7 @@ public sealed class PlayerHUD : MonoBehaviour
             reason == AbilityUseFailure.Cooldown ? "HABILIDADE EM RECARGA" :
             reason == AbilityUseFailure.Busy ? "AGUARDE O GOLPE ATUAL" :
             reason == AbilityUseFailure.Interaction ? "INTERAGINDO COM O TERMINAL" :
+            reason == AbilityUseFailure.NoTarget ? "NENHUM INIMIGO AO ALCANCE" :
             reason == AbilityUseFailure.Requirement ? "CARREGUE A ENERGIA ASURA" : "HABILIDADE INDISPONÍVEL";
         ShowFeedback(message, new Color(1f,.45f,.33f));
     }

@@ -130,7 +130,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
             Assert.That(compatibleEcho.damageMultiplier, Is.EqualTo(oldEcho.damageMultiplier));
             Assert.That(compatibleEcho.stanceDamage, Is.EqualTo(oldEcho.stanceDamage));
             Assert.That(compatibleEcho.breakEffect, Is.EqualTo(StanceBreakEffect.Stun));
-            Assert.That(oldEcho.breakEffect, Is.EqualTo(StanceBreakEffect.None), "Other builds retain their existing reaction contract.");
+            Assert.That(oldEcho.breakEffect, Is.EqualTo(StanceBreakEffect.Knockback), "Other builds retain their existing reaction contract.");
             Assert.That(EclipseBoonCatalog.ViolentFall().ImpactRules.MaxInstancesPerCast, Is.EqualTo(32));
         }
 

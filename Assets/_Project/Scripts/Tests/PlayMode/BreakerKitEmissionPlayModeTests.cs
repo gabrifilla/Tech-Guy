@@ -212,34 +212,27 @@ namespace TechGuy.Tests
             yield return null;
         }
 
-        // R2.8 (R): Rajada Asura authors the burst + its circular finisher as 18 ImpactEvents; a full
-        // sweep emits exactly 18, and the LAST emitted impact is the circular finisher.
+        // R: the Asura is one punch (its fists are distributed by AsuraVolley, not authored as impacts).
         [UnityTest]
-        public IEnumerator R_Asura_EmitsBurstPlusCircularFinisher()
+        public IEnumerator R_Asura_EmitsOneFinisher()
         {
             CombatActionProfile profile = LoadProfile("BreakerAsura");
             List<int> order = SweepEmit(profile);
 
-            Assert.AreEqual(18, order.Count, "Asura authors a 17-hit burst + circular finisher = 18 impacts (R2.8)");
+            Assert.AreEqual(1, order.Count, "Asura authors a single punch");
             AssertLastIsFinisher(profile, order);
             yield return null;
         }
 
-        // R3.6 / R3.9: the shipped Rajada Asura preserves its current control. It authors a Channel
-        // commitment (so it is a sustained action) but with Timed termination — NOT Hold — so task
-        // 15.3's generic Channel-Hold early-termination path stays dormant for it and its fixed
-        // sequence is not cut short by releasing the skill control. This pins the "preserve Asura
-        // control" decision as authored data, independent of any live cast.
+        // The player is committed to that punch: no dash and no skill before it lands.
         [UnityTest]
-        public IEnumerator R_Asura_IsChannelButTimed_NotHoldTerminated()
+        public IEnumerator R_Asura_IsCommittedUntilItsPunch()
         {
             CombatActionProfile profile = LoadProfile("BreakerAsura");
 
-            CommitmentCategory commitment = profile.ResolveCommitment(out _);
-            Assert.AreEqual(CommitmentCategory.Channel, commitment,
-                "Rajada Asura is a Channel action (R3.6)");
-            Assert.AreEqual(ChannelTerminationMode.Timed, profile.ChannelTermination,
-                "Rajada Asura preserves its control: Timed termination, never Hold-terminated early (R3.9)");
+            Assert.AreEqual(CommitmentCategory.Committed, profile.ResolveCommitment(out _));
+            foreach (CancelRuleData rule in profile.CancelRules)
+                Assert.GreaterOrEqual(rule.Start, profile.ImpactEvents[0].At);
             yield return null;
         }
 

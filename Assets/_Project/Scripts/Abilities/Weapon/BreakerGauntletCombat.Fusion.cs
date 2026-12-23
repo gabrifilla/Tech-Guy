@@ -167,7 +167,10 @@ public sealed partial class BreakerGauntletCombat
 
     // ------------------------------------------------------------------ Réplica Colossal
 
-    private void FusionOnColossalFist(GauntletImpactContext context, Vector3 point)
+    private void FusionOnColossalFist(GauntletImpactContext context, Vector3 point) => FusionOnColossalFist(context, () => point);
+
+    /// <summary>The point is read when the fist lands, so the lightning leaves from where it really fell.</summary>
+    private void FusionOnColossalFist(GauntletImpactContext context, System.Func<Vector3> point)
     {
         if (!HasLoud(GauntletFusions.JudgementFistId) || context == null || !_contexts.IsValid(context)) return;
         var child = new PendingChild { Context = _contexts.BeginChild(context, GauntletImpactOrigin.Technique, GauntletFusions.JudgementFistId) };
@@ -176,19 +179,20 @@ public sealed partial class BreakerGauntletCombat
         child.Routine = StartCoroutine(JudgementLightning(child, point, GauntletLoudBoons.ColossalDelay + .05f, _weapon));
     }
 
-    private IEnumerator JudgementLightning(PendingChild child, Vector3 from, float delay, WeaponScript weapon)
+    private IEnumerator JudgementLightning(PendingChild child, System.Func<Vector3> from, float delay, WeaponScript weapon)
     {
         var struck = new HashSet<Actor>();
         try
         {
             float elapsed = 0f;
-            Vector3 current = from;
+            Vector3 current = default;
             for (int jump = 0; jump < GauntletFusions.JudgementJumps; jump++)
             {
                 float wait = jump == 0 ? delay : GauntletFusions.JudgementStep;
                 elapsed = 0f;
                 while (elapsed < wait) { yield return null; if (_player && !_player.IsCombatHitStopped) elapsed += Time.deltaTime; }
                 if (!_player || _player.IsDead || !_energyPolicy.IsLive(child.Context)) yield break;
+                if (jump == 0) current = from();
                 Actor next = NearestUnstruck(current, GauntletFusions.JudgementRange, struck);
                 if (!next) yield break;
                 struck.Add(next);

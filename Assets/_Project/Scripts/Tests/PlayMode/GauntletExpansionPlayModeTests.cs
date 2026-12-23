@@ -111,7 +111,7 @@ namespace TechGuy.Tests
             try
             {
                 yield return EarlyAsuraRig(); AcquireGauntletExpansion(GauntletExpansionCatalog.PerfectRhythmId);
-                var front = EclipseTarget(Vector3.forward * 1.2f); var behind = EclipseTarget(Vector3.back * 2.7f);
+                var front = EclipseTarget(Vector3.forward * 5f); var behind = EclipseTarget(Vector3.forward * 7.5f); // out of the 6 m lock, inside the wave
                 float hp = behind.health, mana = _player.mana; int uses = 0;
                 _eclipseHolder.AbilityUsed += slot => { if (slot == 3) uses++; };
                 _eclipseCombat.AddAsuraEnergy(100); Assert.IsTrue(_eclipseHolder.TryUseAbility(3)); yield return EarlyAsuraWait();
@@ -123,8 +123,8 @@ namespace TechGuy.Tests
                     yield return new WaitForSeconds(.15f); Assert.IsTrue(_eclipseHolder.TryUseAbility(3));
                 }
                 yield return ExpansionIdle();
-                if (early || late) Assert.AreEqual(hp, behind.health, .001f, "Only two ideal normal continuations may turn the final punch into a circular wave.");
-                else Assert.Less(behind.health, hp, "The perfect finisher must actually reach the rear arc that native punches miss.");
+                if (early || late) Assert.AreEqual(hp, behind.health, .001f, "Only two ideal normal continuations may add the wave to the last salvo.");
+                else Assert.Less(behind.health, hp, "The perfect salvo must reach the neighbour that no scale could lock.");
                 Assert.AreEqual(1, uses); Assert.AreEqual(mana - _eclipseHolder.ActiveAbilities[3].ManaCost, _player.mana, .001f);
                 Assert.Less(front.health, 10000f);
             }

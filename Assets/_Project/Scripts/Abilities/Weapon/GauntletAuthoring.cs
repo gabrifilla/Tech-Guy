@@ -130,7 +130,7 @@ public sealed class GauntletContentAuthoring
             case GauntletMutation.Epicenter:
                 return "E: os impactos saem em círculo ao seu redor, com +20% de raio. Dano, mana e recarga não mudam. Até 2 quebras de guarda por uso enchem o Asura.";
             case GauntletMutation.CadencedAsura:
-                return "R: o Asura sai em 3 toques, com 25%, 25% e 50% do dano total. Você tem até 0,8s entre um toque e outro. Finalizar cedo depois do 1º toque solta o golpe final com 75% do total; depois do 2º, com 100%. Custa uma vez só. Na espera você pode andar, mas fica sem proteção. O Bis do Asura repete só o golpe final. Segurar R não continua.";
+                return "R: o Asura sai em 3 toques, com 25%, 25% e 50% do dano total, e cada toque trava os alvos de novo. Você tem até 0,8s entre um toque e outro. Finalizar cedo solta a última salva: o total fica em 75% depois do 1º toque e em 100% depois do 2º. Na espera você pode andar, mas fica sem proteção. O Bis do Asura repete só a última salva. Segurar R não continua.";
             default: throw new ArgumentOutOfRangeException(nameof(mutation));
         }
     }

@@ -17,6 +17,13 @@ public sealed class GauntletExecutionSnapshot
     public float AdvanceDuration { get; }
     public bool Asura { get; }
     public bool Shock { get; }
+    /// <summary>Copy of the single-punch Asura numbers; null while the ability keeps the old burst format.</summary>
+    internal AsuraVolleySettings Volley { get; }
+    /// <summary>What posture boons did to the authored posture; the extra fists scale with it.</summary>
+    internal float VolleyStanceScale { get; } = 1f;
+    private readonly float _volleyBase;
+    /// <summary>Share of the whole Asura carried by this salvo (1 in the plain Asura; 25/25/50 in the Cadenciado).</summary>
+    internal float VolleyFraction(int salvo) => _volleyBase > 0f && salvo >= 0 && salvo < DirectStepCount ? _steps[salvo].damageMultiplier / _volleyBase : 1f;
     public Color EffectColor { get; }
     public GauntletMutation? Mutation { get; }
     public EclipseCombatSettings Eclipse { get; }
@@ -85,12 +92,14 @@ public sealed class GauntletExecutionSnapshot
             ? Mathf.Min(8f, ability.AdvanceDistance * (1f + .7f * Rank(WeaponBoon.RocketAdvance)))
             : ability.AdvanceDistance;
         Asura = ability.AsuraBurst; Shock = ability.ShockSkill; EffectColor = ability.EffectColor;
+        if (Asura && ability.AsuraVolley != null && ability.AsuraVolley.enabled) Volley = ability.AsuraVolley.Copy();
         _profile = Clone(ability.CombatProfile);
         var direct = new List<AreaHitStep>();
         foreach (var step in ability.HitSteps) direct.Add(Clone(step));
         if (selections != null && selections.TryGet(slot, out var selected)) Mutation = selected;
         // ShockRing is a legacy selection of Epicenter, with its existing rank radius preserved.
         if (slot == GauntletActionSlot.E && Rank(WeaponBoon.ShockRing) > 0) Mutation = GauntletMutation.Epicenter;
+        foreach (var step in direct) _volleyBase += step.damageMultiplier;
         ApplyMutation(direct);
         if (Mutation == GauntletMutation.EclipseUppercut)
         {
@@ -136,6 +145,16 @@ public sealed class GauntletExecutionSnapshot
         }
         DirectStepCount = direct.Count;
         _steps = frozen.ComposeGauntletSteps(direct, (int)slot, applyLegacyGeometry: false);
+        if (Volley != null && direct[0].stanceDamage > 0f) VolleyStanceScale = _steps[0].stanceDamage / direct[0].stanceDamage;
+        if (Volley != null && Rank(WeaponBoon.Shockwave) > 0)
+        {
+            // The wave keeps the strength it had before the single punch. The Bis still weakens it, as it always did.
+            bool cadenced = Mutation == GauntletMutation.CadencedAsura; float bis = Rank(WeaponBoon.AsuraEcho) > 0 ? .65f : 1f;
+            var wave = _steps[_steps.Count - 1];
+            wave.damageMultiplier = (cadenced ? Volley.cadencedShockwaveMultiplier : Volley.shockwaveMultiplier) * bis;
+            wave.stanceDamage = (cadenced ? Volley.cadencedShockwaveStance : Volley.shockwaveStance) * VolleyStanceScale * bis;
+            wave.breakEffect = StanceBreakEffect.None; wave.hitStrength = HitStrength.Heavy;
+        }
         if (ViolentFall)
         {
             // Preserve retained echo HP/posture while preventing its break from replacing an armed Launch.
@@ -189,6 +208,7 @@ public sealed class GauntletExecutionSnapshot
             (int)ability.HitSteps[ability.HitSteps.Count - 1].reactionType == 3;
         for (int i = 0; i < ability.HitSteps.Count; i++)
             if (!ValidateStep(ability.HitSteps[i], legacyRFinisher && i == ability.HitSteps.Count - 1)) return false;
+        if (ability.AsuraBurst && ability.AsuraVolley != null && ability.AsuraVolley.enabled && !ability.AsuraVolley.IsValid) return false;
         if (ability.CombatProfile != null && !GauntletContentAuthoring.ValidateProfile(ability.CombatProfile)) return false;
         var candidate = new GauntletExecutionSnapshot(modifiers, slot, ability, selections, authoring);
         var authoredMutation = authoring && candidate.Mutation.HasValue

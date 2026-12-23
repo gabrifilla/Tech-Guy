@@ -24,6 +24,8 @@ public class Actor : MonoBehaviour
     private Action<Action> _nextDamageNotifications;
     private Action<Action> _deathNotifications;
     private RunDamageSource _nextDamageSource;
+    /// <summary>The next hit ignores <see cref="IIncomingDamageFilter"/> (the Guarda's front). Consumed by that hit.</summary>
+    internal bool NextDamagePiercesFilter;
     private long _hpTransactionSequence;
     // Valid only inside the existing DamageReceived callback, including delayed/reentrant publication.
     public HpDamageTransaction? PublishedDamageTransaction { get; private set; }
@@ -147,6 +149,8 @@ public class Actor : MonoBehaviour
         _nextDamageReceipt = null;
         _nextDamageNotifications = null;
         _nextDamageSource = null;
+        bool piercesFilter = NextDamagePiercesFilter;
+        NextDamagePiercesFilter = false;
         if (IsDead) return;
         // Full i-frame immunity (R6.9): a damage-immune actor ignores the hit entirely — no health
         // loss, no DamageReceived, no absorber consumption. This precedes the damage-taken
@@ -155,7 +159,7 @@ public class Actor : MonoBehaviour
         if (IsDamageImmune) return;
         // Directional blocks (the Guarda's front, Etapa 3): the filter may zero the HP damage of this hit.
         // Posture is a separate channel and is not affected here.
-        if (amount > 0f && TryGetComponent<IIncomingDamageFilter>(out var damageFilter))
+        if (amount > 0f && !piercesFilter && TryGetComponent<IIncomingDamageFilter>(out var damageFilter))
             amount = Mathf.Max(0f, damageFilter.FilterIncomingDamage(amount, source));
         foreach (var modifier in _damageTakenModifiers)
             if (modifier.Key) amount *= modifier.Value;

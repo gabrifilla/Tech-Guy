@@ -62,7 +62,7 @@ public static class GauntletLoudBoons
         yield return Augment(LightningTrailId, BoonSlotMask.Q, BoonCapability.GapClose,
             "Rastro Elétrico", "Q: o caminho do Avanço fica eletrificado por 2 s e dá dano a quem pisar nele.");
         yield return Augment(ColossalFistId, BoonSlotMask.R, BoonCapability.MeleeHit | BoonCapability.Finisher,
-            "Punho Colossal", "R: o último golpe do Asura derruba um punho holográfico gigante na área à sua frente.");
+            "Punho Colossal", "R: depois do soco do Asura, um punho gigante cai no alvo principal.");
         yield return Augment(DoubleDashId, BoonSlotMask.Basic, BoonCapability.MeleeHit,
             "Esquiva Dupla", "Esquiva: duas cargas. Cada carga volta no tempo normal da esquiva.");
         yield return Augment(BlastDashId, BoonSlotMask.Basic, BoonCapability.MeleeHit,

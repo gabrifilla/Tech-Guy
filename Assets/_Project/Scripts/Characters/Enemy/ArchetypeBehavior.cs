@@ -57,7 +57,7 @@ public abstract class ArchetypeBehavior : MonoBehaviour
     /// <see cref="CombatReactionController"/> counts as "not control-locked".
     /// </summary>
     protected bool CanAct => ArchetypeActionGate.CanAct(
-        isActiveAndEnabled,
+        isActiveAndEnabled && !AsuraHold.IsHeld(Owner),
         Owner,
         Owner && Owner.IsDead,
         Agent,

@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class CombatGroundRing : MonoBehaviour
 {
     private LineRenderer _line;
-    private Material _material;
+    private Material _material, _overScales;
     private readonly Vector3[] _points = new Vector3[65];
 
     public static CombatGroundRing Create(Transform parent, string label, Color color)
@@ -18,7 +18,7 @@ public sealed class CombatGroundRing : MonoBehaviour
         ring._line.widthMultiplier = 0.07f;
         ring._line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         ring._material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-        ring._line.sharedMaterial = ring._material;
+        ring._overScales = IcoScaleWarning.Attach(ring._line, ring._material);
         ring.SetColor(color);
         return ring;
     }
@@ -36,12 +36,16 @@ public sealed class CombatGroundRing : MonoBehaviour
         _line.SetPositions(_points);
     }
 
-    public void SetColor(Color color) => _material.SetColor("_BaseColor", color);
+    public void SetColor(Color color)
+    {
+        _material.SetColor("_BaseColor", color);
+        if (_overScales) _overScales.SetColor("_BaseColor", new Color(color.r, color.g, color.b, 1f));
+    }
     public void DrawPath(Vector3[] points, float width = .07f)
     {
         _line.positionCount = points.Length;
         _line.widthMultiplier = width;
         for (int i = 0; i < points.Length; i++) _line.SetPosition(i, points[i] + Vector3.up * .07f);
     }
-    private void OnDestroy() { if (_material) Destroy(_material); }
+    private void OnDestroy() { if (_material) Destroy(_material); if (_overScales) Destroy(_overScales); }
 }

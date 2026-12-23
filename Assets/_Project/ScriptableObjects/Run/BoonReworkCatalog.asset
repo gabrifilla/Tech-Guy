@@ -175,9 +175,7 @@ MonoBehaviour:
       _cooldown: 0
   - _id: augment_gauntlet_perfect_rhythm
     _title: Timing Perfeito
-    _description: "Cadenciado: continuar R nas duas esperas entre 0,10s e 0,35s transforma
-      o \xFAltimo soco em onda circular de 3m. Mant\xE9m HP/postura, custo e prote\xE7\xE3o.
-      Fora da janela mant\xE9m o golpe normal; finalizar cedo n\xE3o concede a onda."
+    _description: "Asura Cadenciado: continue R nas duas esperas entre 0,10s e 0,35s, e a terceira salva abre uma onda de 3m no alvo principal. Fora do ritmo ou finalizando cedo, n\xE3o h\xE1 onda."
     _family: 1
     _weapons: 1
     _slots: 8
@@ -1200,11 +1198,7 @@ MonoBehaviour:
       _cooldown: 0
   - _id: mutation_gauntlet_eclipse_uppercut
     _title: Uppercut Catapulta
-    _description: "Substitui Q \u2014 Avan\xE7o Rel\xE2mpago por uppercut frontal
-      de 2,4m, sem avan\xE7o. Mant\xE9m dano/postura total, mana e recarga de Q.
-      Launch s\xF3 na quebra autorizada; caso contr\xE1rio aplica marca de ascens\xE3o
-      por 3s. Permite extens\xE3o por finalizadores nativos e Queda Violenta. N\xE3o
-      herda o gap closer."
+    _description: "Q: o Avan\xE7o vira um uppercut frontal de 2,4m, sem avan\xE7ar. S\xF3 joga o inimigo para o alto quando quebra a guarda; sen\xE3o, marca o alvo por 3s. Golpes finais e a Queda Violenta continuam a partir da\xED. Voc\xEA perde o avan\xE7o at\xE9 o inimigo."
     _family: 0
     _weapons: 1
     _slots: 1
@@ -1892,8 +1886,7 @@ MonoBehaviour:
       _cooldown: 0
   - _id: weapon_AsuraEcho
     _title: Bis do Asura
-    _description: "R: +1 r\xE9plica do golpe final por n\xEDvel, a 65% do dano e
-      postura."
+    _description: "R: os punhos voltam e acertam de novo quem ainda est\xE1 de p\xE9, uma vez por n\xEDvel."
     _family: 1
     _weapons: 1
     _slots: 8

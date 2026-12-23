@@ -50,7 +50,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
     public bool IsCadencedAsura => IsExecuting && _snapshot?.Mutation == GauntletMutation.CadencedAsura;
     public bool IsCadencedWaiting => IsCadencedAsura && _cadencedWaiting;
     internal long CadencedExecution => IsCadencedAsura ? _castContext.Execution : 0;
-    internal bool CanBufferCadencedContinuation => IsCadencedAsura && !_cadencedWaiting && _cadencedStrike < 2 && _elapsed >= _snapshot.CadencedRecoveryStart;
+    internal bool CanBufferCadencedContinuation => IsCadencedAsura && !_cadencedWaiting && _cadencedStrike < 2 && _elapsed >= CadencedBufferStart;
 
     internal bool CanFinishCadenced => IsCadencedWaiting && _cadencedStrike < 2 && CadencedNow <= _cadencedWaitUntil;
 
@@ -60,6 +60,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
             !_holder || _holder.BlocksWorldInput || !_holder.isActiveAndEnabled || _player.IsDead ||
             _player.IsCombatHitStopped || _player.IsResolvingGauntletImpact) return false;
         if (CadencedNow > _cadencedWaitUntil) { CancelCast(); return false; }
+        if (LacksSalvoTarget()) return false;
         _perfectCadence = false;
         _cadencedStrike = 2; _cadencedWaiting = false;
         PrepareCadencedStrike();
@@ -70,6 +71,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
     {
         if (!IsCadencedAsura || execution != CadencedExecution || !_cadencedWaiting || _player.IsResolvingGauntletImpact) return false;
         if (CadencedNow > _cadencedWaitUntil) { CancelCast(); return false; }
+        if (LacksSalvoTarget()) return false;
         float waitAge = CadencedNow - (_cadencedWaitUntil - _snapshot.CadencedWaitDuration);
         _perfectCadence &= waitAge >= .1f && waitAge <= .35f; _perfectContinuations++;
         _cadencedStrike++; _cadencedWaiting = false;
@@ -85,6 +87,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
             if (UsesAuthoredPresentation) SampleAuthoredPresentation();
             _animation.ReapplyPose();
         }
+        FollowScaleCast();
         // Inputs are serviced in Update first, including the inclusive end of the wait.
         if (!IsCadencedAsura) return;
         float now = CadencedNow;
@@ -261,7 +264,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         globalProgress = 0f;
         if (!IsExecuting || !_activeAbility) return false;
 
-        profile = _snapshot.CopyProfile();
+        profile = _volley != null ? _activeProfile?.Copy() : _snapshot.CopyProfile();
         globalProgress = Mathf.Clamp01(_elapsed / Mathf.Max(0.0001f, ExecutionDuration));
         return true;
     }
@@ -320,6 +323,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         CancelCast();
         CancelChildren();
         ClearEclipse();
+        ClearScales();
         _energyPolicy.Reset();
         _weapon = weapon;
     }
@@ -347,6 +351,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
     private bool TryBeginCast(BreakerGauntletAbility ability, bool spendMana)
     {
         if (!CanUse(ability) || (spendMana && !_player.HasMana(ability.ManaCost))) return false;
+        if (LacksAsuraTarget(ability)) return false;
         WeaponRunModifiers mods = _player.RunModifiers;
         if (!GauntletExecutionSnapshot.TryBuild(ability, (GauntletActionSlot)System.Array.IndexOf(_weapon.abilities, ability), mods, out var snapshot, mods?.GauntletMutations, _phase3Authoring)) return false;
         var notifications = new System.Collections.Generic.List<System.Action>();
@@ -371,6 +376,11 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
 
     private IEnumerator Execute(BreakerGauntletAbility ability)
     {
+        if (UsesAsuraVolley)
+        {
+            yield return ExecuteAsuraVolley(ability);
+            yield break;
+        }
         if (_snapshot.Mutation == GauntletMutation.CadencedAsura)
         {
             yield return ExecuteCadenced(ability);
@@ -443,6 +453,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
             // coroutine's own applied[] loop is suppressed in that case to avoid double-counting; it
             // stays as the fallback for abilities with no authored ImpactEvents.
             BuildImpactScheduler(ability, steps);
+            BeginScaleCast(steps, advance);
             bool schedulerOwnsImpacts = _scheduler != null;
             var applied = new bool[steps.Count];
             int animatedStep = 0;
@@ -505,7 +516,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
                     while (animatedStep+1 < steps.Count && elapsed > steps[animatedStep].delay + Mathf.Min(.04f,(steps[animatedStep+1].delay-steps[animatedStep].delay)*.25f)) animatedStep++;
                     float start = animatedStep == 0 ? 0 : steps[animatedStep-1].delay + Mathf.Min(.04f,(steps[animatedStep].delay-steps[animatedStep-1].delay)*.25f);
                     float end = animatedStep+1 < steps.Count ? steps[animatedStep].delay + Mathf.Min(.04f,(steps[animatedStep+1].delay-steps[animatedStep].delay)*.25f) : duration;
-                    _animation.Strike(Motion(ability,animatedStep),elapsed,start,steps[animatedStep].delay,end);
+                    _animation.Strike(PoseOf(ability,animatedStep),elapsed,start,steps[animatedStep].delay,end);
                 }
                 // Legacy per-step impact fallback — only when no authored ImpactEvent scheduler owns
                 // emission (task 15.1). When a scheduler is active, FixedUpdate advances it and it
@@ -545,7 +556,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
                 if (_cadencedWaiting) { yield return null; continue; }
                 if (Time.deltaTime <= 0f || _player.IsCombatHitStopped) { yield return null; continue; }
                 _elapsed = Mathf.Min(_snapshot.ActiveTime, _elapsed + Time.deltaTime);
-                _animation.Strike(Motion(ability, _cadencedStrike), _elapsed, 0f, _snapshot.CadencedImpactTime, _snapshot.ActiveTime);
+                _animation.Strike(PoseOf(ability, _cadencedStrike), _elapsed, 0f, _snapshot.CadencedImpactTime, _snapshot.ActiveTime);
                 ApplyAsuraPull(Time.deltaTime);
                     // Wait for the FixedUpdate scheduler, including when a frame crossed the whole active phase.
                 if (_elapsed >= _snapshot.ActiveTime)
@@ -564,6 +575,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
 
     private void PrepareCadencedStrike()
     {
+        if (UsesAsuraVolley) { PrepareAsuraSalvo(); return; }
         _elapsed = 0f; ExecutionDuration = _snapshot.ActiveTime;
         _cadencedImpactEmitted = false;
         _activeProfile = _snapshot.CopyProfile().ForCadencedStep(_cadencedStrike);
@@ -734,7 +746,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         bool stopped = _player && _player.IsCombatHitStopped;
         if (_presentedImpact >= 0 && (_presentedImpactFrame == Time.frameCount || stopped))
         {
-            _animation.Contact(Motion(_activeAbility, events[_presentedImpact].AreaHitStepIndex));
+            _animation.Contact(PoseOf(_activeAbility, events[_presentedImpact].AreaHitStepIndex));
             return;
         }
         if (stopped) return;
@@ -744,8 +756,11 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         float contact = events[index].At * ExecutionDuration;
         // Do not enter follow-through before the authority has actually emitted this impact.
         float sample = index > _presentedImpact ? Mathf.Min(_elapsed, contact - .00001f) : _elapsed;
-        _animation.Strike(Motion(_activeAbility, events[index].AreaHitStepIndex), sample, start, contact, PresentationEnd(index));
+        _animation.Strike(PoseOf(_activeAbility, events[index].AreaHitStepIndex), sample, start, contact, PresentationEnd(index));
     }
+
+    private SkillAnimationLibrary.Entry PoseOf(BreakerGauntletAbility ability, int index)
+    { SkillMotion motion = Motion(ability, index); return ability.PoseOf(index, motion) ?? _animation.Default(motion); }
 
     private SkillMotion Motion(BreakerGauntletAbility ability,int index)
     {
@@ -767,7 +782,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         }
         bool finisher=index>=snapshot.LastDirectProducer;
         if (finisher) _finisherApplied=true;
-        _animation.Contact(Motion(ability,index));
+        _animation.Contact(PoseOf(ability,index));
         var context = _castContext;
         bool claimedProducer = context != null && _contexts.ClaimProducer(context, index);
         if (claimedProducer) ScheduleChildren(context, snapshot);
@@ -775,11 +790,13 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         if (secondary) context = _contexts.BeginChild(context, GauntletImpactOrigin.Echo,
             WeaponRunModifiers.CatalogId(snapshot.Asura ? WeaponBoon.AsuraEcho : WeaponBoon.FlurryEcho));
         int enemiesDamaged;
-        try { enemiesDamaged = SequencedAreaAttackAbility.ApplyHitStep(transform,_player,_weapon,step,true,snapshot.EffectColor,context,_energyPolicy,index); }
+        bool scales = !secondary && UsesScales(snapshot);
+        try { enemiesDamaged = SequencedAreaAttackAbility.ApplyHitStep(transform,_player,_weapon,step,!scales,snapshot.EffectColor,context,_energyPolicy,index); }
         finally { if (secondary) _energyPolicy.Close(context); }
         if (claimedProducer && enemiesDamaged > 0) ScheduleExpansionEchoes(context, snapshot, step);
         OnLoudImpact(context, snapshot, step, claimedProducer, enemiesDamaged);
         if (AsuraForm != null && !secondary && !snapshot.Asura) ReportFormStrike(step);
+        if (scales) { ScaleImpact(snapshot, step, finisher, enemiesDamaged); return enemiesDamaged; }
         bool radial=step.hitShape==AreaHitShape.Sphere;
         Vector3 origin=transform.TransformPoint(step.localOffset)+(radial ? Vector3.up*(step.sphereRadius-1f) : Vector3.zero);
         GauntletImpactVfx.Spawn(origin,transform.forward,
@@ -809,6 +826,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         for (int i = snapshot.DirectStepCount; i < steps.Count; i++)
         {
             bool echo = i < snapshot.DirectStepCount + echoCount;
+            if (echo && UsesAsuraVolley) continue; // the volley repeats its own punch, target by target
             string producer = WeaponRunModifiers.CatalogId(echo
                 ? snapshot.Slot == GauntletActionSlot.R ? WeaponBoon.AsuraEcho : WeaponBoon.FlurryEcho
                 : WeaponBoon.Shockwave);
@@ -848,6 +866,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
             _energyPolicy?.Close(child.Context);
         }
         _children.Clear();
+        CancelScaleChildren();
     }
     // R7.2: while W (Flurry) runs, reapply soft grouping to the struck target so it is kept within
     // 2.0 m of the chaining point. The chaining point is captured the first frame a target is locked;
@@ -988,6 +1007,8 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
     {
         if (!IsExecuting) return;
         EndLoudCast();
+        EndScaleCast();
+        EndAsuraVolley();
         if (_animation) _animation.Release();
         if (_player) _player.RemoveDamageTakenMultiplier(this);
         RestoreBodyTraversal();
@@ -1051,8 +1072,8 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         CancelCast(); CancelChildren(); ClearEclipse(); ClearLoudState(); return true;
     }
 
-    private void OnDeath(Actor actor) { CancelCast(); CancelChildren(); ClearEclipse(); ClearLoudState(); _energyPolicy?.Reset(); }
-    private void OnDisable() { CancelCast(); CancelChildren(); ClearEclipse(); ClearLoudState(); _energyPolicy?.Reset(); }
+    private void OnDeath(Actor actor) { CancelCast(); CancelChildren(); ClearEclipse(); ClearLoudState(); ClearScales(); _energyPolicy?.Reset(); }
+    private void OnDisable() { CancelCast(); CancelChildren(); ClearEclipse(); ClearLoudState(); ClearScales(); _energyPolicy?.Reset(); }
     private void OnDestroy() { if (_player) _player.Died -= OnDeath; }
 
 }

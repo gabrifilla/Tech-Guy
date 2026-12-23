@@ -150,7 +150,7 @@ namespace TechGuy.Tests
                 while (_eclipseCombat.Elapsed < _eclipseCombat.ExecutionSnapshot.CadencedImpactTime &&
                     Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.IsFalse(_eclipseHolder.TryFinishCadencedAsura(), "The active contact is committed.");
-                yield return WaitForMovementRecovery(_eclipseHolder, .85f);
+                yield return WaitForMovementRecovery(_eclipseHolder, .9f);
                 Assert.IsFalse(_eclipseHolder.TryFinishCadencedAsura(), "Recovery is not the free wait state.");
                 Assert.IsTrue(_eclipseHolder.TryUseAbility(3)); Assert.IsTrue(_eclipseHolder.HasBufferedOffensiveIntent);
                 Assert.IsFalse(_eclipseHolder.TryFinishCadencedAsura());

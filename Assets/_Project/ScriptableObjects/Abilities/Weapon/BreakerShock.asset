@@ -64,6 +64,13 @@ MonoBehaviour:
     launchForce: 0
     canAirJuggle: 0
     canRagdoll: 0
+  _poses:
+  - motion: 0
+    clip: {fileID: 7400000, guid: 89f3a9cedd9eb494f8ae77e76c385d5d, type: 2}
+    contact: 0.3333
+  - motion: 2
+    clip: {fileID: 7400000, guid: dea9de2404bb7ac4f9cd52bfb3387c4a, type: 2}
+    contact: 0.55
   _combatProfile:
     startupEnd: 0.28
     activeEnd: 0.72

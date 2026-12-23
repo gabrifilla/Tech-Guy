@@ -83,7 +83,7 @@ public sealed class WeaponRunModifiers
         new Definition(WeaponBoon.RocketAdvance, RunWeaponFamily.Gauntlet, "Propulsor de combate", "Q: +70% de avanço por nível; respeita os limites navegáveis."),
         new Definition(WeaponBoon.FlurryEcho, RunWeaponFamily.Gauntlet, "Sequência Estendida", "W: repete o último golpe +2 vezes por nível, a 55% do dano e postura."),
         new Definition(WeaponBoon.ShockRing, RunWeaponFamily.Gauntlet, "Epicentro", "E transforma os impactos em círculos ao redor do jogador. +20% de raio por nível."),
-        new Definition(WeaponBoon.AsuraEcho, RunWeaponFamily.Gauntlet, "Bis do Asura", "R: +1 réplica do golpe final por nível, a 65% do dano e postura."),
+        new Definition(WeaponBoon.AsuraEcho, RunWeaponFamily.Gauntlet, "Bis do Asura", "R: os punhos voltam e acertam de novo quem ainda está de pé, uma vez por nível."),
         new Definition(WeaponBoon.Momentum, RunWeaponFamily.Gauntlet, "Dínamo de combate", "Q/W/E originais geram +10 de energia Asura por uso e por nível."),
         new Definition(WeaponBoon.AsuraReserve, RunWeaponFamily.Gauntlet, "Reserva divina", "Após consumir Asura, conserva 20 de energia por nível."),
         new Definition(WeaponBoon.StanceCrusher, RunWeaponFamily.Gauntlet, "Demolidor", "Habilidades originais: +75% de dano de postura e +30% de empurrão por nível."),

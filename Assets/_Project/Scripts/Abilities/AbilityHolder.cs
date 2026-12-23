@@ -85,7 +85,11 @@ public class AbilityHolder : MonoBehaviour
         if (!isActiveAndEnabled || !playerActor || playerActor.IsDead || playerActor.IsCombatHitStopped ||
             playerActor.IsResolvingGauntletImpact || BlocksWorldInput || !_breakerCombat || !_breakerCombat.isActiveAndEnabled ||
             !_breakerCombat.IsEquipped || (_lobbyInteraction && _lobbyInteraction.BlocksAbilityInput(GamePreferences.Binding(GameControl.FinishSequence)))) return false;
-        if (!_breakerCombat.TryFinishCadenced(_breakerCombat.CadencedExecution)) return false;
+        if (!_breakerCombat.TryFinishCadenced(_breakerCombat.CadencedExecution))
+        {
+            if (_breakerCombat.IsWaitingWithoutTarget) Reject(3, AbilityUseFailure.NoTarget);
+            return false;
+        }
         _inputBuffer.Discard(); _bufferedContinuation = 0; _bufferedDash = null;
         if (_characterControl) _characterControl.DiscardPendingGroundMovement();
         return true;
@@ -449,7 +453,7 @@ public class AbilityHolder : MonoBehaviour
             long execution = _breakerCombat.CadencedExecution;
             if (_breakerCombat.IsCadencedWaiting)
             {
-                if (!_breakerCombat.TryContinueCadenced(execution)) return Reject(index, AbilityUseFailure.Requirement);
+                if (!_breakerCombat.TryContinueCadenced(execution)) return Reject(index, _breakerCombat.IsWaitingWithoutTarget ? AbilityUseFailure.NoTarget : AbilityUseFailure.Requirement);
                 if (_characterControl) _characterControl.DiscardPendingGroundMovement();
                 return true;
             }
@@ -540,6 +544,9 @@ public class AbilityHolder : MonoBehaviour
             if (!ability.CanActivate(gameObject)) return Reject(index, AbilityUseFailure.Requirement);
             if (!playerActor.HasMana(ability.ManaCost)) return Reject(index, AbilityUseFailure.NotEnoughMana);
         }
+        // Before anything is cancelled or spent: an Asura with nobody to punch does not start.
+        if (ability is BreakerGauntletAbility asura && _breakerCombat && _breakerCombat.LacksAsuraTarget(asura))
+            return Reject(index, AbilityUseFailure.NoTarget);
         if (IsCasting && ability is BreakerGauntletAbility incoming && _breakerCombat)
         {
             if (!_breakerCombat.CanPrepare(incoming)) return Reject(index, AbilityUseFailure.Requirement);
@@ -793,7 +800,8 @@ public class AbilityHolder : MonoBehaviour
             { _inputBuffer.TryConsume(_inputClock, true, out _); _bufferedContinuation = 0; }
             else if (!BlocksWorldInput && _inputBuffer.TryConsume(_inputClock, IsCadencedWaiting, out _))
             { long execution = _bufferedContinuation; _bufferedContinuation = 0;
-                if (_breakerCombat.TryContinueCadenced(execution) && _characterControl) _characterControl.DiscardPendingGroundMovement(); }
+                if (_breakerCombat.TryContinueCadenced(execution)) { if (_characterControl) _characterControl.DiscardPendingGroundMovement(); }
+                else if (_breakerCombat.IsWaitingWithoutTarget) Reject(3, AbilityUseFailure.NoTarget); }
             if (!_inputBuffer.HasPending) _bufferedContinuation = 0;
             return;
         }

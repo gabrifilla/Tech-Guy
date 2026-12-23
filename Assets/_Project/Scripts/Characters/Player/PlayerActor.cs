@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 
-public class PlayerActor : Actor, IExternalPullTarget
+public partial class PlayerActor : Actor, IExternalPullTarget
 {
     internal RunStatistics RunStatistics { get; set; }
     private ImpactFeedbackScope _feedbackScope;
@@ -592,34 +592,8 @@ public class PlayerActor : Actor, IExternalPullTarget
             bool damaged;
             if (context != null && policy != null)
             {
-                var previous = _gauntletImpact;
-                var targetContext = context.ForImpact(impactIndex, EntityId.ToULong(actor.GetEntityId()), actor.CombatGeneration);
-                using (var transaction = new GauntletImpactTransaction(policy, targetContext, () => _gauntletImpact = previous))
-                {
-                    _gauntletImpact = transaction;
-                    var roll = Stats.RollAttackDamage(damageBatch);
-                    float healthBefore = actor.health;
-                    float dealt = ResolveAttackDamage(actor, roll.Amount, roll.IsCritical, transaction);
-                    damaged = dealt > 0f;
-                    if (damaged && policy.ConfirmDirectHpOnce(targetContext))
-                    {
-                        if (momentum && momentum.ResetVersion != momentumVersion)
-                        { momentumVersion = momentum.ResetVersion; confirmedDirectHp = 0; }
-                        confirmedDirectHp++;
-                    }
-                    if (damaged && context.Slot == GauntletActionSlot.Basic && context.Origin == GauntletImpactOrigin.Direct)
-                        transaction.Notify(() => RaiseBasicAttackHit(actor, dealt, healthBefore > 0 && dealt >= healthBefore));
-                    // Posture confirmation is independent from the HP-immunity channel for this weapon.
-                    actor.TryGetComponent(out CombatReactionController postureReaction);
-                    float postureBefore = postureReaction ? postureReaction.CurrentStance : 0f;
-                    long launchBefore = postureReaction && postureReaction.IsAirborne ? postureReaction.LaunchSequence : 0;
-                    if (!transaction.BudgetRejected) ApplyHitReaction(actor, reactionRequest, hit.ClosestPoint(center), normalizedForward);
-                    bool postureConfirmed = transaction.HasBreak || postureReaction && postureReaction.CurrentStance < postureBefore;
-                    if ((damaged || postureConfirmed) && TryGetComponent(out BreakerGauntletCombat eclipseCombat))
-                        eclipseCombat.ConfirmEclipseImpact(targetContext, actor, roll.Amount, reactionRequest?.StanceDamage ?? 0f, launchBefore);
-                    if (damaged && TryGetComponent(out ImpactGuardTracker guard) && guard.isActiveAndEnabled)
-                        guard.ConfirmBasic(targetContext, actor, transaction);
-                }
+                damaged = ResolveGauntletTarget(actor, damageBatch, reactionRequest, hit.ClosestPoint(center), normalizedForward,
+                    context, policy, impactIndex, momentum, ref momentumVersion, ref confirmedDirectHp);
             }
             else
                 damaged = weaponDamage <= 0f && Mathf.Approximately(skillMultiplier, 1f) && Mathf.Approximately(addedDamage, 0f)
@@ -641,6 +615,42 @@ public class PlayerActor : Actor, IExternalPullTarget
 
         return damageCount;
 
+        }
+    }
+
+    // One target of an accepted Gauntlet impact: roll, HP, energy, reaction and boon confirmations, in one transaction.
+    private bool ResolveGauntletTarget(Actor actor, AttackDamageBatch damageBatch, HitReactionRequest? reactionRequest, Vector3 hitPoint,
+        Vector3 direction, GauntletImpactContext context, GauntletEnergyPolicy policy, int impactIndex, MomentumStacks momentum,
+        ref long momentumVersion, ref int confirmedDirectHp)
+    {
+        var previous = _gauntletImpact;
+        var targetContext = context.ForImpact(impactIndex, EntityId.ToULong(actor.GetEntityId()), actor.CombatGeneration);
+        using (var transaction = new GauntletImpactTransaction(policy, targetContext, () => _gauntletImpact = previous))
+        {
+            _gauntletImpact = transaction;
+            var roll = Stats.RollAttackDamage(damageBatch);
+            float healthBefore = actor.health;
+            float dealt = ResolveAttackDamage(actor, roll.Amount, roll.IsCritical, transaction);
+            bool damaged = dealt > 0f;
+            if (damaged && policy.ConfirmDirectHpOnce(targetContext))
+            {
+                if (momentum && momentum.ResetVersion != momentumVersion)
+                { momentumVersion = momentum.ResetVersion; confirmedDirectHp = 0; }
+                confirmedDirectHp++;
+            }
+            if (damaged && context.Slot == GauntletActionSlot.Basic && context.Origin == GauntletImpactOrigin.Direct)
+                transaction.Notify(() => RaiseBasicAttackHit(actor, dealt, healthBefore > 0 && dealt >= healthBefore));
+            // Posture confirmation is independent from the HP-immunity channel for this weapon.
+            actor.TryGetComponent(out CombatReactionController postureReaction);
+            float postureBefore = postureReaction ? postureReaction.CurrentStance : 0f;
+            long launchBefore = postureReaction && postureReaction.IsAirborne ? postureReaction.LaunchSequence : 0;
+            if (!transaction.BudgetRejected) ApplyHitReaction(actor, reactionRequest, hitPoint, direction);
+            bool postureConfirmed = transaction.HasBreak || postureReaction && postureReaction.CurrentStance < postureBefore;
+            if ((damaged || postureConfirmed) && TryGetComponent(out BreakerGauntletCombat eclipseCombat))
+                eclipseCombat.ConfirmEclipseImpact(targetContext, actor, roll.Amount, reactionRequest?.StanceDamage ?? 0f, launchBefore);
+            if (damaged && TryGetComponent(out ImpactGuardTracker guard) && guard.isActiveAndEnabled)
+                guard.ConfirmBasic(targetContext, actor, transaction);
+            return damaged;
         }
     }
 
@@ -823,7 +833,9 @@ public class PlayerActor : Actor, IExternalPullTarget
     public bool IsBeingPulled => _externalPullActive;
 
     /// <summary>A pull started now would take effect: alive, active, not pulled and outside the escape window.</summary>
-    public bool AcceptsExternalPull => !IsDead && isActiveAndEnabled && !_externalPullActive && _externalPullRecovery <= 0f;
+    public bool AcceptsExternalPull => !IsDead && isActiveAndEnabled && !_externalPullActive && _externalPullRecovery <= 0f && !IsRootedByAsura;
+    // Dante stands firm from the opening of the Asura until its punch: no hook drags him, not even one already pulling.
+    private bool IsRootedByAsura => TryGetComponent(out BreakerGauntletCombat breaker) && breaker.IsRootedByAsura;
 
     /// <summary>
     /// Begins a bounded pull of the player toward <paramref name="source"/> (the Hooker), suspending
@@ -840,7 +852,7 @@ public class PlayerActor : Actor, IExternalPullTarget
     public void BeginExternalPull(Transform source, float maxDuration)
     {
         if (IsDead || source == null || !source.gameObject.activeInHierarchy || !isActiveAndEnabled ||
-            _externalPullActive || _externalPullRecovery > 0f || !ReactionNumeric.IsFinite(maxDuration) || maxDuration <= 0f) return;
+            _externalPullActive || _externalPullRecovery > 0f || IsRootedByAsura || !ReactionNumeric.IsFinite(maxDuration) || maxDuration <= 0f) return;
         _externalPullActive = true;
         Coroutine routine = StartCoroutine(ExternalPullRoutine(source, maxDuration));
         // A dead/controlled source can terminate synchronously before StartCoroutine returns.
@@ -865,9 +877,9 @@ public class PlayerActor : Actor, IExternalPullTarget
             {
                 bool sourceAlive = source && source.gameObject.activeInHierarchy &&
                     (!sourceActor || sourceActor.isActiveAndEnabled && !sourceActor.IsDead);
-                bool sourceLocked = sourceAlive && sourceReaction && sourceReaction.IsControlLocked;
+                bool sourceLocked = sourceAlive && (sourceReaction && sourceReaction.IsControlLocked || AsuraHold.IsHeld(sourceActor));
                 PullStep step = model.Evaluate(elapsed, sourceAlive, sourceLocked);
-                if (step.Ended || IsDead || !isActiveAndEnabled) break;
+                if (step.Ended || IsDead || !isActiveAndEnabled || IsRootedByAsura) break;
                 if (MovementControl && MovementControl.DirectMovementEnabled && IsCombatHitStopped)
                 { yield return null; continue; }
 

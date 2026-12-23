@@ -80,8 +80,11 @@ public sealed partial class BreakerGauntletCombat
         if (_snapshot.MagnetShock)
         {
             _magnetPulled.Clear();
-            _magnetRing = CombatGroundRing.Create(null, "Abalo Magnético", MagnetColor);
-            _magnetRing.Draw(transform.position, GauntletLoudBoons.MagnetRadius, .12f);
+            if (!BeginScaleMagnet())
+            {
+                _magnetRing = CombatGroundRing.Create(null, "Abalo Magnético", MagnetColor);
+                _magnetRing.Draw(transform.position, GauntletLoudBoons.MagnetRadius, .12f);
+            }
         }
     }
 
@@ -213,14 +216,19 @@ public sealed partial class BreakerGauntletCombat
         FusionOnImpact(context, snapshot, claimedProducer);
         if (!claimedProducer || context == null) return;
         Vector3 feet = transform.position;
+        bool scales = UsesScales(snapshot);
         if (snapshot.Aftershocks)
             for (int i = 0; i < GauntletLoudBoons.AftershockRadii.Length; i++)
             {
                 float radius = GauntletLoudBoons.AftershockRadii[i];
                 var ring = RadialStep(step, radius, GauntletLoudBoons.AftershockFraction);
+                bool outer = i == GauntletLoudBoons.AftershockRadii.Length - 1;
+                if (scales) _scales.Shock.RingWarning(feet, radius, GauntletLoudBoons.AftershockDelays[i]);
                 ScheduleLoudChild(context, GauntletLoudBoons.AftershocksId, ring, snapshot, Matrix4x4.TRS(feet, transform.rotation, Vector3.one),
                     transform.rotation, GauntletLoudBoons.AftershockDelays[i], 1,
-                    () => GauntletImpactVfx.Spawn(feet + Vector3.up * .1f, transform.forward, radius * 2f, radius * 2f, AftershockColor, true, false, 1, true));
+                    scales ? () => _scales.Shock.Ring(feet, radius, outer)
+                        : () => GauntletImpactVfx.Spawn(feet + Vector3.up * .1f, transform.forward, radius * 2f, radius * 2f, AftershockColor, true, false, 1, true),
+                    showEffect: !scales);
             }
         if (snapshot.ColossalFist)
         {
@@ -271,11 +279,17 @@ public sealed partial class BreakerGauntletCombat
                 Quiet(trail);
                 Quaternion rotation = Quaternion.LookRotation(path / length);
                 int pulses = Mathf.Max(1, Mathf.RoundToInt(GauntletLoudBoons.TrailLifetime / GauntletLoudBoons.TrailPulseInterval));
-                var line = CombatGroundRing.Create(null, "Rastro Elétrico", TrailColor);
-                line.DrawPath(new[] { _castStart, end }, GauntletLoudBoons.TrailWidth * .6f);
-                Destroy(line.gameObject, GauntletLoudBoons.TrailLifetime);
+                bool scales = UsesScales(snapshot);
+                int strip = scales ? _scales.Trails.Add(_castStart, end, GauntletLoudBoons.TrailWidth, pulses * GauntletLoudBoons.TrailPulseInterval) : 0;
+                if (!scales)
+                {
+                    var line = CombatGroundRing.Create(null, "Rastro Elétrico", TrailColor);
+                    line.DrawPath(new[] { _castStart, end }, GauntletLoudBoons.TrailWidth * .6f);
+                    Destroy(line.gameObject, GauntletLoudBoons.TrailLifetime);
+                }
                 ScheduleLoudChild(_castContext, GauntletLoudBoons.LightningTrailId, trail, snapshot, Matrix4x4.TRS(_castStart, rotation, Vector3.one),
-                    rotation, GauntletLoudBoons.TrailPulseInterval, pulses, null, GauntletImpactOrigin.Persistent);
+                    rotation, GauntletLoudBoons.TrailPulseInterval, pulses, scales ? () => _scales.Trails.Pulse(strip) : null,
+                    GauntletImpactOrigin.Persistent, !scales);
                 FusionOnTrail(_castContext, _castStart, end);
             }
         }
@@ -300,16 +314,16 @@ public sealed partial class BreakerGauntletCombat
 
     private void ScheduleLoudChild(GauntletImpactContext parent, string producer, AreaHitStep step, GauntletExecutionSnapshot snapshot,
         Matrix4x4 matrix, Quaternion rotation, float delay, int pulses, System.Action onPulse,
-        GauntletImpactOrigin origin = GauntletImpactOrigin.Technique)
+        GauntletImpactOrigin origin = GauntletImpactOrigin.Technique, bool showEffect = true)
     {
         if (parent == null || !_contexts.IsValid(parent)) return;
         var child = new PendingChild { Context = _contexts.BeginChild(parent, origin, producer) };
         _children.Add(child);
-        child.Routine = StartCoroutine(ExecuteLoudChild(child, step, snapshot.DirectStepCount + 96, delay, matrix, rotation, _weapon, snapshot, pulses, onPulse));
+        child.Routine = StartCoroutine(ExecuteLoudChild(child, step, snapshot.DirectStepCount + 96, delay, matrix, rotation, _weapon, snapshot, pulses, onPulse, showEffect));
     }
 
     private IEnumerator ExecuteLoudChild(PendingChild child, AreaHitStep step, int index, float delay, Matrix4x4 matrix,
-        Quaternion rotation, WeaponScript weapon, GauntletExecutionSnapshot snapshot, int pulses, System.Action onPulse)
+        Quaternion rotation, WeaponScript weapon, GauntletExecutionSnapshot snapshot, int pulses, System.Action onPulse, bool showEffect)
     {
         try
         {
@@ -322,7 +336,7 @@ public sealed partial class BreakerGauntletCombat
                 if (!_player || _player.IsDead || !_energyPolicy.IsLive(child.Context)) yield break;
                 onPulse?.Invoke();
                 SequencedAreaAttackAbility.ApplyHitStep(matrix, rotation, _player, weapon, step,
-                    true, snapshot.EffectColor, child.Context, _energyPolicy, index + pulse);
+                    showEffect, snapshot.EffectColor, child.Context, _energyPolicy, index + pulse);
             }
         }
         finally { _energyPolicy.Close(child.Context); _children.Remove(child); }
@@ -492,6 +506,7 @@ public sealed partial class BreakerGauntletCombat
         EndLeap();
         if (_magnetRing) { Destroy(_magnetRing.gameObject); _magnetRing = null; }
         _chainCharges = 0; _chainRequested = false; _chainTarget = null;
+        if (_scales) _scales.Advance.ReleaseChain();
         foreach (var mark in _phantomMarks.Values) if (mark.Ring) Destroy(mark.Ring.gameObject);
         _phantomMarks.Clear();
         ClearFusionState();

@@ -16,7 +16,7 @@ public sealed class CombatGroundFill : MonoBehaviour
     private MeshFilter _filter;
     private MeshRenderer _renderer;
     private Mesh _mesh;
-    private Material _material;
+    private Material _material, _overScales;
     private Vector3[] _vertices;
     private int[] _triangles;
     private int _topology = -1;
@@ -43,7 +43,7 @@ public sealed class CombatGroundFill : MonoBehaviour
         fill._renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         fill._renderer.receiveShadows = false;
         fill._material = CreateTransparentMaterial();
-        fill._renderer.sharedMaterial = fill._material;
+        fill._overScales = IcoScaleWarning.Attach(fill._renderer, fill._material);
 
         fill.SetColor(color);
         return fill;
@@ -93,7 +93,11 @@ public sealed class CombatGroundFill : MonoBehaviour
     }
 
     /// <summary>Tints the fill. Alpha is preserved from <paramref name="color"/>.</summary>
-    public void SetColor(Color color) => _material.SetColor("_BaseColor", color);
+    public void SetColor(Color color)
+    {
+        _material.SetColor("_BaseColor", color);
+        if (_overScales) _overScales.SetColor("_BaseColor", color);
+    }
 
     /// <summary>Removes the filled geometry within the same frame (R6.6).</summary>
     public void Clear()
@@ -215,6 +219,7 @@ public sealed class CombatGroundFill : MonoBehaviour
     private void OnDestroy()
     {
         if (_material) Destroy(_material);
+        if (_overScales) Destroy(_overScales);
         if (_mesh) Destroy(_mesh);
     }
 }

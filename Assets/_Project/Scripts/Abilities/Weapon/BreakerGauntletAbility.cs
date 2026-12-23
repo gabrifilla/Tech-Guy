@@ -10,7 +10,14 @@ public sealed class BreakerGauntletAbility : Ability
     [SerializeField, Min(0.1f)] private float _animationSpeed = 1.5f;
     [SerializeField] private Color _effectColor = new Color(1f, 0.55f, 0.12f, 0.8f);
     [SerializeField] private AreaHitStep[] _hitSteps;
+    [Tooltip("Pose de cada golpe, na ordem dos golpes. 'contact' é a fração do clipe que fica na tela no instante do dano. " +
+        "Sem clipe ou fora da lista, vale a pose geral de SkillAnimations.")]
+    [SerializeField] private SkillAnimationLibrary.Entry[] _poses;
 
+    [Tooltip("Asura de um soco só (R). Desligado, a habilidade usa o formato antigo de vários golpes.")]
+    [SerializeField] private AsuraVolleySettings _asuraVolley = new AsuraVolleySettings();
+
+    public AsuraVolleySettings AsuraVolley => _asuraVolley;
     public bool ShockSkill => _shockSkill;
     public bool AsuraBurst => _asuraBurst;
     public float AdvanceDistance => _advanceDistance;
@@ -18,6 +25,10 @@ public sealed class BreakerGauntletAbility : Ability
     public float AnimationSpeed => _animationSpeed;
     public Color EffectColor => _effectColor;
     public System.Collections.Generic.IReadOnlyList<AreaHitStep> HitSteps => _hitSteps;
+
+    /// <summary>The blow's own pose, or null when it uses the shared one. Boons that change the motion keep theirs.</summary>
+    internal SkillAnimationLibrary.Entry PoseOf(int blow, SkillMotion motion)
+        => _poses != null && blow >= 0 && blow < _poses.Length && _poses[blow] != null && _poses[blow].clip && _poses[blow].motion == motion ? _poses[blow] : null;
 
     /// <summary>
     /// Effective mana cost of a gauntlet (Manopla) skill: the authored <see cref="Ability.ManaCost"/>

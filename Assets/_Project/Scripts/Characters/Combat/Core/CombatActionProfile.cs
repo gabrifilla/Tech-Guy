@@ -157,6 +157,8 @@ public struct CancelRuleData
 {
     internal static CancelRuleData BowChannelDash() => new CancelRuleData
         { target = CancelTarget.Dash, start = 0f, end = .8f };
+    internal static CancelRuleData From(CancelTarget target, float start) => new CancelRuleData
+        { target = target, start = start, end = 1f };
     internal static CancelRuleData CadencedDash() => new CancelRuleData
         { target = CancelTarget.Dash, start = .775f, end = 1f };
     [Tooltip("Destination this rule authorizes a cancel into (Dash, Basic, Skill) (R4.1).")]
@@ -227,6 +229,15 @@ public class CombatActionProfile
         startupMoveFraction = 0f, activeMoveFraction = 0f, recoveryMoveFraction = 0f,
         cancelRules = new[] { CancelRuleData.CadencedDash() },
         impactEvents = new[] { ImpactEvent.Cadenced(step) }
+    };
+    /// <summary>Asura of one punch: committed until the punch, then the recovery may be cancelled.</summary>
+    internal static CombatActionProfile AsuraVolley(float lockEnd, float impact, bool skillCancel) => new CombatActionProfile
+    {
+        startupEnd = lockEnd, activeEnd = impact, commitment = CommitmentCategory.Committed,
+        startupMoveFraction = 0f, activeMoveFraction = 0f, recoveryMoveFraction = 0f,
+        cancelRules = skillCancel
+            ? new[] { CancelRuleData.From(CancelTarget.Dash, impact), CancelRuleData.From(CancelTarget.Skill, impact) }
+            : new[] { CancelRuleData.From(CancelTarget.Dash, impact) }
     };
     internal static CombatActionProfile EclipseUppercut() => new CombatActionProfile
     {

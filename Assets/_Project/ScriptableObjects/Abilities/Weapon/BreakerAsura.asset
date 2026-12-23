@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   name: Rajada Asura
   cooldownTime: 16
-  activeTime: 2
+  activeTime: 0.95
   _manaCost: 210
   _displayName: Asura
   _glyph: 3
@@ -25,453 +25,90 @@ MonoBehaviour:
   _advanceDuration: 0.16
   _animationSpeed: 2.8
   _effectColor: {r: 1, g: 0.22, b: 0.08, a: 0.9}
+  _asuraVolley:
+    enabled: 1
+    lockStart: 0.25
+    lockEnd: 0.55
+    impact: 0.7
+    duration: 0.95
+    hitStop: 0.14
+    salvoLockEnd: 0.09
+    salvoImpact: 0.12
+    salvoDuration: 0.4
+    salvoHitStop: 0.07
+    range: 6
+    chestHeight: 1.1
+    minFists: 8
+    maxFists: 16
+    maxHold: 0.45
+    turnSpeed: 540
+    extraFistMultiplier: 0.6
+    extraFistStance: 13
+    damageTaken: 0.15
+    echoDelay: 0.3
+    echoMultiplier: 2.48
+    echoStance: 8
+    echoMaxTargets: 8
+    rhythmRadius: 3
+    rhythmFraction: 0.4
+    colossalMultiplier: 5.7
+    colossalStance: 18
+    shockwaveMultiplier: 2.28
+    shockwaveStance: 12
+    cadencedShockwaveMultiplier: 3.156
+    cadencedShockwaveStance: 102
   _hitSteps:
-  - delay: 0.115
-    rangeOverride: 3
+  - delay: 0.7
+    rangeOverride: 6
     hitShape: 0
     boxSize: {x: 1.8, y: 2, z: 0}
     sphereRadius: 1.5
     targetLayers:
       serializedVersion: 2
       m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: -0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 0.205
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: 0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 0.295
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: -0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 0.385
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: 0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 0.475
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: -0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 0.565
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: 0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 0.655
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: -0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 0.745
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: 0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 0.835
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: -0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 0.925
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: 0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 1.015
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: -0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 1.105
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: 0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 1.195
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: -0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 1.285
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: 0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 1.375
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: -0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 1.465
-    rangeOverride: 3
-    hitShape: 0
-    boxSize: {x: 1.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 0.42
-    bonusDamage: 0
-    localOffset: {x: 0.22, y: 0, z: 0}
-    reactionType: 1
-    hitStrength: 0
-    poiseDamage: 3
-    stunDuration: 0.12
-    knockbackForce: 0
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
-  - delay: 1.8
-    rangeOverride: 3.6
-    hitShape: 0
-    boxSize: {x: 2.8, y: 2, z: 0}
-    sphereRadius: 1.5
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 0
-    damageMultiplier: 3.8
+    damageMultiplier: 6.2
     bonusDamage: 0
     localOffset: {x: 0, y: 0, z: 0}
-    reactionType: 3
-    hitStrength: 2
-    poiseDamage: 65
+    reactionType: 2
+    hitStrength: 3
+    pushDistance: 0
+    stanceDamage: 110
+    breakEffect: 3
     stunDuration: 0.6
-    knockbackForce: 7
-    launchForce: 0
-    canAirJuggle: 0
-    canRagdoll: 0
+    knockUpHeight: 0
+    knockbackDistance: 3
+  _poses:
+  - motion: 1
+    clip: {fileID: 7400000, guid: 4b32ea970ead94b439f652fd18dff761, type: 2}
+    contact: 0.6
+  - motion: 0
+    clip: {fileID: 7400000, guid: 89f3a9cedd9eb494f8ae77e76c385d5d, type: 2}
+    contact: 0.6
+  - motion: 1
+    clip: {fileID: 7400000, guid: 4b32ea970ead94b439f652fd18dff761, type: 2}
+    contact: 0.6
   _combatProfile:
-    startupEnd: 0.05
-    activeEnd: 0.95
-    commitment: 2
+    startupEnd: 0.579
+    activeEnd: 0.74
+    commitment: 1
     channelTermination: 1
-    startupMoveFraction: 0.1
+    startupMoveFraction: 0
     activeMoveFraction: 0
-    recoveryMoveFraction: 1
+    recoveryMoveFraction: 0
     cancelRules:
     - target: 0
-      start: 0.05
+      start: 0.737
+      end: 1
+    - target: 2
+      start: 0.737
       end: 1
     impactEvents:
     - index: 0
-      at: 0.058
+      at: 0.737
       opensWindow: 0
       windowEnd: 0
       hitStopProfileIndex: 0
       areaHitStepIndex: 0
-    - index: 1
-      at: 0.103
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 1
-    - index: 2
-      at: 0.148
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 2
-    - index: 3
-      at: 0.193
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 3
-    - index: 4
-      at: 0.238
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 4
-    - index: 5
-      at: 0.283
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 5
-    - index: 6
-      at: 0.328
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 6
-    - index: 7
-      at: 0.373
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 7
-    - index: 8
-      at: 0.418
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 8
-    - index: 9
-      at: 0.463
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 9
-    - index: 10
-      at: 0.508
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 10
-    - index: 11
-      at: 0.553
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 11
-    - index: 12
-      at: 0.598
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 12
-    - index: 13
-      at: 0.643
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 13
-    - index: 14
-      at: 0.688
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 14
-    - index: 15
-      at: 0.733
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 15
-    - index: 16
-      at: 0.733
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 0
-      areaHitStepIndex: 16
-    - index: 17
-      at: 0.9
-      opensWindow: 0
-      windowEnd: 0
-      hitStopProfileIndex: 1
-      areaHitStepIndex: 17
     hitStopProfiles:
-    - duration: 0
-      hitStopClass: 2
     - duration: 0.14
       hitStopClass: 1
