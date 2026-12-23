@@ -27,6 +27,12 @@
 - **Falta:** 25 cartas sem ilustração mostram o olho da Ico; Detonação é provisória e Punhos Titânicos ainda mostra a manopla antiga. O código da C05 sai depois da aprovação jogando.
 - **Fonte:** Rubik (OFL, licença junto do arquivo), em `Resources/UI/Habilidades`.
 
+## Dante novo (23/12/2026) — em cena de teste, fora do jogo
+- **Como abrir:** menu **Tech Guy ▸ Protótipo ▸ Dante novo ▸ Abrir cena de teste** e Play. **1** troca entre o novo e o atual, **2** repõe inimigos, **3** limpa. O personagem do jogo não mudou.
+- **Verificado:** esqueleto e avatar compatíveis, sem deformação feia parado, correndo e nos socos; 50.210 triângulos e 2 materiais, contra 102.439 e 6. Golpes disparados por script; ninguém jogou.
+- **Falta no modelo:** fica escuro demais na câmera do jogo (corrigir primeiro no material) e o cabo do braço sobra com o cotovelo dobrado.
+- **Defeito das animações, não do modelo:** o dano sai com o braço ainda na preparação (jab ~3 quadros antes, cruzado ~5); o terceiro golpe repete o jab em vez de uppercut; no Abalo o punho fica a 0,98 m do chão.
+
 ## Habilidades da Manopla (23/12/2026) — reformulação visual em andamento
 - **Pedido:** impacto como o da Forma Asura, mas no estilo do jogo e com espaço para as cartas mudarem cada golpe. Vale para Avanço, Sequência, Abalo e o Asura atual. Com a Manopla, a esquiva vira um weave de boxe no lugar do rolamento.
 - **Esquiva (no jogo, aguardando playtest):** weave de boxe com guarda alta e rastro roxo; para os lados é slip, para trás é pull back. 5 m, recarga e i-frames iguais. Arco e Lança seguem com o rolamento. PlayMode 2/2 e capturas conferidas; Esquiva Dupla e Ritmo de Luta não testadas com ela.
