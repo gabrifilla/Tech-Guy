@@ -100,7 +100,11 @@ public partial class CharControlScript
                 _runBasicCount++; TryProcComboNova();
                 // Etapa 5a: Ritmo de Luta / Passo Fantasma read the confirmed native batch.
                 if (playerActor.TryGetComponent(out BreakerGauntletCombat loud))
+                {
                     loud.OnBasicImpact(context, contactOrigin, contactForward, _basicRange * _basicScale, _basicBox * _basicScale, damaged, dashScript);
+                    if (loud.AsuraForm != null)
+                        loud.ReportFormBasic(contactOrigin, contactForward, _basicRange * _basicScale, _basicBox * _basicScale, attackLayers, _basicDamage);
+                }
             }
             // This is after the native HP/notification/feedback batch, never a cosmetic hit hook.
             if (playerActor && !playerActor.IsDead && playerActor.isActiveAndEnabled && playerActor.CurrentWeapon == acceptedWeapon &&

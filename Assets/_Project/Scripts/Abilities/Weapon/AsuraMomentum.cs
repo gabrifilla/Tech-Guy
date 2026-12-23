@@ -18,6 +18,9 @@ public sealed class AsuraMomentum
         Energy += System.Math.Min(amount, Maximum - Energy);
     }
 
+    /// <summary>Writes the meter directly; only the Asura Form prototype uses it, to show its remaining time.</summary>
+    internal void SetLevel(int level) => Energy = System.Math.Max(0, System.Math.Min(Maximum, level));
+
     internal bool IsAlternation(bool shock) => _lastShock.HasValue && _lastShock.Value != shock;
     internal void ConfirmCategory(bool shock) => _lastShock = shock;
 

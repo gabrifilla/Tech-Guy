@@ -460,6 +460,9 @@ public class AbilityHolder : MonoBehaviour
             _inputBuffer.Store(new CommandIntent(CommandKind.Skill4, null, Vector3.zero, _inputClock, _intentSequence++));
             return true;
         }
+        // Review-scene prototype only: no run ever installs an AsuraForm, so the special keeps its normal path.
+        if (index == 3 && !_startingFormBurst && _breakerCombat && _breakerCombat.AsuraForm != null)
+            return TryUseAsuraForm(_breakerCombat.AsuraForm);
         if (index < 0 || index >= activeAbilities.Length || !activeAbilities[index]) return false;
         Ability ability = activeAbilities[index];
         // R13.3/R13.4 — a slot that is not Ready is on cooldown/active and cannot be re-activated.
@@ -494,6 +497,25 @@ public class AbilityHolder : MonoBehaviour
         DiscardBufferedBasic();
         AbilityUsed?.Invoke(index);
         return true;
+    }
+
+    private bool _startingFormBurst;
+    private bool TryUseAsuraForm(IAsuraFormHook form)
+    {
+        if (BlocksWorldInput || !isActiveAndEnabled || !playerActor || playerActor.IsDead) return Reject(3, AbilityUseFailure.Interaction);
+        switch (form.PressSpecial())
+        {
+            case AsuraFormPress.Started: return true;
+            case AsuraFormPress.Burst:
+                // The burst itself is the ordinary Asura cast: same gates, cancels and events.
+                bool started = false;
+                _startingFormBurst = true;
+                try { started = TryUseAbility(3); }
+                finally { _startingFormBurst = false; form.ResolveBurst(started); }
+                return started;
+            case AsuraFormPress.Busy: return Reject(3, AbilityUseFailure.Busy);
+            default: return Reject(3, AbilityUseFailure.Requirement);
+        }
     }
 
     private bool CheckUse(int index, Ability ability, KeyCode key)

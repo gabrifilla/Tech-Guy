@@ -20,6 +20,13 @@
 | Combo protegido | Titanic Fists → Conductor → Detonation |
 | Escolha de passagem pelas portas (10/11) | Sem menu: ao concluir a sala, cada porta mostra o ícone/recompensa da sala seguinte (número 1/2, cadeado no Boss sem Mutation); **encostar** na porta confirma. A faixa de percurso aparece no canto superior esquerdo só nesse momento (você → 3 salas; bifurcação com os dois ramos até reencontrarem) com a dica "Encoste em uma porta para seguir". O toque só vale depois de se afastar das portas uma vez |
 
+## Forma Asura (23/12/2026) — protótipo em cena de teste, aguardando playtest
+- **O que é:** cena separada (`Scenes/Review/AsuraFormTest.unity`) para comparar o Asura atual, com o golpe final corrigido, e a Forma Asura. Fora das runs, do Build Settings, das cartas e do save.
+- **Como abrir:** menu **Tech Guy ▸ Protótipo ▸ Forma Asura ▸ Abrir cena de teste** e Play. **1** troca o modo, **2** enche a barra, **3** recria os inimigos, **4** chama o boss.
+- **Forma:** barra cheia + RMB, 6 s; os braços repetem cada golpe com metade do dano, sem outros efeitos; cada abate soma 0,5 s (até +3 s); RMB de novo solta a chuva e o golpe final, maior com 12 e com 30 acertos. Números provisórios, no componente `AsuraFormTest` do jogador.
+- **Defeito que continua nas runs:** em `BreakerAsura.asset`, o golpe final sai em 1,47 s em vez de 1,8 s e sem pausa de impacto. Corrigido só na cópia do teste.
+- **Testes:** compila; EditMode 4/4 e PlayMode 2/2; boss chamado uma vez no Play Mode, sem erro. Teclado e mouse físicos ainda não usados.
+
 ## Nomes exibidos (22/12/2026) — aprovados e aplicados
 - Kit, boons, fusões e efeitos da Manopla com os nomes novos em cartas, HUD, resultado, rapport e prólogo. IDs, enums e saves iguais; Arco e Lança intocados. Lista antigo → novo: [plano](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md), seção 8, decisão 3. As entradas antigas deste arquivo usam os nomes da época.
 - Corrigido depois: o painel de build da pausa mostra as teclas atuais em vez das letras internas (e se atualiza ao remapear), e a tela de resultado mostra o nome das cinco transformações da Manopla em vez do ID.

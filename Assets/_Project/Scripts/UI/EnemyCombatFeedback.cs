@@ -33,10 +33,14 @@ public sealed class EnemyCombatFeedback : MonoBehaviour
         _recentDamagePopup = null;
     }
 
+    /// <summary>Hides the number of the hits applied while true; the health bar still reacts. False in every run.</summary>
+    internal bool MuteNumbers { get; set; }
+
     private void OnDamage(Actor actor, float amount)
     {
         if (!isActiveAndEnabled || !DamageNumberBurst.IsValidAmount(amount)) return;
         _damageAt = Time.time;
+        if (MuteNumbers) return;
         Vector3 point = transform.position + Vector3.up * (1.5f * transform.lossyScale.y);
         if (!_recentDamagePopup || !_recentDamagePopup.TryAccumulate(point, amount, actor.health <= 0))
             _recentDamagePopup = DamagePopup.Create(point, amount, actor.health <= 0);

@@ -645,6 +645,45 @@ public class PlayerActor : Actor, IExternalPullTarget
     }
 
     /// <summary>
+    /// Repeats an already resolved gauntlet strike as damage and nothing else (Asura Form prototype): no context,
+    /// boon, hook, energy, posture, reaction, feedback scope, number or passive, so it can never repeat itself.
+    /// </summary>
+    internal int RepeatStrikeDamageOnly(in GauntletStrike strike, float damageScale, List<Actor> struck)
+    {
+        struck.Clear();
+        if (IsDead || strike.Range <= 0f || strike.Forward.sqrMagnitude <= Mathf.Epsilon) return 0;
+        Vector3 forward = strike.Forward.normalized;
+        int mask = strike.Layers.value != 0 ? strike.Layers.value : Physics.DefaultRaycastLayers;
+        Collider[] hits;
+        if (strike.Shape == AreaHitShape.Sphere)
+        {
+            float radius = ResolveAttackSphereRadius(strike.Range, strike.Box, strike.SphereRadius);
+            hits = Physics.OverlapSphere(strike.Origin + forward * strike.Range + Vector3.up * radius, radius, mask, QueryTriggerInteraction.Collide);
+        }
+        else
+        {
+            Vector3 box = ResolveAttackBoxSize(strike.Range, strike.Box);
+            hits = Physics.OverlapBox(strike.Origin + forward * (strike.Range * .5f) + Vector3.up * (box.y * .5f), box * .5f,
+                Quaternion.LookRotation(forward), mask, QueryTriggerInteraction.Collide);
+        }
+        float amount = Stats.CaptureAttackDamage(strike.WeaponDamage, strike.Multiplier, strike.Bonus).Amount * damageScale;
+        if (amount <= 0f) return 0;
+        var seen = new HashSet<Actor>();
+        foreach (Collider hit in hits)
+        {
+            Actor actor = ResolveActor(hit);
+            if (!actor || actor is PlayerActor || actor.IsDead || !seen.Add(actor)) continue;
+            float before = actor.health;
+            actor.TryGetComponent(out EnemyCombatFeedback feedback);
+            if (feedback) feedback.MuteNumbers = true;
+            try { actor.TakeDamage(amount); }
+            finally { if (feedback) feedback.MuteNumbers = false; }
+            if (actor.health < before) struck.Add(actor);
+        }
+        return struck.Count;
+    }
+
+    /// <summary>
     /// Public entry point for damage sources outside the area-attack pipeline (e.g. the animated
     /// basic-swing hitbox) to apply a crowd-control reaction to a victim. The hit direction, when
     /// unset, defaults to pushing the target away from this attacker.

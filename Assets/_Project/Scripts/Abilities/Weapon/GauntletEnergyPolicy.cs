@@ -88,7 +88,7 @@ public sealed class GauntletEnergyPolicy
         if (skill) state.SkillPaid = true;
 
         // Consume blocked confirmations too: ending R cannot replay an earlier confirmation.
-        if (IsAsuraActive) return Block(context, GauntletGainBlock.AsuraActive);
+        if (IsAsuraActive || LevelHeld) return Block(context, GauntletGainBlock.AsuraActive);
 
         int breakGain = 0;
         if (newBreak && state.PaidBreaks < _rates.BreaksPerRoot)
@@ -152,10 +152,15 @@ public sealed class GauntletEnergyPolicy
 
     public bool AddExternal(int amount)
     {
-        if (amount < 0 || IsAsuraActive) return false;
+        if (amount < 0 || IsAsuraActive || LevelHeld) return false;
         _energy.AddEnergy(amount);
         return true;
     }
+
+    /// <summary>True while the Asura Form prototype drives the meter as its clock; false in every run.</summary>
+    internal bool LevelHeld { get; private set; }
+    internal void HoldLevel(int level) { LevelHeld = true; _energy.SetLevel(level); }
+    internal void ReleaseLevel(int level) { LevelHeld = false; _energy.SetLevel(level); }
 
     internal bool IsLive(GauntletImpactContext context) => _contexts.IsValid(context);
     internal bool ConfirmDirectHpOnce(GauntletImpactContext context) => _contexts.ConfirmDirectHpOnce(context);
@@ -164,7 +169,7 @@ public sealed class GauntletEnergyPolicy
 
     public void Reset()
     {
-        _asuraExecution = 0; _energy.Reset(); _contexts.Invalidate(); _roots.Clear();
+        LevelHeld = false; _asuraExecution = 0; _energy.Reset(); _contexts.Invalidate(); _roots.Clear();
     }
 
     private RootState State(long root)

@@ -387,6 +387,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         var steps = _snapshot.CopySteps();
         if (steps.Count > _snapshot.DirectStepCount)
             steps.RemoveRange(_snapshot.DirectStepCount, steps.Count - _snapshot.DirectStepCount);
+        if (AsuraForm != null && _snapshot.Asura) AsuraForm.ShapeBurst(steps, _snapshot.LastDirectProducer);
         _activeSteps = steps;
         float advance = _snapshot.AdvanceDistance;
         BeginLoudCast(ref direction, ref advance);
@@ -778,6 +779,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         finally { if (secondary) _energyPolicy.Close(context); }
         if (claimedProducer && enemiesDamaged > 0) ScheduleExpansionEchoes(context, snapshot, step);
         OnLoudImpact(context, snapshot, step, claimedProducer, enemiesDamaged);
+        if (AsuraForm != null && !secondary && !snapshot.Asura) ReportFormStrike(step);
         bool radial=step.hitShape==AreaHitShape.Sphere;
         Vector3 origin=transform.TransformPoint(step.localOffset)+(radial ? Vector3.up*(step.sphereRadius-1f) : Vector3.zero);
         GauntletImpactVfx.Spawn(origin,transform.forward,
