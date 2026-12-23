@@ -39,7 +39,7 @@ public static class RunExp05ProfileBuild
         try
         {
             PlayerSettings.companyName="TechGuyReviewLocal";PlayerSettings.productName="RUNEXP05Profile";PlayerSettings.enableFrameTimingStats=true;
-            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{scenePath,firstSector,"Assets/_Project/Scenes/FirstSector.unity","Assets/_Project/Scenes/NexusBlockout.unity"},locationPathName="Builds/RunExp05Profile/TechGuyProfile.exe",target=BuildTarget.StandaloneWindows64,options=BuildOptions.None});
+            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{scenePath,firstSector,"Assets/_Project/Scenes/FirstSector.unity","Assets/_Project/Scenes/Nexus.unity"},locationPathName="Builds/RunExp05Profile/TechGuyProfile.exe",target=BuildTarget.StandaloneWindows64,options=BuildOptions.None});
             File.WriteAllText("Docs/validation/artifacts/run-exp-05/standalone-build.json",JsonUtility.ToJson(new BuildResultInfo{result=report.summary.result.ToString(),errors=report.summary.totalErrors,warnings=report.summary.totalWarnings,seconds=report.summary.totalTime.TotalSeconds,bytes=report.summary.totalSize,backend=PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone).ToString()},true));
             if(report.summary.result!=BuildResult.Succeeded)throw new Exception("Standalone profile build failed; inspect preserved report");
         }

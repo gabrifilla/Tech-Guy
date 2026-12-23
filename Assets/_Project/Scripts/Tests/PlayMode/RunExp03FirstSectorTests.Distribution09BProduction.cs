@@ -36,7 +36,7 @@ namespace TechGuy.Tests
                 // Loadout access is temporary fixture setup, never a claim of earning the unlock.
                 if(weapon>0)PlayerPrefs.SetInt(unlock,1);PlayerPrefs.SetInt(WeaponLoadout.PreferenceKey,weapon);
                 if(seed.HasValue)SessionState.SetString(RunSeedSource.NextEditorSeedKey,seed.Value.ToString());else SessionState.EraseString(RunSeedSource.NextEditorSeedKey);
-                yield return SceneManager.LoadSceneAsync("NexusBlockout");for(int i=0;i<4;i++)yield return null;
+                yield return SceneManager.LoadSceneAsync("Nexus");for(int i=0;i<4;i++)yield return null;
                 var hubPlayer=Object.FindFirstObjectByType<PlayerActor>();var lobby=Object.FindFirstObjectByType<LobbyInteraction>();
                 var stations=(LobbyInteraction.Station[])typeof(LobbyInteraction).GetField("_stations",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(lobby);
                 var entry=stations.Single(p=>p.destinationScene=="FirstSector");
@@ -96,7 +96,7 @@ namespace TechGuy.Tests
                 if(seed.HasValue){Assert.IsTrue(sawCover);Assert.IsTrue(sawArt);}
                 yield return RunVictoryTestSupport.WaitForPortal(director); // Fase 1a: portal after the victory banner
                 Assert.IsTrue(player.GetComponent<NavMeshAgent>().Warp(director.ManualExtractionPortal.transform.position));Assert.IsTrue(director.ManualExtractionPortal.TryEnter());
-                float deadline=Time.realtimeSinceStartup+10;while(SceneManager.GetActiveScene().name!="NexusBlockout"){Assert.Less(Time.realtimeSinceStartup,deadline);yield return null;}
+                float deadline=Time.realtimeSinceStartup+10;while(SceneManager.GetActiveScene().name!="Nexus"){Assert.Less(Time.realtimeSinceStartup,deadline);yield return null;}
                 Assert.AreEqual(RunOutcome.Extracted,session.Outcome);Assert.AreEqual(RunPhase.Ended,session.Phase);yield return Capture("06-returned-Nexus-weapon-"+weapon);
                 File.WriteAllLines(Path.Combine(_dir,"route09b.txt"),log);
             }

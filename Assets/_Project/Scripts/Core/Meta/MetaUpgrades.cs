@@ -85,6 +85,8 @@ public static class MetaAllies
     public const float RescueHealFraction = .30f;
     /// <summary>Key in <see cref="MetaProgressProfile.seenDialogues"/>: once seen, the terminal opens without the dialogue.</summary>
     public const string UnknownNexusDialogueKey = "desconhecido.nexus.1";
+    /// <summary>Key in <see cref="MetaProgressProfile.seenDialogues"/>: his dock has already built itself once. Never rename.</summary>
+    public const string UnknownDockKey = "desconhecido.doca.montada";
 
     /// <summary>Short lines the trapped ally shouts during the fight (placeholder text; the developer owns the voice).</summary>
     public static readonly RescueBarks UnknownBarks = new RescueBarks

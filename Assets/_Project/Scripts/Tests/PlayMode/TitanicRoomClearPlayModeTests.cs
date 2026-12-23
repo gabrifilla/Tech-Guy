@@ -139,7 +139,7 @@ namespace TechGuy.Tests
             else if (cleanup == "disable") { player.gameObject.SetActive(false); yield return null; }
             else if (cleanup == "swap") { player.EquipWeapon(Resources.Load<WeaponScript>(WeaponLoadout.ResourcePaths[1])); yield return null; }
             else if (cleanup == "end") { runtime.EndOwnedState(); yield return null; }
-            else { yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null; }
+            else { yield return SceneManager.LoadSceneAsync("Nexus"); yield return null; }
             Assert.AreEqual(1000, stale ? stale.health : 1000);
             if (runtime) { Assert.AreEqual(0, runtime.PendingTitanicWaves); Assert.AreEqual(0, runtime.Budget.LiveRoots); }
             Assert.IsTrue(!visual || !visual.WaveActive);

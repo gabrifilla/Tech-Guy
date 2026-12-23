@@ -172,7 +172,7 @@ namespace TechGuy.Tests
         public IEnumerator KeyOneGivesIcoAnEasterEggWithTheCursorOverHerMenu()
         {
             var store = MetaProgressStore.CreateDefault(); store.AddGift(); store.RecordDialogueSeen(NexusDialogues.IcoKey(0));
-            yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null; yield return null;
+            yield return SceneManager.LoadSceneAsync("Nexus"); yield return null; yield return null;
             var arsenal = UnityEngine.Object.FindFirstObjectByType<LobbyArsenal>();
             var player = UnityEngine.Object.FindFirstObjectByType<PlayerActor>();
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
@@ -229,7 +229,7 @@ namespace TechGuy.Tests
         public IEnumerator IcoAtTheGauntletPedestalTalksAndTakesAGiftWithoutAFullScreenPanel()
         {
             var store = MetaProgressStore.CreateDefault(); store.AddGift();
-            yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null; yield return null;
+            yield return SceneManager.LoadSceneAsync("Nexus"); yield return null; yield return null;
             var arsenal = UnityEngine.Object.FindFirstObjectByType<LobbyArsenal>();
             Assert.IsNotNull(arsenal, "The Nexus has the weapon pedestals.");
             arsenal.TalkToIco();
@@ -261,9 +261,9 @@ namespace TechGuy.Tests
         public IEnumerator DesconhecidoStartsIncompleteAndEachGiftRebuildsPartOfHim()
         {
             var store = MetaProgressStore.CreateDefault(); var profile = store.Load();
-            profile.rescuedAllies.Add(MetaAllies.Unknown); profile.seenDialogues.Add(MetaAllies.UnknownNexusDialogueKey); profile.gifts = 3; profile.giftsFoundTotal = 3;
+            profile.rescuedAllies.Add(MetaAllies.Unknown); profile.seenDialogues.Add(MetaAllies.UnknownNexusDialogueKey); profile.seenDialogues.Add(MetaAllies.UnknownDockKey); profile.gifts = 3; profile.giftsFoundTotal = 3;
             Assert.IsTrue(store.Save(profile));
-            yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null; yield return null;
+            yield return SceneManager.LoadSceneAsync("Nexus"); yield return null; yield return null;
             var terminal = UnityEngine.Object.FindFirstObjectByType<NexusUpgradeTerminal>();
             Assert.IsNotNull(terminal.Figure, "He stands by the terminal.");
             Assert.AreEqual(0, terminal.Figure.Layers);
@@ -298,7 +298,7 @@ namespace TechGuy.Tests
             var store = MetaProgressStore.CreateDefault();
             store.AddGift(); store.AddGift();
             Assert.IsTrue(store.TryGiveGift(Rapport.Ico, out _)); Assert.IsTrue(store.TryGiveGift(MetaAllies.Unknown, out _));
-            yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null; yield return null;
+            yield return SceneManager.LoadSceneAsync("Nexus"); yield return null; yield return null;
             var cabinet = UnityEngine.Object.FindFirstObjectByType<ArtifactCabinet>();
             Assert.IsNotNull(cabinet, "The Nexus scene has the artifact cabinet.");
             int sparring = Artifacts.All.ToList().IndexOf(Artifacts.SparringWrap), hook = Artifacts.All.ToList().IndexOf(Artifacts.LuckyHook),

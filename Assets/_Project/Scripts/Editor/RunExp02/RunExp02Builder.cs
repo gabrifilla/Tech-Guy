@@ -22,7 +22,7 @@ public static class RunExp02Builder
     [MenuItem("Tech Guy/Legado/RUN-EXP-02/2 - Abrir arena com cobertura")]
     public static void OpenB() { Open(ArenaB); }
     [MenuItem("Tech Guy/Legado/RUN-EXP-02/3 - Retornar ao Nexus")]
-    public static void Return() { Open("Assets/_Project/Scenes/NexusBlockout.unity"); }
+    public static void Return() { Open("Assets/_Project/Scenes/Nexus.unity"); }
     private static void Open(string path)
     {
         if (EditorApplication.isPlaying) { Debug.LogWarning("Saia de Play antes de trocar a cena de revisão."); return; }

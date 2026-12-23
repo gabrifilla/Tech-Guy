@@ -46,7 +46,7 @@ public sealed class PrologueDirector : MonoBehaviour
     [SerializeField] private GameObject _gruntPrefab;
     [SerializeField] private GameObject _heavyPrefab;
     [Header("Saída")]
-    [SerializeField] private string _lobbyScene = "NexusBlockout";
+    [SerializeField] private string _lobbyScene = "Nexus";
     [SerializeField, Min(.5f)] private float _eraserSpeed = 3.2f;
 
     private CharControlScript _control;

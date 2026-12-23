@@ -134,7 +134,7 @@ namespace TechGuy.Tests
             int banked = Profile().fragments;
             player.TakeDamage(100000000f);
             float end = Time.realtimeSinceStartup + 10f;
-            while (SceneManager.GetActiveScene().name != "NexusBlockout") { Assert.Less(Time.realtimeSinceStartup, end); yield return null; }
+            while (SceneManager.GetActiveScene().name != "Nexus") { Assert.Less(Time.realtimeSinceStartup, end); yield return null; }
             var final = Profile();
             Assert.AreEqual(1, final.deaths);
             Assert.GreaterOrEqual(final.fragments, banked, "Death keeps every banked Fragmento.");
@@ -151,7 +151,7 @@ namespace TechGuy.Tests
             Assert.AreEqual(2, first.ManualAllyTargetRoom);
             Assert.IsTrue(first.TryAbortManualRun(first.ManualSession.Id));
             float end = Time.realtimeSinceStartup + 10f;
-            while (SceneManager.GetActiveScene().name != "NexusBlockout") { Assert.Less(Time.realtimeSinceStartup, end); yield return null; }
+            while (SceneManager.GetActiveScene().name != "Nexus") { Assert.Less(Time.realtimeSinceStartup, end); yield return null; }
             Assert.AreEqual(1, Profile().abandons);
 
             yield return LoadFirstSector(1);
@@ -223,14 +223,14 @@ namespace TechGuy.Tests
         [UnityTest]
         public IEnumerator NexusTerminalIsDarkUntilTheRescueThenTalksOnceAndSells()
         {
-            yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null; yield return null;
+            yield return SceneManager.LoadSceneAsync("Nexus"); yield return null; yield return null;
             var dark = UnityEngine.Object.FindFirstObjectByType<NexusUpgradeTerminal>();
             Assert.IsNotNull(dark, "The terminal is part of the Nexus scene.");
             Assert.IsFalse(dark.IsActive, "Before the rescue the terminal is dark.");
 
             var store = MetaProgressStore.CreateDefault(); var profile = store.Load();
-            profile.rescuedAllies.Add(MetaAllies.Unknown); profile.fragments = 20; Assert.IsTrue(store.Save(profile));
-            yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null; yield return null;
+            profile.rescuedAllies.Add(MetaAllies.Unknown); profile.seenDialogues.Add(MetaAllies.UnknownDockKey); profile.fragments = 20; Assert.IsTrue(store.Save(profile));
+            yield return SceneManager.LoadSceneAsync("Nexus"); yield return null; yield return null;
             var terminal = UnityEngine.Object.FindFirstObjectByType<NexusUpgradeTerminal>();
             Assert.IsTrue(terminal.IsActive);
             terminal.Talk();

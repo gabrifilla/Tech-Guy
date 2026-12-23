@@ -138,12 +138,6 @@ public sealed class LobbyArsenal : MonoBehaviour
         {
             if (pedestal?.equippedIndicator == null) continue;
             pedestal.equippedIndicator.SetActive(pedestal.weaponIndex == equipped);
-            // A nearby pedestal may project behind the training HUD. Keep its label out of that strip.
-            if (_camera && pedestal.equippedIndicator.TryGetComponent(out Renderer label))
-            {
-                Vector3 point = _camera.WorldToViewportPoint(pedestal.equippedIndicator.transform.position);
-                label.enabled = point.z > 0f && point.y > .24f;
-            }
         }
     }
 

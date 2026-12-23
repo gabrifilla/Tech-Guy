@@ -8,7 +8,7 @@ public sealed class MainMenuUI : MonoBehaviour
 {
     public enum Page { Home, Settings, Controls, Quit }
     [SerializeField] private string _tutorialScene = "Prologue";
-    [SerializeField] private string _lobbyScene = "NexusBlockout";
+    [SerializeField] private string _lobbyScene = "Nexus";
     private Page _page;
     private readonly ControlRemappingPanel _remapping = new ControlRemappingPanel();
     private GamePreferences.Options _draft, _saved;

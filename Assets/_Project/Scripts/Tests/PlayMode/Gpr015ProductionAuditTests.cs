@@ -108,7 +108,7 @@ namespace TechGuy.Tests
             var portal = director.ManualExtractionPortal; Assert.IsNotNull(portal);
             Assert.IsTrue(player.GetComponent<NavMeshAgent>().Warp(portal.transform.position)); Assert.IsTrue(portal.TryEnter());
             float end = Time.realtimeSinceStartup + 8;
-            while (SceneManager.GetActiveScene().name != "NexusBlockout") { Assert.Less(Time.realtimeSinceStartup, end); yield return null; }
+            while (SceneManager.GetActiveScene().name != "Nexus") { Assert.Less(Time.realtimeSinceStartup, end); yield return null; }
             yield return null; Assert.AreEqual(RunPhase.Ended, session.Phase);
         }
 

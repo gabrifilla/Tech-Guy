@@ -65,9 +65,9 @@ namespace TechGuy.Tests
             }
             CollectionAssert.AreEqual(colliders[0], colliders[1]);
             CollectionAssert.AreEqual(indices[0], indices[1]); CollectionAssert.AreEqual(vertices[0], vertices[1]);
-            yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null;
-            // The Nexus has its own exponential fog; the run's is linear.
-            Assert.AreEqual(FogMode.ExponentialSquared, RenderSettings.fogMode, "The Nexus does not inherit the fog.");
+            // The Nexus shares the style of Universe 1, fog included, so the leak is looked for in the main menu, whose fog is exponential.
+            yield return SceneManager.LoadSceneAsync("MainMenu"); yield return null;
+            Assert.AreEqual(FogMode.ExponentialSquared, RenderSettings.fogMode, "The next scene does not inherit the fog.");
             Assert.AreNotEqual(_style.Fog, RenderSettings.fogColor); Assert.AreNotEqual(_style.Sky, RenderSettings.ambientSkyColor);
         }
 

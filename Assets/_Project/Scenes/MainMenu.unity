@@ -246,7 +246,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
   _tutorialScene: Prologue
-  _lobbyScene: NexusBlockout
+  _lobbyScene: Nexus
 --- !u!4 &866537598
 Transform:
   m_ObjectHideFlags: 0

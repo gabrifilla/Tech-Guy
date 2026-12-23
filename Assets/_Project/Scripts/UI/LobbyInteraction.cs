@@ -14,12 +14,13 @@ public sealed class LobbyInteraction : MonoBehaviour
         [TextArea] public string description;
         [Tooltip("Empty for an informational station.")]
         public string destinationScene;
+        [Tooltip("The key works this button instead of opening the description.")]
+        public NexusTrainingSwitch trainingSwitch;
     }
 
     [SerializeField] private Transform _player;
     [SerializeField] private LobbyArsenal _arsenal;
     [SerializeField] private Camera _camera;
-    [SerializeField] private bool _blockoutGuide;
     [SerializeField] private Station[] _stations;
     [SerializeField, Min(1f)] private float _interactionRange = 3.5f;
     [SerializeField] private string _mainMenuScene = "MainMenu";
@@ -104,7 +105,8 @@ public sealed class LobbyInteraction : MonoBehaviour
         _nearest = nearest;
         if (_nearest == null || !GamePreferences.WasPressed(GamePreferences.InteractionAction)) return;
         if (_player.TryGetComponent(out CharControlScript inputOwner)) inputOwner.RequireAttackRelease();
-        if (string.IsNullOrEmpty(_nearest.destinationScene)) _showDetails = !_showDetails;
+        if (_nearest.trainingSwitch) _nearest.trainingSwitch.Toggle();
+        else if (string.IsNullOrEmpty(_nearest.destinationScene)) _showDetails = !_showDetails;
         else if (Application.CanStreamedLevelBeLoaded(_nearest.destinationScene))
         {
             _loading = true;
@@ -153,7 +155,7 @@ public sealed class LobbyInteraction : MonoBehaviour
         }
         GUI.Label(new Rect(40, 34, 338, 28), "NEXUS · Equipada: " + equipped, _heading);
         GUI.Label(new Rect(40, 66, 338, 50),
-            (_blockoutGuide ? "Travessia via conexão central\n[" : "Arsenal à esquerda · Treino logo adiante\n[") + GamePreferences.MovementLabel +
+            "Oficina à esquerda · Travessia adiante\n[" + GamePreferences.MovementLabel +
             "] Mover · [" + GamePreferences.BindingLabel(GamePreferences.InteractionAction) + "] Interagir", _body);
         DrawIncursionDirection(width, height, scale);
         if (_nearest != null)
@@ -164,6 +166,7 @@ public sealed class LobbyInteraction : MonoBehaviour
             GUI.Label(new Rect(box.x + 18, box.y + 10, 505, 30), _nearest.title, _heading);
             GUI.Label(new Rect(box.x + 18, box.y + 46, 505, panelHeight - 50),
                 _loading ? "Conectando ao mundo..." : _showDetails ? _nearest.description :
+                _nearest.trainingSwitch ? "[" + GamePreferences.BindingLabel(GamePreferences.InteractionAction) + "] " + _nearest.trainingSwitch.Prompt :
                 string.IsNullOrEmpty(_nearest.destinationScene) ? "[" + GamePreferences.BindingLabel(GamePreferences.InteractionAction) + "] Acessar terminal" : "[" + GamePreferences.BindingLabel(GamePreferences.InteractionAction) + "] Iniciar incursão", _body);
         }
         GUI.matrix = oldMatrix;
@@ -181,7 +184,7 @@ public sealed class LobbyInteraction : MonoBehaviour
             if (point.z < 0f) direction = -direction;
             string arrow = Mathf.Abs(direction.x) > Mathf.Abs(direction.y)
                 ? direction.x > 0 ? "→" : "←" : direction.y > 0 ? "↓" : "↑";
-            GUI.Label(new Rect(40, 102, 338, 26), "Incursão " + arrow + " · portal ciano", _body);
+            GUI.Label(new Rect(40, 102, 338, 26), "Incursão " + arrow + " · portal da Travessia", _body);
             return;
         }
     }

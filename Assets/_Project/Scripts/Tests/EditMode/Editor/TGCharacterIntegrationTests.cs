@@ -183,7 +183,7 @@ namespace TechGuy.Tests.CharacterIntegration
         }
 
         [TestCase("NexusLobby", true)]
-        [TestCase("NexusBlockout", true)]
+        [TestCase("Nexus", true)]
         [TestCase("FirstSector", true)]
         [TestCase("PrologueTutorial", true)]
         [TestCase("Prologue", true)]
@@ -235,13 +235,13 @@ namespace TechGuy.Tests.CharacterIntegration
         [TestCase("ProceduralStageAuthoring", "ProgressionDirector", "_returnScene")]
         public void SavedProductionRoutesUseTheRoomBasedNexus(string sceneName, string componentType, string field)
         {
-            Assert.That(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == "Assets/_Project/Scenes/NexusBlockout.unity"), Is.True);
+            Assert.That(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == "Assets/_Project/Scenes/Nexus.unity"), Is.True);
             var scene = EditorSceneManager.OpenPreviewScene("Assets/_Project/Scenes/" + sceneName + ".unity");
             try
             {
                 var component = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MonoBehaviour>(true))
                     .Single(c => c && c.GetType().Name == componentType);
-                Assert.That(new SerializedObject(component).FindProperty(field).stringValue, Is.EqualTo("NexusBlockout"));
+                Assert.That(new SerializedObject(component).FindProperty(field).stringValue, Is.EqualTo("Nexus"));
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }

@@ -22,6 +22,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
     [SerializeField] private Transform _player;
     [SerializeField, Tooltip("Lugar do Desconhecido na cena. Vazio: terminal e corpo são montados com primitivas.")] private Transform _residentSpot;
     [SerializeField, Tooltip("Aceso só com o terminal ativo.")] private GameObject _poweredVisual;
+    [SerializeField, Tooltip("Doca do terminal: só responde com ela montada.")] private NexusDock _dock;
 
     private MetaProgressStore _store;
     private MetaProgressProfile _profile;
@@ -42,12 +43,14 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
     public UnknownFigure Figure => _figure;
 
     public bool IsActive => _active;
+    /// <summary>Rescued and with the ground under it built: the only state in which the terminal answers.</summary>
+    public bool IsAvailable => _active && (!_dock || _dock.State == NexusDockState.Mounted);
     public bool IsOpen => _open;
     public MetaProgressProfile Profile => _profile;
 
     /// <summary>The scene brings the console; the resident is built on <paramref name="residentSpot"/>.</summary>
-    public void ConfigureScene(Transform player, Transform residentSpot, GameObject poweredVisual)
-    { _player = player; _residentSpot = residentSpot; _poweredVisual = poweredVisual; }
+    public void ConfigureScene(Transform player, Transform residentSpot, GameObject poweredVisual, NexusDock dock)
+    { _player = player; _residentSpot = residentSpot; _poweredVisual = poweredVisual; _dock = dock; }
 
     private void Start()
     {
@@ -63,8 +66,8 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
 
     private void Update()
     {
-        if (!_active) return;
         if (_open) { UpdatePanel(); return; }
+        if (!IsAvailable) return;
         if (GameplayModal.IsOpen || DialoguePanel.IsOpen || !PlayerInRange) return;
         if (_menu.WasChosen(0)) Talk();
         else if (_menu.WasChosen(1)) Chat();
@@ -74,7 +77,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
     /// <summary>"Conversar": one short line; he has more to say once a layer is back (public for tests and tools).</summary>
     public void Chat()
     {
-        if (!_active || _open || GameplayModal.IsOpen || DialoguePanel.IsOpen) return;
+        if (!IsAvailable || _open || GameplayModal.IsOpen || DialoguePanel.IsOpen) return;
         if (HasNewDialogue) { Talk(); return; }
         _profile = _store.Load();
         int layers = Rapport.UnknownLayers(_profile.GiftsGivenTo(MetaAllies.Unknown));
@@ -87,7 +90,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
     /// </summary>
     public bool TryGiveGift()
     {
-        if (!_active || _open || GameplayModal.IsOpen || DialoguePanel.IsOpen) return false;
+        if (!IsAvailable || _open || GameplayModal.IsOpen || DialoguePanel.IsOpen) return false;
         bool given = _store.TryGiveGift(MetaAllies.Unknown, out var profile);
         _profile = profile;
         if (!given)
@@ -116,7 +119,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
     /// <summary>Unseen dialogue first, then the terminal; once seen, the terminal opens directly (public for tests and tools).</summary>
     public void Talk()
     {
-        if (!_active || _open || GameplayModal.IsOpen) return;
+        if (!IsAvailable || _open || GameplayModal.IsOpen) return;
         if (!HasNewDialogue) { OpenTerminal(); return; }
         DialoguePanel.Show(MetaAllies.UnknownDisplayName, MetaAllies.UnknownNexusLines, () =>
         {
@@ -127,7 +130,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
 
     public void OpenTerminal()
     {
-        if (!_active || _open) return;
+        if (!IsAvailable || _open) return;
         _profile = _store.Load();
         _open = true; _openedFrame = Time.frameCount; _selected = 0;
         GameplayModal.Enter();
@@ -260,7 +263,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!_active || _open || GameplayModal.IsOpen || DialoguePanel.IsOpen || !PlayerInRange) return;
+        if (!IsAvailable || _open || GameplayModal.IsOpen || DialoguePanel.IsOpen || !PlayerInRange) return;
         int given = _profile.GiftsGivenTo(MetaAllies.Unknown), layers = Rapport.UnknownLayers(given);
         bool canReceive = Rapport.CanReceive(MetaAllies.Unknown, given), has = _profile.gifts > 0;
         _menuOptions.Clear();

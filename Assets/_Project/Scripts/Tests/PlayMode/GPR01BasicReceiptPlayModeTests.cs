@@ -136,7 +136,7 @@ namespace TechGuy.Tests
             var combat = _player.GetComponent<BreakerGauntletCombat>(); var parent = combat.BeginBasicExecutionWithFinisher(true);
             ConfirmFoundationBasic(combat, parent); yield return WaitForFoundationEmission(runtime); var child = runtime.ReserveConfirmedBasicChild(parent); Assert.NotNull(child);
             var budget = runtime.Budget;
-            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("NexusBlockout"); yield return null;
+            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Nexus"); yield return null;
             Assert.IsFalse(child.IsValid); Assert.AreEqual(0, budget.LiveRoots); child.Dispose();
         }
 

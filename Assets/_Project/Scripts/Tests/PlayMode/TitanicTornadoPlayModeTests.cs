@@ -194,7 +194,7 @@ namespace TechGuy.Tests
         [UnityTest] public IEnumerator TornadoSceneTransitionDestroysWorldSpacePool()
         {
             yield return PrepareTitanic(); var runtime = _player.GetComponent<ProtocolRuntime>(); yield return TornadoCombo(); var budget = runtime.Budget;
-            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("NexusBlockout"); yield return null;
+            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Nexus"); yield return null;
             Assert.AreEqual(0, budget.LiveRoots);
             Assert.AreEqual(0, UnityEngine.Object.FindObjectsByType<LineRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).Count(x => x.name == "Swirling wind"));
         }

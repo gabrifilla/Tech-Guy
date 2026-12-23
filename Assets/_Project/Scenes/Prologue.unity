@@ -3832,7 +3832,7 @@ MonoBehaviour:
     type: 3}
   _heavyPrefab: {fileID: 1008936893400956933, guid: 5403a846fcc86a644a4a480b2a86fd54,
     type: 3}
-  _lobbyScene: NexusBlockout
+  _lobbyScene: Nexus
   _eraserSpeed: 3.2
 --- !u!4 &170680680
 Transform:

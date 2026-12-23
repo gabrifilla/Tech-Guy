@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -22,7 +21,7 @@ public static partial class NexusPlazaBuilder
     /// <summary>Everything that never moves: the plaza, the crossing and the areas.</summary>
     private static Rect[] Fixed => Deck.Concat(Annexes).ToArray();
 
-    private const string TrainingSource = "Assets/_Project/Scenes/NexusBlockout.unity", PaintedFolder = "Assets/_Project/Art/Nexus/Painted/";
+    private const string PaintedFolder = "Assets/_Project/Art/Nexus/Painted/";
     private static readonly Vector3 ArchiveAt = new Vector3(8.3f, 0, 5.6f), TerminalAt = new Vector3(25.9f, 0, -.2f);
 
     private static Material _amber, _amberDim, _gold, _workFloor, _workFloorLight, _wood, _roomFloor, _roomFloorDark, _roomWall, _cloth, _sheet, _rose, _mat, _matLight, _rope, _artifact;
@@ -399,9 +398,8 @@ public static partial class NexusPlazaBuilder
             });
             look.gameObject.SetActive(!on);
         }
-        // The old dummy as it is (Actor, health, capsule off the Ground layer); only what is seen changes.
+        // The prefab is only the target (Actor, health, capsule off the Ground layer); its body is drawn here.
         dummy.name = "Boneco"; dummy.transform.SetParent(station, false); dummy.transform.position = target;
-        foreach (var renderer in dummy.GetComponentsInChildren<MeshRenderer>(true)) Object.DestroyImmediate(renderer);
         Prop("Corpo do boneco", dummy.transform, Vector3.zero, Quaternion.identity, () =>
         {
             var m = _m; _kit.Prism(m.Rack, new Vector3(0, .1f, 0), .48f, .4f, .2f, 10); _kit.Prism(m.Trim, new Vector3(0, .22f, 0), .3f, .24f, .08f, 10);
@@ -413,13 +411,10 @@ public static partial class NexusPlazaBuilder
         }).gameObject.layer = 0;
     }
 
-    /// <summary>The training target of the old Nexus, copied into <paramref name="scene"/>. The old scene is closed untouched.</summary>
-    private static GameObject CopyDummy(Scene scene)
+    private static GameObject PlaceDummy(Scene scene)
     {
-        Scene old = EditorSceneManager.OpenScene(TrainingSource, OpenSceneMode.Additive);
-        var source = old.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<TrainingDummy>(true)).Single(); SceneManager.SetActiveScene(scene);
-        var copy = Object.Instantiate(source.gameObject); copy.transform.localScale = Vector3.one * .95f; if (copy.scene != scene) SceneManager.MoveGameObjectToScene(copy, scene);
-        EditorSceneManager.CloseScene(old, true); return copy;
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DummyPrefab); if (!prefab) throw new InvalidOperationException("Training target is missing: " + DummyPrefab);
+        return (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
     }
 
     // ---------------------------------------------------------------- plaza stations, terminal, areas
@@ -449,10 +444,10 @@ public static partial class NexusPlazaBuilder
     private static void BuildTerminal(Transform stations, NexusDock dock, Transform player)
     {
         var root = Child(stations, "Terminal de Melhorias"); root.position = TerminalAt; Child(root, "Interaction point").localPosition = Vector3.up * .06f;
-        root.gameObject.AddComponent<NexusUpgradeTerminal>().ConfigureScene(player, dock.transform.Find("Lugar do Desconhecido"), dock.transform.Find("Projeção do terminal/Terminal ligado").gameObject);
+        root.gameObject.AddComponent<NexusUpgradeTerminal>().ConfigureScene(player, dock.transform.Find("Lugar do Desconhecido"), dock.transform.Find("Projeção do terminal/Terminal ligado").gameObject, dock);
     }
 
-    private static void BuildRooms()
+    private static NexusRoom[] BuildRooms()
     {
         var root = new GameObject("Áreas").transform;
         void Room(string name, string title, string subtitle, Rect floor, Color accent)
@@ -463,5 +458,6 @@ public static partial class NexusPlazaBuilder
         Room("Quarto", "Quarto do Dante", "a mesa onde tudo começou", Bedroom, new Color(1f, .45f, .7f));
         Room("Treino", "Treino", "experimentar o kit", Training, new Color(.95f, .92f, .86f));
         Room("Doca", "Laboratório do Desconhecido", "um NPC que você nunca terminou", Docks[0].Floor, new Color(.6f, .55f, 1f));
+        return root.GetComponentsInChildren<NexusRoom>();
     }
 }

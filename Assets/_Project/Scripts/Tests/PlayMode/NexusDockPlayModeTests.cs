@@ -15,7 +15,7 @@ namespace TechGuy.Tests
     /// <summary>New Nexus, "praça com docas": the path to the dock grows ahead of whoever walks it, only settled ground opens, and it never drops the player.</summary>
     public sealed class NexusDockPlayModeTests
     {
-        private const string Plaza = "Assets/_Project/Scenes/Review/NexusPlaza.unity";
+        private const string Plaza = "Assets/_Project/Scenes/Nexus.unity";
         private const float PlazaEdge = 12f, DockStart = 20f, ResidentReached = 22.6f;
 
         private NavMeshAgent _player; private NexusDock _dock; private Keyboard _keyboard; private Mouse _mouse;
@@ -87,7 +87,7 @@ namespace TechGuy.Tests
         public IEnumerator WalksFromTheArrivalToTheResidentWithoutTouchingTheEdge([Values(0f, -.8f)] float lane)
         {
             _case = "walk to the resident"; float closest = 99f, slowest = 99f, mark = 0f; Vector3 from = default; int worst = 0; string where = "", slowAt = "";
-            yield return Tap(Key.T);
+            yield return Switch();
             yield return WalkUntil(GameControl.MoveUp, p => p.z >= lane);
             yield return WalkUntil(GameControl.MoveRight, p =>
             {
@@ -166,13 +166,13 @@ namespace TechGuy.Tests
         [UnityTest]
         public IEnumerator BackToAbsentOnThePathReturnsThePlayer()
         {
-            // Live, with the path half built around the player; then T again rescues and it can be walked again.
+            // Live, with the path half built around the player; then the signal comes again and it can be walked again.
             foreach (float x in new[] { 10f, 12.4f, 15.5f, 22f })
             {
-                _case = "T at x=" + x; if (_dock.State == NexusDockState.Absent) yield return Rescue();
+                _case = "taken apart at x=" + x; if (_dock.State == NexusDockState.Absent) yield return Rescue();
                 Place(new Vector3(8f, .1f, 0)); yield return null;
                 yield return WalkUntil(GameControl.MoveRight, p => p.x >= x);
-                bool onPath = _dock.Contains(_player.transform.position); yield return Tap(Key.T);
+                bool onPath = _dock.Contains(_player.transform.position); yield return Switch();
                 Assert.AreEqual(NexusDockState.Absent, _dock.State); Assert.AreEqual(0f, _dock.OpenLength); Assert.Less(_player.transform.position.x, PlazaEdge, "Back in the plaza.");
                 if (onPath) Assert.Less(Vector3.Distance(Flat(_player.transform.position), Flat(_dock.ReturnPoint)), .5f);
                 for (int i = 0; i < 6; i++) { yield return null; Watch(); }
@@ -199,9 +199,9 @@ namespace TechGuy.Tests
             Report();
         }
 
-        /// <summary>T from Absent, and the blocks gathered.</summary>
+        /// <summary>The signal from Absent, and the blocks gathered.</summary>
         private IEnumerator Rescue()
-        { yield return Tap(Key.T); Assert.AreEqual(NexusDockState.Signal, _dock.State); while (_dock.IsTransitioning) yield return null; }
+        { yield return Switch(); Assert.AreEqual(NexusDockState.Signal, _dock.State); while (_dock.IsTransitioning) yield return null; }
 
         /// <summary>No block in the air nor about to be called.</summary>
         private IEnumerator Settle()
@@ -257,15 +257,15 @@ namespace TechGuy.Tests
         }
 
         [UnityTest, Timeout(240000)]
-        public IEnumerator PressingTheKeyRepeatedlyNeverDropsNorTrapsThePlayer()
+        public IEnumerator SwitchingTheDockRepeatedlyNeverDropsNorTrapsThePlayer()
         {
-            // Mashing T while pushing into the opening.
+            // Switching back and forth while pushing into the opening.
             _case = "mash at the opening"; Place(new Vector3(10f, .1f, 0)); yield return null;
             for (int i = 0; i < 12; i++) { yield return Mash(i % 5 * 4 + 1, GameControl.MoveRight); }
             // Blocks in the air, the first stretch just open, and further on.
             foreach (float at in new[] { .3f, .65f, 1.2f })
             {
-                _case = "T after " + at + "s of assembly"; _dock.SetState(NexusDockState.Signal, false); Place(new Vector3(10f, .1f, 0)); yield return null;
+                _case = "switched after " + at + "s of assembly"; _dock.SetState(NexusDockState.Signal, false); Place(new Vector3(10f, .1f, 0)); yield return null;
                 float end = Time.time + at; while (Time.time < end) { Hold(GameControl.MoveRight); yield return null; Watch(); }
                 yield return Mash(1, GameControl.MoveRight); yield return Mash(10, GameControl.MoveRight); yield return Mash(20, GameControl.MoveRight);
             }
@@ -275,7 +275,7 @@ namespace TechGuy.Tests
                 foreach (float x in new[] { 11.45f, 15.5f, 22f })
                     foreach (int delay in new[] { 1, 6 })
                     {
-                        _case = $"T {delay} frames after {action} at x={x}"; yield return Ready(holder);
+                        _case = $"switched {delay} frames after {action} at x={x}"; yield return Ready(holder);
                         _dock.SetState(NexusDockState.Mounted, false); yield return null; yield return null;
                         Place(new Vector3(x, .1f, 0)); yield return null; yield return null;
                         float limit = Time.time + 4f; bool started = action == GameControl.MoveRight;
@@ -299,9 +299,7 @@ namespace TechGuy.Tests
         private IEnumerator Mash(int frames, GameControl held)
         {
             for (int i = 0; i < frames; i++) { Hold(held); yield return null; Watch(); }
-            InputSystem.QueueStateEvent(_keyboard, new KeyboardState((Key)Enum.Parse(typeof(Key), GamePreferences.Binding(held).ToString()), Key.T));
-            var before = _dock.State; yield return null; Watch(); yield return null; Watch();
-            if (_dock.State == before) _broken.Add(_case + ": T ignored");
+            Toggle(); yield return null; Watch(); yield return null; Watch();
             Hold(held); yield return null; Watch();
         }
 
@@ -384,8 +382,9 @@ namespace TechGuy.Tests
         private void Hold(params GameControl[] controls) =>
             InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Array.ConvertAll(controls, c => (Key)Enum.Parse(typeof(Key), GamePreferences.Binding(c).ToString()))));
 
-        private IEnumerator Tap(Key key)
-        { InputSystem.QueueStateEvent(_keyboard, new KeyboardState(key)); yield return null; yield return null; InputSystem.QueueStateEvent(_keyboard, new KeyboardState()); yield return null; }
+        /// <summary>Straight on the dock: the isolated profile has no rescue, so the save neither moves it nor is written.</summary>
+        private void Toggle() => _dock.SetState(_dock.State == NexusDockState.Absent ? NexusDockState.Signal : NexusDockState.Absent, true);
+        private IEnumerator Switch() { Hold(); Toggle(); yield return null; yield return null; yield return null; }
 
         private static IEnumerator Until(Func<bool> done, float seconds, string what)
         { float end = Time.time + seconds; while (!done()) { Assert.Less(Time.time, end, what); yield return null; } }

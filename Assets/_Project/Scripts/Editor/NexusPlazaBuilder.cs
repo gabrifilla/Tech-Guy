@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using TMPro;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -11,17 +10,16 @@ using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// First playable slice of the new Nexus (22/12/2026), "praça com docas": a calm plaza over the void in the language of the
-/// "Núcleo do Servidor", the crossing to the north and one dock that assembles itself. Own review scene, outside the Build
-/// Settings; rebuilding replaces its content. A new dock is one more <see cref="DockSpec"/>: the plaza is not touched.
+/// The Nexus (22/12/2026), "praça com docas": a calm plaza over the void in the language of the "Núcleo do Servidor", the
+/// crossing to the north and one dock that assembles itself. The whole scene comes from here; rebuilding replaces its content.
+/// A new dock is one more <see cref="DockSpec"/>: the plaza is not touched.
 /// </summary>
 public static partial class NexusPlazaBuilder
 {
-    public const string ScenePath = "Assets/_Project/Scenes/Review/NexusPlaza.unity";
+    public const string ScenePath = "Assets/_Project/Scenes/Nexus.unity";
     private const string SourceScene = "Assets/_Project/Scenes/FirstSector.unity";
     private const string StylePath = "Assets/_Project/Art/ServerCore/Estilo do Universo 1.asset";
     private const string Art = "Assets/_Project/Art/NexusPlaza";
@@ -77,15 +75,7 @@ public static partial class NexusPlazaBuilder
     private static Mesh _meshes;
     private static readonly List<(string name, Vector3 centre, Vector3 size, Quaternion turn)> Solids = new List<(string, Vector3, Vector3, Quaternion)>();
 
-    [MenuItem("Tech Guy/Protótipo/Nexus novo/Abrir praça com docas")]
-    public static void Open()
-    {
-        if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        if (!File.Exists(ScenePath)) { Build(); return; }
-        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-    }
-
-    [MenuItem("Tech Guy/Protótipo/Nexus novo/Reconstruir praça com docas")]
+    [MenuItem("Tech Guy/Nexus/Reconstruir praça com docas")]
     public static void Build()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -102,7 +92,7 @@ public static partial class NexusPlazaBuilder
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         SceneManager.MoveGameObjectToScene(player, scene); SceneManager.MoveGameObjectToScene(camera.gameObject, scene);
         SceneManager.SetActiveScene(scene); EditorSceneManager.CloseScene(source, true);
-        SetUpPlayer(player, camera); var dummy = CopyDummy(scene);
+        SetUpPlayer(player, camera); var dummy = PlaceDummy(scene);
 
         CreateMaterials(); CreateAreaMaterials(); _m = _style.Materials;
         _kit = new ServerCoreKit(_m, new System.Random(2212), true, SaveMesh) { Layer = 2 }; // same layer as the run's scenery: the rim light skips it
@@ -111,20 +101,22 @@ public static partial class NexusPlazaBuilder
         BuildDeck(); BuildLooseEdge(); BuildVoid(); BuildSleepingDocks(); BuildPlazaFurniture(); BuildCrossing(room); BuildPylons(room);
         _kit.Flush(Child(room, "Cenário"));
         var stations = new GameObject("Estações").transform;
-        BuildWorkshop(room, stations, player.transform); BuildBedroom(room); BuildTraining(room, stations, dummy); BuildArchive(room, stations); BuildRooms();
+        BuildWorkshop(room, stations, player.transform); BuildBedroom(room); BuildTraining(room, stations, dummy); BuildArchive(room, stations); var areas = BuildRooms();
         BuildColliders(room);
         var agent = player.GetComponent<NavMeshAgent>();
         var docks = Docks.Select(spec => BuildDock(room, spec, agent)).ToArray();
         BuildTerminal(stations, docks[0], player.transform);
         BakeNavigation(room);
+        FirstSectorBuilder.ValidatePaths(Arrival, stations.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Interaction point").Select(t => t.position).ToArray());
         foreach (var dock in docks) dock.SetState(NexusDockState.Absent, false); // baked mounted, saved absent
         BuildLight(room);
         new GameObject("Revelação do portal").AddComponent<RoomRevealCamera>()
             .Configure(camera.GetComponent<TechGuy.Cameras.TG_TopDown_Camera>(), player.transform, PortalPoint + Vector3.back * .5f);
+        var guide = BuildLogic(player.GetComponent<PlayerActor>(), camera, stations, areas, docks[0]);
         if (!SharedHudBuilder.InstallInScene(scene)) throw new InvalidOperationException("Shared HUD is missing.");
-        BuildTestKey(docks[0], Docks[0].Resident);
+        ReserveCombatHud(scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<PlayerHUD>(true)).Single(), guide, dummy.transform);
 
-        EditorSceneManager.SaveScene(scene, ScenePath);
+        EditorSceneManager.SaveScene(scene, ScenePath); EnsureInBuild();
         AssetDatabase.SaveAssets();
         Debug.Log("NEXUS_PLAZA_BUILT: " + ScenePath);
     }
@@ -641,18 +633,6 @@ public static partial class NexusPlazaBuilder
 
     private static Light Sun(Transform parent, string name, Vector3 angles, Color color, float intensity)
     { var light = Child(parent, name).gameObject.AddComponent<Light>(); light.type = LightType.Directional; light.transform.rotation = Quaternion.Euler(angles); light.color = color; light.intensity = intensity; return light; }
-
-    private static void BuildTestKey(NexusDock dock, string resident)
-    {
-        var canvas = new GameObject("Protótipo - tecla da doca", typeof(Canvas), typeof(CanvasScaler)); canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay; canvas.GetComponent<Canvas>().sortingOrder = 40;
-        var scaler = canvas.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
-        var plate = new GameObject("Fundo", typeof(RectTransform)).AddComponent<Image>(); plate.transform.SetParent(canvas.transform, false); plate.raycastTarget = false; plate.color = new Color(.01f, .025f, .045f, .78f);
-        var back = plate.rectTransform; back.anchorMin = back.anchorMax = back.pivot = new Vector2(0, 1); back.anchoredPosition = new Vector2(20, -20); back.sizeDelta = new Vector2(690, 52);
-        var label = new GameObject("Texto", typeof(RectTransform)).AddComponent<TextMeshProUGUI>(); label.transform.SetParent(canvas.transform, false);
-        var rect = label.rectTransform; rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1); rect.anchoredPosition = new Vector2(36, -32); rect.sizeDelta = new Vector2(720, 40);
-        label.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath); label.fontSize = 24; label.color = new Color(.8f, .93f, 1f, .92f); label.raycastTarget = false; label.text = "T";
-        canvas.AddComponent<NexusDockTestKey>().Configure(dock, resident, label);
-    }
 
     // ---------------------------------------------------------------- helpers
     private static float Range(float a, float b) => _kit.Range(a, b);

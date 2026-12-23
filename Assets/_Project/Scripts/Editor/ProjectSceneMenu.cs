@@ -14,7 +14,7 @@ public static class ProjectSceneMenu
     public static void OpenFirstSector() => OpenScene(FirstSectorBuilder.ScenePath);
 
     [MenuItem("Tech Guy/Cenas/Abrir Nexus")]
-    public static void OpenLobby() => OpenScene(NexusBlockoutBuilder.ScenePath);
+    public static void OpenLobby() => OpenScene(NexusPlazaBuilder.ScenePath);
 
     [MenuItem("Tech Guy/Legado/Cenas/Abrir Combat Study")]
     public static void OpenCombat() => OpenScene(CombatStudyBuilder.ScenePath);

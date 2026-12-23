@@ -29,6 +29,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/NexusBlockout.unity
     guid: d9c5ad58160cf614e984e1c4f2599d39
+  - enabled: 1
+    path: Assets/_Project/Scenes/Nexus.unity
+    guid: da3c2dd90d2caa64c838a80c25342a47
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: 9e7be553448fa2546aea5752021cbcf7,
       type: 2}

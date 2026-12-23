@@ -34,7 +34,7 @@ namespace TechGuy.Tests
             if(_keyboardEnabled)InputSystem.DisableDevice(_oldKeyboard);if(_mouseEnabled)InputSystem.DisableDevice(_oldMouse);
             _keyboard=InputSystem.AddDevice<Keyboard>();_mouse=InputSystem.AddDevice<Mouse>();
             Time.timeScale=1;AudioListener.pause=false;
-            yield return SceneManager.LoadSceneAsync("NexusBlockout");yield return null;yield return null;
+            yield return SceneManager.LoadSceneAsync("Nexus");yield return null;yield return null;
             _presenter=UnityEngine.Object.FindFirstObjectByType<RunResultsPresenter>();Assert.IsNotNull(_presenter);
         }
         [UnityTearDown] public IEnumerator Cleanup()
@@ -65,7 +65,7 @@ namespace TechGuy.Tests
                     Assert.That(_presenter.BlocksInput, Is.True, "Rebound side mouse button must retain modal ownership until release.");
                     InputSystem.QueueStateEvent(_mouse, new MouseState()); yield return null; yield return null;
                     Assert.That(_presenter.BlocksInput, Is.False);
-                    yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null; yield return null;
+                    yield return SceneManager.LoadSceneAsync("Nexus"); yield return null; yield return null;
                     Assert.That(GamePreferences.WeaponSpecialBinding, Is.EqualTo(KeyCode.Mouse4), "Binding survives a scene reload.");
                 }
             }
@@ -95,7 +95,7 @@ namespace TechGuy.Tests
             foreach(var outcome in new[]{"Victory","Death","Aborted"})
             {
                 var s=Data(outcome);Store(s);RunResultsHandoff.Expect(s.SessionId);
-                yield return SceneManager.LoadSceneAsync("NexusBlockout");yield return null;yield return null;
+                yield return SceneManager.LoadSceneAsync("Nexus");yield return null;yield return null;
                 _presenter=UnityEngine.Object.FindFirstObjectByType<RunResultsPresenter>();
                 Assert.IsTrue(_presenter.IsOpen);Assert.AreEqual(outcome,_presenter.Model.Outcome);Assert.AreEqual(s.SessionId,_presenter.Model.SessionId);
                 Assert.IsNull(RunResultsHandoff.Consume());_presenter.Close();yield return null;yield return null;
@@ -199,7 +199,7 @@ namespace TechGuy.Tests
         }
         [UnityTest] public IEnumerator PersistedSummarySurvivesSceneReloadWithoutAutomaticOldResult()
         {
-            var s=Data();Store(s);yield return SceneManager.LoadSceneAsync("NexusBlockout");yield return null;yield return null;
+            var s=Data();Store(s);yield return SceneManager.LoadSceneAsync("Nexus");yield return null;yield return null;
             _presenter=UnityEngine.Object.FindFirstObjectByType<RunResultsPresenter>();Assert.IsFalse(_presenter.IsOpen);
             _presenter.OpenManual();Assert.AreEqual(s.SessionId,_presenter.Model.SessionId);
             Assert.AreEqual(1,UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length);
@@ -213,7 +213,7 @@ namespace TechGuy.Tests
                 var director=UnityEngine.Object.FindFirstObjectByType<ProgressionDirector>();var session=director.ManualSession;
                 Assert.IsTrue(director.TryAbortManualRun(session.Id));
                 float deadline=Time.realtimeSinceStartup+12;
-                while(SceneManager.GetActiveScene().name!="NexusBlockout"){Assert.Less(Time.realtimeSinceStartup,deadline);yield return null;}
+                while(SceneManager.GetActiveScene().name!="Nexus"){Assert.Less(Time.realtimeSinceStartup,deadline);yield return null;}
                 yield return null;yield return null;
                 _presenter=UnityEngine.Object.FindFirstObjectByType<RunResultsPresenter>();Assert.IsTrue(_presenter.IsOpen);
                 Assert.AreEqual(session.Id.ToString(),_presenter.Model.SessionId);Assert.AreEqual("Aborted",_presenter.Model.Outcome);
@@ -242,7 +242,7 @@ namespace TechGuy.Tests
         [UnityTest] public IEnumerator GPRSafetySceneReloadRequiresHeldGameplayKeysReleased()
         {
             InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.W, Key.Q)); yield return null;
-            yield return SceneManager.LoadSceneAsync("NexusBlockout"); yield return null;
+            yield return SceneManager.LoadSceneAsync("Nexus"); yield return null;
             _presenter = UnityEngine.Object.FindFirstObjectByType<RunResultsPresenter>();
             var player = UnityEngine.Object.FindFirstObjectByType<PlayerActor>();
             var control = player.GetComponent<CharControlScript>(); control.SendMessage("OnApplicationFocus", true);
