@@ -78,6 +78,10 @@ public sealed class FrontalReflector : MonoBehaviour, IIncomingDamageFilter
     /// <summary>Total hits blocked by the front (test/telemetry seam).</summary>
     public int BlockedHits { get; private set; }
 
+    /// <summary>The scenery shocks from the floor: it goes under the shield, with no block.</summary>
+    public float FilterIncomingDamage(float amount, RunDamageSource source) =>
+        ReferenceEquals(source, EnvironmentDamage.Source) ? amount : FilterIncomingDamage(amount);
+
     public float FilterIncomingDamage(float amount)
     {
         if (amount <= 0f || !_ai || !_ai.player) return amount;

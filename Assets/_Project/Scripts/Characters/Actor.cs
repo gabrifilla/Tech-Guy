@@ -156,7 +156,7 @@ public class Actor : MonoBehaviour
         // Directional blocks (the Guarda's front, Etapa 3): the filter may zero the HP damage of this hit.
         // Posture is a separate channel and is not affected here.
         if (amount > 0f && TryGetComponent<IIncomingDamageFilter>(out var damageFilter))
-            amount = Mathf.Max(0f, damageFilter.FilterIncomingDamage(amount));
+            amount = Mathf.Max(0f, damageFilter.FilterIncomingDamage(amount, source));
         foreach (var modifier in _damageTakenModifiers)
             if (modifier.Key) amount *= modifier.Value;
 

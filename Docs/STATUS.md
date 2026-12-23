@@ -23,7 +23,7 @@
 ## Nomes exibidos (22/12/2026) — aprovados e aplicados
 - Kit, boons, fusões e efeitos da Manopla com os nomes novos em cartas, HUD, resultado, rapport e prólogo. IDs, enums e saves iguais; Arco e Lança intocados. Lista antigo → novo: [plano](plano/TECH_GUY_PLANO_RESET_DE_LOOP.md), seção 8, decisão 3. As entradas antigas deste arquivo usam os nomes da época.
 - Corrigido depois: o painel de build da pausa mostra as teclas atuais em vez das letras internas (e se atualiza ao remapear), e a tela de resultado mostra o nome das cinco transformações da Manopla em vez do ID.
-- **Não validado no Unity:** não compilado, testes não rodados, textos não vistos na tela.
+- **Validado no Unity em 22/12/2026:** compila; testes de cartas, recompensas e resultado passaram (52/52). Falta ver os textos na tela, remapear uma tecla com a build aberta e conferir o nome no resultado.
 
 ## Decisões de 21/12/2026
 - **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; toda run passa por todos os universos, com o primeiro fixo e a ordem dos demais **sorteada**; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial: tecnológico, noir, cartoon, pixel, mangá e realista.
@@ -52,7 +52,7 @@
 - **Custo (Editor, sala cheia, 11 inimigos, seed 101):** quadro mediano de 5,8–6,4 ms sem o estilo e 6,2–6,4 ms com ele; draw calls de 675 para 725; ~0,2 s a mais no carregamento da run. Sem medição em build.
 - **Perigos de cenário (22/12/2026; números provisórios, aguardando playtest):** ~70% das lutas têm 1 ou 2 perigos, sorteados por run (`RoomHazardPlan`). Nunca na primeira luta, no boss, na loja ou na sala serena. **Faixa elétrica:** a mesma da sala de referência. **Capacitor (novo):** placa redonda que arma quando alguém pisa, avisa 1 s, descarrega uma vez e recarrega 6 s apagada; serve de isca. Ambos tiram 30 de Dante e 60 dos inimigos, e só funcionam durante a luta da sala atual. Dano de cenário não gasta golpe do INTOCADO.
 - **Testes dos perigos:** EditMode 1/1 (500 seeds: 69,6% das lutas com perigo), PlayMode 1/1 (capacitor, liga/desliga, INTOCADO, sala vencida pelo choque). Capturas em `Temp/Universo1/perigos/`.
-- **Pendente:** inimigos comuns continuam pequenos e escuros; o piso mais claro ajuda, mas não resolve sozinho.
+- **Leitura dos inimigos (23/12/2026; provisório, aguardando playtest):** os inimigos humanoides ganharam contorno claro frio. Cor e espessura ficam só em `Art/Toon/Materials/Contorno dos inimigos.mat`; para desligar, `Ink` (.018, .031, .034) e `Ink width` 0,022. Continuam pequenos: tamanho e desenho ficam para a frente de redesign.
 - **O que jogar para validar:** 2 runs seguidas. As salas parecem lugares diferentes? Dá para ler inimigos e avisos no meio da luta?
 
 ### Nexus novo: praça com docas, etapa 1 (22/12/2026) — implementada, aguardando playtest

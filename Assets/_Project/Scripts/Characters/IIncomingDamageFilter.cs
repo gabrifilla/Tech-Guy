@@ -6,4 +6,7 @@ public interface IIncomingDamageFilter
 {
     /// <summary>Returns the HP damage that should actually apply (0 = fully blocked).</summary>
     float FilterIncomingDamage(float amount);
+
+    /// <summary>Same hit with its provenance (null when unknown). Override only when the source changes the answer.</summary>
+    float FilterIncomingDamage(float amount, RunDamageSource source) => FilterIncomingDamage(amount);
 }

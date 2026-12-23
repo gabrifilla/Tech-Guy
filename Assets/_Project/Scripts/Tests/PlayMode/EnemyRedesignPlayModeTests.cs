@@ -117,6 +117,10 @@ namespace TechGuy.Tests
                 actor.TakeDamage(20f);
                 Assert.AreEqual(hp, actor.health, .01f, "Front blocks HP damage.");
                 Assert.AreEqual(1, reflector.BlockedHits);
+                EnvironmentDamage.Deal(actor, 5f);
+                Assert.AreEqual(hp - 5f, actor.health, .01f, "A floor shock goes through the shield.");
+                Assert.AreEqual(1, reflector.BlockedHits, "The shock is not a block.");
+                hp = actor.health;
                 guard.transform.rotation = Quaternion.LookRotation(Vector3.forward); // back to the player
                 actor.TakeDamage(20f);
                 Assert.Less(actor.health, hp, "From behind the Guarda takes damage.");
