@@ -34,18 +34,6 @@ public sealed class NexusRoom : MonoBehaviour
         return new Vector3(x, player.y, z);
     }
 
-    /// <summary>
-    /// Etapa 5N · N2b: the rectangle (x/z) the camera focus may move in while this is the current room: the floor grown by
-    /// <paramref name="margin"/> and shrunk by the half view. An axis narrower than the view collapses to the room centre.
-    /// </summary>
-    public Rect FocusBounds(Vector2 halfView, float margin)
-    {
-        Vector3 c = transform.position;
-        float hx = _size.x * .5f + margin - halfView.x, hz = _size.y * .5f + margin - halfView.y;
-        hx = Mathf.Max(0f, hx); hz = Mathf.Max(0f, hz);
-        return Rect.MinMaxRect(c.x - hx, c.z - hz, c.x + hx, c.z + hz);
-    }
-
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = _accent;

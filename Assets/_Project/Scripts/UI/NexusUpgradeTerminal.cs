@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// Fase 1b Nexus terminal. Before the first ally is rescued it stands dark and inert. After the rescue the ally
 /// ("Desconhecido", placeholder identity) stands beside it; interacting plays a short dialogue the first time (saved as
 /// seen) and then opens the upgrade list — later visits open the list directly (name, one-line description, cost, state, balance). Each upgrade is bought once with Fragmentos and
-/// saved at once in MetaProgress. Visuals are primitives (no new asset); the panel owns a <see cref="GameplayModal"/>.
+/// saved at once in MetaProgress. The scene brings the console; the panel owns a <see cref="GameplayModal"/>.
 /// Keys: arrows or W/S select · Enter/Space buy · Esc/Backspace/interaction close · mouse click buys.
 /// </summary>
 public sealed class NexusUpgradeTerminal : MonoBehaviour
@@ -20,7 +20,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
         Short = new Color(.90f, .63f, .60f, 1);
 
     [SerializeField] private Transform _player;
-    [SerializeField, Tooltip("Lugar do Desconhecido na cena. Vazio: terminal e corpo são montados com primitivas.")] private Transform _residentSpot;
+    [SerializeField, Tooltip("Lugar do Desconhecido na cena.")] private Transform _residentSpot;
     [SerializeField, Tooltip("Aceso só com o terminal ativo.")] private GameObject _poweredVisual;
     [SerializeField, Tooltip("Doca do terminal: só responde com ela montada.")] private NexusDock _dock;
 
@@ -58,7 +58,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
         _profile = _store.Load();
         _active = _profile.HasAlly(MetaAllies.Unknown);
         if (_player) _inputOwner = _player.GetComponent<CharControlScript>();
-        BuildWorld();
+        ShowResident();
     }
 
     private bool PlayerInRange => _player &&
@@ -223,42 +223,15 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
             GamePreferences.BindingLabel(GamePreferences.InteractionAction) + ": fechar", new Vector2(.04f, .01f), new Vector2(.96f, .05f), 16, Muted, FontStyles.Normal);
     }
 
-    private void BuildWorld()
+    private void ShowResident()
     {
-        if (_residentSpot)
-        {
-            if (_poweredVisual) _poweredVisual.SetActive(_active);
-            // Scene reload is off in this project: never leave a second body behind.
-            var old = _residentSpot.GetComponentInChildren<UnknownFigure>(true);
-            if (old) Destroy(old.gameObject);
-            // Built even before the rescue: his dock keeps the spot hidden until he is home.
-            _figure = UnknownFigure.Create(_residentSpot, Vector3.zero, Rapport.UnknownLayers(_profile.GiftsGivenTo(MetaAllies.Unknown)));
-            return;
-        }
-        var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-        Material Mat(Color color, float emission)
-        {
-            var material = new Material(shader) { color = color };
-            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
-            if (emission > 0 && material.HasProperty("_EmissionColor")) { material.EnableKeyword("_EMISSION"); material.SetColor("_EmissionColor", color * emission); }
-            return material;
-        }
-        var body = new Color(.12f, .15f, .18f);
-        Part(PrimitiveType.Cube, Mat(body, 0), new Vector3(0, .6f, 0), new Vector3(1.1f, 1.2f, .6f), "Terminal body");
-        Part(PrimitiveType.Cube, _active ? Mat(Cyan, 1.4f) : Mat(new Color(.05f, .06f, .07f), 0), new Vector3(0, 1.45f, -.05f), new Vector3(1f, .65f, .08f), "Terminal screen");
-        if (!_active) return;
-        _figure = UnknownFigure.Create(transform, new Vector3(1.3f, 0f, .2f), Rapport.UnknownLayers(_profile.GiftsGivenTo(MetaAllies.Unknown)));
-        var glow = new GameObject("Terminal glow").AddComponent<Light>();
-        glow.transform.SetParent(transform, false); glow.transform.localPosition = new Vector3(0, 1.8f, -.6f);
-        glow.type = LightType.Point; glow.color = Cyan; glow.intensity = 2.5f; glow.range = 6f;
-    }
-
-    private void Part(PrimitiveType type, Material material, Vector3 position, Vector3 scale, string name)
-    {
-        var part = GameObject.CreatePrimitive(type);
-        part.name = name; part.transform.SetParent(transform, false); part.transform.localPosition = position; part.transform.localScale = scale;
-        if (part.TryGetComponent(out Collider collider)) Destroy(collider);
-        part.GetComponent<Renderer>().sharedMaterial = material;
+        if (_poweredVisual) _poweredVisual.SetActive(_active);
+        if (!_residentSpot) return;
+        // Scene reload is off in this project: never leave a second body behind.
+        var old = _residentSpot.GetComponentInChildren<UnknownFigure>(true);
+        if (old) Destroy(old.gameObject);
+        // Built even before the rescue: his dock keeps the spot hidden until he is home.
+        _figure = UnknownFigure.Create(_residentSpot, Vector3.zero, Rapport.UnknownLayers(_profile.GiftsGivenTo(MetaAllies.Unknown)));
     }
 
     private void OnGUI()

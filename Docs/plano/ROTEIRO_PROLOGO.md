@@ -151,7 +151,7 @@
 ---
 
 ### Cena 6 — Chegada ao Nexus *(jogável curto)*
-**Onde:** `NexusBlockout`, como já existe, mas **escuro e vazio**: sem NPCs, terminal apagado (como hoje antes do primeiro resgate).
+**Onde:** cena `Nexus` (praça com docas), mas **escuro e vazio**: sem NPCs, terminal apagado (como hoje antes do primeiro resgate).
 **Jogador:** anda pelo hub. Prompts mínimos.
 
 **Diálogo (ao chegar ao centro):**

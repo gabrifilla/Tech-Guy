@@ -16,7 +16,7 @@
 - **Pausados:** Lança, Arco, protótipos G1/G2/G3. (O prólogo saiu da pausa na Etapa 4c e a arte 2.5D, no Nexus, na 5N.)
 
 ## 2. Onde estamos (21/12/2026)
-- **Agora:** jogar 5b, 5c, 5d.1, 5e e 5N (Nexus pintado). Depois, Etapa 5f (Golpes). O estado completo está no `STATUS.md`.
+- **Agora:** jogar 5b, 5c, 5d.1, 5e e o Nexus novo (praça com docas). Depois, Etapa 5f (Golpes). O estado completo está no `STATUS.md`.
 - **Aprovado em playtest:** Fase 1a (vitória do Universo 1), 1b/1b.1 (Fragmentos, NPC Desconhecido, terminal, economia), passe de inimigos (aggro, recuo limitado, contorno de cobertura), salas-pacote, frente de ameaça (passes 1 a 5), mana/HUD/dash.
 - **Números atuais do combate** (detalhes no STATUS):
   - **Jogador:** vida 500 (700 com Vida reforçada), velocidade 5,0, dash com cooldown de 2,0 s, mana desligada.
@@ -100,6 +100,8 @@
 - **Caminhos com relevância → 5c, feita em 14/11/2026, aguardando playtest:** eventos em ~60% dos corredores (cache de dados, memória do Dante, aposta corrompida, ponto de reparo). Emboscadas ficaram de fora: lutar no corredor precisa de um mini-encontro novo.
 
 ### Etapa 5N — Nexus novo em 2.5D *(decidida em 14/11/2026: começa depois da Etapa 5, antes da 6)*
+> **Substituída em 23/12/2026** pela praça com docas (cena `Nexus`), no estilo do Núcleo do Servidor. O estado está no `STATUS.md`; o texto abaixo é histórico.
+
 - **Planta:** uma ilha só, de uns 30 × 18 m, mais larga do que funda para a câmera fixa (40°, altura 10, distância 10).
   - Praça de chegada no centro, com o resultado da run e o comentário da Ico.
   - Portal ao norte, a até 12 m da chegada (uns 3 s andando). É o marco mais alto e mais iluminado, visível de qualquer lugar.

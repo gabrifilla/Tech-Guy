@@ -6,7 +6,7 @@
 
 ## Onde estamos
 - **Combate base:** divertido, segundo o desenvolvedor. A Manopla é a única arma em foco.
-- **Run:** `NexusBlockout → FirstSector → NexusBlockout`. Uma run é um setor. Boss morto → hit-stop curto + inimigos e perigos restantes da sala removidos → faixa "UNIVERSO 1 CONCLUÍDO" (~2,5 s) → portal (o jogador entra quando quiser) → resultado "VITÓRIA" no Nexus.
+- **Run:** `Nexus → FirstSector → Nexus`. Uma run é um setor. Boss morto → hit-stop curto + inimigos e perigos restantes da sala removidos → faixa "UNIVERSO 1 CONCLUÍDO" (~2,5 s) → portal (o jogador entra quando quiser) → resultado "VITÓRIA" no Nexus.
 - **Meta-progressão:** `MetaProgress` v2 (JSON em `Application.persistentDataPath`, migra o v1 sozinho). Fragmentos de Dados: drops de inimigos (mesmas taxas das moedas), +1 por sala de combate vencida, +2 por elite, +10 na morte do boss (revisado em 10/11); ficam na morte e no abandono. Vitória e universo concluído contam na morte do boss. NPC "Desconhecido" (placeholder) resgatável no Universo 1 abre o terminal do Nexus com 6 melhorias: Vida reforçada 20, Reroll 40, Sala limpa 50, Reparo reforçado 60, Rolagem extra 75, Quarta opção 90 (total 335). "Oferta inicial" foi retirada; quem a possuía recebe 65 de volta ao carregar o perfil. Arco e Lança bloqueados até a Fase 1d. O saldo antigo de moedas (`TechGuy.Currency.Coins`) é legado e não é usado.
 
 ## Jogável agora (o que testar)
@@ -64,14 +64,16 @@
 - **Leitura dos inimigos (23/12/2026; provisório, aguardando playtest):** os inimigos humanoides ganharam contorno claro frio. Cor e espessura ficam só em `Art/Toon/Materials/Contorno dos inimigos.mat`; para desligar, `Ink` (.018, .031, .034) e `Ink width` 0,022. Continuam pequenos: tamanho e desenho ficam para a frente de redesign.
 - **O que jogar para validar:** 2 runs seguidas. As salas parecem lugares diferentes? Dá para ler inimigos e avisos no meio da luta?
 
-### Nexus novo: praça com docas, etapa 1 (22/12/2026) — implementada, aguardando playtest
-- **Decidido:** o Nexus será refeito no estilo do Núcleo do Servidor: praça sobre o vazio, com docas que se montam quando cada NPC é resgatado. Substitui a direção das 5 salas pintadas (5N); as pinturas ficam no projeto e o `NexusBlockout` só muda depois da aprovação. Plano: https://claude.ai/artifact/EkWTSeZuPGsSeAgu25Fx7G
-- **Feito:** cena separada `Scenes/Review/NexusPlaza.unity` (fora do build) com praça, portal só visual e doca do Desconhecido (`NexusDock`: ausente, sinal, montada). Gerada por `Editor/NexusPlazaBuilder.cs`. Sem save, sem loja e sem som.
-- **Como abrir:** **Tech Guy ▸ Protótipo ▸ Nexus novo ▸ Abrir praça com docas** e Play. **T** resgata o Desconhecido ou recomeça.
-- **Caminho progressivo (pedido após o playtest):** a ponte tem 8 m e se monta placa por placa conforme o jogador se aproxima, depois o piso, os móveis e o NPC. Se ele para, a montagem espera; o que assentou não se desfaz. O desenvolvedor acompanhou os testes e viu dash e avanço funcionando.
-- **Testes:** `NexusDockPlayModeTests` 15/15 na entrega. A repetição independente foi interrompida a pedido do desenvolvedor; nela a caminhada falhou uma vez quando a janela do Unity perdeu o foco. Sem medição em build.
-- **Risco achado:** o `PlayerNavigationMotor` trava em vértice interno do NavMesh (borda com normal zero). Resolvido na praça pelo bake; outras cenas não foram verificadas.
-- **Próximas:** doca noir de amostra; Oficina, Quarto e treino; ligação com o save e o prólogo; troca da cena oficial.
+### Nexus novo: praça com docas (23/12/2026) — é o Nexus do jogo, aguardando playtest
+- **O que é:** cena `Scenes/Nexus.unity`, no estilo do Núcleo do Servidor. Praça sobre o vazio com portal, Oficina da Ico (armas e armário), Quarto do Dante (pinturas de novembro nas paredes), treino e doca do Desconhecido (terminal). Menu, prólogo e fim de run abrem esta cena. Plano: https://claude.ai/artifact/EkWTSeZuPGsSeAgu25Fx7G
+- **Doca do Desconhecido:** ausente até o resgate; na primeira visita depois dele se monta conforme o jogador anda; depois nasce pronta. O formato do save não mudou: a chave da doca fica na lista de diálogos vistos.
+- **Treino:** boneco e faixa elétrica com botão. O choque atinge o boneco e não fere Dante.
+- **Onde mexer:** `Editor/NexusPlazaBuilder*.cs` gera a cena (**Tech Guy ▸ Protótipo ▸ Nexus novo ▸ Reconstruir praça com docas**). Para abrir: **Tech Guy ▸ Cenas ▸ Abrir Nexus**. Para rever a montagem em jogo: **Tech Guy ▸ Nexus ▸ Rever montagem da doca (em jogo)**.
+- **Nexus antigo:** a cena `NexusBlockout` e o que só ela usava foram apagados, pela regra do desenvolvedor de substituir o antigo pelo novo; estão no histórico do Git até `1922d6d7`. As imagens ficaram. `NexusLobby`, ainda mais antiga, continua porque ferramentas do Editor dependem dela.
+- **Testes:** PlayMode 16/16 e EditMode 13/13 em uma rodada; menu → Nexus → run → abandono → Nexus rodou uma vez, com teleporte até o portal. Sem verificar: prólogo jogado do início e build. Ainda não há som.
+- **Risco conhecido:** o `PlayerNavigationMotor` trava em vértice interno do NavMesh (borda com normal zero). Resolvido na praça pelo bake; outras cenas não foram verificadas.
+- **O que jogar para validar:** entrar pelo menu, andar até a doca, passar por todas as áreas, ligar a faixa do treino, fazer uma run e voltar.
+- **Próxima:** doca noir de amostra.
 
 - **Limpeza do repositório** (detalhes em `Docs/05_MIGRACAO_E_LIMPEZA.md`): evidências de teste em `Docs/validation/artifacts/` saíram do Git (~1,9 GB; continuam ignoradas e os testes as recriam); relatórios antigos de etapa (GPR/RUN-EXP) e documentos históricos removidos; ~250 MB de texturas e materiais sem uso do STYLIZED MALE CHARACTER removidos; overrides órfãos da `Playground` limpos. **Não compilado nem testado no Unity** (sem Unity MCP nesta sessão).
 
@@ -575,7 +577,7 @@ Perguntas para responder depois: a vida de 700 dá cuidado sem ficar injusta? O 
 **Decisão de 14/11/2026:** o Universo 2 fica para depois. Primeiro o prólogo e o Universo 1 têm de ficar muito bons de jogar; depois entram os próximos universos para fechar uma run completa.
 1. ~~Playtests pendentes~~ — feitos em 14/11 (ver "Playtest de 14/11/2026"); lote de movimento 28/28.
 2. **Etapa 5 — Fase 2: runs diferentes entre si** (escolhida em 14/11). 5a (boons barulhentos + dash) aprovada no playtest de 14/11. **5b (1 recompensa por sala + fusões) implementada em 14/11, aguardando playtest.** Depois: portas com tipo de recompensa e salas especiais, ~~caminhos com relevância~~ (5c, implementada em 14/11, aguardando playtest), ~~elite Comandante~~ (5d: Maestro das Marionetes, implementada em 14/11, aguardando playtest). ~~Salas especiais~~ (5e: loja e desafio, implementada em 14/11, aguardando playtest). **Etapa 5 completa no código; falta o playtest de 5b–5e.**
-3. **Etapa 5N — Nexus em 5 salas com pintura 2.5D:** N1b, N2b e N3 feitas; falta o playtest.
+3. **Nexus novo (praça com docas):** feito em 23/12/2026; falta o playtest.
    - **Depois: Etapa 5f — Golpes**, começando pelo protótipo descartável 5f.1.
 4. **Etapa 6 — boss do Universo 1** (direção A+C).
 5. **Etapa 7 — sala de referência visual do U1.**

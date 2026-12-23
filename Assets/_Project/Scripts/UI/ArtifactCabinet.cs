@@ -6,13 +6,13 @@ using UnityEngine;
 /// The artifact cabinet of the Nexus (Etapa 4b, 12/11/2026): where the artifacts are kept and one is equipped for
 /// the next run. Each shelf niche holds one artifact — dark while unknown, lit once owned, gold when equipped.
 /// Standing next to it shows a mini menu (no full-screen panel): keys 1..N equip or put back the artifact of
-/// that niche; the interaction key puts the equipped one back. The scene may bring its own
-/// cabinet (<see cref="ConfigureVisuals"/>); without one it is built of primitives.
+/// that niche; the interaction key puts the equipped one back. The scene brings the
+/// cabinet itself (<see cref="ConfigureVisuals"/>).
 /// </summary>
 public sealed class ArtifactCabinet : MonoBehaviour
 {
     public const float InteractionRadius = 1.7f;   // small: the terminal (2.2) and the pedestals (1.35) share the Oficina
-    private static readonly Color Body = new Color(.10f, .13f, .17f), Dark = new Color(.05f, .06f, .08f),
+    private static readonly Color Dark = new Color(.05f, .06f, .08f),
         Owned = new Color(.30f, .92f, 1f), Equipped = new Color(1f, .82f, .32f);
 
     /// <summary>Scene pieces of one shelf niche, in the order of <see cref="Artifacts.All"/>.</summary>
@@ -25,16 +25,13 @@ public sealed class ArtifactCabinet : MonoBehaviour
     }
 
     [SerializeField] private Transform _player;
-    [SerializeField, Tooltip("Peças da cena. Vazio: o armário é montado com primitivas.")] private Niche[] _niches = Array.Empty<Niche>();
+    [SerializeField, Tooltip("Peças da cena, uma por artefato.")] private Niche[] _niches = Array.Empty<Niche>();
     [SerializeField] private Light _sceneGlow;
 
     private MetaProgressStore _store;
     private MetaProgressProfile _profile;
     private readonly ProximityMenu _menu = new ProximityMenu();
     private readonly List<ProximityMenu.Option> _options = new List<ProximityMenu.Option>(5);
-    private readonly List<Material> _nicheMaterials = new List<Material>();
-    private readonly List<Material> _owned = new List<Material>();
-    private Light _glow;
     private MaterialPropertyBlock _tint;
 
     public MetaProgressProfile Profile => _profile;
@@ -47,7 +44,6 @@ public sealed class ArtifactCabinet : MonoBehaviour
     private void Start()
     {
         _store = MetaProgressStore.CreateDefault();
-        if (_niches.Length > 0) _glow = _sceneGlow; else BuildWorld();
         Reload();
     }
 
@@ -61,15 +57,9 @@ public sealed class ArtifactCabinet : MonoBehaviour
     {
         _store ??= MetaProgressStore.CreateDefault();
         _profile = _store.Load();
-        for (int i = 0; i < _nicheMaterials.Count && i < Artifacts.All.Count; i++)
-        {
-            var artifact = Artifacts.All[i];
-            bool owned = _profile.HasArtifact(artifact.Id), equipped = _profile.HasEquipped(artifact.Id);
-            Paint(_nicheMaterials[i], equipped ? Equipped : owned ? Owned : Dark, equipped ? 2.2f : owned ? 1.1f : 0f);
-        }
         for (int i = 0; i < _niches.Length && i < Artifacts.All.Count; i++)
             ShowNiche(_niches[i], _profile.HasArtifact(Artifacts.All[i].Id), _profile.HasEquipped(Artifacts.All[i].Id));
-        if (_glow) _glow.color = _profile.equippedArtifact.Length > 0 ? Equipped : Owned;
+        if (_sceneGlow) _sceneGlow.color = _profile.equippedArtifact.Length > 0 ? Equipped : Owned;
     }
 
     /// <summary>Empty: a dark hole. Owned: the artifact on a lit back. Equipped: gold, with its frame.</summary>
@@ -143,52 +133,4 @@ public sealed class ArtifactCabinet : MonoBehaviour
         }
         _menu.Draw("ARMÁRIO DE ARTEFATOS", ownedCount + "/" + Artifacts.All.Count + " encontrados  ·  1 equipado por run", _options, anyEquipped ? 4 : 2);
     }
-
-    private void BuildWorld()
-    {
-        var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-        Material Mat(Color color)
-        {
-            var material = new Material(shader);
-            Paint(material, color, 0f);
-            _owned.Add(material);
-            return material;
-        }
-        var body = Mat(Body);
-        Part(PrimitiveType.Cube, body, new Vector3(0, 1.05f, 0), new Vector3(2.6f, 2.1f, .5f), "Armário");
-        Part(PrimitiveType.Cube, Mat(new Color(.16f, .20f, .25f)), new Vector3(0, 2.16f, 0), new Vector3(2.8f, .12f, .62f), "Tampo");
-        Part(PrimitiveType.Cube, Mat(new Color(.16f, .20f, .25f)), new Vector3(0, .05f, 0), new Vector3(2.8f, .10f, .62f), "Base");
-        int count = Artifacts.All.Count;
-        for (int i = 0; i < count; i++)
-        {
-            float x = (i - (count - 1) * .5f) * .6f;
-            Part(PrimitiveType.Cube, Mat(Dark), new Vector3(x, 1.25f, -.22f), new Vector3(.46f, .62f, .08f), "Nicho " + (i + 1) + " — fundo");
-            var niche = Mat(Dark); _nicheMaterials.Add(niche);
-            var item = Part(PrimitiveType.Cube, niche, new Vector3(x, 1.25f, -.30f), new Vector3(.20f, .20f, .20f), "Nicho " + (i + 1) + " — artefato");
-            item.transform.localRotation = Quaternion.Euler(35f, 45f, 0f);
-        }
-        _glow = new GameObject("Luz do armário").AddComponent<Light>();
-        _glow.transform.SetParent(transform, false); _glow.transform.localPosition = new Vector3(0, 1.6f, -1.1f);
-        _glow.type = LightType.Point; _glow.color = Owned; _glow.intensity = 2f; _glow.range = 5f;
-    }
-
-    private GameObject Part(PrimitiveType type, Material material, Vector3 position, Vector3 scale, string name)
-    {
-        var part = GameObject.CreatePrimitive(type);
-        part.name = name; part.transform.SetParent(transform, false); part.transform.localPosition = position; part.transform.localScale = scale;
-        if (part.TryGetComponent(out Collider collider)) Destroy(collider);
-        part.GetComponent<Renderer>().sharedMaterial = material;
-        return part;
-    }
-
-    private static void Paint(Material material, Color color, float emission)
-    {
-        material.color = color;
-        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
-        if (!material.HasProperty("_EmissionColor")) return;
-        if (emission > 0f) { material.EnableKeyword("_EMISSION"); material.SetColor("_EmissionColor", color * emission); }
-        else material.SetColor("_EmissionColor", Color.black);
-    }
-
-    private void OnDestroy() { foreach (var material in _owned) if (material) Destroy(material); }
 }

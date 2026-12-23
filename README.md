@@ -16,7 +16,7 @@ ARPG roguelite top-down em Unity. Um desenvolvedor de jogos desmaia no crunch e 
 ## Abrir o projeto
 
 - Unity 6000.5.10f1 com URP 17.5 (ver `ProjectSettings/ProjectVersion.txt` e `Packages/manifest.json`).
-- Cena de entrada: `Assets/_Project/Scenes/MainMenu.unity`. O fluxo publicado é `MainMenu → NexusBlockout → FirstSector → NexusBlockout`.
+- Cena de entrada: `Assets/_Project/Scenes/MainMenu.unity`. O fluxo publicado é `MainMenu → Nexus → FirstSector → Nexus`.
 - O `manifest.json` aponta o pacote Tripo3D para uma pasta local em `Downloads`. Em outra máquina, essa pasta precisa existir ou o pacote precisa ser removido.
 - Código próprio em `Assets/_Project/Scripts/`, conteúdo em `Assets/_Project/`, dependências externas em `Assets/_ThirdParty/`.
 
