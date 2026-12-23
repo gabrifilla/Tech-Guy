@@ -12,6 +12,8 @@ public sealed class RewardChoicePresentation
         if(slot=="R"&&GamePreferences.UsesDirectControls)return GamePreferences.BindingLabel(GameControl.Move);
         return GamePreferences.BindingLabel((GameControl)((int)GameControl.Skill1+"QWER".IndexOf(slot,StringComparison.Ordinal)));
     }
+    /// <summary>Swaps internal slot letters for the bound keys. One pass, so a swapped-in "E" is never swapped again.</summary>
+    public static string WithCurrentKeys(string text)=>Regex.Replace(text??"",@"\b[QWER]\b",match=>ControlLabel(match.Value));
     public static RewardChoicePresentation For(RunBoons run,RunBoons.Offer offer)
     {
         var view=RunModifierPresentation.For(offer);int rank=RunModifierPresentation.Count(run,offer.Id);
@@ -30,7 +32,7 @@ public sealed class RewardChoicePresentation
         model.Effect=text;
         if(Regex.IsMatch(view.Scope,@"\b[QWER]\b"))
             model.Scope=(view.Scope=="R"&&GamePreferences.UsesDirectControls?"ESPECIAL · ":"HABILIDADE · ")+Regex.Replace(view.Scope,@"\b[QWER]\b",match=>ControlLabel(match.Value));
-        model.Details=Regex.Replace(model.Details??"",@"\b[QWER]\b",match=>ControlLabel(match.Value));
+        model.Details=WithCurrentKeys(model.Details);
         bool titan=run.WeaponModifiers?.Expansion.Has(TitanicFistsDefinition.Id)==true;
         bool fire=RunModifierPresentation.Count(run,"ignite")>0,frost=RunModifierPresentation.Count(run,"frost")>0;
         if(ProtocolInventory.TryKind(offer.Id,out _))model.Name=offer.Title.Split('•').Last().Trim();
@@ -53,7 +55,7 @@ public sealed class RewardChoicePresentation
             case "weapon_Ricochet":model.Effect="Suas flechas saltam entre alvos próximos.";break;
             case "weapon_TwinShot":model.Effect="Acrescente flechas ao seu disparo básico.";break;
             case "weapon_EchoThrust":model.Effect="Repita suas estocadas para manter a pressão à distância.";break;
-            case "weapon_FlurryEcho":model.Effect="O último golpe da sequência vira uma rajada de socos.";break;
+            case "weapon_FlurryEcho":model.Effect="O último golpe da Sequência vira uma rajada de socos.";break;
             case "weapon_AsuraEcho":model.Effect="O golpe final do Asura se repete mais uma vez.";break;
         }
         if(GauntletContentAuthoring.TryMutation(offer.Id,out var mutation))
@@ -68,33 +70,33 @@ public sealed class RewardChoicePresentation
         switch(offer.Id)
         {
             case GauntletLoudBoons.ChainAdvanceId:model.Effect="Se o Avanço acertar, aperte de novo para saltar ao próximo inimigo (até 2 vezes).";model.Restriction="Você tem 1,5 s depois de cada acerto; errar encerra a cadeia.";break;
-            case GauntletLoudBoons.HurricaneId:model.Effect="Os Punhos viram um giro de 360°, e você anda enquanto bate.";break;
+            case GauntletLoudBoons.HurricaneId:model.Effect="A Sequência vira um giro de 360°, e você anda enquanto bate.";break;
             case GauntletLoudBoons.MeteorId:model.Effect="Salte até o cursor e caia numa onda de impacto.";model.Restriction="Até 6 m; paredes encurtam o salto.";break;
             case GauntletLoudBoons.MagnetShockId:model.Effect="Puxe os inimigos para perto antes de explodir.";model.Restriction="Pesados, elites e chefes resistem ao puxão.";break;
-            case GauntletLoudBoons.AftershocksId:model.Effect="Depois do Choque vêm mais 2 anéis, cada um maior.";break;
+            case GauntletLoudBoons.AftershocksId:model.Effect="Depois do Abalo vêm mais 2 anéis, cada um maior.";break;
             case GauntletLoudBoons.LightningTrailId:model.Effect="O caminho do Avanço fica eletrificado por 2 s.";break;
             case GauntletLoudBoons.ColossalFistId:model.Effect="O último golpe do Asura derruba um punho gigante à sua frente.";break;
-            case GauntletLoudBoons.DoubleDashId:model.Effect="Ganhe uma segunda carga de dash.";break;
-            case GauntletLoudBoons.BlastDashId:model.Effect="O fim do dash solta um anel que empurra os inimigos.";break;
-            case GauntletLoudBoons.FightRhythmId:model.Effect="Cada soco básico que acerta adianta o próximo dash.";break;
-            case GauntletLoudBoons.PhantomStepId:model.Effect="Atravesse inimigos com o dash para marcar; o próximo soco neles é crítico.";break;
+            case GauntletLoudBoons.DoubleDashId:model.Effect="Ganhe uma segunda carga de esquiva.";break;
+            case GauntletLoudBoons.BlastDashId:model.Effect="O fim da esquiva solta um anel que empurra os inimigos.";break;
+            case GauntletLoudBoons.FightRhythmId:model.Effect="Cada soco básico que acerta adianta a próxima esquiva.";break;
+            case GauntletLoudBoons.PhantomStepId:model.Effect="Atravesse inimigos com a esquiva para marcar; o próximo soco neles é crítico.";break;
         }
-        if(GauntletLoudBoons.IsDashBoon(offer.Id)){model.Scope="DASH";model.Restriction=string.IsNullOrEmpty(model.Restriction)?"Até 2 boons de dash por run.":model.Restriction;}
+        if(GauntletLoudBoons.IsDashBoon(offer.Id)){model.Scope="ESQUIVA";model.Restriction=string.IsNullOrEmpty(model.Restriction)?"Até 2 boons de esquiva por run.":model.Restriction;}
         if(offer.Id==GauntletExpansionCatalog.EchoingFistId){model.Effect="Se o golpe final acertar, um soco ecoa no mesmo lugar logo depois.";model.Restriction="Só o golpe final ecoa, e só quando acerta.";}
         if(offer.Id==GauntletExpansionCatalog.TemporalEchoId){model.Effect="O último golpe da habilidade se repete logo depois, no mesmo lugar.";}
-        if(offer.Id==GauntletExpansionCatalog.PerfectRhythmId){model.Effect="Acerte o ritmo e o último soco do Asura vira uma onda.";model.Restriction="Precisa da Asura Cadenciada.";}
+        if(offer.Id==GauntletExpansionCatalog.PerfectRhythmId){model.Effect="Acerte o ritmo e o último soco do Asura vira uma onda.";model.Restriction="Precisa do Asura Cadenciado.";}
         switch(offer.Id)
         {
             case GauntletFusions.TitanicStormId:model.Effect="Raios saltam entre inimigos e cada abate explode.";model.Restriction="Exige Punhos Titânicos e outra transformação.";break;
-            case GauntletFusions.MeteorRainId:model.Effect="Cada Avanço deixa uma cratera em chamas; o Meteoro chama meteoros sobre elas.";model.Restriction="Exige Avanço em Cadeia e Meteoro.";break;
+            case GauntletFusions.MeteorRainId:model.Effect="Cada Avanço deixa uma cratera em chamas; o Abalo Aéreo chama meteoros sobre elas.";model.Restriction="Exige Avanço em Cadeia e Abalo Aéreo.";break;
             case GauntletFusions.FireTornadoId:model.Effect="O fim do Furacão deixa um tornado de fogo girando por 3 s.";model.Restriction="Exige Furacão e Réplicas.";break;
-            case GauntletFusions.CycloneEyeId:model.Effect="O Furacão puxa e congela; no fim, os congelados estilhaçam.";model.Restriction="Exige Furacão e Ímã de Choque. Alvos resistentes só desaceleram.";break;
-            case GauntletFusions.FrozenHuntId:model.Effect="O dash congela quem atravessa; a Cadeia caça os congelados.";model.Restriction="Exige Passo Fantasma e Avanço em Cadeia.";break;
+            case GauntletFusions.CycloneEyeId:model.Effect="O Furacão puxa e congela; no fim, os congelados estilhaçam.";model.Restriction="Exige Furacão e Abalo Magnético. Alvos resistentes só desaceleram.";break;
+            case GauntletFusions.FrozenHuntId:model.Effect="A esquiva congela quem atravessa; a Cadeia caça os congelados.";model.Restriction="Exige Passo Fantasma e Avanço em Cadeia.";break;
             case GauntletFusions.JudgementFistId:model.Effect="O punho gigante solta um raio que salta entre até 5 inimigos.";model.Restriction="Exige Punho Colossal e Réplicas.";break;
-            case GauntletFusions.LiveFenceId:model.Effect="O dash deixa rastro elétrico e liga cada rastro ao anterior.";model.Restriction="Exige Rastro Elétrico e Dash Explosivo.";break;
+            case GauntletFusions.LiveFenceId:model.Effect="A esquiva deixa rastro elétrico e liga cada rastro ao anterior.";model.Restriction="Exige Rastro Elétrico e Esquiva Explosiva.";break;
         }
         if(GauntletFusions.IsFusion(offer.Id))model.Scope="FUSÃO";
-        if(offer.Id==GauntletExpansionCatalog.TitanFallId){model.Effect="Antes da onda da queda, um cruzado desce sobre o alvo marcado.";model.Restriction="Exige Uppercut do Eclipse e Queda Violenta.";}
+        if(offer.Id==GauntletExpansionCatalog.TitanFallId){model.Effect="Antes da onda da queda, um cruzado desce sobre o alvo marcado.";model.Restriction="Exige Uppercut Catapulta e Queda Violenta.";}
         switch(offer.Id)
         {
             case SpearBoonCatalog.HorizonId:model.Effect="Troque o avanço por uma estocada que deixa uma linha detonável.";model.Restriction="A habilidade de hastes nativa detona a linha. Não avança.";break;

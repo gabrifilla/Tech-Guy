@@ -38,7 +38,7 @@ public static class PrologueScript
 
     // Cena 3 — O objeto.
     public const string NearObject = "Isso eu não fiz. Tenho certeza que isso eu não fiz.";
-    public static readonly string[] FusionFlashes = { "JAB", "CROSS", "UPPERCUT" };
+    public static readonly string[] FusionFlashes = { "JAB", "DIRETO", "UPPERCUT" };
     /// <summary>Pain beat (playtest 13/11): the fusion has to hurt on screen before Ico jokes about it.</summary>
     public static readonly string[] PainShouts = { "AAAH—", "MEU BRAÇO!", "PARA! PARA!" };
     /// <summary>Speaker shown for the gauntlet before she says her name. Her eye flashes on every one of her lines.</summary>
@@ -56,7 +56,7 @@ public static class PrologueScript
     };
 
     // Cena 4 — Primeira luta (barks; the game keeps running).
-    public const string Wave1Start = "Jab, cross, uppercut. Igual no saco de pancada, só que esse saco bate de volta.";
+    public const string Wave1Start = "Jab, direto, uppercut. Igual no saco de pancada, só que esse saco bate de volta.";
     public const string Wave1Done = "Viu? Você tem talento. Ou eu tenho. Vamos dividir o crédito: 90 pra mim.";
     public const string SkillAdvance = "Aquele ali tá longe? Então vai até ele. Com força.";
     public const string SkillFlurry = "Agora ele tá perto. Não deixa ele respirar.";

@@ -316,7 +316,7 @@ public sealed class PlayerHUD : MonoBehaviour
             if (_breaker && _breaker.isActiveAndEnabled && _breaker.IsEquipped) ObserveEnergyPolicy(_breaker.EnergyPolicy);
         }
         string message = ability is BreakerGauntletAbility gauntlet && gauntlet.AsuraBurst
-            ? (_breaker && _breaker.IsCadencedAsura ? "ASURA CADENCIADA · 3 toques · protegido só durante os golpes" : "ASURA · 85% proteção · esquiva na janela")
+            ? (_breaker && _breaker.IsCadencedAsura ? "ASURA CADENCIADO · 3 toques · protegido só durante os golpes" : "ASURA · 85% proteção · esquiva na janela")
                 + $" · reserva {(_breaker ? _breaker.Energy : 0)}"
             : ability.ManaCost > 0 && PlayerActor.ManaEnabled ? $"{ActionName(index, ability)}  -{ability.ManaCost:0} mana" : ActionName(index, ability);
         ShowFeedback(message, new Color(.94f,.78f,.45f));

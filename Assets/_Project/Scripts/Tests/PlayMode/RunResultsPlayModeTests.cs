@@ -148,7 +148,16 @@ namespace TechGuy.Tests
             s.Damage.Add(new RunDamageBucket {Weapon="Unknown",Ability="Unattributed",Producer="BurnTick",PlayerAttributed=true,Secondary=true,Effective=15});
             s.Damage.Add(new RunDamageBucket {Weapon="Unknown",Ability="Unattributed",PlayerAttributed=false,Effective=12});s.UnattributedEnemyHpLoss=12;s.ObservedEnemyHpLoss=112;
             var m=new RunResultsModel(s);Assert.AreEqual(100,m.Abilities.Sum(x=>x.Total));Assert.AreEqual(85,m.Abilities.First().Total);Assert.AreEqual(3,m.Sources.Count);Assert.IsTrue(m.Warning.Contains("fora"));
+            Assert.IsTrue(m.Sources.Any(x=>x.Contains("Condutor"))&&!m.Sources.Any(x=>x.Contains("Conductor")),"effects are listed by their displayed name");
             Assert.AreEqual(60,s.Damage[0].Effective,"model must not modify DTO");
+        }
+        [Test] public void EveryGauntletMutationIsListedByItsDisplayedName()
+        {
+            foreach(GauntletMutation mutation in Enum.GetValues(typeof(GauntletMutation)))
+            {
+                string id=GauntletContentAuthoring.ForMutation(mutation).Id,label=RunResultsModel.Boon(id);
+                Assert.AreEqual(GauntletContentAuthoring.MutationTitle(mutation),label);Assert.AreNotEqual(id,label);
+            }
         }
         [UnityTest] public IEnumerator ExtensiveBuildScrollsAndKeyboardFocusMoves()
         {

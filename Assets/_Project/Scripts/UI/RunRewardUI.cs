@@ -12,6 +12,7 @@ public sealed class RunRewardUI : MonoBehaviour
     private float _buildCardWidth = -1f;
     private string[] _buildDescriptions = Array.Empty<string>();
     private string[] _buildCategoryHeaders = Array.Empty<string>();
+    private string[] _buildSymbols = Array.Empty<string>();
     private float[] _buildTitleHeights = Array.Empty<float>();
     private float[] _buildCardHeights = Array.Empty<float>();
     [NonSerialized] private GUIStyle _heading, _title, _body, _small, _badge, _symbol;
@@ -42,7 +43,9 @@ public sealed class RunRewardUI : MonoBehaviour
     private string[] _cardHints = System.Array.Empty<string>();
     private string[] _cardActions = System.Array.Empty<string>();
     // Build-screen caches, keyed by Acquired.Count (the only thing that changes the owned list, ranks
-    // and header). Rebuilt alongside the owned-list rebuild that already gates on _knownCount.
+    // and header) and by the skill keys shown in the text, which can be rebound while paused.
+    // Rebuilt alongside the owned-list rebuild that already gates on _knownCount.
+    private readonly UiValueCache<(KeyCode, KeyCode, KeyCode, KeyCode, KeyCode, bool)> _buildKeys = new UiValueCache<(KeyCode, KeyCode, KeyCode, KeyCode, KeyCode, bool)>();
     private string _buildHeader = "";
     private string _comboHints = "";
     private string[] _tileLevels = System.Array.Empty<string>();
@@ -222,8 +225,11 @@ public sealed class RunRewardUI : MonoBehaviour
     }
     private void RebuildBuildCache(float cardWidth)
     {
-        bool inventoryChanged = _knownCount != _run.Acquired.Count;
-        if (inventoryChanged)
+        bool keysChanged = _buildKeys.HasChanged((GamePreferences.Binding(GameControl.Skill1), GamePreferences.Binding(GameControl.Skill2),
+            GamePreferences.Binding(GameControl.Skill3), GamePreferences.Binding(GameControl.Skill4),
+            GamePreferences.Binding(GameControl.Move), GamePreferences.UsesDirectControls));
+        bool contentChanged = keysChanged || _knownCount != _run.Acquired.Count;
+        if (contentChanged)
         {
             _owned.Clear();
             var seen = new HashSet<string>();
@@ -235,11 +241,12 @@ public sealed class RunRewardUI : MonoBehaviour
             _buildHeader = _owned.Count + " upgrades diferentes  ·  " + _run.Acquired.Count + " aquisições nesta incursão";
             _comboHints = string.Join("\n", BoonExpansionCatalog.ComboHints(_run.WeaponModifiers));
             if (_tileLevels.Length != _owned.Count || _buildDescriptions.Length != _owned.Count ||
-                _buildCategoryHeaders.Length != _owned.Count || _buildTitleHeights.Length != _owned.Count || _buildCardHeights.Length != _owned.Count)
+                _buildCategoryHeaders.Length != _owned.Count || _buildSymbols.Length != _owned.Count || _buildTitleHeights.Length != _owned.Count || _buildCardHeights.Length != _owned.Count)
             {
                 _tileLevels = new string[_owned.Count];
                 _buildDescriptions = new string[_owned.Count];
                 _buildCategoryHeaders = new string[_owned.Count];
+                _buildSymbols = new string[_owned.Count];
                 _buildTitleHeights = new float[_owned.Count];
                 _buildCardHeights = new float[_owned.Count];
             }
@@ -248,11 +255,22 @@ public sealed class RunRewardUI : MonoBehaviour
                 var view = Present(_owned[i]);
                 int rank = RunModifierPresentation.Count(_run, _owned[i].Id);
                 _tileLevels[i] = view.MaxRank == 1 ? "ÚNICO" : "NÍVEL " + rank + (view.MaxRank > 0 ? "/" + view.MaxRank : "");
-                _buildDescriptions[i] = RunModifierPresentation.Emphasize(view.Description ?? "");
-                _buildCategoryHeaders[i] = view.Category + "  /  " + view.Scope;
+                string description = view.Description ?? "", scope = view.Scope, symbol = view.Symbol;
+                // Effects have no slot; their letters are not keys.
+                if (!ProtocolInventory.TryKind(_owned[i].Id, out _))
+                {
+                    description = RewardChoicePresentation.WithCurrentKeys(description);
+                    scope = scope == "Basic" ? GauntletLoudBoons.IsDashBoon(_owned[i].Id) ? "ESQUIVA" : "ATAQUE BÁSICO"
+                        : RewardChoicePresentation.WithCurrentKeys(scope);
+                    // The symbol box only fits a short key name.
+                    if (symbol == view.Scope || symbol.Length == 1 && "QWER".Contains(symbol)) symbol = scope.Length <= 2 ? scope : "III";
+                }
+                _buildDescriptions[i] = RunModifierPresentation.Emphasize(description);
+                _buildCategoryHeaders[i] = view.Category + "  /  " + scope;
+                _buildSymbols[i] = symbol;
             }
         }
-        if (!inventoryChanged && Mathf.Approximately(_buildCardWidth, cardWidth)) return;
+        if (!contentChanged && Mathf.Approximately(_buildCardWidth, cardWidth)) return;
         _buildCardWidth = cardWidth;
         for (int i = 0; i < _owned.Count; i++)
         {
@@ -325,7 +343,7 @@ public sealed class RunRewardUI : MonoBehaviour
         Text(new Rect(rect.x + 20f, rect.y + 16f, rect.width - 146f, 20f), _buildCategoryHeaders[index], _small, view.Accent);
         Text(new Rect(rect.xMax - 122f, rect.y + 16f, 102f, 20f), _tileLevels[index], _badge, view.Accent);
         Fill(new Rect(rect.x + 20f, rect.y + 46f, 50f, 50f), new Color(view.Accent.r, view.Accent.g, view.Accent.b, .12f));
-        Text(new Rect(rect.x + 20f, rect.y + 46f, 50f, 50f), view.Symbol, _symbol, view.Accent);
+        Text(new Rect(rect.x + 20f, rect.y + 46f, 50f, 50f), _buildSymbols[index], _symbol, view.Accent);
         float titleHeight = _buildTitleHeights[index];
         GUI.Label(new Rect(rect.x + 88f, rect.y + 46f, rect.width - 110f, titleHeight), offer.Title, _title);
         GUI.Label(new Rect(rect.x + 20f, rect.y + 66f + titleHeight, rect.width - 40f,

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Etapa 5a (14/11/2026): "loud" Manopla and dash boons — each one must show up in a 10 s recording.
-/// Internal slots follow the legacy identity: Q = Avanço (Q key), W = Punhos (E key), E = Choque (R key),
+/// Internal slots follow the legacy identity: Q = Avanço (Q key), W = Sequência (E key), E = Abalo (R key),
 /// R = Asura (right mouse). Dash boons bind to the Basic target, so a run holds at most two of them
 /// (the per-ability Augment cap). Numbers are provisional and tuned by playtest.
 /// </summary>
@@ -25,9 +25,9 @@ public static class GauntletLoudBoons
     public const float ChainWindow = 1.5f, ChainRange = 7f, ChainStopShort = 1.1f;
     // Furacão
     public const float HurricaneRadius = 2.6f, HurricaneMoveSpeed = 3.5f, HurricaneSpinDegreesPerSecond = 900f;
-    // Meteoro
+    // Abalo Aéreo
     public const float MeteorRange = 6f, MeteorLeapTime = .4f, MeteorHeight = 1.8f, MeteorRadius = 3f;
-    // Ímã de Choque
+    // Abalo Magnético
     public const float MagnetRadius = 4f, MagnetPullTime = .3f, MagnetMaxPull = 2.5f;
     // Réplicas
     public static readonly float[] AftershockRadii = { 3.4f, 4.6f };
@@ -52,25 +52,25 @@ public static class GauntletLoudBoons
             "Avanço em Cadeia", "Q: se o Avanço acertar, aperte Q de novo em até 1,5 s, até 2 vezes: cada vez você salta para o inimigo mais próximo (até 7 m).",
             change | BoonPresentationCriteria.ChangesInput);
         yield return Mutation(HurricaneId, BoonSlotMask.W, BoonCapability.MeleeHit, BoonCapability.AoE,
-            "Furacão", "W: os Punhos viram um giro de 360° em volta de você, e você continua andando enquanto bate.", change);
+            "Furacão", "W: a Sequência vira um giro de 360° em volta de você, e você continua andando enquanto bate.", change);
         yield return Mutation(MeteorId, BoonSlotMask.E, BoonCapability.AoE, BoonCapability.GapClose | BoonCapability.SelfReposition,
-            "Meteoro", "E: o Choque vira um salto até o cursor (até 6 m) que termina numa onda de impacto onde você cai. Imune durante o salto.", change);
+            "Abalo Aéreo", "E: o Abalo vira um salto até o cursor (até 6 m) que termina numa onda de impacto onde você cai. Imune durante o salto.", change);
         yield return Mutation(MagnetShockId, BoonSlotMask.E, BoonCapability.AoE, BoonCapability.PullEnemy,
-            "Ímã de Choque", "E: antes de explodir, o Choque puxa os inimigos num raio de 4 m para perto de você. Pesados resistem.", change);
+            "Abalo Magnético", "E: antes de explodir, o Abalo puxa os inimigos num raio de 4 m para perto de você. Pesados resistem.", change);
         yield return Augment(AftershocksId, BoonSlotMask.E, BoonCapability.AoE,
-            "Réplicas", "E: depois da onda do Choque vêm mais 2 anéis, cada um maior que o anterior (40% do dano cada).");
+            "Réplicas", "E: depois da onda do Abalo vêm mais 2 anéis, cada um maior que o anterior (40% do dano cada).");
         yield return Augment(LightningTrailId, BoonSlotMask.Q, BoonCapability.GapClose,
             "Rastro Elétrico", "Q: o caminho do Avanço fica eletrificado por 2 s e dá dano a quem pisar nele.");
         yield return Augment(ColossalFistId, BoonSlotMask.R, BoonCapability.MeleeHit | BoonCapability.Finisher,
             "Punho Colossal", "R: o último golpe do Asura derruba um punho holográfico gigante na área à sua frente.");
         yield return Augment(DoubleDashId, BoonSlotMask.Basic, BoonCapability.MeleeHit,
-            "Dash Duplo", "Dash: duas cargas. Cada carga volta no tempo normal do dash.");
+            "Esquiva Dupla", "Esquiva: duas cargas. Cada carga volta no tempo normal da esquiva.");
         yield return Augment(BlastDashId, BoonSlotMask.Basic, BoonCapability.MeleeHit,
-            "Dash Explosivo", "Dash: o fim do dash solta um anel de 2,5 m que dá dano e empurra os inimigos comuns.");
+            "Esquiva Explosiva", "Esquiva: o fim da esquiva solta um anel de 2,5 m que dá dano e empurra os inimigos comuns.");
         yield return Augment(FightRhythmId, BoonSlotMask.Basic, BoonCapability.MeleeHit,
-            "Ritmo de Luta", "Dash: cada soco básico que acerta tira 0,3 s da espera do dash.");
+            "Ritmo de Luta", "Esquiva: cada soco básico que acerta tira 0,3 s da espera da esquiva.");
         yield return Augment(PhantomStepId, BoonSlotMask.Basic, BoonCapability.MeleeHit,
-            "Passo Fantasma", "Dash: atravessar um inimigo com o dash marca ele por 3 s; o próximo soco básico nele é crítico (dano dobrado).");
+            "Passo Fantasma", "Esquiva: atravessar um inimigo com a esquiva marca ele por 3 s; o próximo soco básico nele é crítico (dano dobrado).");
     }
 
     private static BoonDefinition Mutation(string id, BoonSlotMask slot, BoonCapability required, BoonCapability provided,

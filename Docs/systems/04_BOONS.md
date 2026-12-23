@@ -4,12 +4,12 @@
 
 Nada disto existe no código ainda. Decisões e pendências no [plano](../plano/TECH_GUY_PLANO_RESET_DE_LOOP.md) (entrada de 18/11/2026). Enquanto não houver implementação, as seções "Estado vigente" abaixo continuam descrevendo o build.
 
-**Golpe** (interno: Patch) é uma família nova que modifica o **impacto** (`GauntletImpactContext`), e não uma skill. Por isso um Golpe aparece no básico, no Avanço, nos Punhos, no Choque e no Asura ao mesmo tempo. A Mutation muda o verbo (como a skill é entregue); o Golpe muda o adjetivo (o que cada impacto faz). As duas camadas se combinam sem fusão escrita à mão.
+**Golpe** (interno: Patch) é uma família nova que modifica o **impacto** (`GauntletImpactContext`), e não uma skill. Por isso um Golpe aparece no básico, no Avanço, na Sequência, no Abalo e no Asura ao mesmo tempo. A Mutation muda o verbo (como a skill é entregue); o Golpe muda o adjetivo (o que cada impacto faz). As duas camadas se combinam sem fusão escrita à mão.
 
 Contrato pretendido:
 - **Eixos e ordem fixa de composição:** tamanho/ritmo → quantidade → emissão → trajetória → efeito no contato (por exemplo, lentidão que congela ou choque que ricocheteia). Cada Golpe altera só o seu eixo; a ordem fixa torna qualquer combinação previsível.
 - **O punho é a fonte:** tudo sai de um golpe do jogador, de preferência de um golpe que acertou; o contato continua sendo o golpe mais forte.
-- **Golpes-chave:** o básico dispara em todo golpe que acerta; Avanço e Choque no impacto principal; Punhos no golpe final; Asura em todo golpe, mais fraco, e amplificado no último.
+- **Golpes-chave:** o básico dispara em todo golpe que acerta; Avanço e Abalo no impacto principal; Sequência no golpe final; Asura em todo golpe, mais fraco, e amplificado no último.
 - **Empilhamento:** sem teto pequeno por run (alvo de 2–3 por universo); repetir um Golpe sobe o nível dele; opostos se aplicam juntos, multiplicando atributos diferentes, para gerar um terceiro estilo.
 - **Causalidade:** o que um Golpe gera é derivado: mesma raiz causal, sem Asura, dentro do teto de 32 e cancelado com o encontro. Pools para ondas e fragmentos; medir com 32/64 inimigos.
 - **Migração:** Réplicas, Rastro Elétrico e Punho Colossal viram Golpes globais com os mesmos IDs. Ignite, Frost, Conductor e Detonation **não** viram Golpes nem formam uma categoria de elementos (21/12/2026): seguem como efeitos dentro das fusões e dos combos, com os mesmos IDs. Mutations, Fusões, boons de dash e a Tempestade Titânica (que concede Conductor + Detonation) ficam.
@@ -21,11 +21,11 @@ Contrato pretendido:
 
 ## Estado vigente — Etapa 5b, 14/11/2026
 
-Uma recompensa por sala: abertura, sala de Mutation e elites dão transformação (elite com 4 cartas, incluindo fusões); as demais dão reforço (`ManualRunRandomizer.PlanRewards`). Ignite/Frost/Conductor/Detonation não são mais oferecidos soltos nem como alternativa; vivem dentro das **fusões** (`GauntletFusions`, família Resonance, limite de 2 por run): Tempestade Titânica (concede Conductor + Detonation; preserva o combo Titanic → Conductor → Detonation), Chuva de Meteoros, Tornado de Fogo, Olho do Ciclone, Caçada Gelada, Punho do Juízo, Cerca Viva e Queda dos Titãs. Uma fusão elegível tem peso de sorteio 1000 e lidera a sala (a porta mostra "FUSÃO"). O gelo das fusões usa o status do Frost (`ProtocolRuntime.ApplyFusionChill`). Números no `STATUS.md`; aceite de gameplay pendente.
+Uma recompensa por sala: abertura, sala de Mutation e elites dão transformação (elite com 4 cartas, incluindo fusões); as demais dão reforço (`ManualRunRandomizer.PlanRewards`). Ignite/Frost/Conductor/Detonation não são mais oferecidos soltos nem como alternativa; vivem dentro das **fusões** (`GauntletFusions`, família Resonance, limite de 2 por run): Tempestade Titânica (concede Conductor + Detonation; preserva o combo Titanic → Conductor → Detonation), Abalo em Cadeia, Furacão em Brasa, Furacão Magnético, Cadeia Fantasma, Réplica Colossal, Ringue Elétrico e Catapulta Violenta. Uma fusão elegível tem peso de sorteio 1000 e lidera a sala (a porta mostra "FUSÃO"). O gelo das fusões usa o status do Frost (`ProtocolRuntime.ApplyFusionChill`). Números no `STATUS.md`; aceite de gameplay pendente.
 
 ## Estado vigente — Etapa 5a, 14/11/2026
 
-Onze boons "barulhentos" da Manopla (catálogo `GauntletLoudBoons`, executor `BreakerGauntletCombat.Loud`): Mutations Avanço em Cadeia (Q), Furacão (Punhos), Meteoro e Ímã de Choque (Choque); Augments Réplicas (Choque), Rastro Elétrico (Avanço), Punho Colossal (Asura); e quatro de dash ligados ao alvo Basic (Dash Duplo, Dash Explosivo, Ritmo de Luta, Passo Fantasma), o que limita a 2 por run pelo teto de Augments. Dano extra sempre derivado, sem Asura, cancelado com o encontro. Eco Temporal e Punho Ecoante saem só do sorteio (`GauntletExpansionCatalog.RetiredFromDraw`), sem perder IDs nem execução. Números e resultados de teste no `STATUS.md`; aceite de gameplay pendente. As seções abaixo são históricas onde divergirem.
+Onze boons "barulhentos" da Manopla (catálogo `GauntletLoudBoons`, executor `BreakerGauntletCombat.Loud`): Mutations Avanço em Cadeia (Q), Furacão (Sequência), Abalo Aéreo e Abalo Magnético (Abalo); Augments Réplicas (Abalo), Rastro Elétrico (Avanço), Punho Colossal (Asura); e quatro de esquiva ligados ao alvo Basic (Esquiva Dupla, Esquiva Explosiva, Ritmo de Luta, Passo Fantasma), o que limita a 2 por run pelo teto de Augments. Dano extra sempre derivado, sem Asura, cancelado com o encontro. Boxe de Sombra e Punho Ecoante saem só do sorteio (`GauntletExpansionCatalog.RetiredFromDraw`), sem perder IDs nem execução. Números e resultados de teste no `STATUS.md`; aceite de gameplay pendente. As seções abaixo são históricas onde divergirem.
 
 ## Estado vigente — auditoria GPR-01.5, 29/10/2026
 
@@ -167,15 +167,15 @@ Preservação de ideias de design, sem compromisso de implementação, habilita�
 
 | Proposta | Distinção a preservar antes de qualquer tarefa |
 |---|---|
-| Orbe de Ruptura — W universal | Orbe estático com limiar de hits elegíveis para detonação; sem pull. Não confundir com Singularidade. |
-| Contra-Impacto — E manopla | Postura de counter contra golpe bloqueável, com resposta condicionada; golpes não bloqueáveis mantêm o contrato. |
+| Saco de Pancada — W universal | Orbe estático com limiar de hits elegíveis para detonação; sem pull. Não confundir com o Clinche à Distância. |
+| Contragolpe — E manopla | Postura de counter contra golpe bloqueável, com resposta condicionada; golpes não bloqueáveis mantêm o contrato. |
 | Passagem Fantasma — Q arco | Recuo/reposicionamento + salva de origem ilusória, sem ator de proxy/aggro nem clones recursivos. A declaração atual inclui capability `Summon`; resolver esse contrato antes de executar, sem presumir que a capability autoriza criar outro ator. |
 | Âncora do Dragão — Q lança | Projétil e segundo pressionamento distinto para avanço, respeitando sólidos; recolhimento é suporte futuro. |
 | Choque Térmico — ideia de Duo | Frost consumido por Ignite, consumo idempotente e fallback útil autorizado contra boss. **Há um efeito `ThermalShock` em `ProtocolRuntime.Damage` hoje; isso não comprova esse Duo nem autoriza trocar a interação existente por consumo de Frost.** |
 | Asura Espelhado / R Espelhado | Avatar repete somente hits confirmados elegíveis, sem replicar custo, energia ou outro avatar. |
 | Tempestade de Caça — R arco | Arrastar/soltar a mira define uma linha de salvas, alterando geometria e input. |
 | Duas Luas — R lança | Alternância de alcance/varredura que modifica entrada e espaçamento, sem haste permanente. |
-| Singularidade Errante — W universal, opcional | Zona móvel com atração apenas em perfis autorizados e fallback contra resistentes; continua candidata, não requisito para concluir o lote atual. |
+| Clinche à Distância — W universal, opcional | Zona móvel com atração apenas em perfis autorizados e fallback contra resistentes; continua candidata, não requisito para concluir o lote atual. |
 
 Qualquer detalhamento novo permanece `PROPOSTO` até decisão explícita. As regras de causalidade, economia, compatibilidade, resistência e leitura acima também valem para essas ideias.
 

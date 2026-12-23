@@ -86,6 +86,8 @@ public sealed class RunResultsModel
         if(value.Producer=="BurnTick")return "Queimadura";
         if(value.Producer=="ThermalShock")return "Choque térmico";
         if(value.Producer=="Technique")return "Efeito de reforço";
+        bool ownEffect=string.IsNullOrEmpty(value.ProducerId)||value.ProducerId=="protocol:"+value.Producer;
+        if(ownEffect&&Enum.TryParse(value.Producer,out ProtocolKind effect))return ProtocolOfferPresentation.Title(effect);
         return !string.IsNullOrEmpty(value.ProducerId)?Boon(value.ProducerId):value.Producer;
     }
     public static string Number(double n) => n > 0 && n < .1 ? "<0,1" : n.ToString("N1", CultureInfo.GetCultureInfo("pt-BR")).Replace(",0", "");
@@ -100,9 +102,8 @@ public sealed class RunResultsModel
         if (string.IsNullOrEmpty(id)) return "Identidade indisponível";
         if (WeaponRunModifiers.TryDefinition(id, out var definition)) return definition.Title;
         if (BoonExpansionCatalog.TryDefinition(id, out var expansion)) return expansion.Title;
-        if (ProtocolInventory.TryKind(id, out var protocol)) return protocol.ToString();
-        if (id == "mutation_gauntlet_eclipse_uppercut") return "Eclipse Uppercut";
-        if (id == "mutation_gauntlet_cadenced_asura") return "Asura Cadenciada";
+        if (ProtocolInventory.TryKind(id, out var protocol)) return ProtocolOfferPresentation.Title(protocol);
+        if (GauntletContentAuthoring.TryMutation(id, out var mutation)) return GauntletContentAuthoring.MutationTitle(mutation);
         if (id == BoonReworkCatalog.ViolentFallId) return "Queda Violenta";
         return id;
     }

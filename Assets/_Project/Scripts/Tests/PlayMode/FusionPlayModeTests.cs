@@ -36,7 +36,7 @@ namespace TechGuy.Tests
                 yield return Seconds(.6f);
             }
             finally { _eclipseCombat.LeapTargetOverride = null; }
-            Assert.AreEqual(0, _eclipseCombat.RainPointCount, "The Meteoro landing spends the craters.");
+            Assert.AreEqual(0, _eclipseCombat.RainPointCount, "The Abalo Aéreo landing spends the craters.");
             Assert.Greater(fire.Count, craterHits, "A fire meteor falls onto the crater, far from the landing.");
             Assert.IsFalse(fire.EnergyEligible, "Fusion hits never generate Asura.");
         }

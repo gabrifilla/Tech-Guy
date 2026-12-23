@@ -205,7 +205,7 @@ namespace TechGuy.Tests
                 Assert.AreEqual(GauntletContentAuthoring.MutationTitle((GauntletMutation)i).ToUpperInvariant(), label.text);
             }
             Assert.IsTrue(holder.TryUseAbility(3));
-            StringAssert.Contains("ASURA CADENCIADA", hud.FeedbackText); StringAssert.Contains("reserva 20", hud.FeedbackText);
+            StringAssert.Contains("ASURA CADENCIADO", hud.FeedbackText); StringAssert.Contains("reserva 20", hud.FeedbackText);
             float deadline = Time.realtimeSinceStartup + 2f;
             while (!combat.IsCadencedWaiting && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.IsTrue(combat.IsCadencedWaiting); yield return new WaitForSecondsRealtime(.07f);
