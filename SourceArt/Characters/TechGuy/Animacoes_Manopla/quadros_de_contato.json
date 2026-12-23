@@ -109,6 +109,36 @@
    "origem_do_tempo": "Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerShock.asset (activeTime 0.8; impactos 0.34 e 0.64; hitstop 0.04 e 0.12) + BreakerGauntletCombat.cs (PresentationEnd: golpe anterior termina em contato + 0.04)",
    "onde_trocar": "Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerShock.asset (_poses)",
    "entrada": "_poses[1] (motion 2), contact 0.55"
+  },
+  {
+   "clipe": "Manopla_Asura",
+   "arquivo": "Manopla_Asura.fbx",
+   "fps": 60,
+   "quadros": 54,
+   "duracao_clipe_s": 0.9,
+   "quadro_contato": 39,
+   "segundo_contato_clipe": 0.65,
+   "fase_contato": 0.7222,
+   "no_jogo": {
+    "antes_do_contato_s": 0.7,
+    "depois_do_contato_s": 0.25,
+    "hitstop_s": 0.14
+   },
+   "campos_propostos": {
+    "poseWindUp": 0.28,
+    "poseHold": 0.3333,
+    "poseRelease": 0.35
+   },
+   "mao": "direita (Ico)",
+   "alcance_frente_m": 1.305,
+   "altura_ponta_m": 1.056,
+   "distancia_ate_centro_do_alvo_m": 0.395,
+   "distancia_ate_superficie_do_alvo_m": 0.235,
+   "altura_minima_ico_no_contato_m": 0.9951,
+   "altura_minima_ico_no_clipe_m": 0.9852,
+   "origem_do_tempo": "BreakerAsura.asset (_asuraVolley: impact 0.7, duration 0.95, hitStop 0.14) + BreakerGauntletCombat.AsuraScales.cs (PoseAsura)",
+   "onde_trocar": "Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerAsura.asset (_poses)",
+   "entrada": "_poses[0] (motion 1), contact 0.7222"
   }
  ]
 }

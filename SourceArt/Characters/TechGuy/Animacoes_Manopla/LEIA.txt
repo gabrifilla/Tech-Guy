@@ -45,3 +45,16 @@ ATENCAO: os nomes PunchLeft/PunchRight estao ao contrario da mao que bate. Ja e 
 CONFERIR DEPOIS DE IMPORTAR
 - No contato, ponta do punho a frente da raiz: jab 1.26 m, cruzado 1.34 m, uppercut 1.05 m.
 - No Abalo, ponto mais baixo da Ico em y = 0 no quadro 22. O retarget humanoide pode mudar isso alguns centimetros.
+
+ASURA (acrescentado em 23/12/2026; ainda nao importado no Unity)
+Manopla_Asura.blend / .fbx, previa_Asura.png / .mp4, asura.py. Um soco so, com a Ico. 60 fps, quadros 0-54, contato no 39.
+Importar igual aos outros: Humanoid, Copy From Other Avatar, PRESERVE HIERARCHY, intervalo 0-54, Bake Into Pose nos tres
+com Based Upon Original, Loop Time desligado, sem compressao na primeira conferencia, sem materiais.
+Entra em Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerAsura.asset. Edite o texto do arquivo, nao salve pelo Unity:
+  _poses[0] (motion 1)   clipe Manopla_Asura, contact 0.7222 (era 0.6)
+  _asuraVolley           poseWindUp 0.28, poseHold 0.3333, poseRelease 0.35 (as tres linhas nao existem no arquivo hoje;
+                         o jogo usa os padroes do codigo: 0.25 / 0.307 / 0.06)
+Os tres campos sao obrigatorios. Com os padroes o codigo congela a pose entre 0.25 e 0.64 s e espreme a parte de tensao
+do clipe nos ultimos 0.06 s. Com os novos: abre ate 0.28 s, fica parado so ate 0.35 s, puxa devagar ate 0.64 s e soca em 0.70 s.
+Dano, trava, duracao e pausa nao mudam.
+Asura Cadenciado: as salvas 2 e 3 usam _poses[1] e _poses[2] e leem os mesmos tres campos. Conferir jogando.
