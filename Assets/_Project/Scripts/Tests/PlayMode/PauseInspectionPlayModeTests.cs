@@ -77,6 +77,30 @@ namespace TechGuy.Tests
         }
 
         [UnityTest]
+        public IEnumerator MenusOpenedDuringAHitStopGiveTheGameItsNormalSpeedBack()
+        {
+            BuildPauseInspectionRun();
+            yield return null;
+            var pause = _player.GetComponent<PauseMenuUI>();
+            const float hitStop = .0001f;
+            try
+            {
+                Time.timeScale = hitStop;
+                pause.Pause();
+                Assert.IsTrue(pause.IsPaused);
+                Assert.AreEqual(0f, Time.timeScale);
+                pause.Resume();
+                Assert.AreEqual(1f, Time.timeScale, "Pause must not bring the frozen scale back.");
+                Time.timeScale = hitStop;
+                GameplayModal.Enter();
+                Assert.AreEqual(0f, Time.timeScale);
+                GameplayModal.Exit(null);
+                Assert.AreEqual(1f, Time.timeScale, "A panel must not bring the frozen scale back.");
+            }
+            finally { pause.Resume(); Time.timeScale = 1f; }
+        }
+
+        [UnityTest]
         public IEnumerator PauseInspectionRestoresTheCapturedClockAndAudioRatherThanForcingDefaults()
         {
             BuildPauseInspectionRun();

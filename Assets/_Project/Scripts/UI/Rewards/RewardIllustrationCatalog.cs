@@ -47,6 +47,9 @@ public static class RewardIllustrationCatalog
             case GauntletFusions.MeteorRainId:return Cards+"abalo_em_cadeia";
             case GauntletFusions.FireTornadoId:return Cards+"furacao_em_brasa";
             case GauntletFusions.CycloneEyeId:return Cards+"furacao_magnetico";
+            case GauntletFusions.FrozenHuntId:return Cards+"cadeia_fantasma";
+            case GauntletFusions.JudgementFistId:return Cards+"replica_colossal";
+            case GauntletFusions.LiveFenceId:return Cards+"ringue_eletrico";
             default:string key=KeyFor(id);return key==null?null:"UI/RunExp05/"+key;
         }
     }

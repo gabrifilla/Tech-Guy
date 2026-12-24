@@ -4,6 +4,13 @@
 
 > Ponto de entrada único.
 
+## Menu, HUD e conversas novos (24/12/2026): no jogo, esperando o playtest
+- **Menu:** cena 3D com Dante à mesa e o monitor se desfazendo; ele muda de pose em Configurações e Controles e é puxado para dentro da tela ao entrar no jogo (qualquer tecla pula).
+- **HUD:** vida em escamas em cima à esquerda, golpes embaixo à direita, Asura cerca de 30% maior. **Conversas do Nexus:** retratos de Dante, Ico e Desconhecido, com respostas novas do Dante. **Na luta:** fala curta da Ico no canto, sem pausar.
+- **Corrigido:** pausar durante a travadinha de impacto podia deixar o jogo congelado.
+- **Verificado:** compila; testes focados do HUD, conversas, pausa e menu passaram; páginas, entrada e chegada ao Nexus em Play. **Não verificado:** prólogo inteiro, controle, HUD com Lança/Arco.
+- **Falta:** o jogador nas cenas de jogo ainda é o modelo antigo cinza; o Dante novo só está no menu, nas conversas e na cena de teste. A fala do Desconhecido preso segue no estilo antigo.
+
 ## Onde estamos
 - **Combate base:** divertido, segundo o desenvolvedor. A Manopla é a única arma em foco.
 - **Run:** `Nexus → FirstSector → Nexus`. Uma run é um setor. Boss morto → hit-stop curto + inimigos e perigos restantes da sala removidos → faixa "UNIVERSO 1 CONCLUÍDO" (~2,5 s) → portal (o jogador entra quando quiser) → resultado "VITÓRIA" no Nexus.
@@ -22,10 +29,10 @@
 
 ## Tela de escolha de habilidades (23/12/2026) — no jogo, aguardando playtest
 - **O que é:** silhueta do Dante com a Ico para cima, uma escama por carta, textos curtos e **Tab** para detalhes (valores por nível e combinações). Substitui a C05 em toda escolha de carta. Ofertas, sorteio, IDs e save iguais.
-- **Desenhos das cartas (24/12):** 24 pintados no jogo (Punho Colossal, Furacão, Abalo Magnético, Avanço em Cadeia, Rastro Elétrico, Uppercut Catapulta, Queda Violenta, Sequência Estendida, Abalo Aéreo, Réplicas, Asura Cadenciado, Bis do Asura, Timing Perfeito, Catapulta Violenta, Punhos Titânicos, Detonação, as quatro da esquiva, Tempestade Titânica, Abalo em Cadeia, Furacão em Brasa, Furacão Magnético); faltam 3 (Cadeia Fantasma, Réplica Colossal, Ringue Elétrico). Origem e recorte em `SourceArt/UI/CartasDesenhos/LEIA.txt`.
+- **Desenhos das cartas (24/12):** 27 pintados no jogo (Punho Colossal, Furacão, Abalo Magnético, Avanço em Cadeia, Rastro Elétrico, Uppercut Catapulta, Queda Violenta, Sequência Estendida, Abalo Aéreo, Réplicas, Asura Cadenciado, Bis do Asura, Timing Perfeito, Catapulta Violenta, Punhos Titânicos, Detonação, as quatro da esquiva, Tempestade Titânica, Abalo em Cadeia, Furacão em Brasa, Furacão Magnético, Cadeia Fantasma, Réplica Colossal, Ringue Elétrico). Origem e recorte em `SourceArt/UI/CartasDesenhos/LEIA.txt`.
 - **Controles:** clique escolhe direto; setas ou W/S e Enter; 1 a 4 só focam; R troca as opções quando há troca; Backspace decide depois.
 - **Verificado:** compila; EditMode 5/5; PlayMode 2/2 (duas runs completas do Nexus ao boss); capturas em 1920x1080 com 3 e 4 cartas e em 1160x600. **Não verificado:** clique, controle, pausa com a tela aberta e ultrawide.
-- **Falta:** 3 cartas da Manopla sem ilustração mostram o olho da Ico. O código da C05 sai depois da aprovação jogando.
+- **Falta:** O código da C05 sai depois da aprovação jogando.
 - **Fonte:** Rubik (OFL, licença junto do arquivo), em `Resources/UI/Habilidades`.
 
 ## Dante novo (23/12/2026) — em cena de teste, fora do jogo

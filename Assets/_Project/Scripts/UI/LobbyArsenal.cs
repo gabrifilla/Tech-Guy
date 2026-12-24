@@ -96,11 +96,10 @@ public sealed class LobbyArsenal : MonoBehaviour
         string intro = NexusDialogues.IcoKey(0);
         if (!_metaProfile.HasSeenDialogue(intro))
         {
-            DialoguePanel.Show(Rapport.IcoDisplayName, NexusDialogues.Ico(0), () => { _metaProfile = _metaStore.RecordDialogueSeen(intro); }, InputOwner);
+            DialoguePanel.Show(Rapport.IcoDisplayName, NexusDialogues.Ico(0), () => { _metaProfile = _metaStore.RecordDialogueSeen(intro); }, InputOwner, DialoguePortrait.Ico);
             return;
         }
-        string line = NexusDialogues.IcoChatLine(Rapport.IcoLevel(_metaProfile), _chatRng.NextDouble());
-        DialoguePanel.Show(Rapport.IcoDisplayName, new[] { line }, null, InputOwner);
+        DialoguePanel.Show(Rapport.IcoDisplayName, NexusDialogues.IcoChatExchange(Rapport.IcoLevel(_metaProfile), _chatRng.NextDouble()), null, InputOwner, DialoguePortrait.Ico);
     }
 
     /// <summary>"Entregar Easter Egg": one gift to Ico and her next conversation. False without a gift or at her maximum.</summary>
@@ -124,7 +123,7 @@ public sealed class LobbyArsenal : MonoBehaviour
             if (after > before)
                 RunToast.Show("Vínculo nível " + after + " — " + BondFrameArt.TierName(after) + "!  " + Rapport.IcoRewardSummary(after), BondFrameArt.Gold, 5f);
             else RunToast.Show("A Ico guardou o " + Rapport.GiftName + ". Falta " + Rapport.IcoGiftsToNextLevel(gifts) + " para o próximo nível.", BondFrameArt.Gold, 4f);
-        }, InputOwner);
+        }, InputOwner, DialoguePortrait.Ico);
         return true;
     }
     private int _nearestIndex = PedestalProximity.None;

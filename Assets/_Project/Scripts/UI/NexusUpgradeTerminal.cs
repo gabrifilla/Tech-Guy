@@ -81,7 +81,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
         if (HasNewDialogue) { Talk(); return; }
         _profile = _store.Load();
         int layers = Rapport.UnknownLayers(_profile.GiftsGivenTo(MetaAllies.Unknown));
-        DialoguePanel.Show(MetaAllies.UnknownDisplayName, new[] { NexusDialogues.UnknownChatLine(layers, _chatRng.NextDouble()) }, null, _inputOwner);
+        DialoguePanel.Show(MetaAllies.UnknownDisplayName, NexusDialogues.UnknownChatExchange(layers, _chatRng.NextDouble()), null, _inputOwner, DialoguePanel.UnknownPortrait(layers));
     }
 
     /// <summary>
@@ -109,7 +109,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
             _profile = _store.RecordDialogueSeen(key);
             RunToast.Show("Camada " + gifts + "/" + Rapport.UnknownMaxLayers + ": " + NexusDialogues.UnknownLayerSummary(gifts) +
                 (artifact.Length > 0 ? "  Novo artefato no armário: " + artifact + "." : ""), Gold, 5f);
-        }, _inputOwner);
+        }, _inputOwner, DialoguePanel.UnknownPortrait(Rapport.UnknownLayers(gifts)));
         return true;
     }
 
@@ -125,7 +125,7 @@ public sealed class NexusUpgradeTerminal : MonoBehaviour
         {
             _profile = _store.RecordDialogueSeen(MetaAllies.UnknownNexusDialogueKey);
             OpenTerminal();
-        }, _inputOwner);
+        }, _inputOwner, DialoguePanel.UnknownPortrait(Rapport.UnknownLayers(_profile.GiftsGivenTo(MetaAllies.Unknown))));
     }
 
     public void OpenTerminal()

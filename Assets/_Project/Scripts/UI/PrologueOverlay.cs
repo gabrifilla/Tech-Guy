@@ -12,24 +12,15 @@ using UnityEngine.UI;
 /// </summary>
 public sealed class PrologueOverlay : MonoBehaviour
 {
-    private static readonly Color Ink = new Color(.945f, .914f, .843f, 1), Gold = new Color(.83f, .71f, .46f, 1),
-        Cyan = new Color(.30f, .92f, 1f, 1), Panel = new Color(.05f, .07f, .09f, .9f), ErrorRed = new Color(.95f, .25f, .25f, 1);
+    private static readonly Color Ink = new Color(.945f, .914f, .843f, 1), Cyan = new Color(.30f, .92f, 1f, 1), ErrorRed = new Color(.95f, .25f, .25f, 1);
 
     private RectTransform _root, _panelArt;
-    private TMP_Text _objective, _barkSpeaker, _barkText, _caption, _skipHint, _flash;
-    private Image _fade, _barkBox, _topBar, _bottomBar, _pain;
-    private float _barkUntil;
-    // Barks never cut each other (playtest 13/11: lines changed too fast while walking or when enemies spawned).
-    // Each one stays at least its reading time; new ones wait in line. The same line is never queued twice.
-    private readonly System.Collections.Generic.Queue<(string speaker, string text, float seconds)> _barkQueue =
-        new System.Collections.Generic.Queue<(string, string, float)>();
-    private string _barkCurrent;
+    private TMP_Text _objective, _caption, _skipHint, _flash;
+    private Image _fade, _topBar, _bottomBar, _pain;
+    private CombatSpeech _speech;
 
     /// <summary>True while a bark is on screen or waiting to be shown.</summary>
-    public bool IsBarking => Time.unscaledTime < _barkUntil || _barkQueue.Count > 0;
-
-    /// <summary>Seconds a line needs on screen: ~15 characters per second, never under 2.5 s.</summary>
-    public static float ReadingTime(string text) => Mathf.Max(2.5f, (text?.Length ?? 0) / 15f + 1f);
+    public bool IsBarking => _speech.IsSpeaking;
 
     public static PrologueOverlay Create(Transform parent)
     {
@@ -52,13 +43,11 @@ public sealed class PrologueOverlay : MonoBehaviour
         SetLetterbox(false);
 
         var objectiveBox = Fill("Objective", _root, new Vector2(.30f, .90f), new Vector2(.70f, .96f), new Color(0, 0, 0, .55f));
-        _objective = Text(objectiveBox.rectTransform, "", Vector2.zero, Vector2.one, 26, Cyan, FontStyles.Bold, TextAlignmentOptions.Center);
+        _objective = Text(objectiveBox.rectTransform, "", Vector2.zero, Vector2.one, 26, ScreenKit.Ink, FontStyles.Normal, TextAlignmentOptions.Center);
         objectiveBox.gameObject.SetActive(false);
 
-        _barkBox = Fill("Bark", _root, new Vector2(.25f, .70f), new Vector2(.75f, .84f), Panel);
-        _barkSpeaker = Text(_barkBox.rectTransform, "", new Vector2(.03f, .60f), new Vector2(.97f, .95f), 26, Gold, FontStyles.Bold, TextAlignmentOptions.TopLeft);
-        _barkText = Text(_barkBox.rectTransform, "", new Vector2(.03f, .06f), new Vector2(.97f, .62f), 26, Ink, FontStyles.Normal, TextAlignmentOptions.TopLeft);
-        _barkBox.gameObject.SetActive(false);
+        // Under this canvas, so fades and the storyboard cover it.
+        _speech = CombatSpeech.Create(transform.parent);
 
         _pain = Fill("Pain", _root, Vector2.zero, Vector2.one, new Color(.7f, 0, 0, 0));
         _fade = Fill("Fade", _root, Vector2.zero, Vector2.one, new Color(0, 0, 0, 0));
@@ -69,13 +58,6 @@ public sealed class PrologueOverlay : MonoBehaviour
         _flash = Text(_root, "", Vector2.zero, Vector2.one, 220, Color.white, FontStyles.Bold, TextAlignmentOptions.Center);
     }
 
-    private void Update()
-    {
-        if (Time.unscaledTime < _barkUntil) return;
-        if (_barkQueue.Count > 0) { var next = _barkQueue.Dequeue(); ShowBark(next.speaker, next.text, next.seconds); }
-        else if (_barkBox.gameObject.activeSelf) { _barkBox.gameObject.SetActive(false); _barkCurrent = null; }
-    }
-
     public void SetObjective(string text)
     {
         _objective.text = text ?? "";
@@ -83,21 +65,7 @@ public sealed class PrologueOverlay : MonoBehaviour
     }
 
     /// <summary>Queues a line that does not stop the game. It waits for the current one to finish its reading time.</summary>
-    public void Bark(string speaker, string text, float seconds = 0f)
-    {
-        if (string.IsNullOrEmpty(text) || text == _barkCurrent) return;
-        foreach (var queued in _barkQueue) if (queued.text == text) return;
-        float duration = Mathf.Max(seconds, ReadingTime(text));
-        if (Time.unscaledTime >= _barkUntil && _barkQueue.Count == 0) ShowBark(speaker, text, duration);
-        else _barkQueue.Enqueue((speaker, text, duration));
-    }
-
-    private void ShowBark(string speaker, string text, float seconds)
-    {
-        _barkSpeaker.text = speaker ?? ""; _barkText.text = text ?? ""; _barkCurrent = text;
-        _barkBox.gameObject.SetActive(true);
-        _barkUntil = Time.unscaledTime + seconds;
-    }
+    public void Bark(string speaker, string text, float seconds = 0f) => _speech.Say(speaker, text, seconds);
 
     /// <summary>Waits until every queued bark has been read (at most <paramref name="maxSeconds"/>): a control point
     /// never cuts a line in the middle.</summary>
@@ -106,7 +74,7 @@ public sealed class PrologueOverlay : MonoBehaviour
         for (float t = 0; t < maxSeconds && IsBarking; t += Time.unscaledDeltaTime) yield return null;
     }
 
-    public void ClearBark() { _barkQueue.Clear(); _barkUntil = 0; _barkCurrent = null; _barkBox.gameObject.SetActive(false); }
+    public void ClearBark() => _speech.Clear();
 
     /// <summary>Pain beat (fusion): red pulses with a big shout on top, shaky only if screen shake is on.</summary>
     public IEnumerator Pain(string[] shouts, float each)
@@ -253,7 +221,7 @@ public sealed class PrologueOverlay : MonoBehaviour
     private static TMP_Text Text(Transform parent, string value, Vector2 min, Vector2 max, float size, Color color, FontStyles style, TextAlignmentOptions alignment)
     {
         var text = Rect("Text", parent, min, max).gameObject.AddComponent<TextMeshProUGUI>();
-        if (TMP_Settings.defaultFontAsset) text.font = TMP_Settings.defaultFontAsset;
+        text.font = ScreenKit.Font;
         text.text = value; text.fontSize = size; text.color = color; text.fontStyle = style; text.alignment = alignment;
         text.raycastTarget = false; text.richText = false; text.textWrappingMode = TextWrappingModes.Normal;
         return text;

@@ -47,7 +47,7 @@ public sealed class RunResultsPresenter : MonoBehaviour
         foreach(var line in PrologueScript.NexusArrival)
         {
             bool closed=false,skipped=false;
-            DialoguePanel.Show(line.Speaker,new[]{line.Text},()=>{closed=true;skipped=Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame;},_controls);
+            DialoguePanel.Show(line.Speaker,new[]{line.Text},()=>{closed=true;skipped=Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame;},_controls,DialoguePortrait.Ico);
             while(!closed)yield return null;
             if(skipped)yield break;
         }

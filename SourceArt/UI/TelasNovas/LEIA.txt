@@ -1,0 +1,50 @@
+TELAS NOVAS: peças para montar no Unity (24/12/2026)
+Referência de como fica: SourceArt/Conceitos/2026-12-24/tela3_*.png. previa_montada.png foi montada com estes arquivos.
+Coordenadas em 1920x1080, origem no canto superior esquerdo. Fonte Rubik 400. Importar como Sprite, sRGB, alfa reto.
+
+== HUD (pasta hud) ==
+Quase tudo tem 256x256 com o pentágono de 200 px no mesmo lugar: empilhe as camadas no mesmo RectTransform.
+Para um pentágono de largura L, centro cx e topo y: tamanho = 1,28 L; esquerda = cx - 0,64 L; topo = y - 0,15 L.
+
+Vida: L 42, y 30, cx = 64 + 40*i (i de 0 a 9), 50 de vida por escama. Imagem 53,8 px; a 1a em (37,1; 23,7).
+  vida_cheia, vida_vazia: prontas, com moldura.
+  Parcial: vida_fundo, depois vida_preenchimento (Image Filled, Vertical, de baixo; justo, 200x191; 42x40 em (cx-21; 30)), depois vida_moldura.
+  Número: 29 px #e8eef8, esquerda 43, base 109. "/ 500": 18 px #b9c4d8, esquerda 101, mesma base.
+Fragmento: fragmento (156x168) em 26x28, posição (1805; 27). Número 25 px #dcebf5, esquerda 1842, base 48.
+Habilidades: habilidade_fundo, icone_*, véu de recarga, habilidade_moldura.
+  Esquiva L 72, cx 1366, y 944 | Avanço (Q) cx 1464, Sequência (E) cx 1560, Abalo (R) cx 1656, todas L 84, y 934.
+  Recarga: pentagono_mascara (justo, 200x191; L x 0,955 L em (cx-L/2; y)) na cor #060a18 a 30%, Filled Vertical a partir do topo;
+    linha de 2,5 px #b9c8f2 a 80% na borda do véu; troque para habilidade_moldura_recarga; escureça o ícone para uns 85%.
+    Tempo: 23 px #e8eef8, contorno #04070d, centro cx, base y + 0,90 L.
+  habilidade_moldura_ativa: brilho opcional quando a habilidade fica pronta.
+Asura: L 110, cx 1778, y 908.
+  Carregando: asura_fundo, asura_olho_fechado ou _meio, asura_moldura, asura_carga (Filled Radial 360, a partir do topo).
+  Pronto: asura_fundo, asura_olho_aberto, asura_moldura_pronta.
+Teclas: tecla_fundo (124x64, fatiar em 9 com bordas de 20), altura 30, centro y 1036. Texto #dfe9f5, 17 px (Espaço 15 px).
+  mouse_direito (130x180): 22x31, centro (1778; 1038).
+
+Fala na luta: fala_escudo L 84, cx 104, y 932. "Ico" 18 px #cf9bff em (172; 928). Texto 26 px #eef3fb, linha 1,32, em (172; 954).
+  Sombra atrás: degradê radial #04070d a 88% no canto inferior esquerdo, 900x300.
+
+marcador_selecao (114x36): 29x9 nos menus, centro 38 px à esquerda do texto; 35x11 na conversa, centro (308; 825).
+
+== CONVERSA (pasta conversa) ==
+Todos têm 1920x1080 e já estão na posição final: estique cada um na tela inteira. A base dos personagens já some em transparência.
+Ordem: fundo, luz_*, personagens, veu_texto, texto.
+  Ico fala:          luz_ico + par_ico_falando
+  Dante responde:    luz_dante + par_dante_falando
+  Desconhecido fala: luz_desconhecido + dante_ouvindo + desconhecido_1, _2 ou _3
+  Dante responde:    luz_dante + dante_falando + desconhecido_N com cor (115,115,115)
+Troca de quem fala: fade cruzado de 0,2 a 0,25 s. Mantenha a imagem de baixo opaca e só apareça a nova por cima, para o fundo não vazar no meio;
+  no fim, esconda a antiga em 0,1 s.
+Texto: nome 29 px em (360; 806); fala 38 px #eef3fb, linha 1,36, em (360; 856), até 2 linhas.
+  Nome: Ico #cf9bff, Dante #9fc0ff, Desconhecido #8fe3f5.
+  Continuar: 20 px #98a7b9, direita 150, topo 1002; tecla em #22314a com texto #dfe9f5.
+Estágios do Desconhecido: os mesmos de UnknownFigure (camada 0 = _1, 1 = _2, 2 ou mais = _3).
+
+== LOGO (pasta logo) ==
+logo_duas_linhas (582x456): no menu, 365x286 em (150; 300).
+logo_uma_linha (1119x210): alternativa horizontal.
+Sombra opcional: #04070d, 18 px de desfoque, 4 px para baixo.
+
+Menu: título de tela 50 px #eef3fb em (150; 150). Opção em foco 36 px #eef3fb; as outras 28 px #9aa9c6.

@@ -14,14 +14,16 @@ public sealed class PlayerHUD : MonoBehaviour
     [SerializeField, Min(1f)] private float _lobbyTrainingRange = 4.5f;
     private Canvas _canvas;
     [SerializeField] private RectTransform _dock;
-    [SerializeField] private Image _healthFill;
+    [SerializeField, Tooltip("Guarda a razão da vida para o ator; o desenho é das escamas.")] private Image _healthFill;
+    [SerializeField] private LifeScalesView _life;
     [SerializeField] private Image _manaFill;
     [SerializeField] private TMP_Text _healthValue;
+    [SerializeField] private TMP_Text _healthMaximum;
     [SerializeField] private TMP_Text _manaValue;
     [SerializeField] private TMP_Text _feedback;
     [SerializeField] private TMP_Text _tooltip;
     [SerializeField] private TMP_Text _asuraLabel;
-    [SerializeField] private Image _asuraFill;
+    [SerializeField] private AsuraEyeView _asuraEye;
     [SerializeField] private GameObject _asuraRoot;
     [SerializeField] private SkillSlotView[] _slots;
     private AbilityHolder _holder;
@@ -41,11 +43,17 @@ public sealed class PlayerHUD : MonoBehaviour
 
     // Dirty-tracking caches (R2.1): rebuild/reassign a TMP only when its source value changes, so an
     // unchanged frame allocates no interpolated string. Formats are preserved via HudFormatter (R2.6).
-    private readonly UiValueCache<string> _healthCache = new UiValueCache<string>();
-    private readonly UiValueCache<string> _manaCache = new UiValueCache<string>();
-    private readonly UiValueCache<string> _asuraCache = new UiValueCache<string>();
+    private readonly UiValueCache<(int, int)> _healthCache = new UiValueCache<(int, int)>();
+    private readonly UiValueCache<(int, int)> _manaCache = new UiValueCache<(int, int)>();
+    private readonly UiValueCache<(int, AbilityUseFailure?, bool, bool)> _asuraCache = new UiValueCache<(int, AbilityUseFailure?, bool, bool)>();
+    private readonly (SlotNote note, int value)[] _noteKeys = new (SlotNote, int)[5];
+    private readonly string[] _notes = new string[5];
+    private string _specialSource, _specialName;
     private readonly UiValueCache<string> _tooltipCache = new UiValueCache<string>();
     private readonly UiValueCache<string> _feedbackCache = new UiValueCache<string>();
+
+    /// <summary>What the small counter over a slot is counting.</summary>
+    private enum SlotNote { None, Charge, Return, Mines, Stakes, Chain, Dashes }
 
     public PlayerActor Player => _player;
     public Image HealthFill => _healthFill;
@@ -69,8 +77,8 @@ public sealed class PlayerHUD : MonoBehaviour
     {
         _canvas = GetComponent<Canvas>();
         if (!_player || !_player.TryGetComponent(out _holder) || !_dock || _slots == null || _slots.Length != 5
-            || !_healthFill || !_manaFill || !_healthValue || !_manaValue || !_feedback || !_tooltip
-            || !_asuraLabel || !_asuraFill || !_asuraRoot)
+            || !_healthFill || !_manaFill || !_healthValue || !_healthMaximum || !_life || !_manaValue || !_feedback || !_tooltip
+            || !_asuraLabel || !_asuraEye || !_asuraRoot)
         {
             Debug.LogError("PlayerHUD requires a player, AbilityHolder and five bound slots.", this);
             enabled = false;
@@ -85,30 +93,10 @@ public sealed class PlayerHUD : MonoBehaviour
         RefreshResources();
     }
 
-    /// <summary>
-    /// Player mana is switched off (11/11/2026): hide the mana orb group (orb, value, caption and the orb shoulder ornament
-    /// nearest to it) so the dock does not show a resource that does nothing. Shown again when mana is switched on.
-    /// </summary>
+    /// <summary>Player mana is switched off (11/11/2026): its line under the life only exists while mana is on.</summary>
     private void ApplyManaVisibility()
     {
-        bool show = PlayerActor.ManaEnabled;
-        if (!_manaFill) return;
-        Transform orb = _manaFill.transform.parent, dock = orb ? orb.parent : null;
-        if (orb) orb.gameObject.SetActive(show);
-        if (_manaValue) _manaValue.gameObject.SetActive(show);
-        if (!dock) return;
-        Transform caption = dock.Find("Mana Caption");
-        if (caption) caption.gameObject.SetActive(show);
-        if (!orb) return;
-        Transform nearestShoulder = null, nearestInlay = null; float shoulderDistance = float.MaxValue, inlayDistance = float.MaxValue;
-        foreach (Transform child in dock)
-        {
-            float distance = (child.position - orb.position).sqrMagnitude;
-            if (child.name == "Orb Shoulder" && distance < shoulderDistance) { shoulderDistance = distance; nearestShoulder = child; }
-            if (child.name == "Shoulder Inlay" && distance < inlayDistance) { inlayDistance = distance; nearestInlay = child; }
-        }
-        if (nearestShoulder) nearestShoulder.gameObject.SetActive(show);
-        if (nearestInlay) nearestInlay.gameObject.SetActive(show);
+        if (_manaFill) _manaFill.transform.parent.gameObject.SetActive(PlayerActor.ManaEnabled);
     }
 
     private void OnEnable()
@@ -161,7 +149,7 @@ public sealed class PlayerHUD : MonoBehaviour
     {
         if (!_bound || !_breaker || !_breaker.isActiveAndEnabled || !_breaker.IsEquipped || _player.IsDead) return;
         if (gain.Reserve > 0)
-            ShowFeedback($"RESERVA · {gain.After} ASURA", new Color(.94f, .78f, .45f));
+            ShowFeedback($"RESERVA · {gain.After} ASURA", ScreenKit.Ico);
         else if (gain.Effective > 0)
         {
             long root = gain.Context?.RootExecution ?? 0, epoch = gain.Context?.Epoch ?? 0;
@@ -187,7 +175,7 @@ public sealed class PlayerHUD : MonoBehaviour
             if ((_gainSources & 32) != 0) sources.Add("DÍNAMO");
             if ((_gainSources & 64) != 0) sources.Add("GUARDA PARTIDA");
             if (sources.Count == 0) sources.Add("BÔNUS");
-            ShowFeedback($"+{_gainEffective} ASURA · " + string.Join(" + ", sources), new Color(.94f, .78f, .45f));
+            ShowFeedback($"+{_gainEffective} ASURA · " + string.Join(" + ", sources), ScreenKit.Ico);
         }
         else return;
         _gauntletFeedback = true;
@@ -204,10 +192,17 @@ public sealed class PlayerHUD : MonoBehaviour
         if (!_player) return;
         _healthFill.fillAmount = Mathf.Clamp01(_player.health / Mathf.Max(1f,_player.maxHealth));
         _manaFill.fillAmount = Mathf.Clamp01(_player.mana / Mathf.Max(1f,_player.maxMana));
-        string health = HudFormatter.Resource(_player.health, _player.maxHealth);
-        if (_healthCache.HasChanged(health)) _healthValue.text = health;
-        string mana = HudFormatter.Resource(_player.mana, _player.maxMana);
-        if (_manaCache.HasChanged(mana)) _manaValue.text = mana;
+        _life.Show(_healthFill.fillAmount);
+        int health = Mathf.CeilToInt(_player.health), maximum = Mathf.CeilToInt(_player.maxHealth);
+        if (_healthCache.HasChanged((health, maximum)))
+        {
+            _healthValue.text = health.ToString();
+            _healthMaximum.text = "/ " + maximum;
+            var place = _healthMaximum.rectTransform;
+            place.anchoredPosition = new Vector2(_healthValue.rectTransform.anchoredPosition.x + _healthValue.preferredWidth + 12f, place.anchoredPosition.y);
+        }
+        if (PlayerActor.ManaEnabled && _manaCache.HasChanged((Mathf.CeilToInt(_player.mana), Mathf.CeilToInt(_player.maxMana))))
+            _manaValue.text = HudFormatter.Resource(_player.mana, _player.maxMana);
     }
 
     private void Update()
@@ -229,12 +224,14 @@ public sealed class PlayerHUD : MonoBehaviour
         AbilityUseFailure? rUnavailable = hasAsura && _breaker.IsReady ? _holder.GetGauntletRUnavailability() : AbilityUseFailure.Requirement;
         if (hasAsura)
         {
-            _asuraFill.fillAmount = _breaker.Energy/100f;
-            string waitingHint = HudFormatter.CadencedWait(GamePreferences.KeyLabel(_holder.GetAbilityKey(3)),
-                GamePreferences.BindingLabel(GameControl.FinishSequence));
-            string asura = HudFormatter.Asura(_breaker.Energy, rUnavailable, _breaker.IsAsuraActive, _breaker.IsCadencedWaiting, waitingHint);
-            if (_asuraCache.HasChanged(asura)) _asuraLabel.text = asura;
+            bool waiting = _breaker.IsCadencedWaiting;
+            _asuraEye.Show(_breaker.Energy, !rUnavailable.HasValue, _breaker.IsAsuraActive);
+            if (_asuraCache.HasChanged((_breaker.Energy, rUnavailable, _breaker.IsAsuraActive, waiting)))
+                _asuraLabel.text = HudFormatter.Asura(_breaker.Energy, rUnavailable, _breaker.IsAsuraActive, waiting, waiting ? CadencedKeys() : null);
+            // The eye already tells the state; the words are only needed while the cadenced Asura waits for a choice.
+            _asuraLabel.enabled = waiting;
         }
+        else _asuraLabel.enabled = false;
         Vector2 pointer = Vector2.zero;
 #if ENABLE_INPUT_SYSTEM
         if (Mouse.current != null) pointer = Mouse.current.position.ReadValue();
@@ -242,6 +239,7 @@ public sealed class PlayerHUD : MonoBehaviour
         pointer = Input.mousePosition;
 #endif
         string tooltip = "";
+        bool pointing = RectTransformUtility.RectangleContainsScreenPoint(_dock, pointer, null);
         for (int i = 0; i < _slots.Length; i++)
         {
             Ability ability = i < 4 ? (i < _holder.ActiveAbilities.Count ? _holder.ActiveAbilities[i] : null) : _controls ? _controls.dashScript : null;
@@ -253,19 +251,11 @@ public sealed class PlayerHUD : MonoBehaviour
             if (asuraSlot && _breaker && _breaker.IsAsuraActive) { active = true; remaining = 0f; ratio = 0f; }
             if (asuraSlot && !active) requirement = !rUnavailable.HasValue;
             string actionName = ActionName(i, ability);
-            if (i == 3 && _holder.UsesDirectWeaponSpecial) actionName = "Especial · " + actionName;
-            string extensionStatus = i == 3 && _bowBoons && _bowBoons.IsCharging ? (_bowBoons.ChargeRatio * 100f).ToString("0") + "%" :
-                i == 3 && _spearBoons && _spearBoons.HasOrbit ? GamePreferences.BindingLabel(GameControl.FinishSequence) + " RETORNO" :
-                i == 2 && _bowBoons && _bowBoons.ActiveMines > 0 ? _bowBoons.ActiveMines + " MINAS" :
-                i == 2 && _spearBoons && _spearBoons.ActiveStakes > 0 ? _spearBoons.ActiveStakes + " HASTES" :
-                i == 0 && _breaker && _breaker.ChainChargesLeft > 0 ? "CADEIA ×" + _breaker.ChainChargesLeft :
-                i == 4 && ability is DashScript charged && charged.MaxCharges(_player.gameObject) > 1
-                    ? charged.ReadyCharges(_player.gameObject) + "/" + charged.MaxCharges(_player.gameObject) + " CARGAS" : null;
-            _slots[i].Present(ability, i < 4 ? GamePreferences.KeyLabel(_holder.GetAbilityKey(i)) : GamePreferences.BindingLabel(GameControl.Dash), remaining, ratio,
+            if (i == 3 && _holder.UsesDirectWeaponSpecial) actionName = SpecialName(actionName);
+            _slots[i].Present(ability, i < 4 ? _holder.GetAbilityKey(i) : GamePreferences.Binding(GameControl.Dash), remaining, ratio,
                 active, ability && _player.HasMana(ability.ManaCost), requirement, actionName,
-                asuraSlot && hasAsura && _breaker.IsReady ? "BLOQUEADO" : null,
-                asuraSlot && _breaker && _breaker.IsCadencedWaiting
-                    ? GamePreferences.KeyLabel(_holder.GetAbilityKey(3)) + " / " + GamePreferences.BindingLabel(GameControl.FinishSequence) : extensionStatus);
+                asuraSlot && hasAsura && _breaker.IsReady ? "BLOQUEADO" : null, Note(i, ability));
+            _slots[i].ShowName(pointing);
             if (ability && RectTransformUtility.RectangleContainsScreenPoint(_slots[i].Rect, pointer, null))
             {
                 tooltip = PlayerActor.ManaEnabled ? HudFormatter.Tooltip(actionName, ability.ManaCost, ability.cooldownTime)
@@ -275,12 +265,49 @@ public sealed class PlayerHUD : MonoBehaviour
                 if (i == 3 && _spearBoons && _spearBoons.HasOrbit)
                     tooltip += "\n[" + GamePreferences.BindingLabel(GameControl.FinishSequence) + "] chamar a lança de volta mais cedo · as voltas que faltaram não são repostas.";
                 if (asuraSlot && _breaker && _breaker.IsCadencedAsura)
-                    tooltip += "\n" + HudFormatter.CadencedWait(GamePreferences.KeyLabel(_holder.GetAbilityKey(3)),
-                        GamePreferences.BindingLabel(GameControl.FinishSequence)) + " · finalizar após o 1º toque: 75% do dano; após o 2º: 100%.";
+                    tooltip += "\n" + CadencedKeys() + " · finalizar após o 1º toque: 75% do dano; após o 2º: 100%.";
             }
         }
         if (_tooltipCache.HasChanged(tooltip)) _tooltip.text = tooltip;
         if (Time.unscaledTime >= _feedbackUntil) { SetFeedbackText(""); _gauntletFeedback = false; }
+    }
+
+    private string CadencedKeys() => HudFormatter.CadencedWait(GamePreferences.KeyLabel(_holder.GetAbilityKey(3)),
+        GamePreferences.BindingLabel(GameControl.FinishSequence));
+
+    private string SpecialName(string actionName)
+    {
+        if (_specialSource != actionName) { _specialSource = actionName; _specialName = "Especial · " + actionName; }
+        return _specialName;
+    }
+
+    /// <summary>Counter over a slot; the text is only rebuilt when the number changes.</summary>
+    private string Note(int index, Ability ability)
+    {
+        (SlotNote note, int value) key = (SlotNote.None, 0);
+        var dash = index == 4 ? ability as DashScript : null;
+        if (index == 3 && _bowBoons && _bowBoons.IsCharging) key = (SlotNote.Charge, Mathf.RoundToInt(_bowBoons.ChargeRatio * 100f));
+        else if (index == 3 && _spearBoons && _spearBoons.HasOrbit) key = (SlotNote.Return, (int)GamePreferences.Binding(GameControl.FinishSequence));
+        else if (index == 2 && _bowBoons && _bowBoons.ActiveMines > 0) key = (SlotNote.Mines, _bowBoons.ActiveMines);
+        else if (index == 2 && _spearBoons && _spearBoons.ActiveStakes > 0) key = (SlotNote.Stakes, _spearBoons.ActiveStakes);
+        else if (index == 0 && _breaker && _breaker.ChainChargesLeft > 0) key = (SlotNote.Chain, _breaker.ChainChargesLeft);
+        else if (dash)
+        {
+            int maximum = dash.MaxCharges(_player.gameObject);
+            if (maximum > 1) key = (SlotNote.Dashes, dash.ReadyCharges(_player.gameObject) * 100 + maximum);
+        }
+        if (_noteKeys[index] == key) return _notes[index];
+        _noteKeys[index] = key;
+        return _notes[index] = key.note switch
+        {
+            SlotNote.Charge => key.value + "%",
+            SlotNote.Return => GamePreferences.KeyLabel((KeyCode)key.value) + " retorna",
+            SlotNote.Mines => key.value + (key.value == 1 ? " mina" : " minas"),
+            SlotNote.Stakes => key.value + (key.value == 1 ? " haste" : " hastes"),
+            SlotNote.Chain => "Cadeia ×" + key.value,
+            SlotNote.Dashes => key.value / 100 + "/" + key.value % 100,
+            _ => null
+        };
     }
 
     private string ActionName(int index, Ability ability)
@@ -319,7 +346,7 @@ public sealed class PlayerHUD : MonoBehaviour
             ? (_breaker && _breaker.IsCadencedAsura ? "ASURA CADENCIADO · 3 toques · protegido só durante os golpes" : "ASURA · 85% proteção · esquiva após o soco")
                 + $" · reserva {(_breaker ? _breaker.Energy : 0)}"
             : ability.ManaCost > 0 && PlayerActor.ManaEnabled ? $"{ActionName(index, ability)}  -{ability.ManaCost:0} mana" : ActionName(index, ability);
-        ShowFeedback(message, new Color(.94f,.78f,.45f));
+        ShowFeedback(message, ScreenKit.Ink);
         _gauntletFeedback = ability is BreakerGauntletAbility;
         if (_gauntletFeedback) _gauntletFeedbackMessage = message;
     }

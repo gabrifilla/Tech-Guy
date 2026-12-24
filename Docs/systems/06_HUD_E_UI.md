@@ -1,5 +1,15 @@
 # HUD e UI — legibilidade antes de ornamento
 
+## Telas de 24/12/2026 (estado atual)
+
+Aprovadas em imagem pelo desenvolvedor e aplicadas no jogo; falta ele aprovar jogando. Prevalece sobre o que estiver abaixo.
+
+- **Peças:** `Resources/UI/Telas`, montadas por `ScreenKit` (posições em px de 1920x1080, conforme `SourceArt/UI/TelasNovas/LEIA.txt`). Importação e fonte: `ScreenKitBuilder`. As luzes da conversa já trazem o fundo assado e o véu do texto foi corrigido para cor linear: ao trocar a arte de origem, refazer essas cópias.
+- **HUD** (`PlayerHUD.prefab`, refeito por `SharedHudBuilder.BuildPrefab`): vida em 10 escamas à esquerda, Fragmentos à direita, esquiva/Q/E/R/Asura embaixo à direita. Nome do golpe e detalhes só com o cursor na barra; contadores acima do golpe.
+- **Conversa** (`DialoguePanel` + `DialogueStage`): retrato por `DialoguePortrait`; sem ele, a cena 3D fica visível. Linha com `NexusDialogues.DantePrefix` é do Dante.
+- **Fala na luta** (`CombatSpeech`): não pausa nem recebe input.
+- **Menu** (`MainMenuUI` + `MainMenuUI.Draw`): cena 3D atrás por `MainMenuStage`.
+
 <!-- RUNEXP06 CURRENT -->
 ## RUN-EXP-06 — C05 aprovada e publicada
 

@@ -47,7 +47,8 @@ public sealed partial class ManualRunUI
         // 40 px side padding fits the 72 px reward labels centred under the first/last node.
         float width = 80f + strip.Columns * StripColumn;
         // Top-left: door markers often project onto the top centre (doors ahead of the camera).
-        var panel = new Rect(12f, 10f, width, 118f);
+        // Below the life scales. The strip lives in a centered 16:9 frame, so on a wider screen it stays clear of them.
+        var panel = new Rect(12f, 88f, width, 118f);
         Fill(panel, new Color(.02f, .03f, .05f, .78f));
         Fill(new Rect(panel.x, panel.y, panel.width, 2), Gold * new Color(1, 1, 1, .8f));
         Vector2 origin = new Vector2(panel.x + 40f, panel.y + 54f);

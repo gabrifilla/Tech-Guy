@@ -13,7 +13,15 @@ public static class GameplayModal
     private static float _restoreScale = 1f;
     private static GameObject _restoreSelection;
 
+    /// <summary>Below this the clock is only held by a hit-stop (0.0001) and is not a speed to go back to.</summary>
+    private const float SlowestRealScale = .01f;
+
     public static bool IsOpen => _open > 0;
+    /// <summary>
+    /// The scale to restore when a menu closes. A menu opened during a hit-stop would otherwise bring the frozen scale back
+    /// after HitStopRunner has already given up on it. Exactly 0 is another menu's freeze and is kept.
+    /// </summary>
+    public static float SafeScale(float captured) => captured > 0f && captured < SlowestRealScale ? 1f : captured;
     /// <summary>Frame the outermost panel opened: the key that opened it must not also act on it.</summary>
     public static int OpenedFrame { get; private set; } = -1;
 
@@ -23,7 +31,7 @@ public static class GameplayModal
     public static void Enter()
     {
         if (_open++ > 0) return;
-        _restoreScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+        _restoreScale = Time.timeScale > 0f ? SafeScale(Time.timeScale) : 1f;
         Time.timeScale = 0f;
         OpenedFrame = Time.frameCount;
         var events = EventSystem.current;

@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>Etapa 5c (14/11/2026): events in the corridors between rooms (<see cref="CorridorEventPlan"/>).</summary>
 public sealed partial class ProgressionDirector
 {
-    private static readonly Color MemoryColor = new Color(.85f, .9f, 1f), IcoColor = new Color(.45f, .9f, 1f),
+    private static readonly Color MemoryColor = new Color(.85f, .9f, 1f),
         CorridorFragmentColor = new Color(.35f, .9f, 1f), BargainColor = new Color(1f, .35f, .75f), RepairColor = new Color(.4f, 1f, .5f);
     private GameObject _corridorRoot;
     private System.Random _corridorRng;
@@ -86,6 +86,9 @@ public sealed partial class ProgressionDirector
     private IEnumerator IcoReplies(string text, float delay)
     {
         yield return new WaitForSeconds(delay);
-        if (ManualSession != null && !ManualSession.IsClosed) RunToast.Show("Ico: " + text, IcoColor, 3.5f);
+        if (ManualSession == null || ManualSession.IsClosed || !_corridorRoot) yield break;
+        var speech = _corridorRoot.GetComponentInChildren<CombatSpeech>();
+        if (!speech) speech = CombatSpeech.Create(_corridorRoot.transform);
+        speech.Say(Rapport.IcoDisplayName, text);
     }
 }

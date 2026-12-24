@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using TMPro;
 using UnityEditor;
@@ -12,12 +11,6 @@ using Object = UnityEngine.Object;
 public static class SharedHudBuilder
 {
     public const string PrefabPath = "Assets/_Project/Prefabs/PlayerHUD.prefab";
-    private const string OrbArt = "Assets/_ThirdParty/itsmars Health Orb 1.1/";
-    private static readonly Color Bronze = new Color(.48f,.36f,.22f);
-    private static readonly Color Ivory = new Color(.87f,.83f,.73f);
-    private static Sprite _solid;
-    private static TMP_FontAsset _font;
-
     public static void BuildAndInstall()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -61,131 +54,172 @@ public static class SharedHudBuilder
         return true;
     }
 
-    private static void BuildPrefab()
+    /// <summary>
+    /// Rebuilds the drawing inside the existing prefab. The root, its PlayerHUD and the two fills are kept, because the
+    /// scenes hold overrides and references to them.
+    /// </summary>
+    [MenuItem("Tech Guy/UI/Rebuild player HUD prefab")]
+    public static void BuildPrefab()
     {
-        const string art = "Assets/_Project/Art/UI";
-        if (!AssetDatabase.IsValidFolder(art)) AssetDatabase.CreateFolder("Assets/_Project/Art", "UI");
-        string solidPath = art + "/HUDSolid.png";
-        if (!File.Exists(solidPath))
-        {
-            var texture = new Texture2D(4,4,TextureFormat.RGBA32,false);
-            texture.SetPixels(Enumerable.Repeat(Color.white,16).ToArray()); texture.Apply();
-            File.WriteAllBytes(solidPath,texture.EncodeToPNG()); Object.DestroyImmediate(texture);
-            AssetDatabase.ImportAsset(solidPath);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(solidPath);
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.mipmapEnabled = false;
-            importer.SaveAndReimport();
-        }
-        _solid = AssetDatabase.LoadAssetAtPath<Sprite>(solidPath);
-        _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_ThirdParty/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
-        var go = new GameObject("Player HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        ScreenKitBuilder.Build();
+        GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
         try
         {
-            var canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 50;
-            var scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920,1080); scaler.matchWidthOrHeight = .5f;
-            var hud = go.AddComponent<PlayerHUD>();
-            RectTransform dock = Rect(go.transform,"Action Dock",0,0,960,246);
-            dock.anchorMin = dock.anchorMax = new Vector2(.5f,0); dock.pivot = new Vector2(.5f,0);
-            // Human-readable names keep the shared prefab easy to edit in the Inspector.
-            Panel(dock,"Dock Shadow",0,82,580,136,new Color(.01f,.012f,.016f,.9f));
-            Panel(dock,"Dock Stone",0,86,556,126,new Color(.045f,.051f,.058f,.98f));
-            Panel(dock,"Top Bronze Rail",0,151,556,2,Bronze);
-            Panel(dock,"Bottom Bronze Rail",0,22,556,2,Bronze);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Image wing = Panel(dock,"Orb Shoulder",side*298,91,56,84,new Color(.075f,.065f,.049f));
-                wing.rectTransform.localRotation = Quaternion.Euler(0,0,side*12);
-                Panel(dock,"Shoulder Inlay",side*293,144,44,2,Bronze);
-            }
-            Image hp = Orb(dock,"Life",-375,new Color(.72f,.045f,.055f));
-            Image mana = Orb(dock,"Mana",375,new Color(.055f,.33f,.78f));
-            TextMeshProUGUI hpValue = Label(dock,"Life Value",-375,20,200,24,"100 / 100",18,Ivory);
-            TextMeshProUGUI manaValue = Label(dock,"Mana Value",375,20,200,24,"1500 / 1500",18,Ivory);
-            Label(dock,"Life Caption",-375,196,180,20,"V I D A",12,Ivory);
-            Label(dock,"Mana Caption",375,196,180,20,"M A N A",12,Ivory);
-            var slots = new SkillSlotView[5];
-            for (int i = 0; i < slots.Length; i++) slots[i] = Slot(dock,(i-2)*100,i);
-            RectTransform asura = Rect(dock,"Asura Meter",0,178,440,30);
-            Panel(asura,"Track",0,-7,400,5,new Color(.11f,.09f,.065f));
-            Image asuraFill = Panel(asura,"Energy",0,-7,400,5,new Color(.93f,.59f,.18f));
-            asuraFill.type = Image.Type.Filled; asuraFill.fillMethod = Image.FillMethod.Horizontal; asuraFill.fillAmount = 0;
-            var asuraLabel = Label(asura,"Energy Label",0,9,420,20,"ASURA   0 / 100",11,Ivory);
-            var tooltip = Label(dock,"Skill Details",0,210,900,23,"",15,Ivory);
-            var feedback = Label(dock,"Cast Feedback",0,234,900,26,"",18,Ivory);
-            Bind(hud,"_dock",dock); Bind(hud,"_healthFill",hp); Bind(hud,"_manaFill",mana);
-            Bind(hud,"_healthValue",hpValue); Bind(hud,"_manaValue",manaValue);
-            Bind(hud,"_asuraRoot",asura.gameObject); Bind(hud,"_asuraFill",asuraFill); Bind(hud,"_asuraLabel",asuraLabel);
-            Bind(hud,"_tooltip",tooltip); Bind(hud,"_feedback",feedback);
-            var serialized = new SerializedObject(hud);
-            var array = serialized.FindProperty("_slots"); array.arraySize = slots.Length;
-            for (int i = 0; i < slots.Length; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = slots[i];
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            foreach (RectTransform child in dock) child.anchorMin = child.anchorMax = new Vector2(.5f,0);
-            PrefabUtility.SaveAsPrefabAsset(go,PrefabPath);
+            var hud = root.GetComponent<PlayerHUD>();
+            Image hp = Keep(hud.HealthFill, root.transform), mana = Keep(hud.ManaFill, root.transform);
+            foreach (Transform child in root.transform.Cast<Transform>().ToArray())
+                if (child != hp.transform && child != mana.transform) Object.DestroyImmediate(child.gameObject);
+            Shade(root.transform, "Life Shade", ScreenKit.TopLeft, 0, 0, 620, 190, new Vector3(1, -1, 1));
+            Shade(root.transform, "Dock Shade", ScreenKit.BottomRight, 1100, 820, 820, 260, new Vector3(-1, 1, 1));
+            BuildLife(hud, root.transform, hp);
+            BuildMana(hud, root.transform, mana);
+            BuildDock(hud, root.transform);
+            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         }
-        finally { Object.DestroyImmediate(go); }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
     }
 
-    private static Image Orb(Transform parent,string name,float x,Color tint)
+    private static Image Keep(Image image, Transform root)
     {
-        RectTransform root = Rect(parent,name+" Orb",x,101,156,156);
-        Sprite Art(string file) => AssetDatabase.LoadAssetAtPath<Sprite>(OrbArt+file+".png");
-        Image back = Panel(root,"Bowl",0,0,152,152,new Color(.035f,.035f,.045f)); back.sprite = Art("itsmars_orb_fill");
-        Image fill = Panel(root,"Fill",0,0,146,146,tint); fill.sprite = Art("itsmars_orb_fill");
-        fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Vertical; fill.fillOrigin = 0;
-        Image shadow = Panel(root,"Glass Shadow",0,0,148,148,new Color(1,1,1,.65f)); shadow.sprite = Art("itsmars_orb_shadow");
-        Image highlight = Panel(root,"Glass Highlight",0,0,148,148,new Color(1,1,1,.32f)); highlight.sprite = Art("itsmars_orb_highlight");
-        Image border = Panel(root,"Metal Rim",0,0,160,160,new Color(.88f,.73f,.5f)); border.sprite = Art("DarkOrbBorder");
-        return fill;
+        image.transform.SetParent(root, false);
+        foreach (Transform child in image.transform.Cast<Transform>().ToArray()) Object.DestroyImmediate(child.gameObject);
+        image.transform.localScale = Vector3.one; image.transform.localRotation = Quaternion.identity; image.raycastTarget = false;
+        return image;
     }
 
-    private static SkillSlotView Slot(Transform parent,float x,int index)
+    private static void Shade(Transform parent, string name, Vector2 corner, float x, float y, float width, float height, Vector3 flip)
     {
-        RectTransform root = Rect(parent,"Skill "+index,x,89,88,112);
+        RectTransform rect = Centered(ScreenKit.Place(name, parent, corner, x, y, width, height));
+        rect.localScale = flip;
+        ScreenKit.Picture(rect, ScreenKit.Sprite("hud/sombra_canto"), new Color(ScreenKit.Shade.r, ScreenKit.Shade.g, ScreenKit.Shade.b, .85f));
+    }
+
+    private static RectTransform Centered(RectTransform rect)
+    {
+        rect.pivot = new Vector2(.5f, .5f);
+        rect.anchoredPosition += new Vector2(rect.sizeDelta.x * .5f, -rect.sizeDelta.y * .5f);
+        return rect;
+    }
+
+    private static void BuildLife(PlayerHUD hud, Transform root, Image carrier)
+    {
+        const int scales = 10; const float width = 42f, top = 30f;
+        RectTransform group = ScreenKit.Stretch("Life", root);
+        // Only carries the ratio for the actor; the scales draw it.
+        carrier.name = "Life Ratio"; carrier.transform.SetParent(group, false); carrier.enabled = false;
+        carrier.type = Image.Type.Filled; carrier.fillMethod = Image.FillMethod.Horizontal;
+        Image[] bases = new Image[scales], fills = new Image[scales], frames = new Image[scales];
+        for (int i = 0; i < scales; i++)
+        {
+            float center = 64f + 40f * i;
+            bases[i] = Piece(group, "Scale " + (i + 1), ScreenKit.TopLeft, center, top, width, "hud/vida_cheia");
+            fills[i] = ScreenKit.Picture(ScreenKit.Place("Fill", group, ScreenKit.TopLeft, center - 21f, top, 42f, 40f), ScreenKit.Sprite("hud/vida_preenchimento"), Color.white);
+            fills[i].type = Image.Type.Filled; fills[i].fillMethod = Image.FillMethod.Vertical; fills[i].fillOrigin = (int)Image.OriginVertical.Bottom;
+            frames[i] = Piece(group, "Frame", ScreenKit.TopLeft, center, top, width, "hud/vida_moldura");
+            fills[i].enabled = frames[i].enabled = false;
+        }
+        var life = group.gameObject.AddComponent<LifeScalesView>();
+        life.Bind(bases, fills, frames, ScreenKit.Sprite("hud/vida_cheia"), ScreenKit.Sprite("hud/vida_vazia"), ScreenKit.Sprite("hud/vida_fundo"));
+        var value = ScreenKit.Text("Life Value", group, ScreenKit.TopLeft, 43, 109, 160, 29, ScreenKit.Number, contour: true);
+        var maximum = ScreenKit.Text("Life Maximum", group, ScreenKit.TopLeft, 101, 109, 160, 18, ScreenKit.NumberMuted, contour: true);
+        value.text = "100"; maximum.text = "/ 100";
+        Bind(hud, "_healthFill", carrier); Bind(hud, "_life", life); Bind(hud, "_healthValue", value); Bind(hud, "_healthMaximum", maximum);
+    }
+
+    /// <summary>Thin line under the life. The group stays off while the player has no mana.</summary>
+    private static void BuildMana(PlayerHUD hud, Transform root, Image fill)
+    {
+        RectTransform group = ScreenKit.Place("Mana", root, ScreenKit.TopLeft, 43, 122, 400, 24);
+        ScreenKit.Picture(ScreenKit.Place("Track", group, ScreenKit.TopLeft, 0, 8, 240, 6), null, ScreenKit.Shade);
+        fill.name = "Fill"; fill.transform.SetParent(group, false); fill.transform.SetAsLastSibling();
+        var rect = fill.rectTransform; rect.anchorMin = rect.anchorMax = rect.pivot = ScreenKit.TopLeft;
+        rect.anchoredPosition = new Vector2(0, -8); rect.sizeDelta = new Vector2(240, 6);
+        fill.sprite = ScreenKit.Sprite("hud/pixel"); fill.color = new Color32(90, 150, 255, 255); fill.enabled = true;
+        fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal;
+        var value = ScreenKit.Text("Value", group, ScreenKit.TopLeft, 252, 17, 150, 16, ScreenKit.NumberMuted, contour: true);
+        Bind(hud, "_manaFill", fill); Bind(hud, "_manaValue", value);
+        group.gameObject.SetActive(false);
+    }
+
+    private const float DockLeft = 1310f, DockTop = 896f;
+
+    private static void BuildDock(PlayerHUD hud, Transform root)
+    {
+        RectTransform dock = ScreenKit.Place("Action Dock", root, ScreenKit.BottomRight, DockLeft, DockTop, 544, 180);
+        // Same order as AbilityHolder: Q, E, R, weapon special; the dash is the last one.
+        var slots = new[] { Slot(dock, "Q", 1464, 934, 84, false), Slot(dock, "E", 1560, 934, 84, false), Slot(dock, "R", 1656, 934, 84, false),
+            Slot(dock, "Special", 1778, 908, 110, true), Slot(dock, "Dash", 1366, 944, 72, false) };
+        Transform special = slots[3].transform;
+        RectTransform asura = ScreenKit.Stretch("Asura", special);
+        // Over the frame, so the charge and the ready light show; under the flash and the texts.
+        asura.SetSiblingIndex(special.Find("Frame").GetSiblingIndex() + 1);
+        Image eye = Piece(asura, "Eye", ScreenKit.TopLeft, 55, 0, 110, "hud/asura_olho_fechado");
+        Image charge = Piece(asura, "Charge", ScreenKit.TopLeft, 55, 0, 110, "hud/asura_carga");
+        charge.type = Image.Type.Filled; charge.fillMethod = Image.FillMethod.Radial360; charge.fillOrigin = (int)Image.Origin360.Top; charge.fillAmount = 0f;
+        Image ready = Piece(asura, "Ready", ScreenKit.TopLeft, 55, 0, 110, "hud/asura_moldura_pronta"); ready.enabled = false;
+        var energy = ScreenKit.Text("Energy", asura, ScreenKit.TopLeft, 55, 92, 80, 18, ScreenKit.Number, HorizontalAlignmentOptions.Center, true);
+        var view = asura.gameObject.AddComponent<AsuraEyeView>();
+        view.Bind(eye, charge, ready, energy, ScreenKit.Sprite("hud/asura_olho_fechado"), ScreenKit.Sprite("hud/asura_olho_meio"), ScreenKit.Sprite("hud/asura_olho_aberto"));
+
+        var tooltip = ScreenKit.Text("Skill Details", root, ScreenKit.BottomRight, 1850, 820, 900, 18, ScreenKit.Ink, HorizontalAlignmentOptions.Right, true);
+        tooltip.verticalAlignment = VerticalAlignmentOptions.Bottom;
+        var waiting = ScreenKit.Text("Asura Choice", root, ScreenKit.BottomRight, 1850, 850, 900, 20, ScreenKit.Ico, HorizontalAlignmentOptions.Right, true);
+        waiting.enabled = false;
+        var feedback = ScreenKit.Text("Cast Feedback", root, ScreenKit.BottomRight, 1850, 880, 900, 20, ScreenKit.Ink, HorizontalAlignmentOptions.Right, true);
+        Bind(hud, "_dock", dock); Bind(hud, "_tooltip", tooltip); Bind(hud, "_feedback", feedback);
+        Bind(hud, "_asuraRoot", asura.gameObject); Bind(hud, "_asuraEye", view); Bind(hud, "_asuraLabel", waiting);
+        var serialized = new SerializedObject(hud);
+        var array = serialized.FindProperty("_slots"); array.arraySize = slots.Length;
+        for (int i = 0; i < slots.Length; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = slots[i];
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    /// <summary>A 256 px piece whose pentagon has 200: see SourceArt/UI/TelasNovas/LEIA.txt.</summary>
+    private static Image Piece(Transform parent, string name, Vector2 corner, float center, float top, float width, string sprite) =>
+        ScreenKit.Picture(ScreenKit.Place(name, parent, corner, center - .64f * width, top - .15f * width, 1.28f * width, 1.28f * width), ScreenKit.Sprite(sprite), Color.white);
+
+    private static SkillSlotView Slot(Transform dock, string name, float center, float top, float width, bool special)
+    {
+        Vector2 corner = ScreenKit.TopLeft;
+        float half = width * .5f, height = width * .955f;
+        RectTransform root = ScreenKit.Place("Skill " + name, dock, corner, center - half - DockLeft, top - DockTop, width, height);
         var slot = root.gameObject.AddComponent<SkillSlotView>();
-        Panel(root,"Frame",0,10,84,80,Bronze);
-        Panel(root,"Inset",0,10,80,76,new Color(.019f,.024f,.033f));
-        Panel(root,"Inner Edge",0,10,72,68,new Color(.095f,.093f,.081f));
-        Panel(root,"Icon Well",0,10,70,66,new Color(.03f,.036f,.047f));
-        RectTransform glyphRect = Rect(root,"Skill Glyph",0,15,43,43);
-        var glyph = glyphRect.gameObject.AddComponent<SkillGlyphGraphic>(); glyph.raycastTarget = false;
-        glyph.SetKind((SkillGlyphKind)index); glyph.color = new Color(.92f,.68f,.3f);
-        Image cooldown = Panel(root,"Cooldown Sweep",0,10,78,74,new Color(0,0,0,.72f));
-        cooldown.type = Image.Type.Filled; cooldown.fillMethod = Image.FillMethod.Radial360; cooldown.fillOrigin = 2; cooldown.fillAmount = 0;
-        Image flash = Panel(root,"Cast Flash",0,10,78,74,Color.clear);
-        var timer = Label(root,"State",0,12,78,40,"",28,Ivory);
-        Panel(root,"Key Backplate",0,-23,42,19,new Color(.08f,.08f,.08f));
-        var key = Label(root,"Key",0,-23,48,19,index==4?"SPACE":new[]{"Q","W","E","R"}[index],14,Ivory);
-        var title = Label(root,"Name",0,-43,98,18,new[]{"AVANÇO","SEQUÊNCIA","ABALO","ASURA","ESQUIVA"}[index],12,Ivory);
-        var cost = Label(root,"Mana Cost",0,-59,95,17,"MANA",12,new Color(.52f,.73f,.92f));
-        Bind(slot,"_glyph",glyph); Bind(slot,"_cooldown",cooldown); Bind(slot,"_flash",flash);
-        Bind(slot,"_key",key); Bind(slot,"_name",title); Bind(slot,"_cost",cost); Bind(slot,"_timer",timer);
+        Piece(root, "Back", corner, half, 0, width, special ? "hud/asura_fundo" : "hud/habilidade_fundo");
+        Image icon = Piece(root, "Drawing", corner, half, 0, width, "hud/icone_avanco"); icon.enabled = false;
+        var glyph = ScreenKit.Place("Symbol", root, corner, half - width * .24f, height * .16f, width * .48f, width * .48f).gameObject.AddComponent<SkillGlyphGraphic>();
+        glyph.raycastTarget = false; glyph.enabled = false;
+        Image veil = ScreenKit.Picture(ScreenKit.Stretch("Cooldown", root), ScreenKit.Sprite("hud/pentagono_mascara"), new Color(.024f, .039f, .094f, .5f));
+        veil.type = Image.Type.Filled; veil.fillMethod = Image.FillMethod.Vertical; veil.fillOrigin = (int)Image.OriginVertical.Top; veil.enabled = false;
+        RectTransform edge = ScreenKit.Place("Cooldown Edge", root, corner, 0, 0, width, 2.5f);
+        edge.anchorMin = edge.anchorMax = new Vector2(.5f, 1f); edge.pivot = new Vector2(.5f, .5f);
+        ScreenKit.Picture(edge, null, new Color(.725f, .784f, .949f, .8f)); edge.gameObject.SetActive(false);
+        Image frame = Piece(root, "Frame", corner, half, 0, width, special ? "hud/asura_moldura" : "hud/habilidade_moldura");
+        Image flash = Piece(root, "Flash", corner, half, 0, width, special ? "hud/asura_moldura_pronta" : "hud/habilidade_moldura_ativa"); flash.enabled = false;
+        var timer = ScreenKit.Text("Time", root, corner, half, width * .9f, width, 23, ScreenKit.Number, HorizontalAlignmentOptions.Center, true);
+        var counter = ScreenKit.Text("Counter", root, corner, half, -12f, 110, 15, ScreenKit.Number, HorizontalAlignmentOptions.Center, true);
+
+        RectTransform box = Centered(ScreenKit.Place("Key", root, corner, half - 17f, 1021f - top, 34, 30));
+        Image back = ScreenKit.Picture(box, ScreenKit.Sprite("hud/tecla_fundo"), Color.white); back.type = Image.Type.Sliced; back.pixelsPerUnitMultiplier = 2.2f;
+        var key = ScreenKit.Text("Label", box, new Vector2(.5f, .5f), 0, 0, 120, 17, ScreenKit.KeyInk, HorizontalAlignmentOptions.Center);
+        key.rectTransform.pivot = new Vector2(.5f, .5f); key.rectTransform.anchoredPosition = new Vector2(0f, -1f);
+        key.verticalAlignment = VerticalAlignmentOptions.Middle; key.rectTransform.sizeDelta = new Vector2(120, 30);
+        RectTransform mouse = Centered(ScreenKit.Place("Mouse", root, corner, half - 11f, 1022.5f - top, 22, 31));
+        ScreenKit.Picture(mouse, ScreenKit.Sprite("hud/mouse_direito"), Color.white); mouse.gameObject.SetActive(false);
+        var title = ScreenKit.Text("Name", root, corner, half, 1070f - top, 120, 12, ScreenKit.NumberMuted, HorizontalAlignmentOptions.Center, true); title.enabled = false;
+
+        Bind(slot, "_icon", icon); Bind(slot, "_glyph", glyph); Bind(slot, "_cooldown", veil); Bind(slot, "_cooldownEdge", edge);
+        Bind(slot, "_frame", frame); Bind(slot, "_flash", flash); Bind(slot, "_key", key); Bind(slot, "_keyBox", box); Bind(slot, "_mouse", mouse);
+        Bind(slot, "_name", title); Bind(slot, "_counter", counter); Bind(slot, "_timer", timer);
+        Bind(slot, "_readyFrame", frame.sprite);
+        Bind(slot, "_coolingFrame", special ? frame.sprite : ScreenKit.Sprite("hud/habilidade_moldura_recarga"));
+        // Order of SkillGlyphKind: Strike, Flurry, Shock, Asura (Ico's eye, drawn by AsuraEyeView), Dash.
+        string[] drawings = { "icone_avanco", "icone_sequencia", "icone_abalo", null, "icone_esquiva" };
+        var data = new SerializedObject(slot); var list = data.FindProperty("_drawings"); list.arraySize = drawings.Length;
+        for (int i = 0; i < drawings.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = drawings[i] == null ? null : ScreenKit.Sprite("hud/" + drawings[i]);
+        data.ApplyModifiedPropertiesWithoutUndo();
         return slot;
     }
 
-    private static RectTransform Rect(Transform parent,string name,float x,float y,float width,float height)
-    {
-        var rect = new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
-        rect.gameObject.layer = 5; rect.SetParent(parent,false);
-        rect.anchorMin = rect.anchorMax = new Vector2(.5f,.5f);
-        rect.anchoredPosition = new Vector2(x,y); rect.sizeDelta = new Vector2(width,height);
-        return rect;
-    }
-    private static Image Panel(Transform parent,string name,float x,float y,float width,float height,Color color)
-    {
-        Image image = Rect(parent,name,x,y,width,height).gameObject.AddComponent<Image>();
-        image.sprite = _solid; image.color = color; image.raycastTarget = false; return image;
-    }
-    private static TextMeshProUGUI Label(Transform parent,string name,float x,float y,float width,float height,string value,int size,Color color)
-    {
-        var text = Rect(parent,name,x,y,width,height).gameObject.AddComponent<TextMeshProUGUI>();
-        text.font = _font; text.text = value; text.fontSize = size; text.alignment = TextAlignmentOptions.Center;
-        text.color = color; text.raycastTarget = false; text.textWrappingMode = TextWrappingModes.NoWrap;
-        return text;
-    }
     private static void Bind(Object target,string property,Object value)
     {
         var data = new SerializedObject(target); data.FindProperty(property).objectReferenceValue = value; data.ApplyModifiedPropertiesWithoutUndo();

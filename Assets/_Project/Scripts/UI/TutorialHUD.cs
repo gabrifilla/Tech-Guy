@@ -3,8 +3,22 @@ using UnityEngine;
 public sealed class TutorialHUD : MonoBehaviour
 {
     [SerializeField] private TutorialDirector _tutorial;
+    private CombatSpeech _speech;
+    private TutorialStage? _spokenStage;
     private GUIStyle _title, _body, _caption;
     public void Configure(TutorialDirector tutorial) => _tutorial = tutorial;
+    private void Update()
+    {
+        if (!_tutorial || !_tutorial.enabled) return;
+        if (_tutorial.IsLeaving) { if (_speech) _speech.Clear(); return; }
+        if (_spokenStage == _tutorial.Stage || _tutorial.RewardVisible) return;
+        _spokenStage = _tutorial.Stage;
+        if (!_speech) _speech = CombatSpeech.Create(transform);
+        _speech.Clear();
+        _speech.Say(null, _tutorial.Stage == TutorialStage.Skill ? "Use as habilidades da barra inferior. Os atalhos podem ser alterados nas configurações."
+            : _tutorial.CurrentBeat.transmission, 9f);
+    }
+    private void OnDisable() { if (_speech) _speech.Clear(); }
     private void OnGUI()
     {
         if (Time.timeScale <= 0f || !_tutorial || !_tutorial.enabled || _tutorial.IsLeaving) return;
@@ -21,24 +35,22 @@ public sealed class TutorialHUD : MonoBehaviour
         if (!_tutorial.RewardVisible)
         {
             GUI.color = new Color(.025f,.04f,.065f,.94f);
-            GUI.DrawTexture(new Rect(24,24,470,250), Texture2D.whiteTexture);
-            GUI.color = new Color(.3f,.85f,1);
-            GUI.DrawTexture(new Rect(24,24,470,3), Texture2D.whiteTexture);
-            GUI.Label(new Rect(42,36,430,22), "CALIBRAÇÃO  /  " + ((int)_tutorial.Stage+1) + " DE 7", _caption);
+            GUI.DrawTexture(new Rect(24,88,470,250), Texture2D.whiteTexture);
+            GUI.color = ScreenKit.Ico;
+            GUI.DrawTexture(new Rect(24,88,470,3), Texture2D.whiteTexture);
+            GUI.Label(new Rect(42,100,430,22), "CALIBRAÇÃO  /  " + ((int)_tutorial.Stage+1) + " DE 7", _caption);
             GUI.color = Color.white;
-            GUI.Label(new Rect(42,63,430,40), _tutorial.CurrentBeat.title, _title);
+            GUI.Label(new Rect(42,127,430,40), _tutorial.CurrentBeat.title, _title);
             GUI.color = new Color(1,.78f,.4f);
-            GUI.Label(new Rect(42,103,430,28), ControlHint(), _body);
+            GUI.Label(new Rect(42,167,430,28), ControlHint(), _body);
             GUI.color = Color.white;
-            GUI.Label(new Rect(42,137,430,85), Instruction(), _body);
+            GUI.Label(new Rect(42,201,430,85), Instruction(), _body);
             string progress = _tutorial.Stage == TutorialStage.BasicAttack ? _tutorial.BasicHits + " / 3 acertos" :
                 _tutorial.Stage == TutorialStage.Encounter ? _tutorial.Defeated + " / " + _tutorial.EnemyCount + " drones" : "";
-            GUI.Label(new Rect(42,226,430,24), progress, _caption);
-            GUI.color = new Color(.75f,.85f,.92f);
-            GUI.Label(new Rect(width-360,35,326,115), _tutorial.Stage == TutorialStage.Skill ? "Use as habilidades da barra inferior. Os atalhos podem ser alterados nas configurações." : _tutorial.CurrentBeat.transmission, _body);
+            GUI.Label(new Rect(42,290,430,24), progress, _caption);
         }
         GUI.color = Color.white;
-        GUI.Label(new Rect(width-250,165,226,40), "ESC  ·  Pausar / pular tutorial", _caption);
+        GUI.Label(new Rect(width-250,26,226,40), "ESC  ·  Pausar / pular tutorial", _caption);
         GUI.matrix = matrix; GUI.color = color;
     }
     private string ControlHint()

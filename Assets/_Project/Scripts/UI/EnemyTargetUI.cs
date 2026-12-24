@@ -164,7 +164,7 @@ public class EnemyTargetUI : MonoBehaviour
         nameRect.sizeDelta = new Vector2(0f, 20f);
 
         nameText = nameObj.AddComponent<Text>();
-        Font builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font builtinFont = Resources.Load<Font>(SkillScreenArt.Folder + "fonte") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         if (builtinFont == null)
         {
             Debug.LogWarning("EnemyTargetUI: LegacyRuntime.ttf not found; using default font.");

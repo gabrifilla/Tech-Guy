@@ -16,6 +16,10 @@ public sealed class ControlRemappingPanel
         new[] { GameControl.Primary, GameControl.Move, GameControl.Dash, GameControl.Skill1, GameControl.Skill2, GameControl.Skill3, GameControl.Skill4, GameControl.FinishSequence };
     private string Label(int index) => GamePreferences.UsesDirectControls ? GamePreferences.ActionLabel((GameControl)index) : _labels[index];
     public string Message => _message;
+    /// <summary>For screens that draw the list themselves (title settings).</summary>
+    public GameControl[] Rows => Actions;
+    public string RowLabel(GameControl action) => Label((int)action);
+    public bool IsCapturingAction(GameControl action) => _capturing == (int)action;
     public void BeginCapture(GameControl action)
     {
         _capturing = (int)action; _captureFrame = Time.frameCount;
