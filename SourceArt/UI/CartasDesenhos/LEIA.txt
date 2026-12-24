@@ -1,0 +1,16 @@
+Desenhos das cartas da Manopla, gerados pelo Gabriel na IA de imagem dele.
+recebidas/: originais, com fundo branco. recortadas/: prontas para o jogo (1024x1024, transparentes). previa_*.png: tamanho real, carta selecionada e parada.
+Comando de cada carta (Blender 5.2, a partir desta pasta):
+  blender -b --factory-startup --python preparar.py -- punho_colossal 1.0 0.005 -0.16 1.25
+  furacao 0.98 0 -0.13 1.35
+  abalo_magnetico 1.02 0 -0.14 1.25 0.62 3
+  avanco_em_cadeia 1.0 0.01 -0.12 1.25
+  rastro_eletrico 1.05 0 -0.12 1.25
+  uppercut_catapulta 1.08 -0.02 -0.13 1.25
+  queda_violenta 1.03 0 -0.14 1.25
+  sequencia_estendida 1.08 0 -0.11 1.25 0.78
+  abalo_aereo 1.05 0 -0.12 1.35
+  replicas 1.0 0 -0.14 1.25
+  asura_cadenciado 1.0 0 -0.14 1.25
+No jogo: Assets/_Project/Resources/UI/Cartas, ligadas por ID em RewardIllustrationCatalog.PathFor. As 11 prontas entraram em 24/12/2026; faltam 16.
+Estado: punho_colossal = "Melhor," segundo o Gabriel (24/12/2026); ainda não confirmou como final.

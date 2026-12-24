@@ -13,13 +13,27 @@ public static class RewardIllustrationCatalog
             case "weapon_Piercing":return "Piercing";default:return null;
         }
     }
+    private const string Cards="UI/Cartas/";
+    // These two ids are built by their catalogs, so they cannot be switch labels.
+    private static readonly string FlurryId=WeaponRunModifiers.CatalogId(WeaponBoon.FlurryEcho),CadencedId=GauntletContentAuthoring.ForMutation(GauntletMutation.CadencedAsura).Id;
     /// <summary>Resources path used by the skill screen, or null when the card still has no drawing.</summary>
     public static string PathFor(string id)
     {
+        if(id==FlurryId)return Cards+"sequencia_estendida";
+        if(id==CadencedId)return Cards+"asura_cadenciado";
         switch(id)
         {
             case "conductor":return SkillScreenArt.Folder+"condutor_azul";
             case "detonation":return SkillScreenArt.Folder+"detonacao_provisoria";
+            case GauntletLoudBoons.ColossalFistId:return Cards+"punho_colossal";
+            case GauntletLoudBoons.HurricaneId:return Cards+"furacao";
+            case GauntletLoudBoons.MagnetShockId:return Cards+"abalo_magnetico";
+            case GauntletLoudBoons.ChainAdvanceId:return Cards+"avanco_em_cadeia";
+            case GauntletLoudBoons.LightningTrailId:return Cards+"rastro_eletrico";
+            case GauntletLoudBoons.MeteorId:return Cards+"abalo_aereo";
+            case GauntletLoudBoons.AftershocksId:return Cards+"replicas";
+            case BoonReworkCatalog.UppercutId:return Cards+"uppercut_catapulta";
+            case BoonReworkCatalog.ViolentFallId:return Cards+"queda_violenta";
             default:string key=KeyFor(id);return key==null?null:"UI/RunExp05/"+key;
         }
     }

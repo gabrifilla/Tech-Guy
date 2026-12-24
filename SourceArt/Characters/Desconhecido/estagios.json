@@ -1,0 +1,170 @@
+{
+ "esqueleto": "Desconhecido_Rig: mesmos nomes e pais dos ossos do Dante (TG_Rig), pose T",
+ "triangulos": {
+  "Base_Cabeca": 652,
+  "Base_Pescoco": 188,
+  "Base_Tronco": 880,
+  "Base_Quadril": 316,
+  "Base_BracoE": 428,
+  "Base_AntebracoE": 632,
+  "Base_MaoE": 720,
+  "Base_CoxaE": 524,
+  "Base_CanelaE": 528,
+  "Base_PeE": 424,
+  "Base_BracoD": 428,
+  "Base_AntebracoD": 632,
+  "Base_MaoD": 720,
+  "Base_CoxaD": 524,
+  "Base_CanelaD": 528,
+  "Base_PeD": 424,
+  "E1_Etiqueta": 24,
+  "E2_Olhos": 28,
+  "E2_CabeloBloco": 92,
+  "E2_TocoAntebracoD": 760,
+  "E3_PeitoNoir": 1452,
+  "E3_Cabos": 1040,
+  "E3_QuadrilReticula": 834,
+  "E3_OmbroNoirD": 388,
+  "E3_TocoBracoD": 552,
+  "E3_OmbroReticulaE": 256,
+  "E3_AntebracoReticulaE": 280,
+  "E3_TocoCoxaD": 684,
+  "E3_ContornoBracoD": 1520,
+  "E3_ContornoPernaD": 1272,
+  "E3_CoxaPixelE": 1808,
+  "E3_CanelaPixelE": 1182,
+  "E3_PePixelE": 646,
+  "E3_RostoMetade": 1018,
+  "E3_CabeloMetade": 2840,
+  "E3_CabecaMetadeLisa": 442,
+  "E3_Bilhetes": 96
+ },
+ "estagios": {
+  "1": {
+   "triangulos": 8572,
+   "pecas": [
+    "Base_Cabeca",
+    "Base_Pescoco",
+    "Base_Tronco",
+    "Base_Quadril",
+    "Base_BracoE",
+    "Base_AntebracoE",
+    "Base_MaoE",
+    "Base_CoxaE",
+    "Base_CanelaE",
+    "Base_PeE",
+    "Base_BracoD",
+    "Base_AntebracoD",
+    "Base_MaoD",
+    "Base_CoxaD",
+    "Base_CanelaD",
+    "Base_PeD",
+    "E1_Etiqueta"
+   ],
+   "trocas": {}
+  },
+  "2": {
+   "triangulos": 8100,
+   "pecas": [
+    "Base_Cabeca",
+    "Base_Pescoco",
+    "Base_Tronco",
+    "Base_Quadril",
+    "Base_BracoE",
+    "Base_AntebracoE",
+    "Base_MaoE",
+    "Base_CoxaE",
+    "Base_CanelaE",
+    "Base_PeE",
+    "Base_BracoD",
+    "Base_CoxaD",
+    "Base_CanelaD",
+    "Base_PeD",
+    "E1_Etiqueta",
+    "E2_Olhos",
+    "E2_CabeloBloco",
+    "E2_TocoAntebracoD"
+   ],
+   "trocas": {
+    "Base_CoxaD": {
+     "Manequim": "XadrezSumindo"
+    },
+    "Base_CanelaD": {
+     "Manequim": "Xadrez"
+    },
+    "Base_PeD": {
+     "Manequim": "Xadrez"
+    }
+   }
+  },
+  "3": {
+   "triangulos": 19474,
+   "pecas": [
+    "Base_Pescoco",
+    "Base_Tronco",
+    "Base_Quadril",
+    "Base_BracoE",
+    "Base_AntebracoE",
+    "Base_MaoE",
+    "E3_PeitoNoir",
+    "E3_Cabos",
+    "E3_QuadrilReticula",
+    "E3_OmbroNoirD",
+    "E3_TocoBracoD",
+    "E3_OmbroReticulaE",
+    "E3_AntebracoReticulaE",
+    "E3_TocoCoxaD",
+    "E3_ContornoBracoD",
+    "E3_ContornoPernaD",
+    "E3_CoxaPixelE",
+    "E3_CanelaPixelE",
+    "E3_PePixelE",
+    "E3_RostoMetade",
+    "E3_CabeloMetade",
+    "E3_CabecaMetadeLisa",
+    "E3_Bilhetes"
+   ],
+   "trocas": {
+    "Base_Pescoco": {
+     "Manequim": "Junta"
+    },
+    "Base_Tronco": {
+     "Manequim": "Junta"
+    },
+    "Base_Quadril": {
+     "Manequim": "Junta"
+    },
+    "Base_BracoE": {
+     "Manequim": "Grafite"
+    },
+    "Base_AntebracoE": {
+     "Manequim": "Grafite"
+    },
+    "Base_MaoE": {
+     "Manequim": "Grafite"
+    }
+   }
+  }
+ },
+ "materiais": {
+  "MAT_Desconhecido_Manequim": "#8d9299",
+  "MAT_Desconhecido_Junta": "#2b2e35",
+  "MAT_Desconhecido_Grafite": "#4a4f57",
+  "MAT_Desconhecido_GrafiteClaro": "#60666f",
+  "MAT_Desconhecido_PixelA": "#aab0b8",
+  "MAT_Desconhecido_PixelB": "#7e858f",
+  "MAT_Desconhecido_PixelC": "#d5d9de",
+  "MAT_Desconhecido_Cabelo": "#eef0f2",
+  "MAT_Desconhecido_Ciano": "#3fe9ff",
+  "MAT_Desconhecido_Fio": "#1d2026",
+  "MAT_Desconhecido_FioVermelho": "#8b2f2a",
+  "MAT_Desconhecido_FioClaro": "#c2c6cb",
+  "MAT_Desconhecido_CabeloBloco": "#b3b8bf",
+  "MAT_Desconhecido_Xadrez": "texturas/xadrez.png",
+  "MAT_Desconhecido_XadrezSumindo": "texturas/xadrez_sumindo.png",
+  "MAT_Desconhecido_Hachura": "texturas/hachura.png",
+  "MAT_Desconhecido_Reticula": "texturas/reticula.png",
+  "MAT_Desconhecido_Rosto": "texturas/rosto.png",
+  "MAT_Desconhecido_Bilhete": "texturas/bilhetes.png"
+ }
+}
