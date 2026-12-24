@@ -9,18 +9,30 @@ using UnityEngine;
 /// <summary>
 /// Windows release build for playtesting: active build-settings scenes and the current company/product, so the
 /// player uses the normal save. The build starts on the next editor tick, after the menu call returns; progress and
-/// result are written to <see cref="ReportPath"/>.
+/// result are written to a JSON next to the build folder. An existing build folder is never overwritten.
 /// </summary>
 public static class PlaytestBuild
 {
-    public const string ReportPath = "Builds/playtest-build.json";
-
+    private const string Root = "Builds";
     private const string MenuPath = "Tech Guy/Build/Windows para playtest";
 
+    /// <summary>Builds into today's folder, or into the next free letter (b, c...) when today already has one.</summary>
     [MenuItem(MenuPath)]
     public static void Schedule()
     {
-        string exePath = $"Builds/TechGuy_{DateTime.Now:yyyy-MM-dd}/TechGuy.exe";
+        string today = $"TechGuy_{DateTime.Now:yyyy-MM-dd}", folder = today;
+        for (char letter = 'b'; letter <= 'z' && Directory.Exists($"{Root}/{folder}"); letter++) folder = today + letter;
+        Schedule(folder);
+    }
+
+    /// <param name="folder">Name of a new folder inside Builds.</param>
+    public static void Schedule(string folder)
+    {
+        if (!CanSchedule()) throw new InvalidOperationException("Leave Play Mode and wait for the compilation before building.");
+        if (string.IsNullOrWhiteSpace(folder) || folder != Path.GetFileName(folder)) throw new ArgumentException("Expected a plain folder name.", nameof(folder));
+        if (Directory.Exists($"{Root}/{folder}")) throw new InvalidOperationException($"{Root}/{folder} already exists.");
+
+        string exePath = $"{Root}/{folder}/TechGuy.exe";
         Write(new Result { state = "Scheduled", exe = exePath });
         EditorApplication.delayCall += () => Run(exePath);
     }
@@ -86,8 +98,8 @@ public static class PlaytestBuild
     private static void Write(Result result)
     {
         result.updated = DateTime.Now.ToString("s");
-        Directory.CreateDirectory(Path.GetDirectoryName(ReportPath));
-        File.WriteAllText(ReportPath, JsonUtility.ToJson(result, true));
+        Directory.CreateDirectory(Root);
+        File.WriteAllText(Path.GetDirectoryName(result.exe) + ".json", JsonUtility.ToJson(result, true));
     }
 
     [Serializable]
