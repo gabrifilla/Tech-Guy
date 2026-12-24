@@ -22,10 +22,10 @@
 
 ## Tela de escolha de habilidades (23/12/2026) — no jogo, aguardando playtest
 - **O que é:** silhueta do Dante com a Ico para cima, uma escama por carta, textos curtos e **Tab** para detalhes (valores por nível e combinações). Substitui a C05 em toda escolha de carta. Ofertas, sorteio, IDs e save iguais.
-- **Desenhos das cartas (24/12):** 11 pintados no jogo (Punho Colossal, Furacão, Abalo Magnético, Avanço em Cadeia, Rastro Elétrico, Uppercut Catapulta, Queda Violenta, Sequência Estendida, Abalo Aéreo, Réplicas, Asura Cadenciado); faltam 16. Origem e recorte em `SourceArt/UI/CartasDesenhos/LEIA.txt`.
+- **Desenhos das cartas (24/12):** 24 pintados no jogo (Punho Colossal, Furacão, Abalo Magnético, Avanço em Cadeia, Rastro Elétrico, Uppercut Catapulta, Queda Violenta, Sequência Estendida, Abalo Aéreo, Réplicas, Asura Cadenciado, Bis do Asura, Timing Perfeito, Catapulta Violenta, Punhos Titânicos, Detonação, as quatro da esquiva, Tempestade Titânica, Abalo em Cadeia, Furacão em Brasa, Furacão Magnético); faltam 3 (Cadeia Fantasma, Réplica Colossal, Ringue Elétrico). Origem e recorte em `SourceArt/UI/CartasDesenhos/LEIA.txt`.
 - **Controles:** clique escolhe direto; setas ou W/S e Enter; 1 a 4 só focam; R troca as opções quando há troca; Backspace decide depois.
 - **Verificado:** compila; EditMode 5/5; PlayMode 2/2 (duas runs completas do Nexus ao boss); capturas em 1920x1080 com 3 e 4 cartas e em 1160x600. **Não verificado:** clique, controle, pausa com a tela aberta e ultrawide.
-- **Falta:** 25 cartas sem ilustração mostram o olho da Ico; Detonação é provisória e Punhos Titânicos ainda mostra a manopla antiga. O código da C05 sai depois da aprovação jogando.
+- **Falta:** 3 cartas da Manopla sem ilustração mostram o olho da Ico. O código da C05 sai depois da aprovação jogando.
 - **Fonte:** Rubik (OFL, licença junto do arquivo), em `Resources/UI/Habilidades`.
 
 ## Dante novo (23/12/2026) — em cena de teste, fora do jogo

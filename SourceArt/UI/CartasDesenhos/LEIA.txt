@@ -14,3 +14,6 @@ Comando de cada carta (Blender 5.2, a partir desta pasta):
   asura_cadenciado 1.0 0 -0.14 1.25
 No jogo: Assets/_Project/Resources/UI/Cartas, ligadas por ID em RewardIllustrationCatalog.PathFor. As 11 prontas entraram em 24/12/2026; faltam 16.
 Estado: punho_colossal = "Melhor," segundo o Gabriel (24/12/2026); ainda não confirmou como final.
+
+Lote de 24/12 (13 cartas): todas com "1.03 0 -0.13 1.25 0.62 5", exceto
+passo_fantasma, bis_do_asura e esquiva_dupla, com limiar 0.8 (partes claras).
