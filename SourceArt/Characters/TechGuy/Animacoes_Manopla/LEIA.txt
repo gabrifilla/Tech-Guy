@@ -58,3 +58,22 @@ Os tres campos sao obrigatorios. Com os padroes o codigo congela a pose entre 0.
 do clipe nos ultimos 0.06 s. Com os novos: abre ate 0.28 s, fica parado so ate 0.35 s, puxa devagar ate 0.64 s e soca em 0.70 s.
 Dano, trava, duracao e pausa nao mudam.
 Asura Cadenciado: as salvas 2 e 3 usam _poses[1] e _poses[2] e leem os mesmos tres campos. Conferir jogando.
+
+SEQUENCIA (E) (acrescentado em 23/12/2026; ainda nao importado no Unity)
+Manopla_Rajada_Esq / _Dir / _Final .fbx, Manopla_Rajada.blend, rajada.py, previa_Rajada.png / .mp4. Importar igual aos outros,
+com PRESERVE HIERARCHY. Intervalos: Esq e Dir 0-36, Final 0-49. Raiz parada nos tres; a passada do final e so dos pes.
+Entram em Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerFlurry.asset, _poses (editar como texto, manter o motion):
+  _poses[0], [2], [4] (motion 0)   Manopla_Rajada_Dir (Ico)        contact 0.3333  (quadro 12 de 36)
+  _poses[1], [3], [5] (motion 1)   Manopla_Rajada_Esq (mao livre)  contact 0.3333  (quadro 12 de 36)
+  _poses[6]           (motion 0)   Manopla_Rajada_Final (Ico)      contact 0.5102  (quadro 25 de 49)
+  O sexto soco e o da mao livre; o setimo e o da Ico. O comeco e o fim dos dois curtos e o comeco do final sao a mesma pose.
+Fases do Final: 0 a 0.4286 carga (quadro 21), 0.4286 a 0.5102 soco, 0.5102 a 1 excesso, retorno e guarda. Sem quadro parado.
+Tempos combinados: activeTime 1.55; contatos 0.12 0.24 0.36 0.48 0.60 0.72 1.15 s.
+  impactEvents.at e FRACAO de activeTime: 0.0774 0.1548 0.2323 0.3097 0.3871 0.4645 0.7419.
+  startupEnd, activeEnd e cancelRules tambem sao fracoes: rever ao trocar o activeTime.
+Como o codigo le (SampleAuthoredPresentation): o Final comeca 0.04 s depois do sexto contato e vai em linha reta ate 1.15 s.
+  Isso ja mantem a carga viva. NAO usar fase fixa (como o poseHold do Asura) neste clipe.
+  Sao 0.39 s para 0.417 s de clipe: carga de 0.76 a 1.088 s, soco de 1.088 a 1.15 s. Para ter 0.42 s inteiros, a sobra do
+  sexto soco (PresentationEnd) teria de cair de 0.04 para 0.01 s, ou o contato ir para 1.18 s.
+Esticar: constantes no alto de rajada.py (CARGA, SOCO, VOLTA, RITMO, FINAL, RECUPERA). O script nao grava por cima: mudar o nome
+ou tirar os arquivos antes de gerar de novo.

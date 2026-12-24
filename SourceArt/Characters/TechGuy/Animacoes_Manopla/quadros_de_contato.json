@@ -139,6 +139,112 @@
    "origem_do_tempo": "BreakerAsura.asset (_asuraVolley: impact 0.7, duration 0.95, hitStop 0.14) + BreakerGauntletCombat.AsuraScales.cs (PoseAsura)",
    "onde_trocar": "Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerAsura.asset (_poses)",
    "entrada": "_poses[0] (motion 1), contact 0.7222"
+  },
+  {
+   "clipe": "Manopla_Rajada_Esq",
+   "arquivo": "Manopla_Rajada_Esq.fbx",
+   "fps": 60,
+   "quadros": 36,
+   "duracao_clipe_s": 0.6,
+   "quadro_contato": 12,
+   "segundo_contato_clipe": 0.2,
+   "fase_contato": 0.3333,
+   "no_jogo": {
+    "antes_do_contato_s": 0.09,
+    "depois_do_contato_s": 0.03,
+    "hitstop_s": 0.03,
+    "situacao": "tempos combinados, ainda nao gravados no asset"
+   },
+   "mao": "esquerda (mao livre)",
+   "alcance_frente_m": 1.191,
+   "altura_ponta_m": 1.022,
+   "distancia_ate_centro_do_alvo_m": 0.509,
+   "distancia_ate_superficie_do_alvo_m": 0.349,
+   "altura_minima_ico_no_contato_m": 0.9963,
+   "altura_minima_ico_no_clipe_m": 0.9858,
+   "origem_do_tempo": "constantes de rajada.py; leitura por BreakerGauntletCombat.SampleAuthoredPresentation",
+   "onde_trocar": "Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerFlurry.asset (_poses)",
+   "entrada": "_poses[1, 3, 5] (motion 1), contact 0.3333"
+  },
+  {
+   "clipe": "Manopla_Rajada_Dir",
+   "arquivo": "Manopla_Rajada_Dir.fbx",
+   "fps": 60,
+   "quadros": 36,
+   "duracao_clipe_s": 0.6,
+   "quadro_contato": 12,
+   "segundo_contato_clipe": 0.2,
+   "fase_contato": 0.3333,
+   "no_jogo": {
+    "antes_do_contato_s": 0.09,
+    "depois_do_contato_s": 0.03,
+    "hitstop_s": 0.03,
+    "situacao": "tempos combinados, ainda nao gravados no asset"
+   },
+   "mao": "direita (Ico)",
+   "alcance_frente_m": 1.214,
+   "altura_ponta_m": 1.008,
+   "distancia_ate_centro_do_alvo_m": 0.486,
+   "distancia_ate_superficie_do_alvo_m": 0.326,
+   "altura_minima_ico_no_contato_m": 0.9484,
+   "altura_minima_ico_no_clipe_m": 0.9484,
+   "origem_do_tempo": "constantes de rajada.py; leitura por BreakerGauntletCombat.SampleAuthoredPresentation",
+   "onde_trocar": "Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerFlurry.asset (_poses)",
+   "entrada": "_poses[0, 2, 4] (motion 0), contact 0.3333"
+  },
+  {
+   "clipe": "Manopla_Rajada_Final",
+   "arquivo": "Manopla_Rajada_Final.fbx",
+   "fps": 60,
+   "quadros": 49,
+   "duracao_clipe_s": 0.8167,
+   "quadro_contato": 25,
+   "segundo_contato_clipe": 0.4167,
+   "fase_contato": 0.5102,
+   "no_jogo": {
+    "antes_do_contato_s": 0.39,
+    "depois_do_contato_s": 0.4,
+    "hitstop_s": 0.14,
+    "situacao": "tempos combinados, ainda nao gravados no asset"
+   },
+   "carga": {
+    "quadro_fim": 21,
+    "fase_fim": 0.4286,
+    "carga_no_clipe_s": 0.35,
+    "soco_no_clipe_s": 0.0667,
+    "recuperacao_no_clipe_s": 0.4
+   },
+   "mao": "direita (Ico)",
+   "alcance_frente_m": 1.541,
+   "altura_ponta_m": 0.967,
+   "distancia_ate_centro_do_alvo_m": 0.159,
+   "distancia_ate_superficie_do_alvo_m": -0.001,
+   "altura_minima_ico_no_contato_m": 0.8585,
+   "altura_minima_ico_no_clipe_m": 0.6935,
+   "origem_do_tempo": "constantes de rajada.py; leitura por BreakerGauntletCombat.SampleAuthoredPresentation",
+   "onde_trocar": "Assets/_Project/ScriptableObjects/Abilities/Weapon/BreakerFlurry.asset (_poses)",
+   "entrada": "_poses[6] (motion 0), contact 0.5102"
   }
- ]
+ ],
+ "sequencia_proposta": {
+  "activeTime": 1.55,
+  "contatos_s": [
+   0.12,
+   0.24,
+   0.36,
+   0.48,
+   0.6,
+   0.72,
+   1.15
+  ],
+  "at": [
+   0.0774,
+   0.1548,
+   0.2323,
+   0.3097,
+   0.3871,
+   0.4645,
+   0.7419
+  ]
+ }
 }
