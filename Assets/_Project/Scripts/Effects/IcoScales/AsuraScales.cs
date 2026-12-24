@@ -19,6 +19,7 @@ public sealed class AsuraScales : IIcoScaleMotion
     private int _minimum, _locks;
     private float _elapsed, _lockStart, _lockEnd, _impact, _power, _bloom, _petalFlash, _turn;
     private Transform _principal;
+    private Vector3? _struck;
     // Spare fists around the principal.
     private int _fan;
     private float _fanAge, _fanRadius;
@@ -43,7 +44,7 @@ public sealed class AsuraScales : IIcoScaleMotion
         _open = _aiming = true; _last = last; _elapsed = 0f; _lockStart = lockStart; _lockEnd = lockEnd; _impact = impact; _minimum = minimum;
         _power = last ? salvo > 0 ? 1.18f : 1f : .8f;
         if (_fan > 0) CrumbleFan();
-        _principal = null;
+        _principal = null; _struck = null;
     }
 
     public void Lock(int scale, Transform target, float at, float height, float radius, bool held)
@@ -108,8 +109,9 @@ public sealed class AsuraScales : IIcoScaleMotion
         float size = scale >= 0 ? Size(scale) : look.asuraFistCrowd * _power;
         if (handle < 0) handle = _field.Targets.AttachPoint(point); else _handles[scale] = -1;
         _field.Targets.Strike(handle, hub, 1f, size, false);
-        _field.Targets.Impact(handle, (principal ? look.asuraStar * 1.3f : Mathf.Lerp(look.asuraStar, look.asuraStar * .72f, Mathf.InverseLerp(6f, 16f, _locks))) * Mathf.Min(1f, _power), true, again, delay);
+        _field.Targets.Impact(handle, (principal ? look.asuraStar * 1.3f : Mathf.Lerp(look.asuraStar, look.asuraStar * .72f, Mathf.InverseLerp(6f, 16f, _locks))) * Mathf.Min(1f, _power), true, again, delay, principal);
         if (!principal) return;
+        _struck = point;
         int spare = Mathf.Min(MaximumFan, fists - 1);
         if (spare <= 0) { _fan = 0; return; }
         _fan = spare; if (target) AimFan(target, hub);
@@ -129,6 +131,11 @@ public sealed class AsuraScales : IIcoScaleMotion
         // The flower gives its scales to the fists: on the punch only a small one stays on the arm.
         _bloom = Mathf.Min(_bloom, .3f);
         float strength = (_last ? _field.Look.asuraKick : _field.Look.asuraKick * .5f) * (hit ? 1f : .4f);
+        if (_last)
+        {
+            Vector3 centre = _struck ?? _field.Feet + forward * 2.8f + Vector3.up * 1.1f;
+            _field.Finisher.Strike(centre, forward, hit, _field.Look.asuraPower, 14, false); // Its first star is already on the principal.
+        }
         _field.Kick(forward, strength, _last && hit ? _field.Look.asuraZoom : 0f);
     }
 
@@ -204,7 +211,7 @@ public sealed class AsuraScales : IIcoScaleMotion
         {
             FanPose(i, _fanLanded ? 0f : Mathf.Lerp(1.15f, .06f, drive * drive), out Vector3 knuckles, out Vector3 direction);
             float squash = _fanLanded ? 1f - .22f * Mathf.Exp(-_fanAge * 30f) * Mathf.Cos(_fanAge * 45f) : 1f + .15f * drive;
-            IcoFist.Draw(_field, knuckles, IcoFist.Facing(_field, direction), size * formed, false, _fanLanded && _fanAge < .03f ? _field.Look.impactFlash : 0f, squash);
+            IcoFist.Draw(_field, knuckles, IcoFist.Facing(_field, direction), size * formed, false, _fanLanded && _field.Finisher.Contrast ? IcoScaleField.WhiteLine : _fanLanded && _fanAge < .03f ? _field.Look.impactFlash : 0f, squash);
         }
     }
 
@@ -249,7 +256,7 @@ public sealed class AsuraScales : IIcoScaleMotion
     /// <summary>The repetitions and the colossal will not happen any more.</summary>
     public void CancelPending() { _field.Targets.CancelRepeats(); if (_colossal != null && !_colossalLanded) CrumbleColossal(); }
 
-    public void Clear() { _open = _aiming = false; _bloom = _petalFlash = 0f; _fan = 0; _colossal = null; _principal = null; Forget(); }
+    public void Clear() { _open = _aiming = false; _bloom = _petalFlash = 0f; _fan = 0; _colossal = null; _principal = null; _struck = null; Forget(); }
 
     public void Tick(float delta) { TickPetals(delta); TickFan(delta); TickColossal(delta); }
 

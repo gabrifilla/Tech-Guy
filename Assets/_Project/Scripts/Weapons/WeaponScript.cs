@@ -31,6 +31,10 @@ public class WeaponScript : ScriptableObject
     [SerializeField] private BasicStepSettings _basicStep = new BasicStepSettings();
     public BasicStepSettings BasicStep => _basicStep;
 
+    [Header("Punho do golpe básico (só na Manopla)")]
+    [SerializeField] private BasicFistSettings _basicFist = new BasicFistSettings();
+    public BasicFistSettings BasicFist => _basicFist;
+
     public GameObject PickupPrefab => pickupPrefab ? pickupPrefab : weaponPrefab;
 
     public string HitEffectResourcePath => string.IsNullOrEmpty(hitEffectName)

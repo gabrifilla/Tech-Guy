@@ -16,6 +16,7 @@ Shader "TechGuy/IcoScale"
         _Core ("Centro da estrela", Color) = (1, 1, 1, 1)
         _Ink ("Contorno", Color) = (0.02, 0.012, 0.06, 1)
         _InkWidth ("Contorno em metros", Float) = 0.02
+        [HideInInspector] _FloorY ("Chao", Float) = 0
     }
     SubShader
     {
@@ -25,12 +26,23 @@ Shader "TechGuy/IcoScale"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _Shadow, _Main, _Ground, _Light, _Edge, _Trail, _Crack, _Star, _Core, _Ink;
-            float _InkWidth;
+            float _InkWidth, _FloorY;
         CBUFFER_END
         UNITY_INSTANCING_BUFFER_START(IcoScaleProps)
-            UNITY_DEFINE_INSTANCED_PROP(float4, _Look) // x = palette row, y = flash, z = ink scale
+            UNITY_DEFINE_INSTANCED_PROP(float4, _Look) // x = palette row, y = flash, z = ink scale (below zero: white line), w = metres back in depth per metre of height
         UNITY_INSTANCING_BUFFER_END(IcoScaleProps)
         struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 tone : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+        // Same place on the screen, farther in depth: the player stays in front of a fist of his own from any side.
+        // It grows evenly with the height and stops short of the floor: nothing cuts it and its faces keep their order.
+        float4 ClipBehind(float3 position, float back)
+        {
+            if (back > 0)
+            {
+                float3 ray = -GetWorldSpaceNormalizeViewDir(position);
+                position += ray * (max(0, position.y - _FloorY) * min(back, 0.85 / max(0.2, -ray.y)));
+            }
+            return TransformWorldToHClip(position);
+        }
         ENDHLSL
 
         Pass
@@ -43,22 +55,24 @@ Shader "TechGuy/IcoScale"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
-            struct InkVaryings { float4 positionCS : SV_POSITION; };
+            struct InkVaryings { float4 positionCS : SV_POSITION; nointerpolation half3 color : TEXCOORD0; };
             InkVaryings Vert(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 InkVaryings output;
+                float4 look = UNITY_ACCESS_INSTANCED_PROP(IcoScaleProps, _Look);
+                output.color = (half3)(look.z < 0 ? _Edge.rgb : _Ink.rgb);
                 // Flat pieces carry no normal: their ink is already in the mesh, so the hull collapses.
                 if (dot(input.normalOS, input.normalOS) < 0.01) { output.positionCS = float4(0, 0, 0, 1); return output; }
                 float4x4 world = GetObjectToWorldMatrix();
                 float3 x = float3(world._m00, world._m10, world._m20), y = float3(world._m01, world._m11, world._m21), z = float3(world._m02, world._m12, world._m22);
                 // Inverse transpose of rotation * scale: the pieces are far from uniform.
                 float3 normal = x * (input.normalOS.x / max(dot(x, x), 1e-6)) + y * (input.normalOS.y / max(dot(y, y), 1e-6)) + z * (input.normalOS.z / max(dot(z, z), 1e-6));
-                float3 position = TransformObjectToWorld(input.positionOS.xyz) + SafeNormalize(normal) * _InkWidth * UNITY_ACCESS_INSTANCED_PROP(IcoScaleProps, _Look).z;
-                output.positionCS = TransformWorldToHClip(position);
+                float3 position = TransformObjectToWorld(input.positionOS.xyz) + SafeNormalize(normal) * _InkWidth * (look.z < 0 ? -2.2 * look.z : look.z);
+                output.positionCS = ClipBehind(position, look.w);
                 return output;
             }
-            half4 Frag(InkVaryings input) : SV_Target { return half4(_Ink.rgb, 1); }
+            half4 Frag(InkVaryings input) : SV_Target { return half4(input.color, 1); }
             ENDHLSL
         }
         Pass
@@ -95,7 +109,7 @@ Shader "TechGuy/IcoScale"
                 UNITY_SETUP_INSTANCE_ID(input);
                 ToneVaryings output;
                 float4 look = UNITY_ACCESS_INSTANCED_PROP(IcoScaleProps, _Look);
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.positionCS = ClipBehind(TransformObjectToWorld(input.positionOS.xyz), look.w);
                 output.color = (half3)lerp(Tone(input.tone.x, look.x), _Edge.rgb, saturate(look.y));
                 return output;
             }

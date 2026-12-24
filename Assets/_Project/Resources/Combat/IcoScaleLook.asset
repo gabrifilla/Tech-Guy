@@ -47,9 +47,9 @@ MonoBehaviour:
   ringHeight: 0.95
   fist: 0.66
   fistHold: 0.2
-  strongFist: 1.2
+  strongFist: 1.7
   fistFlight: 0.115
-  strongFlight: 0.16
+  strongFlight: 0.085
   fistReturn: 0.25
   orbitFist: 0.78
   orbitDegrees: 420

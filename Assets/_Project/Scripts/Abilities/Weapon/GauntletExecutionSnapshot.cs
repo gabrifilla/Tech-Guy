@@ -21,6 +21,8 @@ public sealed class GauntletExecutionSnapshot
     internal AsuraVolleySettings Volley { get; }
     /// <summary>What posture boons did to the authored posture; the extra fists scale with it.</summary>
     internal float VolleyStanceScale { get; } = 1f;
+    /// <summary>Copy of the charged finisher in use; null when the skill has none or a card keeps its own rhythm.</summary>
+    internal GauntletFinisherSettings Finisher { get; }
     private readonly float _volleyBase;
     /// <summary>Share of the whole Asura carried by this salvo (1 in the plain Asura; 25/25/50 in the Cadenciado).</summary>
     internal float VolleyFraction(int salvo) => _volleyBase > 0f && salvo >= 0 && salvo < DirectStepCount ? _steps[salvo].damageMultiplier / _volleyBase : 1f;
@@ -99,6 +101,13 @@ public sealed class GauntletExecutionSnapshot
         if (selections != null && selections.TryGet(slot, out var selected)) Mutation = selected;
         // ShockRing is a legacy selection of Epicenter, with its existing rank radius preserved.
         if (slot == GauntletActionSlot.E && Rank(WeaponBoon.ShockRing) > 0) Mutation = GauntletMutation.Epicenter;
+        var charged = ability.Finisher;
+        if (charged != null && !Asura && Mutation != GauntletMutation.EclipseUppercut && Mutation != GauntletMutation.DemolishingAdvance
+            && !Hurricane && !Meteor && !MagnetShock && charged.Fits(direct.Count) && _profile?.WithFinisher(charged) is { } rhythm)
+        {
+            Finisher = charged.Copy(); _profile = rhythm; ActiveTime = charged.duration;
+            for (int i = 0; i < direct.Count; i++) { direct[i].delay = charged.contacts[i]; direct[i].damageMultiplier = charged.damage[i]; }
+        }
         foreach (var step in direct) _volleyBase += step.damageMultiplier;
         ApplyMutation(direct);
         if (Mutation == GauntletMutation.EclipseUppercut)
@@ -116,7 +125,7 @@ public sealed class GauntletExecutionSnapshot
         var mutationData = authoring && Mutation.HasValue ? authoring.FindContent(GauntletContentAuthoring.ForMutation(Mutation.Value).Id) : null;
         if (mutationData != null)
         {
-            if (mutationData.Profile != null) _profile = Clone(mutationData.Profile);
+            if (mutationData.Profile != null) { _profile = Clone(mutationData.Profile); Finisher = null; }
             if (Mutation == GauntletMutation.PressureField)
                 PressurePulseInterval = mutationData.HasInterval ? mutationData.Interval
                     : mutationData.HasDuration ? mutationData.Duration / 4f : .5f;

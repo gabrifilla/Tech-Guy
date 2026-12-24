@@ -13,7 +13,7 @@ public sealed class AdvanceScales : IIcoScaleMotion
     private readonly IcoScaleField _field;
     private readonly Plate[] _plates = new Plate[Plates];
     private bool _lance, _strong, _trailing, _chain, _linked;
-    private float _progress, _stretch, _stretchAge, _breakIn;
+    private float _progress, _stretch, _stretchAge, _breakIn, _size = 1f;
     private int _trailGroup, _chainGroup, _chips;
     private float _planned, _walked, _step;
     private Vector3 _trailStart, _lastChip, _linkPoint;
@@ -39,7 +39,7 @@ public sealed class AdvanceScales : IIcoScaleMotion
     public void Begin(float distance, bool chain, bool continues)
     {
         if (_lance) Break(true);
-        _lance = true; _strong = false; _progress = 0f; _stretch = 0f; _stretchAge = 0f; _breakIn = float.MaxValue;
+        _lance = true; _strong = false; _size = 1f; _progress = 0f; _stretch = 0f; _stretchAge = 0f; _breakIn = float.MaxValue;
         _chain = chain;
         bool linked = chain && continues && _linked;
         if (linked) _field.HoldFor(_chainGroup, float.PositiveInfinity);
@@ -63,10 +63,11 @@ public sealed class AdvanceScales : IIcoScaleMotion
         _progress = 1f; _stretchAge = 0f;
         // On contact the point touches the far side of the real damage box.
         float rest = _field.Look.lanceLength, reach = range - Vector3.Dot(fist - feet, forward) - _field.Look.lanceAhead;
-        _stretch = Mathf.Clamp(reach / rest, 1f, 2f) - 1f;
-        if (hit) { point.y = fist.y; _field.StarAt(point, strong ? _field.Look.strongStar : _field.Look.lightStar); }
-        if (!strong) return;
-        _strong = true; _breakIn = .035f;
+        // The strong one is a larger spearhead, but never past the real reach.
+        if (strong) _size = Mathf.Clamp(reach / rest, 1f, _field.Look.lanceFinal);
+        _stretch = Mathf.Clamp(reach / (rest * _size), 1f, 2f) - 1f; point.y = fist.y;
+        if (!strong) { if (hit) _field.StarAt(point, _field.Look.lightStar); return; }
+        _strong = true; _breakIn = _field.Look.lanceFinalHold; _field.Finisher.Strike(point + forward * (.45f * _field.FacingCamera), forward, hit, behindPlayer: true);
         // Chips thrown to both sides of the box: its real width can be read on the impact.
         Vector3 side = Vector3.Cross(Vector3.up, forward);
         for (int i = 0; i < 8; i++)
@@ -77,10 +78,9 @@ public sealed class AdvanceScales : IIcoScaleMotion
             _field.Add(new IcoPiece
             {
                 Shape = IcoShape.Scale, Exit = IcoExit.Fall, Tone = i % 3 == 0 ? IcoTone.Bright : IcoTone.Main, Position = root, Rotation = Quaternion.LookRotation(direction, _field.CameraNormal),
-                Size = new Vector3(.22f, .08f, length), Velocity = direction * 1.4f, Age = .03f, Grow = .06f, Hold = .06f, Leave = .26f, Overshoot = 2.5f
+                Size = new Vector3(.22f, .08f, length), Velocity = direction * 1.4f, Age = .03f, Grow = .06f, Hold = .06f, Leave = .26f, Overshoot = 2.5f, Behind = IcoScaleField.StarBehindPlayer
             });
         }
-        if (hit) _field.Kick(forward);
     }
 
     /// <summary>Avanço em Cadeia: carries the path on to the struck enemy and ties a node of scales around it.</summary>
@@ -118,7 +118,7 @@ public sealed class AdvanceScales : IIcoScaleMotion
         _chainGroup = 0; _linked = false;
     }
 
-    public void Clear() { _lance = _trailing = _linked = false; _chainGroup = _trailGroup = 0; _breakIn = float.MaxValue; }
+    public void Clear() { _lance = _trailing = _linked = _strong = false; _size = 1f; _chainGroup = _trailGroup = 0; _breakIn = float.MaxValue; }
 
     public void Tick(float delta)
     {
@@ -132,44 +132,50 @@ public sealed class AdvanceScales : IIcoScaleMotion
         Vector3 forward = _field.Forward, fist = _field.Fist; Quaternion facing = Quaternion.LookRotation(forward);
         // Contact: over the mark and back, thinner while longer.
         float swing = _stretch * Mathf.Exp(-_stretchAge * 16f) * Mathf.Cos(_stretchAge * 26f), long_ = Mathf.Max(.55f, 1f + swing), thin = 1f / Mathf.Sqrt(long_);
-        float length = _field.Look.lanceLength * long_, radius = _field.Look.lanceRadius * thin;
+        float wide = _strong ? _field.Look.lanceFinalWidth : 1f, length = _field.Look.lanceLength * long_ * _size, radius = _field.Look.lanceRadius * thin * wide;
+        float behind = _strong ? IcoScaleField.BehindPlayer : 0f;
         for (int i = 0; i < Plates; i++)
         {
             ref readonly var plate = ref _plates[i];
             float closed = Closed(plate.Crown); if (closed <= 0f) continue;
             Pose(in plate, facing, fist, length, radius, closed, out Vector3 position, out Quaternion rotation, out Vector3 size);
-            size.x *= thin; size.y *= thin;
-            _field.Draw(IcoShape.Scale, position, rotation, size, plate.Tone, _stretchAge < .03f && _strong ? _field.Look.impactFlash : 0f);
+            size.x *= thin * wide; size.y *= thin * wide;
+            _field.Draw(IcoShape.Scale, position, rotation, size, plate.Tone, !_strong ? 0f : _field.Finisher.Contrast ? IcoScaleField.WhiteLine : _stretchAge < .03f ? _field.Look.impactFlash : 0f, behind);
         }
         if (_strong && (_breakIn -= delta) <= 0f) Break(false);
     }
 
     private float Closed(int crown) => IcoScaleField.Pop(Mathf.InverseLerp(.18f * crown, .64f + .18f * crown, _progress), 2.2f);
 
+    // The large spearhead struck at the camera opens from the fist on and not around the body; its point stays on the real reach.
+    private float Ahead => _strong ? .5f * _field.FacingCamera : 0f;
+
     private void Pose(in Plate plate, Quaternion facing, Vector3 fist, float length, float radius, float closed, out Vector3 position, out Quaternion rotation, out Vector3 size)
     {
         Vector3 around = facing * plate.Around, forward = facing * Vector3.forward;
+        float ahead = Ahead; length = Mathf.Max(length * .6f, length - ahead); if (plate.Crown == 0) radius *= 1f - .5f * ahead;
         // They come off the forearm, wide, and close forward.
         float early = 1f - Mathf.Min(1f, closed), angle = (plate.Open + 55f * early) * Mathf.Deg2Rad;
-        position = fist + forward * (_field.Look.lanceAhead + plate.Ahead * length - .55f * early) + around * (radius * plate.Radius * (1f + .8f * early));
+        position = fist + forward * (_field.Look.lanceAhead + ahead + plate.Ahead * length - .55f * early) + around * (radius * plate.Radius * (1f + .8f * early));
         rotation = Quaternion.LookRotation(forward * Mathf.Cos(angle) + around * Mathf.Sin(angle), around);
         size = new Vector3(plate.Width, .11f, plate.Length * length * closed);
     }
 
     private void Break(bool cancelled)
     {
-        _lance = false;
+        _lance = false; float wide = _strong ? _field.Look.lanceFinalWidth : 1f;
         Vector3 forward = _field.Forward, fist = _field.Fist; Quaternion facing = Quaternion.LookRotation(forward);
+        float behind = _strong ? IcoScaleField.BehindPlayer : 0f;
         for (int i = 0; i < Plates; i++)
         {
             ref readonly var plate = ref _plates[i];
             float closed = Closed(plate.Crown); if (closed <= .05f) continue;
-            Pose(in plate, facing, fist, _field.Look.lanceLength, _field.Look.lanceRadius, closed, out Vector3 position, out Quaternion rotation, out Vector3 size);
+            Pose(in plate, facing, fist, _field.Look.lanceLength * _size, _field.Look.lanceRadius * wide, closed, out Vector3 position, out Quaternion rotation, out Vector3 size); size.x *= wide; size.y *= wide;
             bool thrown = !cancelled && plate.Crown == 2; Vector3 around = facing * plate.Around;
             _field.Add(new IcoPiece
             {
                 Shape = IcoShape.Scale, Exit = thrown ? IcoExit.Fall : IcoExit.Return, Tone = plate.Tone, Position = position, Rotation = rotation, Size = size,
-                Velocity = around * (thrown ? 2.6f : 2f) + forward * (thrown ? 1.6f : .4f), Age = .01f, Hold = cancelled ? 0f : .012f * i % .07f, Leave = cancelled ? .16f : thrown ? .3f : .34f
+                Velocity = around * (thrown ? 2.6f : 2f) + forward * (thrown ? 1.6f : .4f), Age = .01f, Hold = cancelled ? 0f : .012f * i % .07f, Leave = cancelled ? .16f : thrown ? .3f : .34f, Behind = behind
             });
         }
         // The chips leave with the strong blow and not with the end of the recovery.

@@ -153,7 +153,7 @@ namespace TechGuy.Tests
                     var ability = (BreakerGauntletAbility)holder.ActiveAbilities[slot];
                     int lastStep = ability.HitSteps.Count - 1;
                     var expected = slot == 2 ? SkillMotion.Slam : lastStep % 2 == 0 ? SkillMotion.PunchLeft : SkillMotion.PunchRight;
-                    float contact = library.Get(expected).contact;
+                    float contact = (ability.PoseOf(lastStep, expected) ?? library.Get(expected)).contact;
                     float deadline = Time.realtimeSinceStartup + 6f;
                     while (!(bool)finisher.GetValue(combat) && combat.IsExecuting && Time.realtimeSinceStartup < deadline)
                         yield return new WaitForEndOfFrame();

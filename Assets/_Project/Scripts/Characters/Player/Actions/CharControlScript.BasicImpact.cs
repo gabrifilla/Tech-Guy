@@ -34,6 +34,7 @@ public partial class CharControlScript
         var combat = playerActor.GetComponent<BreakerGauntletCombat>() ?? playerActor.gameObject.AddComponent<BreakerGauntletCombat>();
         combat.Configure(weapon);
         bool finisher = attackAnimations != null && attackAnimations.Length > 0 && attackIndex == attackAnimations.Length - 1;
+        _basicFinal = finisher;
         _basicContext = combat.BeginBasicExecutionWithFinisher(finisher); _basicEnergy = combat.EnergyPolicy;
         _basicTornadoDamage = 0f;
         if (finisher && _basicContext?.Snapshot?.BasicMutationId == TitanicFistsDefinition.Id)
@@ -51,6 +52,7 @@ public partial class CharControlScript
             _basicProfile.BuildTimeline(), _basicProfile.ImpactEvents, EmitGauntletBasicImpact, EmitGauntletBasicImpact);
         BeginBasicStep(attackIndex, range * scale);
         SampleGauntletBasicPose(); // Immediate acceptance/anticipation; no damage here.
+        BasicFists.Raise(new BasicFistThrow(attackIndex, finisher, BasicMotion.Side(), BasicImpactFraction * duration, BasicArea()));
         return true;
     }
 
@@ -107,16 +109,21 @@ public partial class CharControlScript
             using (playerActor.RunStatistics?.BeginAction("Basic"))
             using (playerActor.BeginImpactFeedback(stop, context.Execution, impact.Index))
             {
-                int damaged = playerActor.TryApplyGauntletAreaDamage(contactOrigin, contactForward,
+                var round = RoundFist; var area = BasicArea(); int index = _basicAttackIndex, side = BasicMotion.Side(); bool final = _basicFinal;
+                _basicStruck.Clear();
+                int damaged = round != null ? StrikeRound(round, contactOrigin, contactForward, context, energy, impact.Index)
+                    : playerActor.TryApplyGauntletAreaDamage(contactOrigin, contactForward,
                     _basicRange * _basicScale, _basicBox * _basicScale, AreaHitShape.Box, 0,
                     attackLayers, _basicDamage, 1, 0, BuildBasicAttackReaction(_basicAttackIndex, _basicRange),
-                    true, null, context, energy, impact.Index);
+                    ShowsBasicArea, null, context, energy, impact.Index);
+                BasicFists.Raise(new BasicFistHit(index, final, side, area, damaged));
                 // Preserve the existing every-third-emission proc, including a committed whiff.
                 _runBasicCount++; TryProcComboNova();
                 // Etapa 5a: Ritmo de Luta / Passo Fantasma read the confirmed native batch.
                 if (playerActor.TryGetComponent(out BreakerGauntletCombat loud))
                 {
-                    loud.OnBasicImpact(context, contactOrigin, contactForward, _basicRange * _basicScale, _basicBox * _basicScale, damaged, dashScript);
+                    loud.OnBasicImpact(context, contactOrigin, contactForward, _basicRange * _basicScale, _basicBox * _basicScale, damaged, dashScript,
+                        round != null ? _basicStruck : null);
                     if (loud.AsuraForm != null)
                         loud.ReportFormBasic(contactOrigin, contactForward, _basicRange * _basicScale, _basicBox * _basicScale, attackLayers, _basicDamage);
                 }
@@ -164,6 +171,7 @@ public partial class CharControlScript
     private void EndGauntletBasicImpact()
     {
         if (_basicScheduler == null) return;
+        if (!_basicResolving) _basicFists?.RaiseCancelled();
         _basicScheduler.StopAndCloseWindows(); _basicScheduler = null; EndBasicStep();
         var context = _basicContext; _basicContext = null;
         if (!_basicResolving && context != null) _basicEnergy.Close(context);

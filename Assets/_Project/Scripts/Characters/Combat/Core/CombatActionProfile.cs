@@ -47,6 +47,8 @@ public struct HitStopProfile
     [SerializeField]
     private HitStopClass hitStopClass;
 
+    internal static HitStopProfile Finisher(float seconds) => new HitStopProfile { duration = seconds, hitStopClass = HitStopClass.Finisher };
+
     /// <summary>The authored hit-stop duration, in seconds, exactly as serialized (not clamped).</summary>
     public float Duration => duration;
 
@@ -132,6 +134,11 @@ public struct ImpactEvent
     {
         var copy = this; copy.index = 0; copy.areaHitStepIndex = 0;
         copy.opensWindow = false; copy.windowEnd = 0f;
+        return copy;
+    }
+    internal ImpactEvent MovedTo(float instant, int hitStop)
+    {
+        var copy = this; copy.at = instant; copy.hitStopProfileIndex = hitStop;
         return copy;
     }
     internal ImpactEvent ForCadencedStep(int step)
@@ -262,6 +269,25 @@ public class CombatActionProfile
             for (int i = impactEvents.Length - 1; i >= 0; i--)
                 if (impactEvents[i].AreaHitStepIndex == finalSourceStep)
                 { copy.impactEvents = new[] { impactEvents[i].ForSingleStep() }; break; }
+        return copy;
+    }
+    /// <summary>The same blows on the clock of a charged finisher; null when they are not the ones it was written for.</summary>
+    internal CombatActionProfile WithFinisher(GauntletFinisherSettings finisher)
+    {
+        int count = finisher.contacts.Length; float duration = finisher.duration;
+        if (impactEvents == null || impactEvents.Length != count) return null;
+        var copy = Copy(); var stops = new List<HitStopProfile>(hitStopProfiles ?? Array.Empty<HitStopProfile>()) { HitStopProfile.Finisher(finisher.finalHitStop) };
+        for (int i = 0; i < count; i++)
+        {
+            int step = impactEvents[i].AreaHitStepIndex;
+            if (step < 0 || step >= count) return null;
+            copy.impactEvents[i] = impactEvents[i].MovedTo(finisher.contacts[step] / duration, step == count - 1 ? stops.Count - 1 : impactEvents[i].HitStopProfileIndex);
+        }
+        copy.hitStopProfiles = stops.ToArray();
+        copy.startupEnd = finisher.contacts[0] / duration * .9f;
+        // A tenth of a second after the blow, so that a slow frame never jumps over it into the recovery.
+        copy.activeEnd = Mathf.Min(1f, (finisher.Impact + .1f) / duration);
+        copy.cancelRules = new[] { CancelRuleData.From(CancelTarget.Dash, finisher.chargeStart / duration), CancelRuleData.From(CancelTarget.Skill, finisher.skillCancel / duration) };
         return copy;
     }
     internal CombatActionProfile ForCadencedStep(int step)

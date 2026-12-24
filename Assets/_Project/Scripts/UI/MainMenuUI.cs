@@ -54,6 +54,12 @@ public sealed class MainMenuUI : MonoBehaviour
             else Open(Page.Home);
             return;
         }
+        if (_page == Page.Settings && !_confirmDisplay)
+        {
+            if (_tab == 0 && key.tKey.wasPressedThisFrame) _draft.ScreenShake = !_draft.ScreenShake;
+            if (key.enterKey.wasPressedThisFrame) ApplySettings();
+            return;
+        }
         if (_page != Page.Home) return;
         if (key.downArrowKey.wasPressedThisFrame) _focus.MoveDown();
         if (key.upArrowKey.wasPressedThisFrame) _focus.MoveUp();
@@ -241,7 +247,9 @@ public sealed class MainMenuUI : MonoBehaviour
             _draft.Quality = Cycle(394,QualitySettings.names[_draft.Quality],_draft.Quality,QualitySettings.names.Length);
             RowLabel(450,"Sincronização vertical");
             if (Button(new Rect(635,450,440,43),_draft.VSync ? "Ativada" : "Desativada")) _draft.VSync=!_draft.VSync;
-            Label(new Rect(190,510,880,36),Application.isEditor ? "No Editor, resolução e modo de tela são usados apenas no jogo compilado." : "Mudanças de tela pedem confirmação e revertem após 15 segundos.",_small,Muted);
+            RowLabel(506,"Tremor de tela");
+            if (Button(new Rect(635,506,440,43),GamePreferences.ScreenShakeLabel(_draft.ScreenShake)+"  ·  T")) _draft.ScreenShake=!_draft.ScreenShake;
+            Label(new Rect(190,551,880,20),Application.isEditor ? "No Editor, resolução e modo de tela são usados apenas no jogo compilado." : "Mudanças de tela pedem confirmação e revertem após 15 segundos.",_small,Muted);
         }
         else if (_tab == 2) { _remapping.Draw(new Rect(190,275,885,225),_draft.Bindings); _remapping.DrawDashDirection(new Rect(190,515,885,36), ref _draft.DashDirection); }
         else
@@ -253,7 +261,7 @@ public sealed class MainMenuUI : MonoBehaviour
         }
         if (Button(new Rect(190,572,200,44),"Voltar")) Open(Page.Home);
         if (Button(new Rect(408,572,244,44),"Restaurar padrões")) { _remapping.Cancel(); if (_tab == 2) { _draft.Bindings=GamePreferences.DefaultDirectBindings(); _draft.DashDirection=DashDirectionMode.Mouse; } else { _draft=GamePreferences.Defaults(); AddResolution(_draft.Width,_draft.Height); } _message="Padrões carregados. Clique em Aplicar para salvar."; }
-        if (Button(new Rect(859,572,216,44),"Aplicar",true)) ApplySettings();
+        if (Button(new Rect(835,572,240,44),"Aplicar  ·  Enter",true)) ApplySettings();
         if (!string.IsNullOrEmpty(_message)) Label(new Rect(190,646,900,26),_message,_small,Cyan);
     }
     private void RowLabel(float y,string text) => Label(new Rect(190,y+8,420,35),text,_body,Color.white);

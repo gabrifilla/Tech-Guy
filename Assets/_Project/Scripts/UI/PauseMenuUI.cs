@@ -13,6 +13,7 @@ public sealed class PauseMenuUI : MonoBehaviour
 
     [SerializeField] private string _mainMenuScene = "MainMenu";
     private DashDirectionMode _dashDirection;
+    private bool _screenShake;
     private readonly ControlRemappingPanel _remapping = new ControlRemappingPanel();
     private KeyCode[] _bindings;
     private PausePage _page;
@@ -78,6 +79,11 @@ public sealed class PauseMenuUI : MonoBehaviour
             return;
         }
         if (_page == PausePage.Controls && _remapping.Update(_bindings)) return;
+        if (IsPaused && _page == PausePage.Controls && Keyboard.current != null && !GamePreferences.WasPressed(GameControl.Pause))
+        {
+            if (Keyboard.current.tKey.wasPressedThisFrame) { _screenShake = !_screenShake; return; }
+            if (Keyboard.current.enterKey.wasPressedThisFrame) { ApplyControls(); return; }
+        }
         if (!(Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) && !GamePreferences.WasPressed(GameControl.Pause)) return;
         if(!IsPaused&&_rewards&&_rewards.TryDismissRewardDetails())return;
         if (IsPaused) NavigateBack();
@@ -249,7 +255,7 @@ public sealed class PauseMenuUI : MonoBehaviour
         Fill(new Rect(354, 42, 572, 636), new Color(.035f, .06f, .085f));
         Fill(new Rect(354, 42, 572, 3), new Color(.24f, .86f, 1));
         GUI.Label(new Rect(390, 66, 500, 22), "TECH GUY  /  PAUSA", _eyebrow);
-        GUI.Label(new Rect(390, 103, 500, 55), _page == PausePage.Controls ? "Controles" :
+        GUI.Label(new Rect(390, 103, 500, 55), _page == PausePage.Controls ? "Controles e tela" :
             _confirmation == 1 ? "Voltar ao menu?" : _confirmation == 2 ? "Sair do jogo?" :
             _confirmation == 3 ? "Abandonar incursão?" : "Jogo pausado", _title);
         if (_page == PausePage.Controls) { DrawControls(); return; }
@@ -262,11 +268,12 @@ public sealed class PauseMenuUI : MonoBehaviour
         GUI.enabled = enabled && _map && _map.HasPauseMap;
         if (GUI.Button(new Rect(390, 340, 500, 48), "Visualizar mapa", _button)) TryShowMap();
         GUI.enabled = enabled;
-        if (GUI.Button(new Rect(390, 400, 500, 48), "Controles", _button))
+        if (GUI.Button(new Rect(390, 400, 500, 48), "Controles e tela", _button))
         {
             _page = PausePage.Controls;
             _bindings = GamePreferences.ReadBindings();
             _dashDirection = GamePreferences.DashDirection;
+            _screenShake = GamePreferences.ScreenShake;
         }
         float nextY = 460f;
         if (_map && _map.CanAbortRun)
@@ -289,20 +296,27 @@ public sealed class PauseMenuUI : MonoBehaviour
     {
         _remapping.Draw(new Rect(390, 200, 500, 240), _bindings);
         _remapping.DrawDashDirection(new Rect(390, 455, 500, 36), ref _dashDirection);
-        if (GUI.Button(new Rect(390, 540, 145, 44), "Voltar", _button)) ReturnToPauseHome();
-        if (GUI.Button(new Rect(548, 540, 150, 44), "Padrões", _button))
+        GUI.Label(new Rect(390, 524, 240, 32), "Tremor de tela");
+        if (GUI.Button(new Rect(640, 524, 250, 32), GamePreferences.ScreenShakeLabel(_screenShake) + "  ·  T") && _remapping.CanApply)
+            _screenShake = !_screenShake;
+        if (GUI.Button(new Rect(390, 580, 120, 44), "Voltar", _button)) ReturnToPauseHome();
+        if (GUI.Button(new Rect(522, 580, 135, 44), "Padrões", _button))
         {
             _remapping.Cancel();
             _bindings = GamePreferences.UsesDirectControls ? GamePreferences.DefaultDirectBindings() : GamePreferences.DefaultBindings();
             _dashDirection = DashDirectionMode.Mouse;
+            _screenShake = false;
         }
-        if (GUI.Button(new Rect(711, 540, 179, 44), "Aplicar", _button))
-        {
-            if (!_remapping.CanApply) return;
-            GamePreferences.SaveBindings(_bindings);
-            GamePreferences.SaveDashDirection(_dashDirection);
-            ReturnToPauseHome();
-        }
+        if (GUI.Button(new Rect(669, 580, 221, 44), "Aplicar  ·  Enter", _button)) ApplyControls();
+    }
+
+    private void ApplyControls()
+    {
+        if (!_remapping.CanApply) return;
+        GamePreferences.SaveBindings(_bindings);
+        GamePreferences.SaveDashDirection(_dashDirection);
+        GamePreferences.SaveScreenShake(_screenShake);
+        ReturnToPauseHome();
     }
 
     private void DrawConfirmation()

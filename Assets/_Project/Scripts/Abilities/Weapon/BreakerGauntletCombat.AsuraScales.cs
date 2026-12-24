@@ -42,6 +42,7 @@ public sealed partial class BreakerGauntletCombat
         {
             var fists = punch.Fists[i];
             _scales.Asura.Land(fists.Target ? fists.Target.transform : null, fists.Point, fists.Fists, fists.Principal, i < repeated ? echoes : 0, _snapshot.Volley.echoDelay);
+            if (fists.Target && !fists.Target.IsDead) _scales.Struck.Hit(fists.Target.transform, fists.Target.transform.position - transform.position, fists.Principal ? 1.2f : .85f);
         }
         _scales.Asura.Finish(punch.Fists.Count > 0);
     }

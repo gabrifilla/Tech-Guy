@@ -400,8 +400,9 @@ public sealed partial class BreakerGauntletCombat
     }
 
     /// <summary>Called after the native batch of each Gauntlet basic contact.</summary>
+    /// <param name="reached">Who the round punch reached; null when the box decides it.</param>
     internal void OnBasicImpact(GauntletImpactContext context, Vector3 origin, Vector3 forward, float range, Vector3 box,
-        int enemiesDamaged, DashScript dash)
+        int enemiesDamaged, DashScript dash, HashSet<Actor> reached = null)
     {
         if (!IsEquipped) return;
         if (enemiesDamaged > 0 && dash && HasLoud(GauntletLoudBoons.FightRhythmId))
@@ -415,7 +416,11 @@ public sealed partial class BreakerGauntletCombat
         int count = Physics.OverlapBoxNonAlloc(center, size * .5f, _loudHits, Quaternion.LookRotation(flat),
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
         var struck = new List<Actor>();
-        for (int i = 0; i < count; i++)
+        if (reached != null)
+        {
+            foreach (var enemy in _phantomMarks.Keys) if (enemy && !enemy.IsDead && reached.Contains(enemy)) struck.Add(enemy);
+        }
+        else for (int i = 0; i < count; i++)
         {
             Actor enemy = _loudHits[i].GetComponentInParent<Actor>();
             if (enemy && !enemy.IsDead && _phantomMarks.ContainsKey(enemy) && !struck.Contains(enemy)) struck.Add(enemy);

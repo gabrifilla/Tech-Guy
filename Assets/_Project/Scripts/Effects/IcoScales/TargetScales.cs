@@ -17,7 +17,7 @@ public sealed class TargetScales : IIcoScaleMotion
 
     private struct Link
     {
-        public bool Live, Pinned, Held, Eye, Landed, Home, Pale;
+        public bool Live, Pinned, Held, Eye, Landed, Home, Pale, Bold;
         public Transform Target; public Vector3 Point, From;
         public float Height, Bend, Radius, Thread, Tension, Strike, Size, PinAge, Age, Delay; public int Again;
     }
@@ -65,11 +65,12 @@ public sealed class TargetScales : IIcoScaleMotion
 
     /// <summary>The fist is on the target in this frame. The link ends by itself after it comes apart.</summary>
     /// <param name="again">Times it will hit again, <paramref name="delay"/> seconds apart: it pulls back, paler, and waits.</param>
-    public void Impact(int handle, float star, bool home, int again = 0, float delay = 0f)
+    /// <param name="bold">The main one: it turns white in the contrast frames of a finisher.</param>
+    public void Impact(int handle, float star, bool home, int again = 0, float delay = 0f, bool bold = false)
     {
         if (!Valid(handle)) return;
         ref var link = ref _links[handle]; if (link.Landed || link.Size <= 0f) return;
-        Follow(ref link); link.Landed = true; link.Age = 0f; link.Home = home; link.Again = again; link.Delay = delay;
+        Follow(ref link); link.Landed = true; link.Age = 0f; link.Home = home; link.Again = again; link.Delay = delay; link.Bold = bold;
         if (star > 0f) { Aim(in link, out Vector3 knuckles, out _); _field.StarAt(knuckles + _field.CameraNormal * .7f, star); }
     }
 
@@ -136,7 +137,7 @@ public sealed class TargetScales : IIcoScaleMotion
             if (link.Age > link.Delay + .1f) { Break(ref link); return; }
         }
         Aim(in link, out Vector3 knuckles, out Vector3 direction); Quaternion rotation = IcoFist.Facing(_field, direction);
-        float squash = 1f - .22f * Mathf.Exp(-link.Age * 30f) * Mathf.Cos(link.Age * 45f), flash = link.Age < .03f ? _field.Look.impactFlash : 0f;
+        float squash = 1f - .22f * Mathf.Exp(-link.Age * 30f) * Mathf.Cos(link.Age * 45f), flash = link.Bold && _field.Finisher.Contrast ? IcoScaleField.WhiteLine : link.Age < .03f ? _field.Look.impactFlash : 0f;
         if (link.Again > 0)
         {
             float back = Mathf.Clamp01((link.Age - LandedHold) / .1f), drive = Mathf.Clamp01((link.Age - link.Delay + Drive) / Drive);

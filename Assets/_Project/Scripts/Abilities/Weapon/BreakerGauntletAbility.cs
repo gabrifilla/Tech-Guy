@@ -17,6 +17,10 @@ public sealed class BreakerGauntletAbility : Ability
     [Tooltip("Asura de um soco só (R). Desligado, a habilidade usa o formato antigo de vários golpes.")]
     [SerializeField] private AsuraVolleySettings _asuraVolley = new AsuraVolleySettings();
 
+    [Tooltip("Finalizador carregado. Desligado, a habilidade usa o ritmo dos próprios golpes, que também vale para as cartas que trocam o ritmo.")]
+    [SerializeField] private GauntletFinisherSettings _finisher = new GauntletFinisherSettings();
+
+    public GauntletFinisherSettings Finisher => _finisher;
     public AsuraVolleySettings AsuraVolley => _asuraVolley;
     public bool ShockSkill => _shockSkill;
     public bool AsuraBurst => _asuraBurst;

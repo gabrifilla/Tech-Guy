@@ -40,12 +40,70 @@ public sealed class IcoScaleLook : ScriptableObject
     [Min(0f)] public float lightStar = .3f;
     [Min(0f)] public float strongStar = .62f;
 
+    [Header("Finalizadores: carga")]
+    [Tooltip("Instante parado entre o fim da carga e a saída do golpe.")]
+    [Min(0f)] public float silence = .05f;
+    [Tooltip("Metros de tremor no fim da carga.")]
+    [Range(0f, .15f)] public float chargeTremble = .05f;
+    [Tooltip("Brilho no fim da carga. Alto demais lava o roxo.")]
+    [Range(0f, .6f)] public float chargeGlow = .3f;
+    [Header("Finalizadores: impacto")]
+    [Tooltip("Duração do contorno branco no golpe e em quem apanha. Não segue o hitstop: .03 são 2 quadros a 60.")]
+    [Range(0f, .08f)] public float contrastSeconds = .03f;
+    [Tooltip("Raio de uma mancha preta atrás do golpe nesses quadros, em metros. 0 = sem mancha.")]
+    [Min(0f)] public float contrastBurst = 0f;
+    [Tooltip("Raio do segundo tempo da estrela.")]
+    [Min(0f)] public float finisherStar = .9f;
+    [Tooltip("Vezes o tremor base.")]
+    [Min(0f)] public float finisherKick = 1.9f;
+    [Tooltip("Metros que a câmera se aproxima no quadro do dano e volta.")]
+    [Range(0f, 1f)] public float finisherZoom = .3f;
+    [Tooltip("Quanto o punho amassa no contato. O hitstop segura esse quadro.")]
+    [Range(0f, .6f)] public float finisherSquash = .36f;
+    [Tooltip("Metros que o corpo do inimigo cede e volta. Só desenho: o empurrão do jogo não muda.")]
+    [Range(0f, 1f)] public float struckPush = .38f;
+    [Tooltip("Metros que o corpo do inimigo treme no lugar durante o hitstop.")]
+    [Range(0f, .3f)] public float struckShiver = .13f;
+    [Tooltip("Largura em metros do contorno branco do inimigo no acerto. 0 = nada.")]
+    [Range(0f, .08f)] public float struckLine = .045f;
+    [Tooltip("Metros por segundo das lascas que voam.")]
+    [Min(0f)] public float shardSpeed = 6.5f;
+    [Tooltip("Atraso entre uma fileira da onda e a próxima.")]
+    [Min(0f)] public float waveDelay = .035f;
+    [Min(0f)] public float waveHold = .07f;
+    [Min(.02f)] public float waveSink = .16f;
+
+    [Header("Básico")]
+    [Min(.1f)] public float basicFist = .45f;
+    [Min(.1f)] public float basicCross = .65f;
+    [Tooltip("Terceiro soco, montado com as escamas dos dois anteriores.")]
+    [Min(.1f)] public float basicFinal = 1.2f;
+    [Min(.02f)] public float basicFlight = .08f;
+    [Min(.02f)] public float basicFinalFlight = .14f;
+    [Tooltip("Segundos que o punho dos dois primeiros fica depois do contato.")]
+    [Min(0f)] public float basicHold = .05f;
+    [Min(0f)] public float basicStar = .2f;
+    [Min(0f)] public float basicFinalStar = .5f;
+    [Tooltip("Altura das escamas do estouro.")]
+    [Min(.05f)] public float basicWave = .5f;
+    [Tooltip("Reação do inimigo nos dois primeiros, em relação à de um finalizador.")]
+    [Range(0f, 1f)] public float basicJolt = .3f;
+    [Range(0f, 1f)] public float basicFinalJolt = .7f;
+    [Tooltip("Vezes o tremor base, só no terceiro.")]
+    [Min(0f)] public float basicKick = .7f;
+
     [Header("Avanço")]
     [Tooltip("Comprimento da ponta em repouso. No impacto ela estica até o alcance real.")]
     [Min(.2f)] public float lanceLength = 1.4f;
     [Min(.05f)] public float lanceRadius = .46f;
     [Tooltip("Metros à frente do punho onde a ponta começa, para não nascer dentro do corpo.")]
     [Min(0f)] public float lanceAhead = .22f;
+    [Tooltip("Vezes o comprimento da ponta no golpe final. Nunca passa do alcance real.")]
+    [Range(1f, 3f)] public float lanceFinal = 1.75f;
+    [Tooltip("Vezes a largura da ponta no golpe final.")]
+    [Range(1f, 3f)] public float lanceFinalWidth = 1.5f;
+    [Tooltip("Segundos que a ponta grande fica antes de se partir.")]
+    [Min(.01f)] public float lanceFinalHold = .09f;
     [Tooltip("Distância mínima entre as lascas do rastro.")]
     [Min(.08f)] public float trailStep = .24f;
     [Tooltip("Segundos até a última lasca cair ou voltar ao braço.")]
@@ -69,10 +127,12 @@ public sealed class IcoScaleLook : ScriptableObject
     [Tooltip("Segundos que cada punho pequeno fica no lugar depois do contato: é o que põe vários em volta do alvo.")]
     [Min(.02f)] public float fistHold = .2f;
     [Tooltip("Largura do último punho, o que tem o olho.")]
-    [Min(.1f)] public float strongFist = 1.2f;
+    [Min(.1f)] public float strongFist = 1.7f;
     [Tooltip("Segundos do braço até o alvo. O contato é sempre no instante do dano.")]
     [Min(.02f)] public float fistFlight = .115f;
-    [Min(.02f)] public float strongFlight = .16f;
+    [Min(.02f)] public float strongFlight = .085f;
+    [Tooltip("Tamanho do punho no braço ao fim da carga, em relação ao do impacto.")]
+    [Range(.2f, 1f)] public float chargedFist = .62f;
     [Tooltip("Segundos até as escamas do punho voltarem ao braço.")]
     [Min(.05f)] public float fistReturn = .25f;
     [Header("Furacão")]
@@ -95,6 +155,8 @@ public sealed class IcoScaleLook : ScriptableObject
     [Min(0f)] public float asuraKick = 2.2f;
     [Tooltip("Metros que a câmera se aproxima no soco e volta. 0 = sem zoom.")]
     [Range(0f, 1.5f)] public float asuraZoom = .55f;
+    [Tooltip("Vezes a força do impacto dos outros finalizadores.")]
+    [Min(.1f)] public float asuraPower = 1.3f;
     [Min(.5f)] public float colossalFist = 2.6f;
 
     /// <summary>Goes up when the Inspector changes something, so the live material follows it.</summary>

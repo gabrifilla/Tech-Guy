@@ -200,14 +200,15 @@ public sealed class PrologueDirector : MonoBehaviour
         Vector3 from = _camera.transform.position, close = focus + right * 2.4f + forward * 1.8f + Vector3.up * 1.3f;
         for (float t = 0; t < .8f; t += Time.unscaledDeltaTime)
         { _camera.transform.position = Vector3.Lerp(from, close, Mathf.SmoothStep(0, 1, t / .8f)); _camera.transform.LookAt(focus); yield return null; }
-        // The object grabs the hand; wires climb the arm to the head. The camera shakes with the pain.
+        // The object grabs the hand; wires climb the arm to the head. The camera shakes with the pain,
+        // unless the player turned screen shake off: then it holds still for the same time.
         IEnumerator fuse = _object.Fuse(hand, head, 2.4f);
         float shake = 0;
         while (fuse.MoveNext())
         {
             shake += Time.unscaledDeltaTime;
             float amount = Mathf.Lerp(.02f, .16f, Mathf.Clamp01(shake / 2.4f));
-            _camera.transform.position = close + UnityEngine.Random.insideUnitSphere * amount;
+            _camera.transform.position = GamePreferences.ScreenShake ? close + UnityEngine.Random.insideUnitSphere * amount : close;
             _camera.transform.LookAt(focus);
             yield return fuse.Current;
         }
@@ -215,7 +216,7 @@ public sealed class PrologueDirector : MonoBehaviour
         IEnumerator pain = _overlay.Pain(PrologueScript.PainShouts, .75f);
         while (pain.MoveNext())
         {
-            _camera.transform.position = close + UnityEngine.Random.insideUnitSphere * .18f;
+            _camera.transform.position = GamePreferences.ScreenShake ? close + UnityEngine.Random.insideUnitSphere * .18f : close;
             _camera.transform.LookAt(focus);
             yield return pain.Current;
         }

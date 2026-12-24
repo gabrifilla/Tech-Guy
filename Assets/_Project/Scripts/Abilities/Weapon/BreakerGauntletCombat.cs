@@ -327,6 +327,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         ClearScales();
         _energyPolicy.Reset();
         _weapon = weapon;
+        AttachScaleSignals();
     }
 
     public bool CanUse(BreakerGauntletAbility ability)
@@ -496,6 +497,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
                     ApplyFlurryRegroup(delta);                            // R7.2
                 elapsed += delta;
                 _elapsed = elapsed;
+                TickFinisherCharge();
                 // R3.6: a hold-sustained Channel ends its Active phase the moment the triggering control
                 // is released. Only acts once Active has begun (progress >= holdActiveEnd's startup side
                 // is irrelevant — we only cut Active short, never Startup) and only while still inside
@@ -729,7 +731,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
 
     // Presentation reads the accepted action clock; it never advances or signals the scheduler.
     private bool UsesAuthoredPresentation => _scheduler != null && _snapshot != null &&
-        (!_snapshot.Mutation.HasValue || _snapshot.Mutation == GauntletMutation.EclipseUppercut) &&
+        (!_snapshot.Mutation.HasValue || _snapshot.Mutation == GauntletMutation.EclipseUppercut || _snapshot.Finisher != null) &&
         _snapshot.Slot >= GauntletActionSlot.Q && _snapshot.Slot <= GauntletActionSlot.E;
 
     private float PresentationEnd(int index)
@@ -794,9 +796,13 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         if (secondary) context = _contexts.BeginChild(context, GauntletImpactOrigin.Echo,
             WeaponRunModifiers.CatalogId(snapshot.Asura ? WeaponBoon.AsuraEcho : WeaponBoon.FlurryEcho));
         int enemiesDamaged;
+        bool finalBlow = finisher && !secondary && HasFinisher(snapshot);
+        int side = Motion(ability,index).Side(); var area = finalBlow ? StrikeArea(step) : default;
+        if (finalBlow) Finisher.RaiseEnded(false);
         bool scales = !secondary && UsesScales(snapshot);
         try { enemiesDamaged = SequencedAreaAttackAbility.ApplyHitStep(transform,_player,_weapon,step,!scales,snapshot.EffectColor,context,_energyPolicy,index); }
         finally { if (secondary) _energyPolicy.Close(context); }
+        if (finalBlow) Finisher.RaiseStruck(new GauntletFinisherHit(snapshot.Slot, side, area, enemiesDamaged));
         if (claimedProducer && enemiesDamaged > 0) ScheduleExpansionEchoes(context, snapshot, step);
         OnLoudImpact(context, snapshot, step, claimedProducer, enemiesDamaged);
         if (AsuraForm != null && !secondary && !snapshot.Asura) ReportFormStrike(step);
@@ -1010,6 +1016,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
     private void RestoreCastState()
     {
         if (!IsExecuting) return;
+        _finisherSignals?.RaiseEnded(true);
         EndLoudCast();
         EndScaleCast();
         EndAsuraVolley();

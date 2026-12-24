@@ -18,6 +18,8 @@ public struct IcoPiece
     /// <summary>Start above zero to be already up on the frame of the impact, which is the one the hit-stop freezes.</summary>
     public float Age;
     public float Wait, Grow, Hold, Leave, Overshoot, Flash;
+    /// <summary>Metres back in depth per metre of height, with the same place on the screen. See <see cref="IcoScaleField.BehindPlayer"/>.</summary>
+    public float Behind;
 }
 
 /// <summary>A strike that draws pieces every frame while it lasts, instead of leaving them on their own.</summary>
@@ -40,7 +42,11 @@ public sealed class IcoScaleField : MonoBehaviour
     public const int MaximumPieces = 240;
     private const int MaximumFlat = 64, MaximumDriven = 72 + TargetScales.MaximumThreads * TargetScales.ScalesPerLink;
     private const float TeleportDistance = 9f; // The longest single action is a 7 m chained advance.
-    private static readonly int LookId = Shader.PropertyToID("_Look");
+    private static readonly int LookId = Shader.PropertyToID("_Look"), FloorId = Shader.PropertyToID("_FloorY");
+    /// <summary>As flash: the piece keeps its colours and only its outline turns white.</summary>
+    public const float WhiteLine = 2f;
+    /// <summary>As behind: large shapes go back almost to the floor, so the player is drawn in front of them from any side; their stars stay between both.</summary>
+    public const float BehindPlayer = 2f, StarBehindPlayer = 1f;
 
     private sealed class Batch
     {
@@ -68,6 +74,9 @@ public sealed class IcoScaleField : MonoBehaviour
     public FistScales Fists { get; private set; }
     public TargetScales Targets { get; private set; }
     public AsuraScales Asura { get; private set; }
+    public FinisherScales Finisher { get; private set; }
+    public BasicScales Basic { get; private set; }
+    public StruckBodies Struck { get; private set; }
 
     /// <summary>Loose pieces plus the strikes still being drawn; zero means nothing is left on screen.</summary>
     public int LiveCount
@@ -105,7 +114,8 @@ public sealed class IcoScaleField : MonoBehaviour
             _batches[i] = new Batch { Mesh = IcoScaleMeshes.Build((IcoShape)i), Matrices = new Matrix4x4[capacity], Looks = new Vector4[capacity] };
         }
         Advance = new AdvanceScales(this); Shock = new ShockScales(this); Trails = new TrailScales(this); Fists = new FistScales(this); Targets = new TargetScales(this); Asura = new AsuraScales(this);
-        _motions = new IIcoScaleMotion[] { Advance, Shock, Trails, Fists, Asura, Targets };
+        Finisher = new FinisherScales(this); Basic = new BasicScales(this); Struck = new StruckBodies(this);
+        _motions = new IIcoScaleMotion[] { Advance, Shock, Trails, Fists, Asura, Targets, Basic, Struck, Finisher }; // The finisher last: the others read its contrast first.
         _lastPosition = transform.position;
     }
 
@@ -133,6 +143,8 @@ public sealed class IcoScaleField : MonoBehaviour
     }
     public Vector3 CameraNormal { get { var view = View; return view ? -view.transform.forward : (Vector3.up + Vector3.back).normalized; } }
 
+    /// <summary>0 when the player strikes sideways or away from the camera, 1 when he strikes straight at it.</summary>
+    public float FacingCamera => Mathf.Clamp01(Vector3.Dot(Forward, TowardsCamera));
     public float Next()
     {
         _random ^= _random << 13; _random ^= _random >> 17; _random ^= _random << 5;
@@ -194,20 +206,21 @@ public sealed class IcoScaleField : MonoBehaviour
         for (int i = 0; i < _count; i++) if (_pieces[i].Group == group && _pieces[i].Shape == IcoShape.Scale) _pieces[i].Flash = amount;
     }
 
-    public void StarAt(Vector3 position, float radius)
+    public void StarAt(Vector3 position, float radius, float behind = 0f)
     {
         var view = View; Quaternion rotation = view ? view.transform.rotation : Quaternion.LookRotation(-CameraNormal);
         Add(new IcoPiece
         {
             Shape = IcoShape.Star, Exit = IcoExit.Shrink, Position = position + CameraNormal * .45f, Rotation = rotation * Quaternion.Euler(0f, 0f, Range(-20f, 20f)),
-            Size = new Vector3(radius, radius, 1f), Age = .035f, Grow = .06f, Hold = .05f, Leave = .1f, Overshoot = 4f
+            Size = new Vector3(radius, radius, 1f), Age = .035f, Grow = .06f, Hold = .05f, Leave = .1f, Overshoot = 4f, Behind = behind
         });
     }
 
-    /// <summary>Small camera kick along the strike. It starts displaced, so the hit-stop holds the blow before it swings back.</summary>
+    /// <summary>The only place where a strike moves the camera, and only if the player asked for it in the options. Small kick along the strike. It starts displaced, so the hit-stop holds the blow before it swings back.</summary>
     /// <param name="zoom">Metres the camera moves in; it eases back without swinging.</param>
     public void Kick(Vector3 direction, float strength = 1f, float zoom = 0f)
     {
+        if (!GamePreferences.ScreenShake) return;
         direction.y = 0f;
         _kick = (direction.normalized + Vector3.down * .6f) * (_look.kick * _look.shake * strength); _zoom = zoom * _look.shake; _kickAge = 0f;
     }
@@ -221,13 +234,13 @@ public sealed class IcoScaleField : MonoBehaviour
 
     // ------------------------------------------------------------------ drawing
 
-    public void Draw(IcoShape shape, Vector3 position, Quaternion rotation, Vector3 size, IcoTone tone, float flash = 0f)
+    public void Draw(IcoShape shape, Vector3 position, Quaternion rotation, Vector3 size, IcoTone tone, float flash = 0f, float behind = 0f)
     {
         var batch = _batches[(int)shape];
         if (batch.Count >= batch.Matrices.Length || size.x <= .001f || size.z <= .001f) return;
         batch.Matrices[batch.Count] = Matrix4x4.TRS(position, rotation, size);
         // A sliver keeps a thinner ink line, otherwise it would be only ink.
-        batch.Looks[batch.Count++] = new Vector4((float)tone, flash, Mathf.Clamp01(size.x * 7f), 0f);
+        batch.Looks[batch.Count++] = new Vector4((float)tone, flash >= WhiteLine ? 0f : flash, Mathf.Clamp01(size.x * 7f) * (flash >= WhiteLine ? -1f : 1f), behind);
     }
 
     private void LateUpdate()
@@ -238,6 +251,7 @@ public sealed class IcoScaleField : MonoBehaviour
         if ((position - _lastPosition).sqrMagnitude > TeleportDistance * TeleportDistance) Clear();
         _lastPosition = position;
 
+        _material.SetFloat(FloorId, position.y);
         float delta = Time.deltaTime;
         if (_kickAge < _look.kickSeconds) _kickAge += delta;
         foreach (var batch in _batches) batch.Count = 0;
@@ -309,7 +323,7 @@ public sealed class IcoScaleField : MonoBehaviour
                     break;
             }
         }
-        Draw(piece.Shape, position, rotation, size, piece.Tone, piece.Flash);
+        Draw(piece.Shape, position, rotation, size, piece.Tone, piece.Flash, piece.Behind);
     }
 
     /// <summary>0 to 1, passing over 1 on the way when <paramref name="overshoot"/> is above zero.</summary>

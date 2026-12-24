@@ -108,7 +108,7 @@ public sealed class PrologueOverlay : MonoBehaviour
 
     public void ClearBark() { _barkQueue.Clear(); _barkUntil = 0; _barkCurrent = null; _barkBox.gameObject.SetActive(false); }
 
-    /// <summary>Pain beat (fusion): red pulses with a big shaky shout on top.</summary>
+    /// <summary>Pain beat (fusion): red pulses with a big shout on top, shaky only if screen shake is on.</summary>
     public IEnumerator Pain(string[] shouts, float each)
     {
         foreach (string shout in shouts)
@@ -118,7 +118,7 @@ public sealed class PrologueOverlay : MonoBehaviour
             {
                 float k = t / each;
                 _pain.color = new Color(.7f, 0, 0, Mathf.Sin(k * Mathf.PI) * .55f);
-                _flash.rectTransform.anchoredPosition = UnityEngine.Random.insideUnitCircle * 14f * (1f - k * .5f);
+                _flash.rectTransform.anchoredPosition = GamePreferences.ScreenShake ? UnityEngine.Random.insideUnitCircle * 14f * (1f - k * .5f) : Vector2.zero;
                 yield return null;
             }
         }

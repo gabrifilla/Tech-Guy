@@ -505,6 +505,12 @@ public partial class PlayerActor : Actor, IExternalPullTarget
         => ResolveAreaDamage(origin, forward, range, boxSize, hitShape, sphereRadius, targetLayers,
             weaponDamage, skillMultiplier, addedDamage, reactionRequest, showEffect, effectColor, context, policy, impactIndex);
 
+    /// <summary>Round basic punch. <paramref name="reaches"/> leaves out whoever the fist cannot get to, such as an enemy behind a wall.</summary>
+    internal int TryApplyGauntletPunch(Vector3 origin, Vector3 forward, float ahead, float radius, LayerMask layers, float damage,
+        HitReactionRequest reaction, bool showEffect, GauntletImpactContext context, GauntletEnergyPolicy policy, int impactIndex, System.Func<Collider, Actor, bool> reaches)
+        => ResolveAreaDamage(origin, forward, ahead, Vector3.zero, AreaHitShape.Sphere, radius, layers, damage, 1f, 0f, reaction,
+            showEffect, null, context, policy, impactIndex, reaches);
+
     internal int TryApplyGauntletBasicDamage(Vector3 origin, Vector3 forward, float range, Vector3 boxSize,
         LayerMask layers, float damage, HitReactionRequest reaction, bool finisher = false)
     {
@@ -521,7 +527,7 @@ public partial class PlayerActor : Actor, IExternalPullTarget
     private int ResolveAreaDamage(Vector3 origin, Vector3 forward, float range, Vector3 boxSize,
         AreaHitShape hitShape, float sphereRadius, LayerMask targetLayers, float weaponDamage,
         float skillMultiplier, float addedDamage, HitReactionRequest? reactionRequest, bool showEffect,
-        Color? effectColor, GauntletImpactContext context, GauntletEnergyPolicy policy, int impactIndex)
+        Color? effectColor, GauntletImpactContext context, GauntletEnergyPolicy policy, int impactIndex, System.Func<Collider, Actor, bool> reaches = null)
     {
         TryGetComponent(out ProtocolRuntime areaProtocols);
         using (areaProtocols ? areaProtocols.BeginAreaScope(context) : null)
@@ -587,7 +593,9 @@ public partial class PlayerActor : Actor, IExternalPullTarget
         {
             if (context != null && !policy.IsLive(context)) break;
             Actor actor = ResolveActor(hit);
-            if (!actor || actor == this || !resolvedActors.Add(actor)) continue;
+            if (!actor || actor == this || resolvedActors.Contains(actor)) continue;
+            if (reaches != null && !reaches(hit, actor)) continue;
+            resolvedActors.Add(actor);
 
             bool damaged;
             if (context != null && policy != null)

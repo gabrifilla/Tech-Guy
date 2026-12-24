@@ -48,9 +48,15 @@
 - **Também:** quando um golpe quebra mais de 3 inimigos, só o principal mostra o anel; o custo em mana saiu da barra de habilidades, porque a mana está desligada.
 - **Ajustes sem código:** instante do dano em `_combatProfile.impactEvents` (Abalo Aéreo e Magnético em `_hitSteps[].delay`; Asura em `_asuraVolley.impact`); pose em `_poses`; visual em `Resources/Combat/IcoScaleLook.asset`.
 - **Animações próprias (23/12/2026):** jab, cruzado, uppercut, Abalo e Asura. Avanço é jab e cruzado; a Sequência alterna e fecha com a Ico. A última pose é levada ao próximo soco ou à corrida (`PunchCarry`), sem a pose antiga piscando. O Asura Cadenciado tem tempos de pose próprios nas salvas 2 e 3 (`salvoPose*`). PlayMode 5/5.
+- **Pedido do playtest de 23/12/2026 ("ficaram muito legais"):** básico no estilo da Ico e finalizador com mais sensação de impacto. Impacto é sensação, não área; ele odeia tremor de tela; o R já está bom e não muda.
+  - **Sequência:** seis socos rápidos (0,36x cada), carga visível a partir de 0,73 s e golpe final em 1,15 s (1,70x); total 3,86x e área como antes. Dash cancela a carga e perde o final. Ajuste em `BreakerFlurry.asset` ▸ `_finisher`. O Furacão mantém o ritmo dele.
+  - **Avanço e Asura:** só o impacto cresceu (contorno branco, estrela em dois tempos, lascas, inimigo tremendo); pausa do final do Avanço 0,12 s.
+  - **Básico:** punhos de 0,45, 0,65 e 1,2 m; o terceiro acerta um círculo de 1,6 m de raio, 1,2 m à frente, sem atravessar parede (`Gauntlet.asset` ▸ `_basicFist`). A caixa amarela saiu.
+  - **Tremor de tela:** opção nova em Configurações ▸ Vídeo e em Pausa ▸ Controles e tela, desligada por padrão (`GamePreferences.ScreenShake`). Todo movimento de câmera dos golpes e do prólogo passa por ela.
+  - **Testes:** 5/5, antes do último ajuste visual, que só foi conferido por capturas. **A observar:** cartas que repetem parte do golpe final da Sequência ficaram cerca de 55% mais fortes; Avanço em direção à câmera ainda cobre parte de Dante; punho perto de parede; troca de arma e morte durante a carga.
 - **Em aberto:** Sequência e Abalo não têm o passo curto (o punho para a 0,40-0,49 m do inimigo a 1,7 m); a postura do Avanço, Sequência e Abalo é 12 por golpe por esquecimento, porque `poiseDamage` dos assets é ignorado desde 25/09 (os valores antigos são de outra escala, não reativar direto).
 - **Testes:** esquiva 2/2; golpes e Asura passaram, com um caso corrigido e repetido; passo e terceiro soco 2/2. Capturas numa sala do Universo 1. 15 inimigos: 6,0 ms por quadro sem o Asura e 6,5 com ele, no Editor.
-- **A observar:** na sala de elite, um Asura pode limpar tudo (Marionete tem 120 de vida e o Maestro parece ter o mesmo). O soco básico atravessa muro fino, porque a área dele não checa parede; já era assim.
+- **A observar:** na sala de elite, um Asura pode limpar tudo (Marionete tem 120 de vida e o Maestro parece ter o mesmo). Os dois primeiros socos básicos atravessam muro fino, porque a área deles não checa parede; já era assim.
 - **Não testado:** Esquiva Dupla e Ritmo de Luta com o weave; passo contra boss e no puxão do Hooker; pausa e morte no meio do passo; build.
 
 ## Forma Asura (23/12/2026) — jogada; guardada para um possível boss, fora das runs

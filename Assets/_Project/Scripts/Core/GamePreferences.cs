@@ -57,6 +57,25 @@ public static class GamePreferences
         if (mode != DashDirectionMode.Mouse && mode != DashDirectionMode.Movement) throw new System.ArgumentException("Direção de esquiva inválida.");
         PlayerPrefs.SetInt(Prefix + "DashDirection", (int)mode); PlayerPrefs.Save();
     }
+    // Read on every hit by the effects, so it is cached. -1 = not read yet. Domain reload is off: the cache is dropped on
+    // each Play, before any scene loads. An absent key means OFF.
+    private static int _screenShake = -1;
+    public static bool ScreenShake
+    {
+        get
+        {
+            if (_screenShake < 0) _screenShake = PlayerPrefs.GetInt(Prefix + "ScreenShake", 0) == 1 ? 1 : 0;
+            return _screenShake == 1;
+        }
+    }
+    public static void SaveScreenShake(bool enabled)
+    {
+        PlayerPrefs.SetInt(Prefix + "ScreenShake", enabled ? 1 : 0); PlayerPrefs.Save();
+        _screenShake = enabled ? 1 : 0;
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    internal static void ReloadScreenShake() => _screenShake = -1;
+    public static string ScreenShakeLabel(bool enabled) => enabled ? "Ligado" : "Desligado";
     public static bool TutorialSeen => PlayerPrefs.GetInt(TutorialSeenKey, 0) == 1;
 
     public sealed class Options
@@ -64,7 +83,7 @@ public static class GamePreferences
         public float Volume;
         public DashDirectionMode DashDirection;
         public int Quality, Width, Height;
-        public bool Fullscreen, VSync;
+        public bool Fullscreen, VSync, ScreenShake;
         public KeyCode[] Bindings = UsesDirectControls ? DefaultDirectBindings() : DefaultBindings();
         public Options Copy()
         {
@@ -89,6 +108,7 @@ public static class GamePreferences
         {
             Bindings = ReadBindings(),
             DashDirection = GamePreferences.DashDirection,
+            ScreenShake = GamePreferences.ScreenShake,
             Volume = Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + "Volume", defaults.Volume)),
             Quality = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Quality", defaults.Quality), 0, Mathf.Max(0, QualitySettings.names.Length - 1)),
             Width = Mathf.Max(640, PlayerPrefs.GetInt(Prefix + "Width", defaults.Width)),
@@ -117,6 +137,7 @@ public static class GamePreferences
         if (!System.Enum.IsDefined(typeof(DashDirectionMode), options.DashDirection)) throw new System.ArgumentException("Direção de esquiva inválida.");
         Apply(options);
         SaveDashDirection(options.DashDirection);
+        SaveScreenShake(options.ScreenShake);
         PlayerPrefs.SetFloat(Prefix + "Volume", Mathf.Clamp01(options.Volume));
         PlayerPrefs.SetInt(Prefix + "Quality", options.Quality);
         PlayerPrefs.SetInt(Prefix + "Width", options.Width);

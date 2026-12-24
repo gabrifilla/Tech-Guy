@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum IcoShape { Scale, Star, Streak, CrackStrip, CrackDisc, CrackRing, Bolt, Fist, FistEye, Arc }
+public enum IcoShape { Scale, Star, Streak, CrackStrip, CrackDisc, CrackRing, Bolt, Fist, FistEye, Arc, Burst }
 
 /// <summary>
 /// The unit meshes of Ico's scales. +Z is the length, +Y the keel, X the width, all 1 m, so an instance matrix gives the
@@ -10,7 +10,7 @@ public enum IcoShape { Scale, Star, Streak, CrackStrip, CrackDisc, CrackRing, Bo
 /// </summary>
 public static class IcoScaleMeshes
 {
-    public const int ShapeCount = 10;
+    public const int ShapeCount = 11;
     private const float LitSide = 0f, OtherSide = 1f, Underside = 2f, Crack = 3f, Star = 4f, Core = 5f, Trail = 6f, Edge = 7f, Ink = 8f;
 
     private sealed class Builder
@@ -111,6 +111,7 @@ public static class IcoScaleMeshes
             case IcoShape.CrackRing: return BuildRing();
             case IcoShape.Bolt: return BuildBolt();
             case IcoShape.Arc: return BuildArc();
+            case IcoShape.Burst: return BuildBurst();
             default: return BuildFist(shape == IcoShape.FistEye);
         }
     }
@@ -238,6 +239,19 @@ public static class IcoScaleMeshes
             builder.Quad(Around(i, count, a - .1f), Around(i, count, a), Around(i + 1, count, b), Around(i + 1, count, b - .1f), Crack);
         }
         return builder.Build("Ico crack ring");
+    }
+
+    // Uneven ink spikes behind the contrast frames, turned to the camera like the star.
+    private static Mesh BuildBurst()
+    {
+        const int spikes = 13; var builder = new Builder(); var reach = new[] { 1f, .7f, .88f, .62f, .95f, .74f };
+        for (int i = 0; i < spikes; i++)
+        {
+            float step = Mathf.PI * 2f / spikes, angle = i * step, radius = reach[i % reach.Length];
+            Vector3 P(float at, float far) => new Vector3(Mathf.Sin(at) * far, Mathf.Cos(at) * far, 0f);
+            builder.Triangle(Vector3.zero, P(angle - step * .5f, .42f), P(angle + step * .5f, .42f), Ink); builder.Triangle(P(angle - step * .5f, .42f), P(angle, radius), P(angle + step * .5f, .42f), Ink);
+        }
+        return builder.Build("Ico burst");
     }
 
     private static Mesh BuildBolt()
