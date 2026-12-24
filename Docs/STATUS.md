@@ -9,7 +9,7 @@
 - **HUD:** vida em escamas em cima à esquerda, golpes embaixo à direita, Asura cerca de 30% maior. **Conversas do Nexus:** retratos de Dante, Ico e Desconhecido, com respostas novas do Dante. **Na luta:** fala curta da Ico no canto, sem pausar.
 - **Corrigido:** pausar durante a travadinha de impacto podia deixar o jogo congelado.
 - **Verificado:** compila; testes focados do HUD, conversas, pausa e menu passaram; páginas, entrada e chegada ao Nexus em Play. **Não verificado:** prólogo inteiro, controle, HUD com Lança/Arco.
-- **Dante novo no jogo:** aplicado no Nexus, no Universo 1, no prólogo e no NexusLobby (`DanteVisual`), esperando o desenvolvedor ver. Desfazer: menu `Tech Guy/Arte/Dante novo nas cenas de jogo/Desfazer`. O modelo antigo segue guardado; o build de 24/12 não tem a troca. **Falta:** Asura segue de punho fechado. A fala do Desconhecido preso segue no estilo antigo.
+- **Dante novo no jogo:** aplicado no Nexus, no Universo 1, no prólogo e no NexusLobby (`DanteVisual`), esperando o desenvolvedor ver. Desfazer: menu `Tech Guy/Arte/Dante novo nas cenas de jogo/Desfazer`. O modelo antigo segue guardado; o build de 24/12 não tem a troca. Contorno lilás só na silhueta (`Dante_Corpo_Jogo`, `Dante_Ico_Jogo`) para achar o Dante na sala cheia; Asura conferido com o modelo novo. **Falta:** Asura segue de punho fechado. A fala do Desconhecido preso segue no estilo antigo.
 
 ## Onde estamos
 - **Combate base:** divertido, segundo o desenvolvedor. A Manopla é a única arma em foco.

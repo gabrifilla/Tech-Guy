@@ -11,6 +11,7 @@ Shader "Tech Guy/Illustrated Toon"
         _PigmentStrength("Pigment variation", Range(0,.2)) = .045
         _OutlineColor("Ink", Color) = (.018,.031,.034,1)
         _OutlineWidth("Ink width (world metres)", Range(0,.08)) = .018
+        _OutlineBack("Ink pushed away from camera (world metres, 0 = inner lines too)", Range(0,1)) = 0
         _EmissionMap("Emission", 2D) = "white" {}
         [HDR] _EmissionColor("Emission color", Color) = (0,0,0,1)
         [HideInInspector] _OcclusionOpacity("Camera occlusion opacity", Range(0,1)) = 1
@@ -25,7 +26,7 @@ Shader "Tech Guy/Illustrated Toon"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _BaseColor, _ShadowColor, _HighlightColor, _OutlineColor, _EmissionColor;
-            float _ShadowThreshold, _BandSoftness, _PigmentStrength, _OutlineWidth, _Cutoff, _OcclusionOpacity;
+            float _ShadowThreshold, _BandSoftness, _PigmentStrength, _OutlineWidth, _OutlineBack, _Cutoff, _OcclusionOpacity;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
@@ -62,6 +63,10 @@ Shader "Tech Guy/Illustrated Toon"
                 float3 position = TransformObjectToWorld(input.positionOS.xyz);
                 position += TransformObjectToWorldNormal(input.normalOS) * _OutlineWidth;
                 output.positionCS = TransformWorldToHClip(position);
+                // Only the depth moves: the ink stays where it is and hides behind the character, leaving the silhouette.
+                float3 away = normalize(position - _WorldSpaceCameraPos) * _OutlineBack;
+                float4 behind = TransformWorldToHClip(position + away);
+                output.positionCS.z = behind.z / behind.w * output.positionCS.w;
                 return output;
             }
             half4 InkFragment(InkVaryings input):SV_Target

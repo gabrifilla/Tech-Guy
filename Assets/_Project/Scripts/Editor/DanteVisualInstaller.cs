@@ -14,6 +14,8 @@ public static class DanteVisualInstaller
 {
     public const string VisualName = "Dante_Novo_Visual", PreviousName = "TG_Rigged_Visual";
     private const string HandPath = "Assets/_Project/Art/Characters/Dante/Dante_Mao_Direita.asset";
+    // Only for the rooms: lilac silhouette and a more purple Ico. The menu and DanteTest keep the model's own materials.
+    private const string BodyMaterialPath = "Assets/_Project/Art/Characters/Dante/Dante_Corpo_Jogo.mat", IcoMaterialPath = "Assets/_Project/Art/Characters/Dante/Dante_Ico_Jogo.mat";
     private const string Menu = "Tech Guy/Arte/Dante novo nas cenas de jogo/";
     public static readonly string[] Scenes =
     {
@@ -45,6 +47,8 @@ public static class DanteVisualInstaller
         var previous = current.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToArray();
         var skins = Attach(player.transform, current);
         var root = skins[0].transform.parent;
+        Material bodyMaterial = Load(BodyMaterialPath), icoMaterial = Load(IcoMaterialPath);
+        foreach (var skin in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) skin.sharedMaterial = skin.name == "Dante_Body" ? bodyMaterial : icoMaterial;
         SkinnedMeshRenderer body = skins.Single(s => s.name == "Dante_Body"), fist = skins.Single(s => s.name == "Ico_Fechada"), cable = skins.Single(s => s.name == "Dante_Cabo");
 
         var hand = Object.Instantiate(body.gameObject, root).GetComponent<SkinnedMeshRenderer>();
@@ -59,6 +63,8 @@ public static class DanteVisualInstaller
         foreach (var part in previous) { part.enabled = false; PrefabUtility.RecordPrefabInstancePropertyModifications(part); }
         return visual;
     }
+
+    private static Material Load(string path) => AssetDatabase.LoadAssetAtPath<Material>(path) ?? throw new InvalidOperationException("Missing asset: " + path);
 
     public static void Remove(PlayerActor player)
     {
