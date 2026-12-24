@@ -214,11 +214,13 @@ namespace TechGuy.Tests.CharacterIntegration
                 Assert.That(actor.HandTransform.name, Is.EqualTo("RightHand"));
                 Assert.That(visual.GetComponentsInChildren<Animator>(true), Is.Empty);
                 var body = GetSkin(visual.gameObject, "TG_GameMesh");
-                AssertExposedSkin(GetSkin(visual.gameObject, "TG_ExposedSkin"), body, visual);
+                bool wearsNewDante = new[] { "Nexus", "FirstSector", "Prologue", "NexusLobby" }.Contains(sceneName);
+                if (wearsNewDante) AssertNewDanteOnTheSameRig(actor, visual, body);
+                else AssertExposedSkin(GetSkin(visual.gameObject, "TG_ExposedSkin"), body, visual);
                 foreach (var attachment in new[] { "TG_Outfit", "TG_Hair" })
                 {
                     var skin = GetSkin(visual.gameObject, attachment);
-                    AssertVisibleInsideVisual(skin, visual);
+                    if (!wearsNewDante) AssertVisibleInsideVisual(skin, visual);
                     AssertBonesOnBodyRig(skin, body);
                     AssertGrayMaterial(skin, attachment == "TG_Outfit" ? "TG_OutfitGray" : "TG_HairGray");
                 }
@@ -261,6 +263,22 @@ namespace TechGuy.Tests.CharacterIntegration
         {
             Assert.That(model, Is.Not.Null);
             return model.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(skin => skin.name == skinName);
+        }
+
+        private static void AssertNewDanteOnTheSameRig(PlayerActor actor, Transform previous, SkinnedMeshRenderer body)
+        {
+            Assert.That(previous.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled), Is.Empty, "The previous visual stays, but hidden.");
+            var visual = actor.transform.Find("Dante_Novo_Visual");
+            Assert.That(visual, Is.Not.Null);
+            var worn = visual.GetComponent<DanteVisual>();
+            Assert.That(worn, Is.Not.Null);
+            CollectionAssert.AreEquivalent(new[] { "TG_ExposedSkin", "TG_Outfit", "TG_Hair" }, worn.Previous.Select(r => r.name));
+            foreach (var name in new[] { "Dante_Body", "Dante_Cabo", "Ico_Fechada" })
+                AssertVisibleInsideVisual(GetSkin(visual.gameObject, name), visual);
+            foreach (var skin in visual.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                AssertBonesOnBodyRig(skin, body);
+            Assert.That(GetSkin(visual.gameObject, "Ico_Aberta").gameObject.activeSelf, Is.False);
+            Assert.That(GetSkin(visual.gameObject, "Dante_Mao_Direita").enabled, Is.False);
         }
 
         private static void AssertVisibleInsideVisual(SkinnedMeshRenderer skin, Transform visualRoot)

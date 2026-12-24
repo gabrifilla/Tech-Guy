@@ -57,10 +57,11 @@ public static class DanteTestBuilder
         light.name = "Luz do jogo";
         SetUpPlayer(player, camera);
         BuildArena(player.transform.position);
+        DanteVisualInstaller.Remove(player.GetComponent<PlayerActor>()); // FirstSector may already wear him; here both are compared.
         var current = player.transform.Find("TG_Rigged_Visual") ?? throw new InvalidOperationException("Current visual not found.");
         var old = current.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToArray();
         new GameObject("Teste do Dante novo").AddComponent<DanteTestArena>()
-            .Configure(player.GetComponent<PlayerActor>(), gauntlet, common, Spots, Size, AttachDante(player.transform, current), old);
+            .Configure(player.GetComponent<PlayerActor>(), gauntlet, common, Spots, Size, DanteVisualInstaller.Attach(player.transform, current), old);
         if (!SharedHudBuilder.InstallInScene(scene)) throw new InvalidOperationException("Shared HUD is missing.");
         EditorSceneManager.SaveScene(scene, ScenePath);
         Debug.Log("DANTE_TEST_BUILT: " + ScenePath);
@@ -110,27 +111,6 @@ public static class DanteTestBuilder
         material.SetColor("_OutlineColor", new Color(.10f, .09f, .20f)); material.SetFloat("_OutlineWidth", .007f);
         AssetDatabase.CreateAsset(material, path);
         return material;
-    }
-
-    /// <summary>
-    /// Skins the new meshes to the skeleton already on the player (it is identical), so the Animator, the hand socket
-    /// and everything attached to the bones stay untouched and the two visuals can be swapped in place.
-    /// </summary>
-    private static Renderer[] AttachDante(Transform player, Transform current)
-    {
-        var bones = current.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
-        var model = Object.Instantiate(Require<GameObject>(ModelPath)); var shown = new System.Collections.Generic.List<Renderer>();
-        var root = new GameObject("Dante_Novo_Visual").transform; root.SetParent(player, false);
-        foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-        {
-            Transform Match(Transform bone) => bones.TryGetValue(bone.name, out var match) ? match : throw new InvalidOperationException("Bone missing: " + bone.name);
-            skin.bones = skin.bones.Select(Match).ToArray(); if (skin.rootBone) skin.rootBone = Match(skin.rootBone);
-            skin.transform.SetParent(root, false);
-            bool open = skin.name == "Ico_Aberta"; // Asura only.
-            skin.gameObject.SetActive(!open); if (!open) shown.Add(skin);
-        }
-        Object.DestroyImmediate(model);
-        return shown.ToArray();
     }
 
     private static void SetUpPlayer(GameObject player, Camera camera)
