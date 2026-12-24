@@ -68,7 +68,7 @@ public sealed class BasicScales : IIcoScaleMotion
             else if (progress > 0f)
             {
                 Mark(1f, out Vector3 knuckles, out Quaternion rotation);
-                IcoFist.DrawFlight(_field, Shoulder, knuckles, rotation * Vector3.forward, progress, Size, false);
+                IcoFist.DrawFlight(_field, Shoulder, knuckles, rotation * Vector3.forward, progress, Size, false, Large);
             }
             // The attack ended without an impact and nobody said so.
             if (_elapsed > _contact + .25f) _flying = false;
@@ -78,12 +78,15 @@ public sealed class BasicScales : IIcoScaleMotion
             ref var fist = ref _landed[i]; if (!fist.Live) continue;
             float hold = fist.Rising ? .09f : _field.Look.basicHold, before = fist.Age; fist.Age += delta;
             Vector3 point = fist.Point + (fist.Rising ? Vector3.up * (Mathf.Lerp(.55f, .2f, _field.FacingCamera) * Mathf.Clamp01(fist.Age / hold) * (2f - Mathf.Clamp01(fist.Age / hold))) : Vector3.zero);
-            if (before < hold && fist.Age >= hold) IcoFist.Crumble(_field, point, fist.Rotation, fist.Size, fist.Rising ? .24f : .16f, !fist.Rising, fist.Rising ? 7 : 3, fist.Rising);
+            if (before < hold && fist.Age >= hold) IcoFist.Crumble(_field, point, fist.Rotation, fist.Size, fist.Rising ? .24f : .16f, !fist.Rising, fist.Rising ? 7 : 3, fist.Rising || fist.Size > LargeFist);
             float left = 1f - Mathf.Clamp01((fist.Age - hold) / .05f); if (left <= 0f) { fist.Live = false; continue; }
-            IcoFist.Draw(_field, point, fist.Rotation, fist.Size * left, false, fist.Age < .03f ? _field.Look.impactFlash : 0f, 1f - .2f * Mathf.Exp(-fist.Age * 34f) * Mathf.Cos(fist.Age * 50f), IcoTone.Main, fist.Rising);
+            IcoFist.Draw(_field, point, fist.Rotation, fist.Size * left, false, fist.Age < .03f ? _field.Look.impactFlash : 0f, 1f - .2f * Mathf.Exp(-fist.Age * 34f) * Mathf.Cos(fist.Age * 50f), IcoTone.Main, fist.Rising || fist.Size > LargeFist);
         }
     }
 
+    // The first two are small enough beside Dante; a larger look puts them behind him like the third.
+    private const float LargeFist = .66f;
+    private bool Large => Size > LargeFist;
     private float Size => _index == 0 ? _field.Look.basicFist : _index == 1 ? _field.Look.basicCross : _field.Look.basicFinal;
     private float Flight => Mathf.Min(_contact, _index >= 2 ? _field.Look.basicFinalFlight : _field.Look.basicFlight);
     private float Progress => Mathf.Clamp01((_elapsed - (_contact - Flight)) / Flight);

@@ -60,6 +60,8 @@ public sealed class IcoScaleLook : ScriptableObject
     [Range(0f, 1f)] public float finisherZoom = .3f;
     [Tooltip("Quanto o punho amassa no contato. O hitstop segura esse quadro.")]
     [Range(0f, .6f)] public float finisherSquash = .36f;
+    [Tooltip("Tamanho do punho final do E por metro até o alvo, até o tamanho cheio.")]
+    [Range(.3f, 1.5f)] public float fistRoom = .74f;
     [Tooltip("Metros que o corpo do inimigo cede e volta. Só desenho: o empurrão do jogo não muda.")]
     [Range(0f, 1f)] public float struckPush = .38f;
     [Tooltip("Metros que o corpo do inimigo treme no lugar durante o hitstop.")]
@@ -145,6 +147,8 @@ public sealed class IcoScaleLook : ScriptableObject
     [Min(.1f)] public float asuraFist = 1.2f;
     [Tooltip("Largura do punho com 16 alvos.")]
     [Min(.1f)] public float asuraFistCrowd = .75f;
+    [Tooltip("Punhos do Asura a menos desta distância são desenhados atrás de Dante. 0 desliga.")]
+    [Min(0f)] public float asuraBehind;
     [Tooltip("Punhos que sobram e fecham em leque no alvo principal.")]
     [Min(.1f)] public float asuraSpareFist = .52f;
     [Tooltip("Segundos do braço até os alvos. Todos chegam no instante do dano.")]

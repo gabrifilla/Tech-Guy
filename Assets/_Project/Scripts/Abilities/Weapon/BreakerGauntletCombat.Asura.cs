@@ -171,7 +171,8 @@ public sealed partial class BreakerGauntletCombat
         // One feedback scope for the whole punch and its wave: a single hitstop, however many enemies were hit.
         using (_player.BeginImpactFeedback(HitStop.ClampDuration(last ? settings.hitStop : settings.salvoHitStop), ExecutionId.Next().Value, salvo))
         {
-            _player.ApplyTargetedStrikes(strikes, step, _weapon, true, context, _energyPolicy, salvo);
+            int hits = _player.ApplyTargetedStrikes(strikes, step, _weapon, true, context, _energyPolicy, salvo);
+            if (last) ReportBlow(context, step.damageMultiplier, true, hits);
             if (wave) StrikeRhythmWave(context, settings, step, principal, center);
         }
     }

@@ -8,7 +8,7 @@ public partial class CharControlScript
     private GauntletEnergyPolicy _basicEnergy;
     private WeaponScript _basicWeapon;
     private SkillAnimationPlayer _basicAnimation;
-    private float _basicStartedAt, _basicDuration, _basicRange, _basicScale, _basicDamage, _basicProgress;
+    private float _basicStartedAt, _basicDuration, _basicRange, _basicScale, _basicDamage, _basicMultiplier = 1f, _basicProgress;
     private Vector3 _basicBox;
     private float _basicTornadoDamage;
     private int _basicAttackIndex, _basicContactFrame = -1;
@@ -35,6 +35,7 @@ public partial class CharControlScript
         combat.Configure(weapon);
         bool finisher = attackAnimations != null && attackAnimations.Length > 0 && attackIndex == attackAnimations.Length - 1;
         _basicFinal = finisher;
+        _basicMultiplier = combat.BlowHook?.BasicMultiplier(finisher) ?? 1f;
         _basicContext = combat.BeginBasicExecutionWithFinisher(finisher); _basicEnergy = combat.EnergyPolicy;
         _basicTornadoDamage = 0f;
         if (finisher && _basicContext?.Snapshot?.BasicMutationId == TitanicFistsDefinition.Id)
@@ -42,7 +43,7 @@ public partial class CharControlScript
             playerActor.TryGetComponent(out MomentumStacks momentum);
             int rank = _basicContext.Snapshot.Rank(WeaponBoon.MomentumStrike);
             // Noncritical packet at acceptance. No RNG call and no target-specific modifier/receipt.
-            _basicTornadoDamage = playerActor.Stats.CaptureAttackDamage(_basicDamage, 1f, 0f,
+            _basicTornadoDamage = playerActor.Stats.CaptureAttackDamage(_basicDamage, _basicMultiplier, 0f,
                 momentum ? momentum.Modifier : null,
                 momentum && momentum.isActiveAndEnabled ? momentum.BatchMultiplier(rank) : 1f).Amount;
         }
@@ -114,7 +115,7 @@ public partial class CharControlScript
                 int damaged = round != null ? StrikeRound(round, contactOrigin, contactForward, context, energy, impact.Index)
                     : playerActor.TryApplyGauntletAreaDamage(contactOrigin, contactForward,
                     _basicRange * _basicScale, _basicBox * _basicScale, AreaHitShape.Box, 0,
-                    attackLayers, _basicDamage, 1, 0, BuildBasicAttackReaction(_basicAttackIndex, _basicRange),
+                    attackLayers, _basicDamage, _basicMultiplier, 0, BuildBasicAttackReaction(_basicAttackIndex, _basicRange),
                     ShowsBasicArea, null, context, energy, impact.Index);
                 BasicFists.Raise(new BasicFistHit(index, final, side, area, damaged));
                 // Preserve the existing every-third-emission proc, including a committed whiff.
@@ -122,6 +123,7 @@ public partial class CharControlScript
                 // Etapa 5a: Ritmo de Luta / Passo Fantasma read the confirmed native batch.
                 if (playerActor.TryGetComponent(out BreakerGauntletCombat loud))
                 {
+                    loud.ReportBlow(context, _basicMultiplier, final, damaged);
                     loud.OnBasicImpact(context, contactOrigin, contactForward, _basicRange * _basicScale, _basicBox * _basicScale, damaged, dashScript,
                         round != null ? _basicStruck : null);
                     if (loud.AsuraForm != null)

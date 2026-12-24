@@ -18,7 +18,7 @@ public static class IcoFist
     }
 
     /// <summary>Out of the arm and onto the mark: it grows as it gets away, so its cuff never covers the player.</summary>
-    public static void DrawFlight(IcoScaleField field, Vector3 from, Vector3 knuckles, Vector3 direction, float progress, float size, bool eye)
+    public static void DrawFlight(IcoScaleField field, Vector3 from, Vector3 knuckles, Vector3 direction, float progress, float size, bool eye, bool behind = false)
     {
         progress = Mathf.Clamp01(progress); if (progress <= 0f) return;
         float way = progress * progress * (1.6f - .6f * progress), reach = (knuckles - from).magnitude;
@@ -26,7 +26,7 @@ public static class IcoFist
         // Whatever is missing on a very short punch appears on the last stretch.
         grown = Mathf.Lerp(grown, size, (progress - .75f) * 4f);
         Vector3 now = from + (knuckles - from) * way;
-        Draw(field, now, Facing(field, direction), grown, eye, 0f, 1f + .18f * progress);
+        Draw(field, now, Facing(field, direction), grown, eye, 0f, 1f + .18f * progress, IcoTone.Main, behind);
         Vector3 tail = now - direction * (grown * 1.45f), back = from - tail; float length = Mathf.Min(back.magnitude, size * 1.5f);
         if (length > .12f && Vector3.Dot(back, direction) < 0f)
             field.Draw(IcoShape.Streak, tail + back.normalized * length, Quaternion.LookRotation(-back, field.CameraNormal), new Vector3(size * .26f, 1f, length), IcoTone.Main);
@@ -209,7 +209,7 @@ public sealed class FistScales : IIcoScaleMotion
     }
 
     // Point blank there is no room for the whole fist: its cuff would cover the player.
-    private float Room(Vector3 knuckles) { Vector3 way = knuckles - _field.Feet; way.y = 0f; return Mathf.Clamp(way.magnitude * .74f, .9f, Mathf.Max(.9f, _field.Look.strongFist)); }
+    private float Room(Vector3 knuckles) { Vector3 way = knuckles - _field.Feet; way.y = 0f; return Mathf.Clamp(way.magnitude * _field.Look.fistRoom, .9f, Mathf.Max(.9f, _field.Look.strongFist)); }
 
     private float Size(bool last) => last ? _field.Look.strongFist : _field.Look.fist;
 

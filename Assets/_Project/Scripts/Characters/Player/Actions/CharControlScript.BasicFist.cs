@@ -28,7 +28,7 @@ public partial class CharControlScript
         float radius = round.finalRadius * _basicScale;
         // The shared sphere rises by its radius; lowering the origin leaves it centred at one metre, where it is widest.
         return playerActor.TryApplyGauntletPunch(origin + Vector3.up * (1f - radius), forward, round.finalAhead * _basicScale, radius, attackLayers,
-            _basicDamage, BuildBasicAttackReaction(_basicAttackIndex, _basicRange), ShowsBasicArea, context, energy, impact, ReachedByFist);
+            _basicDamage, BuildBasicAttackReaction(_basicAttackIndex, _basicRange), ShowsBasicArea, context, energy, impact, ReachedByFist, _basicMultiplier);
     }
 
     private bool ReachedByFist(Collider body, Actor enemy)

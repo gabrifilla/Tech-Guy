@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74f90b0dcfff433983c533bb5bc6c34a, type: 3}
+  m_Name: GolpesTuning
+  m_EditorClassIdentifier: TechGuy::GolpesTuning
+  basic:
+    name: "B\xE1sico 1 e 2"
+    damage: 1.5
+    cooldown: 1
+    push: 0
+    hitStop: 0.04
+    fists: 1
+    spread: 0
+    range: 5
+    fixedDamage: 0
+    hitsVictims: 0
+    charges: 1
+  basicFinal:
+    name: "B\xE1sico 3"
+    damage: 1.5
+    cooldown: 1
+    push: 1.5
+    hitStop: 0.04
+    fists: 1
+    spread: 0
+    range: 7
+    fixedDamage: 0
+    hitsVictims: 0
+    charges: 2
+  advance:
+    name: "Avan\xE7o (Q)"
+    damage: 1.5
+    cooldown: 1.25
+    push: 1.5
+    hitStop: 0.04
+    fists: 1
+    spread: 0
+    range: 7
+    fixedDamage: 0
+    hitsVictims: 0
+    charges: 2
+  sequence:
+    name: "Sequ\xEAncia (E)"
+    damage: 1.5
+    cooldown: 1
+    push: 1.5
+    hitStop: 0.04
+    fists: 1
+    spread: 0
+    range: 7
+    fixedDamage: 0
+    hitsVictims: 0
+    charges: 3
+  shock:
+    name: Abalo (R)
+    damage: 1.5
+    cooldown: 1.25
+    push: 2
+    hitStop: 0.04
+    fists: 3
+    spread: 20
+    range: 7
+    fixedDamage: 0
+    hitsVictims: 0
+    charges: 3
+  asura:
+    name: Asura
+    damage: 1.25
+    cooldown: 1
+    push: 2
+    hitStop: 0.06
+    fists: 8
+    spread: 45
+    range: 9
+    fixedDamage: 1.2
+    hitsVictims: 1
+    charges: 3
+  basicInterval: 0.28
+  sequenceExtraCharge: 0.2
+  asuraExtraRecovery: 0.2
+  pushSeconds: 0.18
+  pushOnHeavy: 0.25
+  drawnFist: 1.5
+  fistShare: 0.5
+  fistSpeed: 14
+  fistWidth: 1.2
+  maxFistHits: 12
+  fuse: 0.9
+  asuraFusePerMetre: 0.1
+  maxCharges: 5
+  chargeDamage: 0.4
+  aroundShare: 0.5
+  blastRadius: 1.8
+  chainDelay: 0.06
+  chargesPerFist: 1
+  heavyFistWidth: 1.6
+  heavyFistSpeed: 9
+  heavyDrag: 2
+  heavyBlastDamage: 1.5
+  heavyBlastRadius: 2.3
+  maxHits: 32

@@ -805,6 +805,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         if (finalBlow) Finisher.RaiseStruck(new GauntletFinisherHit(snapshot.Slot, side, area, enemiesDamaged));
         if (claimedProducer && enemiesDamaged > 0) ScheduleExpansionEchoes(context, snapshot, step);
         OnLoudImpact(context, snapshot, step, claimedProducer, enemiesDamaged);
+        if (claimedProducer) ReportBlow(context, step.damageMultiplier, true, enemiesDamaged);
         if (AsuraForm != null && !secondary && !snapshot.Asura) ReportFormStrike(step);
         if (scales) { ScaleImpact(snapshot, step, finisher, enemiesDamaged); return enemiesDamaged; }
         bool radial=step.hitShape==AreaHitShape.Sphere;
@@ -877,6 +878,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         }
         _children.Clear();
         CancelScaleChildren();
+        BlowHook?.Cancel();
     }
     // R7.2: while W (Flurry) runs, reapply soft grouping to the struck target so it is kept within
     // 2.0 m of the chaining point. The chaining point is captured the first frame a target is locked;

@@ -46,6 +46,13 @@
 - **Pontos fracos:** um quadro da pose antiga aparece entre um soco e outro; com o inimigo colado o punho o atravessa; o pé da frente arrasta na volta. Avanço, Sequência e o primeiro golpe do Abalo ainda usam os clipes antigos.
 - **Não usar** o menu "Build Skill Animation Library": ele apaga a entrada do uppercut.
 
+## Etapa 5f.1 — teste de 3 Golpes (24/12/2026) — aguardando playtest
+- **O que é:** protótipo descartável, só no Editor: **Tech Guy ▸ Protótipo ▸ Golpes ▸ Jogar teste**. Teclas 1 Peso-Pesado, 2 Soco de Ar, 3 Carga Plantada, 4 enche o Asura, 5 repõe os 15 inimigos. Fora das cartas, das runs, do build e do save.
+- **Regra:** Peso-Pesado dá 1,5x de dano, é mais lento e empurra; Soco de Ar solta um punho que atravessa (8 no Asura); Carga Plantada explode em 0,9 s e detona as vizinhas (no Asura, de dentro para fora). Combinam por ordem fixa, sem código por dupla. Teto de 32 acertos extras por ataque; nada extra carrega o Asura nem a recarga. Números em `Scripts/Prototypes/Golpes` ▸ `GolpesTuning.asset`.
+- **Conferido:** testes 3/3; save e PlayerPrefs iguais depois de sair e morrer; pausa, morte, reposição e desligar não deixam nada preso; 15 inimigos com os três ligados: 6,4 ms de média no Editor (6,0 sem nenhum).
+- **Problema visual conhecido:** com os três ligados e Dante cercado, o soco básico vira uma massa roxa, e inimigos e avisos curtos se leem mal. Ajustar depois do playtest.
+- **Para descartar:** apagar `Scripts/Prototypes/Golpes`, `Scenes/Review/GolpesTest*` e os ganchos (`BreakerGauntletCombat.Blows.cs` e as linhas que o chamam). **Para a 5f.2:** o punho (14 m/s) chegaria antes do tornado do Titanic e gastaria a propagação dele; o tornado precisa ter prioridade.
+
 ## Habilidades da Manopla (23/12/2026) — no jogo, aguardando playtest
 - **Pedido:** impacto como o da Forma Asura, mas no estilo do jogo e com espaço para as cartas mudarem cada golpe. A força vem das escamas roxas da Ico. Imagens aprovadas: `SourceArt/Conceitos/2026-12-23/golpe_*.png`.
 - **Esquiva:** weave de boxe com guarda alta e rastro roxo; para os lados é slip, para trás é pull back. 5 m, recarga e i-frames iguais. Arco e Lança seguem com o rolamento.

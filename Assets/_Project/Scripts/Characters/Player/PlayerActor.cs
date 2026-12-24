@@ -507,8 +507,8 @@ public partial class PlayerActor : Actor, IExternalPullTarget
 
     /// <summary>Round basic punch. <paramref name="reaches"/> leaves out whoever the fist cannot get to, such as an enemy behind a wall.</summary>
     internal int TryApplyGauntletPunch(Vector3 origin, Vector3 forward, float ahead, float radius, LayerMask layers, float damage,
-        HitReactionRequest reaction, bool showEffect, GauntletImpactContext context, GauntletEnergyPolicy policy, int impactIndex, System.Func<Collider, Actor, bool> reaches)
-        => ResolveAreaDamage(origin, forward, ahead, Vector3.zero, AreaHitShape.Sphere, radius, layers, damage, 1f, 0f, reaction,
+        HitReactionRequest reaction, bool showEffect, GauntletImpactContext context, GauntletEnergyPolicy policy, int impactIndex, System.Func<Collider, Actor, bool> reaches, float multiplier = 1f)
+        => ResolveAreaDamage(origin, forward, ahead, Vector3.zero, AreaHitShape.Sphere, radius, layers, damage, multiplier, 0f, reaction,
             showEffect, null, context, policy, impactIndex, reaches);
 
     internal int TryApplyGauntletBasicDamage(Vector3 origin, Vector3 forward, float range, Vector3 boxSize,

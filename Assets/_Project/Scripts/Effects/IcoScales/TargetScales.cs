@@ -142,13 +142,13 @@ public sealed class TargetScales : IIcoScaleMotion
         {
             float back = Mathf.Clamp01((link.Age - LandedHold) / .1f), drive = Mathf.Clamp01((link.Age - link.Delay + Drive) / Drive);
             back = back * (2f - back) * (1f - drive * drive);
-            IcoFist.Draw(_field, knuckles - direction * (Room(in link) * back), rotation, link.Size * Mathf.Lerp(1f, .72f, back), link.Eye, flash, squash, link.Pale || link.Age > LandedHold ? IcoTone.Bright : IcoTone.Main);
+            IcoFist.Draw(_field, knuckles - direction * (Room(in link) * back), rotation, link.Size * Mathf.Lerp(1f, .72f, back), link.Eye, flash, squash, link.Pale || link.Age > LandedHold ? IcoTone.Bright : IcoTone.Main, Behind(knuckles));
             return;
         }
-        if (before < LandedHold && link.Age >= LandedHold) IcoFist.Crumble(_field, knuckles, rotation, link.Size, _field.Look.fistReturn, link.Home, 5);
+        if (before < LandedHold && link.Age >= LandedHold) IcoFist.Crumble(_field, knuckles, rotation, link.Size, _field.Look.fistReturn, link.Home, 5, Behind(knuckles));
         float left = 1f - Mathf.Clamp01((link.Age - LandedHold) / Leave);
         if (left <= 0f) { link = default; return; }
-        IcoFist.Draw(_field, knuckles, rotation, link.Size * left, link.Eye, flash, squash, link.Pale ? IcoTone.Bright : IcoTone.Main);
+        IcoFist.Draw(_field, knuckles, rotation, link.Size * left, link.Eye, flash, squash, link.Pale ? IcoTone.Bright : IcoTone.Main, Behind(knuckles));
     }
 
     // A close enemy leaves less room: the waiting fist never backs into Dante.
@@ -157,7 +157,7 @@ public sealed class TargetScales : IIcoScaleMotion
     private void Break(ref Link link)
     {
         Aim(in link, out Vector3 knuckles, out Vector3 direction);
-        IcoFist.Crumble(_field, knuckles - direction * Room(in link), IcoFist.Facing(_field, direction), link.Size, .2f, true, 4); link = default;
+        IcoFist.Crumble(_field, knuckles - direction * Room(in link), IcoFist.Facing(_field, direction), link.Size, .2f, true, 4, Behind(knuckles)); link = default;
     }
 
     // The mark of the lock: one broad scale stuck in the chest and three claws that close around the feet.
@@ -183,6 +183,9 @@ public sealed class TargetScales : IIcoScaleMotion
         Vector3 way = _field.Fist - link.Point; way.y = 0f;
         return ((way.sqrMagnitude > .01f ? way.normalized : -_field.Forward) + Vector3.up * .7f + _field.TowardsCamera * .5f).normalized;
     }
+
+    // Only a look with larger fists asks for it: they would cover Dante.
+    private bool Behind(Vector3 knuckles) { Vector3 way = knuckles - _field.Feet; way.y = 0f; return way.sqrMagnitude < _field.Look.asuraBehind * _field.Look.asuraBehind; }
 
     // It stops at the near side of the body, so the enemy stays visible behind the knuckles.
     private void Aim(in Link link, out Vector3 knuckles, out Vector3 direction)
