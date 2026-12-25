@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public enum NoirRoomContent { Start, Rest, Fight, Puddle, Tram, Sign, Blackout, BlackoutHelper, Boss }
+public enum NoirRoomContent { Start, Rest, Fight, Puddle, Tram, Sign, Blackout, BlackoutHelper, Boss, Bar, Hydrant, Car }
 
 public sealed class NoirRunRoom
 {
@@ -16,6 +16,8 @@ public sealed class NoirRunRoom
     /// <summary>Free floor just inside the first entrance.</summary>
     public Vector3 EntryPoint { get; internal set; }
     public bool IsFight => Content != NoirRoomContent.Start && Content != NoirRoomContent.Rest;
+    /// <summary>It has something that a blow brings down or pushes onto whoever is near.</summary>
+    public bool HasInteraction => Content == NoirRoomContent.Sign || Content == NoirRoomContent.Bar || Content == NoirRoomContent.Hydrant || Content == NoirRoomContent.Car;
     public bool IsBlackout => Content == NoirRoomContent.Blackout || Content == NoirRoomContent.BlackoutHelper;
 }
 
@@ -23,7 +25,7 @@ public sealed class NoirRunRoom
 /// What each room of a drawn noir map holds. Enemy groups, lamps, clocks and sizes come from the fixed rooms of <see cref="NoirTuning"/>;
 /// this only chooses and places them. Same seed and same tuning, same plan. No scene.
 /// </summary>
-public sealed class NoirRunPlan
+public sealed partial class NoirRunPlan
 {
     private const ulong Stream = 0x4E4F_4952_0000_0001UL;
     private const int LargestPack = 11, FreshAttempts = 40;
@@ -81,7 +83,7 @@ public sealed class NoirRunPlan
 
     // ------------------------------------------------------------------ choice
 
-    private sealed class Planner
+    private sealed partial class Planner
     {
         private readonly RunMap _map; private readonly NoirTuning _tuning; private readonly ulong _seed; private readonly SeededRng _rng;
         private readonly NoirRunRoom[] _rooms; private readonly NoirRoomData _puddle, _tram, _sign, _dark, _darkHelper, _boss;
@@ -176,27 +178,6 @@ public sealed class NoirRunPlan
             throw new RunMapException("No pair of blackout rooms fits seed " + _seed + ".");
         }
 
-        /// <summary>Every avenue left has its trams; the others have a sign, a puddle or only enemies, never the same twice in a row.</summary>
-        private void PlaceOrdinary()
-        {
-            var left = _map.Nodes.Where(n => IsOrdinary(n.Id) && _rooms[n.Id].Data == null).Select(n => n.Id).ToList();
-            foreach (int id in left)
-            {
-                if (_map.Nodes[id].Family == RoomFamily.Avenue && Try(id, NoirRoomContent.Tram)) continue;
-                var before = _map.Connections.Where(e => e.To == id).Select(e => _rooms[e.From].Content).ToList();
-                var options = new List<NoirRoomContent> { NoirRoomContent.Sign, NoirRoomContent.Puddle }; options.RemoveAll(before.Contains);
-                double roll = _rng.NextDouble(); // .3 each, the rest only enemies
-                if (roll < .3 * options.Count && Try(id, options[(int)(roll / .3)])) continue;
-                if (!Try(id, NoirRoomContent.Fight)) throw Fail(id, "enemies");
-            }
-            foreach (var path in _map.Paths)
-            {
-                if (path.Any(id => _rooms[id].Content == NoirRoomContent.Tram || _rooms[id].Content == NoirRoomContent.Sign)) continue;
-                var order = path.Where(left.Contains).OrderBy(_ => _rng.NextDouble()).ToList();
-                if (!order.Any(id => Try(id, NoirRoomContent.Sign))) throw new RunMapException("No room for a sign on a path of seed " + _seed + ".");
-            }
-        }
-
         private bool Try(int id, NoirRoomContent content)
         {
             var builder = Begin(id, 10 + (int)content); bool elite = _map.Nodes[id].Kind == ManualNodeKind.Elite; NoirRoomData template; int extra = elite ? 2 : 0;
@@ -204,12 +185,17 @@ public sealed class NoirRunPlan
             {
                 case NoirRoomContent.Tram: template = _tram; if (!builder.Trams(_tram.trams)) return false; break;
                 case NoirRoomContent.Sign: template = _sign; if (!builder.Sign(_sign.signs[0])) return false; break;
+                case NoirRoomContent.Bar: template = _sign; if (!builder.Bar()) return false; break;
+                case NoirRoomContent.Hydrant: template = Any(); if (!builder.Hydrant()) return false; break;
+                case NoirRoomContent.Car: template = Any(); if (!builder.Car()) return false; break;
                 case NoirRoomContent.Puddle: template = _puddle; if (!builder.Puddle(_puddle.puddles[0])) return false; break;
-                default: template = new[] { _puddle, _tram, _sign }[builder.Rng.NextInt(0, 3)]; break;
+                default: template = Any(); break;
             }
-            builder.Covers(template.covers);
-            if (!builder.Enemies(Vary(template, id, _puddle.enemies.Concat(_tram.enemies).Concat(_sign.enemies), extra)) || !builder.Scenery(4) || !builder.Connected()) return false;
-            string name = content == NoirRoomContent.Fight ? "Rua" : template.name;
+            NoirRoomData Any() => new[] { _puddle, _tram, _sign }[builder.Rng.NextInt(0, 3)];
+            // The counter, the stage and the car are cover already.
+            bool bar = content == NoirRoomContent.Bar; if (!bar) builder.Covers(content == NoirRoomContent.Car ? template.covers.Take(1) : template.covers);
+            if (!builder.Enemies(Vary(template, id, _puddle.enemies.Concat(_tram.enemies).Concat(_sign.enemies), extra)) || !bar && !builder.Scenery(4) || !builder.Connected()) return false;
+            string name = NameOf(content) ?? template.name;
             Accept(id, content, builder, elite ? name + " (reforçada)" : name, NoirRoomKind.Ordinary); return true;
         }
 
@@ -239,7 +225,7 @@ public sealed class NoirRunPlan
 
     // ------------------------------------------------------------------ placing in one room
 
-    private sealed class Builder
+    private sealed partial class Builder
     {
         public readonly SeededRng Rng;
         private readonly RoomShape _shape; private readonly NoirTuning _tuning;
@@ -310,12 +296,12 @@ public sealed class NoirRunPlan
             foreach (var t in _tracks) if (Area(t).Blocks(p, margin)) return false;
             foreach (var t in _puddles) if (Area(t).Blocks(p, margin)) return false;
             foreach (var s in _signs) if ((new Vector2(s.point.x, s.point.z) - p).magnitude < margin + .3f || (new Vector2(s.point.x + s.landing.x, s.point.z + s.landing.z) - p).magnitude < _tuning.sign.radius + margin) return false;
-            return true;
+            return OffProps(p, margin);
         }
 
         // ---------------- covers
         /// <summary>As many as fit: a room is still good without them.</summary>
-        public void Covers(NoirRoomData.Cover[] source)
+        public void Covers(IEnumerable<NoirRoomData.Cover> source)
         {
             foreach (var model in source)
                 for (int attempt = 0; attempt < 80; attempt++)
@@ -396,6 +382,13 @@ public sealed class NoirRunPlan
         /// </summary>
         public bool Connected()
         {
+            // A car is a wall where it stands and where it stops.
+            foreach (var car in _cars) if (!Connected(Moved(car, 0f)) || !Connected(Moved(car, _tuning.car.lane.y))) return false;
+            return _cars.Count > 0 || Connected(null);
+        }
+
+        private bool Connected(RoomCover? car)
+        {
             if (_shape.Ports.Count == 0) return true;
             const float step = .5f; int w = Mathf.CeilToInt(_shape.Bounds.width / step) + 1, h = Mathf.CeilToInt(_shape.Bounds.height / step) + 1; var state = new byte[w * h]; // 0 unknown, 1 walked, 2 blocked
             int Cell(Vector2 p) => Mathf.Clamp(Mathf.RoundToInt((p.x - _shape.Bounds.xMin) / step), 0, w - 1) + w * Mathf.Clamp(Mathf.RoundToInt((p.y - _shape.Bounds.yMin) / step), 0, h - 1);
@@ -406,6 +399,8 @@ public sealed class NoirRunPlan
                 foreach (var t in _puddles) if (Area(t).Blocks(p, .8f)) return false;
                 foreach (var s in _signs) if ((new Vector2(s.point.x, s.point.z) - p).magnitude < .85f) return false;
                 foreach (var l in _lamps) if ((l - p).magnitude < .75f) return false;
+                foreach (var h in _hydrants) if ((h - p).magnitude < .85f) return false;
+                if (car is RoomCover solid && solid.Blocks(p, .55f) || _bar != null && (Flat(_bar.winch.point) - p).magnitude < .95f) return false;
                 return true;
             }
             var queue = new Queue<int>(); int first = Cell(_shape.Ports[0].Point - _shape.Ports[0].Normal * 1.2f); state[first] = 1; queue.Enqueue(first);
@@ -440,7 +435,7 @@ public sealed class NoirRunPlan
 
         public NoirRoomData ToData(string name, NoirRoomKind kind) => new NoirRoomData
         {
-            name = name, kind = kind, size = _shape.CenteredSize, lamps = _lamps.Select(V3).ToArray(), puddles = _puddles.ToArray(), trams = _tracks.ToArray(), signs = _signs.ToArray(), covers = _coverData.ToArray(),
+            name = name, kind = kind, size = _shape.CenteredSize, lamps = _lamps.Select(V3).ToArray(), puddles = _puddles.ToArray(), trams = _tracks.ToArray(), signs = _signs.ToArray(), covers = _coverData.ToArray(), bar = _bar, hydrants = _hydrants.Select(V3).ToArray(), cars = _cars.ToArray(),
             enemies = _enemies.GroupBy(e => (e.prefab, e.role)).Select(g => new NoirRoomData.EnemyGroup { prefab = g.Key.prefab, role = g.Key.role, spots = g.Select(e => e.at).ToArray() }).ToArray()
         };
     }

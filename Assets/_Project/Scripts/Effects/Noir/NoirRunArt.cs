@@ -24,6 +24,7 @@ public static partial class NoirRunArt
     {
         var art = new GameObject("Arte da sala noir").AddComponent<NoirRoomArt>(); art.transform.SetParent(root, false); art.SetContour(shape);
         var style = NoirStyle.Load(); if (!style) return art;
+        if (data.bar != null) { NoirPropLook.DressBar(art.transform, shape, data.bar); return art; } // indoors: no shops, no street furniture, no rain
         Add(art.transform, "Piso", shape.FloorMesh(), style.materials.pavement ? style.materials.pavement : style.materials.floor, false);
         Vector2 centre = Flat(root.position); var map = NoirCityMap.Of(root); var place = PlaceOf(shape, data); var city = new NoirRoomArt.City(style, centre + shape.Bounds.size, TradeOf(place));
         var contour = new Vector2[shape.Outline.Count]; for (int i = 0; i < contour.Length; i++) contour[i] = centre + shape.Outline[i]; map.Contours.Add(contour);

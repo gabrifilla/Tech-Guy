@@ -79,6 +79,12 @@ public sealed class NoirRunStage
             // As thin as in the fixed rooms: the helper stands beside it.
             foreach (var lamp in room.Data.lamps) Post(arena, "Base do poste", lamp, .2f);
             foreach (var sign in room.Data.signs) Post(arena, "Base do letreiro", sign.point, .3f);
+            foreach (var hydrant in room.Data.hydrants) Post(arena, "Hidrante", hydrant, .3f);
+            if (room.Data.bar is NoirRoomData.Bar bar)
+            {
+                Block(arena, "Balcão", bar.counter); if (bar.HasStage) Block(arena, "Palco", bar.stage);
+                Post(arena, "Guincho", bar.winch.point, .4f);
+            }
         }
         foreach (var corridor in Plan.Map.Corridors) RunMapGeometry.Passage(solids, corridor.From, corridor.To, null, null);
         // Dante stopped dead where the corners of four tiles met inside a room, so the tiles are large and start outside the map.
@@ -101,6 +107,12 @@ public sealed class NoirRunStage
             throw new RunMapException("Noir room " + room + ": nobody can walk from " + from + " to " + to + ".");
     }
 
+    private static void Block(Transform arena, string name, in NoirRoomData.Piece piece)
+    {
+        var box = RunMapGeometry.Box(arena, name, arena.position + piece.point + Vector3.up * piece.size.y * .5f, piece.size, null); box.transform.rotation = Quaternion.Euler(0f, piece.yaw, 0f);
+        var modifier = box.AddComponent<NavMeshModifier>(); modifier.overrideArea = true; modifier.area = 1;
+    }
+
     private static void Post(Transform arena, string name, Vector3 at, float radius)
     {
         var post = new GameObject(name) { layer = LayerMask.NameToLayer("Ground") }; post.transform.SetParent(arena, false); post.transform.localPosition = at;
@@ -114,17 +126,20 @@ public sealed class NoirRunStage
         var root = new GameObject("Passagem " + corridor.EdgeId).transform; root.SetParent(Root, false);
         var look = new GameObject("Arte da passagem").transform; look.SetParent(root, false); look.SetPositionAndRotation((corridor.From + corridor.To) * .5f, Quaternion.LookRotation(corridor.Direction));
         NoirRunArt.DressPassage(look, corridor.Width, corridor.Length);
+        var edge = Plan.Map.Connections.Find(e => e.Id == corridor.EdgeId);
         return new Passage
         {
-            Corridor = corridor, Edge = Plan.Map.Connections.Find(e => e.Id == corridor.EdgeId),
-            Exit = Gate(corridor.From + corridor.Direction * RunMapGeometry.GateOffset), Entrance = Gate(corridor.To - corridor.Direction * RunMapGeometry.GateOffset)
+            Corridor = corridor, Edge = edge,
+            Exit = Gate(corridor.From + corridor.Direction * RunMapGeometry.GateOffset, edge.From, -corridor.Direction), Entrance = Gate(corridor.To - corridor.Direction * RunMapGeometry.GateOffset, edge.To, corridor.Direction)
         };
 
-        GameObject Gate(Vector3 foot)
+        GameObject Gate(Vector3 foot, int room, Vector3 inward)
         {
             var across = Vector3.Cross(Vector3.up, corridor.Direction); var gate = new GameObject("Portão"); gate.transform.SetParent(root, false); gate.transform.SetPositionAndRotation(foot, Quaternion.LookRotation(corridor.Direction));
             RunMapGeometry.Gate(gate.transform, foot, across, null);
-            NoirRunArt.DressGate(gate.transform, corridor.Width, RunMapGeometry.GateThickness); return gate;
+            // The door of the bar is the same barrier with another look.
+            if (Plan.Rooms[room].Data.bar != null) NoirPropLook.BarDoor(gate.transform, corridor.Width, inward); else NoirRunArt.DressGate(gate.transform, corridor.Width, RunMapGeometry.GateThickness);
+            return gate;
         }
     }
 
@@ -150,10 +165,23 @@ public sealed class NoirRunStage
         foreach (var item in data.signs)
         {
             var sign = new GameObject("Letreiro").AddComponent<NoirSign>(); sign.transform.SetParent(root, false); sign.transform.localPosition = item.point;
-            sign.Configure(tuning, item.landing); sign.gameObject.AddComponent<NoirSignLook>().Configure(sign); hazards.Add(sign);
+            sign.ConfigureDrawn(tuning, item.landing); sign.gameObject.AddComponent<NoirSignLook>().Configure(sign); hazards.Add(sign);
+        }
+        foreach (var at in data.hydrants) { var hydrant = Prop<NoirHydrant>("Hidrante", at, 0f); hydrant.Configure(tuning); hydrant.gameObject.AddComponent<NoirHydrantLook>().Configure(hydrant); }
+        foreach (var piece in data.cars) { var car = Prop<NoirCar>("Carro", piece.point, piece.yaw); car.Configure(tuning); car.gameObject.AddComponent<NoirCarLook>().Configure(car); }
+        if (data.bar != null)
+        {
+            var chandelier = Prop<NoirChandelier>("Lustre", data.bar.winch.point, data.bar.winch.yaw); chandelier.Configure(tuning, data.bar.chandelier.point - data.bar.winch.point, data.bar.chandelier.size.y);
+            chandelier.gameObject.AddComponent<NoirChandelierLook>().Configure(chandelier);
+            var tables = Prop<NoirBarTables>("Mesas", Vector3.zero, 0f); tables.Configure(data.bar.tables); tables.gameObject.AddComponent<NoirBarTablesLook>().Configure(tables);
         }
         var art = NoirRunArt.DressRoom(root, room.Shape, data, tuning.tram.width);
         if (room.IsFight) { var encounter = _encounters[room.Id] = go.AddComponent<NoirRoomEncounter>(); encounter.ConfigureDrawn(player, tuning, data, lamps, hazards.ToArray(), art); }
         go.SetActive(true);
+
+        T Prop<T>(string label, Vector3 at, float yaw) where T : MonoBehaviour
+        {
+            var prop = new GameObject(label).AddComponent<T>(); prop.transform.SetParent(root, false); prop.transform.localPosition = at; prop.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); hazards.Add(prop); return prop;
+        }
     }
 }

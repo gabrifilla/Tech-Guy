@@ -43,7 +43,7 @@ public sealed partial class NoirRoomArt
         _contour = new Texture2D(w, h, TextureFormat.R8, false, true) { name = "Contorno da sala", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
         _contour.SetPixelData(pixels, 0); _contour.Apply(false, true);
         Vector3 at = transform.position; _contourArea = new Vector4(at.x + min.x, at.z + min.y, 1f / size.x, 1f / size.y);
-        foreach (var lamp in NoirLampVisual.InRoomOf(transform)) lamp.CutAt(_contour, _contourArea);
+        foreach (var lamp in NoirLampVisual.InRoomOf(transform)) if (lamp.transform.IsChildOf(transform.parent)) lamp.CutAt(_contour, _contourArea); // a room without lamps would find those of the others
     }
 
     private void CutAtContour() { if (_contour) Shader.SetGlobalTexture(ContourId, _contour); Shader.SetGlobalVector(ContourAreaId, _contour ? _contourArea : Vector4.zero); }

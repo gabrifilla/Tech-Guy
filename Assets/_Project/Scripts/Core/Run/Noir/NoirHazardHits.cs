@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>What the tram and the sign share: who is on the floor area, how much it hurts and a push along the ground.</summary>
+/// <summary>What the dangers of the street share: who is on the floor area, how much it hurts and a push along the ground.</summary>
 internal sealed class NoirHazardHits
 {
     private struct Push { public Actor Actor; public NavMeshAgent Agent; public Vector3 Offset; public float Seconds, Elapsed; }
@@ -11,7 +11,8 @@ internal sealed class NoirHazardHits
     private readonly HashSet<Actor> _hit = new HashSet<Actor>();
     private readonly List<Push> _pushes = new List<Push>();
 
-    public void Clear() { _hit.Clear(); _pushes.Clear(); }
+    public void Clear() => Clear(false);
+    public void Clear(bool keepPushes) { _hit.Clear(); if (!keepPushes) _pushes.Clear(); }
 
     /// <summary>Living actors with a collider in the box, each one at most once per discharge once <see cref="Deal"/> took it.</summary>
     public void Find(Vector3 centre, Vector3 half, Quaternion rotation, List<Actor> found)
@@ -23,6 +24,39 @@ internal sealed class NoirHazardHits
             var actor = _overlaps[i].GetComponentInParent<Actor>();
             if (actor && !actor.IsDead && !_hit.Contains(actor) && !found.Contains(actor)) found.Add(actor);
         }
+    }
+
+    /// <summary>Same as <see cref="Find"/> for a circle, by the feet.</summary>
+    public void FindInCircle(Vector3 centre, float radius, List<Actor> found)
+    {
+        Find(centre, new Vector3(radius, 1f, radius), Quaternion.identity, found);
+        for (int i = found.Count - 1; i >= 0; i--) if (NoirEnemyRules.FlatDistance(found[i].transform.position, centre) > radius) found.RemoveAt(i);
+    }
+
+    /// <summary>Taken without damage: the same discharge leaves this actor alone.</summary>
+    public void Mark(Actor actor) => _hit.Add(actor);
+
+    /// <summary>
+    /// Offset that takes <paramref name="from"/>, at <paramref name="x"/> across a lane, to <paramref name="edge"/> from its middle: to the
+    /// nearest side, or to the other one when something blocks it.
+    /// </summary>
+    public static Vector3 Aside(Vector3 right, Vector3 from, float x, float edge)
+    {
+        float near = x < 0f ? -1f : 1f;
+        Vector3 offset = right * (near * edge - x);
+        if (!NavMesh.Raycast(from, from + offset, out _, NavMesh.AllAreas)) return offset;
+        Vector3 other = right * (-near * edge - x);
+        return NavMesh.Raycast(from, from + other, out _, NavMesh.AllAreas) ? offset : other;
+    }
+
+    /// <summary>What is left of a push for this actor: nothing for a boss, less for whoever resists being thrown.</summary>
+    public static float PushShare(Actor actor)
+    {
+        if (!actor.TryGetComponent(out CombatReactionController reaction)) return 1f;
+        if (reaction.Rank == EnemyRank.Boss || reaction.Category == ReactionCategory.Boss) return 0f;
+        float resistance = RankReactionDefaults.For(reaction.Rank).KnockbackResistance;
+        if (actor.TryGetComponent(out EnemyVariant variant) && variant.Profile) resistance = Mathf.Max(resistance, variant.Profile.KnockbackResistance);
+        return 1f - resistance;
     }
 
     /// <summary>False when a dash went through it: the same discharge may still catch the actor later.</summary>

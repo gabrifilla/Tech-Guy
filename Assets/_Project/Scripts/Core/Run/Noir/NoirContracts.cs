@@ -22,6 +22,22 @@ public interface INoirLamp
     void SetDouseProgress(float progress);
 }
 
+/// <summary>Whose blow set off a piece of the scenery.</summary>
+[Flags]
+public enum NoirBlowSource
+{
+    None = 0,
+    [InspectorName("Habilidade do Dante")] Skill = 1,
+    [InspectorName("Golpe pesado de inimigo")] HeavyEnemy = 2,
+    [InspectorName("Soco básico")] Basic = 4
+}
+
+/// <summary>A piece of the scenery that answers to blows. Each one decides which blows count.</summary>
+public interface INoirStrikable
+{
+    void Blow(in GauntletStrikeArea area, NoirBlowSource source);
+}
+
 /// <summary>A lamp that Dante has just burst.</summary>
 public readonly struct NoirFlash
 {

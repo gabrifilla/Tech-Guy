@@ -21,6 +21,7 @@ public sealed class NoirRoomEncounter : MonoBehaviour
     private Actor[] _enemies = Array.Empty<Actor>();
     private BreakerGauntletCombat _combat;
     private BasicFistSignals _fists;
+    private readonly NoirHeavyBlows _heavy = new NoirHeavyBlows();
 
     public event Action<NoirRoomEncounter> Won;
     [NonSerialized] private NoirRoomData _drawn;
@@ -94,6 +95,7 @@ public sealed class NoirRoomEncounter : MonoBehaviour
         int alive = EnemiesLeft;
         Light.Tick(Time.deltaTime);
         Light.EnemiesLeft(alive, _tuning.enemiesLeftToRelight);
+        if (_drawn != null) while (_heavy.TryTake(_enemies, out var blow)) Blow(blow, NoirBlowSource.HeavyEnemy);
         if (alive > 0) return;
         EndFight();
         if (_exit) _exit.SetActive(false);
@@ -135,13 +137,20 @@ public sealed class NoirRoomEncounter : MonoBehaviour
         _combat = null; _fists = null;
     }
 
-    private void OnBasicLanded(BasicFistHit fist) => Light.Punch(fist.Area, _player.transform.position);
+    private void OnBasicLanded(BasicFistHit fist)
+    {
+        Light.Punch(fist.Area, _player.transform.position);
+        Blow(fist.Area, NoirBlowSource.Basic);
+    }
 
     private void OnSkillStruck(GauntletSkillStrike strike)
     {
         Light.Strike(strike, _player.transform.position, Time.time);
-        foreach (var hazard in _hazards) if (hazard is NoirSign sign && sign) sign.Strike(strike);
+        if (strike.Slot != GauntletActionSlot.Basic) Blow(strike.Area, NoirBlowSource.Skill);
     }
+
+    private void Blow(in GauntletStrikeArea area, NoirBlowSource source)
+    { foreach (var hazard in _hazards) if (hazard && hazard is INoirStrikable target) target.Blow(area, source); }
 
     private void Spawn()
     {
@@ -173,6 +182,6 @@ public sealed class NoirRoomEncounter : MonoBehaviour
         _root.SetActive(true);
         // Actors add their own drop when they wake: no coin leaves these rooms while they are outside the run.
         foreach (var drop in _root.GetComponentsInChildren<CoinDrop>(true)) DestroyImmediate(drop);
-        _enemies = _root.GetComponentsInChildren<Actor>(true);
+        _enemies = _root.GetComponentsInChildren<Actor>(true); _heavy.Watch(_enemies);
     }
 }

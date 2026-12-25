@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.AI;
 
 public enum NoirTramState { Waiting, Warning, Passing }
 
@@ -108,18 +107,8 @@ public sealed class NoirTram : MonoBehaviour, IRoomHazard
             Vector3 local = transform.InverseTransformPoint(actor.transform.position);
             if (Mathf.Abs(local.x) > side || local.z < tail || local.z > front) continue;
             if (!_hits.Deal(actor, Tuning.playerDamage, Tuning.enemyDamage, Tuning.toughShare)) continue;
-            _hits.Shove(actor, Out(actor.transform.position, local.x, side + Tuning.pushMargin), Tuning.pushSeconds);
+            _hits.Shove(actor, NoirHazardHits.Aside(transform.right, actor.transform.position, local.x, side + Tuning.pushMargin), Tuning.pushSeconds);
             if (!Powered || _harmless) return; // the hit may have ended the fight
         }
-    }
-
-    // To the nearest side, or to the other one when something blocks it.
-    private Vector3 Out(Vector3 from, float x, float edge)
-    {
-        float near = x < 0f ? -1f : 1f;
-        Vector3 offset = transform.right * (near * edge - x);
-        if (!NavMesh.Raycast(from, from + offset, out _, NavMesh.AllAreas)) return offset;
-        Vector3 other = transform.right * (-near * edge - x);
-        return NavMesh.Raycast(from, from + other, out _, NavMesh.AllAreas) ? offset : other;
     }
 }
