@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Keeps Dante the only colour of a noir room: a light that nothing else receives (the noir shaders ignore lights), a brighter
-/// pigment and a thicker lilac contour. Only property blocks, so his materials stay as they are in every other scene, and
+/// pigment and, when the player wants his contour, a thicker lilac one. Only property blocks, so his materials stay as they are in every other scene, and
 /// all of it is undone when the last noir room goes away.
 /// </summary>
 [DisallowMultipleComponent]
@@ -17,6 +17,7 @@ public sealed class NoirDanteLook : MonoBehaviour
     private readonly List<Renderer> _body = new List<Renderer>();
     private MaterialPropertyBlock _block;
     private Light _light;
+    private bool _contour;
 
     public static void On(PlayerActor player)
     {
@@ -27,13 +28,14 @@ public sealed class NoirDanteLook : MonoBehaviour
 
     private void OnEnable()
     {
-        _block ??= new MaterialPropertyBlock();
+        _block ??= new MaterialPropertyBlock(); _contour = GamePreferences.DanteOutline;
         foreach (var renderer in GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
-            // Only the current look of Dante draws his contour behind the body.
-            var material = renderer.sharedMaterial; if (!material || !material.HasProperty(BackId) || material.GetFloat(BackId) <= 0f) continue;
+            // Only the current look of Dante, whichever line he wears: DanteVisual swaps the material when the option changes.
+            var material = renderer.sharedMaterial; if (!material || !material.HasProperty(BackId) || !renderer.GetComponentInParent<DanteVisual>(true)) continue;
             renderer.GetPropertyBlock(_block);
-            _block.SetColor(BaseId, material.GetColor(BaseId) * Pigment); _block.SetColor(LineId, Contour); _block.SetFloat(WidthId, ContourWidth);
+            _block.SetColor(BaseId, material.GetColor(BaseId) * Pigment);
+            if (_contour) { _block.SetColor(LineId, Contour); _block.SetFloat(WidthId, ContourWidth); }
             renderer.SetPropertyBlock(_block); _body.Add(renderer);
         }
         if (!_light)
@@ -48,6 +50,7 @@ public sealed class NoirDanteLook : MonoBehaviour
     private void LateUpdate()
     {
         if (!NoirPalette.Active) { enabled = false; return; }
+        if (_contour != GamePreferences.DanteOutline) { OnDisable(); OnEnable(); } // the option changed: written again from the start
         _light.transform.position = transform.position + new Vector3(-.7f, 2.5f, -1.8f);
     }
 

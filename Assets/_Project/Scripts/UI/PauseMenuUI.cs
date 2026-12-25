@@ -13,7 +13,7 @@ public sealed class PauseMenuUI : MonoBehaviour
 
     [SerializeField] private string _mainMenuScene = "MainMenu";
     private DashDirectionMode _dashDirection;
-    private bool _screenShake;
+    private bool _screenShake, _danteOutline;
     private readonly ControlRemappingPanel _remapping = new ControlRemappingPanel();
     private KeyCode[] _bindings;
     private PausePage _page;
@@ -82,6 +82,7 @@ public sealed class PauseMenuUI : MonoBehaviour
         if (IsPaused && _page == PausePage.Controls && Keyboard.current != null && !GamePreferences.WasPressed(GameControl.Pause))
         {
             if (Keyboard.current.tKey.wasPressedThisFrame) { _screenShake = !_screenShake; return; }
+            if (Keyboard.current.cKey.wasPressedThisFrame) { _danteOutline = !_danteOutline; return; }
             if (Keyboard.current.enterKey.wasPressedThisFrame) { ApplyControls(); return; }
         }
         if (!(Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) && !GamePreferences.WasPressed(GameControl.Pause)) return;
@@ -274,6 +275,7 @@ public sealed class PauseMenuUI : MonoBehaviour
             _bindings = GamePreferences.ReadBindings();
             _dashDirection = GamePreferences.DashDirection;
             _screenShake = GamePreferences.ScreenShake;
+            _danteOutline = GamePreferences.DanteOutline;
         }
         float nextY = 460f;
         if (_map && _map.CanAbortRun)
@@ -297,17 +299,21 @@ public sealed class PauseMenuUI : MonoBehaviour
         _remapping.Draw(new Rect(390, 200, 500, 240), _bindings);
         _remapping.DrawDashDirection(new Rect(390, 455, 500, 36), ref _dashDirection);
         GUI.Label(new Rect(390, 524, 240, 32), "Tremor de tela");
-        if (GUI.Button(new Rect(640, 524, 250, 32), GamePreferences.ScreenShakeLabel(_screenShake) + "  ·  T") && _remapping.CanApply)
+        if (GUI.Button(new Rect(640, 524, 250, 32), GamePreferences.ToggleLabel(_screenShake) + "  ·  T") && _remapping.CanApply)
             _screenShake = !_screenShake;
-        if (GUI.Button(new Rect(390, 580, 120, 44), "Voltar", _button)) ReturnToPauseHome();
-        if (GUI.Button(new Rect(522, 580, 135, 44), "Padrões", _button))
+        GUI.Label(new Rect(390, 562, 240, 32), "Contorno do Dante");
+        if (GUI.Button(new Rect(640, 562, 250, 32), GamePreferences.ToggleLabel(_danteOutline) + "  ·  C") && _remapping.CanApply)
+            _danteOutline = !_danteOutline;
+        if (GUI.Button(new Rect(390, 612, 120, 44), "Voltar", _button)) ReturnToPauseHome();
+        if (GUI.Button(new Rect(522, 612, 135, 44), "Padrões", _button))
         {
             _remapping.Cancel();
             _bindings = GamePreferences.UsesDirectControls ? GamePreferences.DefaultDirectBindings() : GamePreferences.DefaultBindings();
             _dashDirection = DashDirectionMode.Mouse;
             _screenShake = false;
+            _danteOutline = false;
         }
-        if (GUI.Button(new Rect(669, 580, 221, 44), "Aplicar  ·  Enter", _button)) ApplyControls();
+        if (GUI.Button(new Rect(669, 612, 221, 44), "Aplicar  ·  Enter", _button)) ApplyControls();
     }
 
     private void ApplyControls()
@@ -316,6 +322,7 @@ public sealed class PauseMenuUI : MonoBehaviour
         GamePreferences.SaveBindings(_bindings);
         GamePreferences.SaveDashDirection(_dashDirection);
         GamePreferences.SaveScreenShake(_screenShake);
+        GamePreferences.SaveDanteOutline(_danteOutline);
         ReturnToPauseHome();
     }
 

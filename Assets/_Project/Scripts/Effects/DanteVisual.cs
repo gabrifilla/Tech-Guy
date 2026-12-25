@@ -9,7 +9,11 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class DanteVisual : MonoBehaviour
 {
-    private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+    private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor"), OutlineColor = Shader.PropertyToID("_OutlineColor"),
+        OutlineWidth = Shader.PropertyToID("_OutlineWidth"), OutlineBack = Shader.PropertyToID("_OutlineBack");
+    // The line of Dante_Corpo and Dante_Ico, from before the lilac silhouette: thin, dark and drawn over the body too.
+    private static readonly Color ThinLine = new Color(.1f, .09f, .2f);
+    private const float ThinWidth = .007f;
 
     [SerializeField] private PlayerActor _player;
     [SerializeField, Tooltip("Partes que só existem com a Ico: o punho e o cabo.")] private Renderer[] _ico;
@@ -24,15 +28,57 @@ public sealed class DanteVisual : MonoBehaviour
     private Renderer _heldModel;
     private Light _heldLight;
     private MaterialPropertyBlock _block;
+    private readonly List<Material> _materials = new List<Material>();
+    private readonly Dictionary<Material, Material> _thinOf = new Dictionary<Material, Material>(), _lilacOf = new Dictionary<Material, Material>();
+    private bool _thin;
 
     public IReadOnlyList<Renderer> Previous => _previous;
 
     public void Configure(PlayerActor player, Renderer[] ico, Renderer bareHand, Light glow, Renderer[] previous)
     { _player = player; _ico = ico; _bareHand = bareHand; _glow = glow; _previous = previous; }
 
+    private void Awake() => ShowOutline(GamePreferences.DanteOutline);
+
+    private void OnDestroy()
+    {
+        ShowOutline(true);
+        foreach (var copy in _lilacOf.Keys) Destroy(copy);
+    }
+
+    /// <summary>The materials of the project are never written: without the silhouette he wears copies made here.</summary>
+    private void ShowOutline(bool lilac)
+    {
+        if (_thin != lilac) return;
+        _thin = !lilac;
+        foreach (var part in GetComponentsInChildren<Renderer>(true))
+        {
+            part.GetSharedMaterials(_materials); bool changed = false;
+            for (int i = 0; i < _materials.Count; i++)
+            {
+                var other = lilac ? Lilac(_materials[i]) : Thin(_materials[i]);
+                if (other) { _materials[i] = other; changed = true; }
+            }
+            if (changed) part.SetSharedMaterials(_materials);
+        }
+    }
+
+    // Null: not one of ours, leave it there.
+    private Material Lilac(Material copy) => copy && _lilacOf.TryGetValue(copy, out var lilac) ? lilac : null;
+
+    private Material Thin(Material lilac)
+    {
+        if (!lilac || !lilac.HasProperty(OutlineBack) || lilac.GetFloat(OutlineBack) <= 0f) return null;
+        if (_thinOf.TryGetValue(lilac, out var copy)) return copy;
+        copy = new Material(lilac) { name = lilac.name + " (thin line, owned)", hideFlags = HideFlags.DontSave };
+        copy.SetColor(OutlineColor, ThinLine); copy.SetFloat(OutlineWidth, ThinWidth); copy.SetFloat(OutlineBack, 0f);
+        _thinOf.Add(lilac, copy); _lilacOf.Add(copy, lilac);
+        return copy;
+    }
+
     // Late: weapons are equipped and cutscenes run before it, so the gray model never reaches a frame.
     private void LateUpdate()
     {
+        ShowOutline(GamePreferences.DanteOutline); // Also while paused, so the option answers at once.
         if (!_player || !_player.HandTransform) return;
         _player.HandTransform.GetComponentsInChildren(false, _found);
         // On equip the previous instance stays until the end of the frame; the last one is the current.

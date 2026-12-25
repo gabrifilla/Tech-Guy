@@ -75,7 +75,24 @@ public static class GamePreferences
     }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     internal static void ReloadScreenShake() => _screenShake = -1;
-    public static string ScreenShakeLabel(bool enabled) => enabled ? "Ligado" : "Desligado";
+    // Lilac silhouette of Dante. Read every frame by his visual; same cache and same default (an absent key means OFF).
+    private static int _danteOutline = -1;
+    public static bool DanteOutline
+    {
+        get
+        {
+            if (_danteOutline < 0) _danteOutline = PlayerPrefs.GetInt(Prefix + "DanteOutline", 0) == 1 ? 1 : 0;
+            return _danteOutline == 1;
+        }
+    }
+    public static void SaveDanteOutline(bool enabled)
+    {
+        PlayerPrefs.SetInt(Prefix + "DanteOutline", enabled ? 1 : 0); PlayerPrefs.Save();
+        _danteOutline = enabled ? 1 : 0;
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    internal static void ReloadDanteOutline() => _danteOutline = -1;
+    public static string ToggleLabel(bool enabled) => enabled ? "Ligado" : "Desligado";
     public static bool TutorialSeen => PlayerPrefs.GetInt(TutorialSeenKey, 0) == 1;
 
     public sealed class Options
@@ -83,7 +100,7 @@ public static class GamePreferences
         public float Volume;
         public DashDirectionMode DashDirection;
         public int Quality, Width, Height;
-        public bool Fullscreen, VSync, ScreenShake;
+        public bool Fullscreen, VSync, ScreenShake, DanteOutline;
         public KeyCode[] Bindings = UsesDirectControls ? DefaultDirectBindings() : DefaultBindings();
         public Options Copy()
         {
@@ -109,6 +126,7 @@ public static class GamePreferences
             Bindings = ReadBindings(),
             DashDirection = GamePreferences.DashDirection,
             ScreenShake = GamePreferences.ScreenShake,
+            DanteOutline = GamePreferences.DanteOutline,
             Volume = Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + "Volume", defaults.Volume)),
             Quality = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Quality", defaults.Quality), 0, Mathf.Max(0, QualitySettings.names.Length - 1)),
             Width = Mathf.Max(640, PlayerPrefs.GetInt(Prefix + "Width", defaults.Width)),
@@ -138,6 +156,7 @@ public static class GamePreferences
         Apply(options);
         SaveDashDirection(options.DashDirection);
         SaveScreenShake(options.ScreenShake);
+        SaveDanteOutline(options.DanteOutline);
         PlayerPrefs.SetFloat(Prefix + "Volume", Mathf.Clamp01(options.Volume));
         PlayerPrefs.SetInt(Prefix + "Quality", options.Quality);
         PlayerPrefs.SetInt(Prefix + "Width", options.Width);

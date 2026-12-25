@@ -79,13 +79,14 @@ public sealed partial class MainMenuUI : MonoBehaviour
             if (key.tabKey.wasPressedThisFrame) { SelectTab((_tab + (key.shiftKey.isPressed ? 2 : 1)) % 3); return; }
             if (side != 0) Adjust(_row, side);
             if (_tab == 0 && key.tKey.wasPressedThisFrame) _draft.ScreenShake = !_draft.ScreenShake;
+            if (_tab == 0 && key.cKey.wasPressedThisFrame) _draft.DanteOutline = !_draft.DanteOutline;
         }
         if (enter) Choose(_row);
     }
 
     /// <summary>Rows the arrows walk through on the open page (Home has its own <see cref="MainMenuFocus"/>).</summary>
     private int RowCount => _confirmDisplay ? 2 : _page == Page.Settings ? RestoreRow + (_tab == 2 ? 2 : 1) : _page == Page.Quit ? 2 : 1;
-    private int RestoreRow => _tab == 0 ? 5 : _tab == 1 ? 1 : _remapping.Rows.Length + 1;
+    private int RestoreRow => _tab == 0 ? VideoRows.Length : _tab == 1 ? 1 : _remapping.Rows.Length + 1;
 
     private void SelectTab(int tab) { _remapping.Cancel(); _tab = tab; _row = 0; _message = null; }
 
@@ -119,6 +120,7 @@ public sealed partial class MainMenuUI : MonoBehaviour
         else if (row == 2) { int count = QualitySettings.names.Length; _draft.Quality = (_draft.Quality + side + count) % count; }
         else if (row == 3) _draft.VSync = !_draft.VSync;
         else if (row == 4) _draft.ScreenShake = !_draft.ScreenShake;
+        else if (row == 5) _draft.DanteOutline = !_draft.DanteOutline;
     }
 
     private void RestoreDefaults()

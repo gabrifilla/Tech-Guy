@@ -12,7 +12,7 @@ public sealed partial class MainMenuUI
         Value = new Color32(195, 206, 219, 255), Accent = new Color32(217, 179, 255, 255), Arrow = new Color32(143, 111, 208, 255),
         Note = new Color32(152, 167, 185, 255), TabIdle = new Color32(135, 151, 180, 255), Purple = new Color32(176, 107, 255, 255);
     private static readonly string[] Tabs = { "Vídeo", "Áudio", "Controles" };
-    private static readonly string[] VideoRows = { "Modo de tela", "Resolução", "Qualidade gráfica", "Sincronização vertical", "Tremor de tela" };
+    private static readonly string[] VideoRows = { "Modo de tela", "Resolução", "Qualidade gráfica", "Sincronização vertical", "Tremor de tela", "Contorno do Dante" };
     private readonly Dictionary<int, GUIStyle> _styles = new Dictionary<int, GUIStyle>();
     private readonly GUIContent _content = new GUIContent();
     private Font _font;
@@ -162,12 +162,12 @@ public sealed partial class MainMenuUI
         string note = null;
         if (_tab == 0)
         {
-            for (int i = 0; i < VideoRows.Length; i++) Setting(i, 348 + i * 66, VideoRows[i], VideoValue(i));
+            for (int i = 0; i < VideoRows.Length; i++) Setting(i, 348 + i * 60, VideoRows[i], VideoValue(i));
             note = Application.isEditor ? "No Editor, resolução e modo de tela valem\nsó no jogo compilado." : "Mudanças de tela pedem confirmação\ne revertem após 15 segundos.";
         }
         else if (_tab == 1) DrawVolume();
         else { DrawBindings(); return; }
-        Text(RowX, 708, _message ?? note ?? "", 21, _message != null ? Accent : Note);
+        Text(RowX, 720, _message ?? note ?? "", 21, _message != null ? Accent : Note);
         if (Option(RestoreRow, 806, "Restaurar padrões")) Choose(RestoreRow);
         float end = Key(LeftEdge, 932, "Enter", 28, 18);
         string action = _row == RestoreRow ? "Restaurar" : "Aplicar";
@@ -180,7 +180,8 @@ public sealed partial class MainMenuUI
     private string VideoValue(int row) => row switch
     {
         0 => _draft.Fullscreen ? "Tela cheia sem bordas" : "Janela", 1 => _draft.Width + " × " + _draft.Height, 2 => QualitySettings.names[_draft.Quality],
-        3 => _draft.VSync ? "Ativada" : "Desativada", _ => GamePreferences.ScreenShakeLabel(_draft.ScreenShake)
+        3 => _draft.VSync ? "Ativada" : "Desativada", 4 => GamePreferences.ToggleLabel(_draft.ScreenShake),
+        _ => GamePreferences.ToggleLabel(_draft.DanteOutline)
     };
 
     private void Setting(int row, float y, string label, string value)
