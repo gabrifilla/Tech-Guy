@@ -82,7 +82,8 @@
 - **Arte:** o visual aprovado da `NoirTest` segue paredes tortas e curvas; aviso vermelho e luz dos postes param na parede da sala. `NoirTest` e os números do playtest não mudaram.
 - **Verificado:** 4 testes do plano (100 seeds), três mapas percorridos por script até o boss, capturas. Universo 1 dá os mesmos mapas de antes. Arte sem custo mensurável no quadro.
 - **Não testado:** nenhuma luta jogada de verdade, build, texto de ajuda preto no canto (correção feita sem reproduzir o defeito).
-- **Cidade em volta (25/12, depois do playtest):** ele gostou das salas, mas se sentiu preso. A sala virou calçada com guia, asfalto, carros, lojas com nome e um marco por família; corredores são beco (grade) ou travessia (carro que sai da frente). Só visual. Não jogado. Seguem: bar por dentro, lustre, hidrante e carro que desliza.
+- **Cidade em volta (25/12, depois do playtest):** ele gostou das salas, mas se sentiu preso. A sala virou calçada com guia, asfalto, carros, lojas com nome e um marco por família; corredores são beco (grade) ou travessia (carro que sai da frente). Só visual. Não jogado.
+- **Bar e interações (25/12):** letreiro em Retângulo ou L vira o interior de um bar, com porta que fecha na luta, balcão, palco e mesas que quebram. Lustre (bar), hidrante (Cruzamento e Largo) e carro (Rua em curva, Esquina e Retângulo), no máximo uma interação por sala. Acionam: habilidade do Dante e golpe pesado do Pesado, não o soco básico (`NoirTuning.triggeredBy`). Dano 120 nos inimigos e 40 no Dante; hidrante 30 e 10, com empurrão e poça que atrasa por 8 s. Plano 4/4 em 100 seeds; interações vistas em Play por script, sem luta jogada. Sem som. Semente 6 mostra tudo: hidrante na sala 1, letreiro na 3, bar na 6, bonde na 7, carro na 9.
 - **Aberto:** a Trégua (sala sem inimigos que cura) fica, salvo decisão contrária.
 
 ## Habilidades da Manopla (23/12/2026) — no jogo, aguardando playtest

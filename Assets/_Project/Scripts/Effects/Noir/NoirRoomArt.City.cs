@@ -48,6 +48,9 @@ public sealed partial class NoirRoomArt
 
     private void CutAtContour() { if (_contour) Shader.SetGlobalTexture(ContourId, _contour); Shader.SetGlobalVector(ContourAreaId, _contour ? _contourArea : Vector4.zero); }
 
+    /// <summary>Ends whatever is drawn with <paramref name="block"/> at the walls of this room.</summary>
+    internal void Cut(MaterialPropertyBlock block) { if (!_contour) return; block.SetTexture(ContourId, _contour); block.SetVector(ContourAreaId, _contourArea); }
+
     private void OnDestroy() { if (_contour) Destroy(_contour); }
 
     // ------------------------------------------------------------------ drawing

@@ -307,7 +307,8 @@ public static partial class NoirRunArt
     /// <summary>One floor under the whole city with its lines, after every room and passage found its place.</summary>
     internal static void DressStreet(NoirCityMap map)
     {
-        var style = NoirStyle.Load(); if (!style || !style.materials.outside) return;
+        var style = NoirStyle.Load(); if (!style) return;
+        KeepRainOut(map, style); if (!style.materials.outside) return;
         var value = map.Pavement(StreetWidth, 1.15f, out int wide, out int deep); if (value == null) return;
         var plan = new Texture2D(wide, deep, TextureFormat.RHalf, false, true) { name = "Planta da cidade", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; var half = new ushort[value.Length]; for (int i = 0; i < half.Length; i++) half[i] = Mathf.FloatToHalf(value[i]);
         plan.SetPixelData(half, 0); plan.Apply(false, true); var area = map.Area; var root = new GameObject("Rua").transform; root.SetParent(map.transform, false); root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -315,10 +316,11 @@ public static partial class NoirRunArt
         var renderer = Add(root, "Asfalto e calçadas", ground, style.materials.outside, false); var block = new MaterialPropertyBlock(); block.SetTexture("_NoirCity", plan); block.SetVector("_NoirCityArea", new Vector4(area.xMin, area.yMin, 1f / area.width, 1f / area.height)); renderer.SetPropertyBlock(block);
         root.gameObject.AddComponent<NoirOwnedTexture>().Texture = plan;
 
-        var paint = new NoirTones(); var line = new List<Vector2>(); var painted = new List<Vector2>(); const float middle = StreetWidth * .5f, step = .25f, on = 1.6f, off = 1.5f, level = NoirRoomArt.StreetLevel + .015f;
+        var paint = new NoirTones(); var line = new List<Vector2>(); var painted = new List<Vector2>(); float middle = StreetWidth * .5f; const float step = .25f, on = 1.6f, off = 1.5f, level = NoirRoomArt.StreetLevel + .015f;
         foreach (var contour in map.Contours)
         {
             // The middle of the street is the contour moved outwards, wherever this room is the nearest floor.
+            middle = map.Indoor.Contains(contour) ? (StreetWidth + NoirCityMap.HousePavement) * .5f : StreetWidth * .5f;
             for (int i = 0, n = contour.Length; i < n; i++)
             {
                 Vector2 a = contour[i], b = contour[(i + 1) % n], c = contour[(i + 2) % n], u = (b - a).normalized, v = (c - b).normalized, out_ = new Vector2(u.y, -u.x), next = new Vector2(v.y, -v.x); float length = (b - a).magnitude; int count = Mathf.Max(1, Mathf.RoundToInt(length / step));
@@ -354,6 +356,14 @@ public static partial class NoirRunArt
         if (!paint.IsEmpty && style.materials.tone) Add(root, "Linhas da rua", paint.ToMesh("Linhas da rua"), style.materials.tone, false);
 
         Vector3 P(Vector2 p, float y = NoirRoomArt.StreetLevel) => new Vector3(p.x, y, p.y);
+    }
+
+    private static void KeepRainOut(NoirCityMap map, NoirStyle style)
+    {
+        var plan = style.materials.cityRain ? map.HousePlan() : null; if (!plan) return;
+        var area = map.Area; var block = new MaterialPropertyBlock(); block.SetTexture("_NoirIndoor", plan); block.SetVector("_NoirIndoorArea", new Vector4(area.xMin, area.yMin, 1f / area.width, 1f / area.height));
+        foreach (var rain in map.Rains) if (rain) { rain.sharedMaterial = style.materials.cityRain; rain.SetPropertyBlock(block); }
+        map.gameObject.AddComponent<NoirOwnedTexture>().Texture = plan;
     }
 
     /// <summary>Destroys the texture that this place drew for itself.</summary>

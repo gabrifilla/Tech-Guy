@@ -7,10 +7,10 @@ using UnityEngine;
 /// </summary>
 public sealed class NoirInk : MonoBehaviour
 {
-    private const int MaximumDrops = 160, MaximumStains = 40, MaximumSplinters = 90;
+    private const int MaximumDrops = 160, MaximumStains = 40, MaximumSplinters = 90, MaximumPuffs = 60;
     private static NoirInk _current; // A destroyed instance compares as null, so nothing dirty survives a Play.
 
-    private ParticleSystem _drops, _stains, _splinters;
+    private ParticleSystem _drops, _stains, _splinters, _dust;
     private float _floor;
 
     /// <param name="feet">On the floor, under whoever was hit.</param>
@@ -38,6 +38,31 @@ public sealed class NoirInk : MonoBehaviour
             }, 1);
         }
         if (!system.isPlaying) system.Play();
+    }
+
+    /// <summary>Grey puffs that roll away from <paramref name="at"/> and thin out.</summary>
+    public static void Dust(Vector3 at, float spread, int count, float size = .7f)
+    {
+        if (!Ready()) return;
+        var system = _current._dust ? _current._dust : _current.BuildDust(); if (!system) return;
+        for (int i = 0; i < count; i++)
+        {
+            float a = (i + Random.value * .7f) / count * Mathf.PI * 2f; var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+            system.Emit(new ParticleSystem.EmitParams
+            {
+                position = at + way * spread * Random.Range(.45f, .8f) + Vector3.up * Random.Range(.12f, .35f), velocity = way * Random.Range(.6f, 1.6f) * Mathf.Max(.5f, spread) + Vector3.up * Random.Range(.1f, .5f),
+                startSize = size * Random.Range(.6f, 1.15f), startLifetime = Random.Range(.4f, .75f), rotation = Random.Range(0f, 360f), startColor = new Color(1f, 1f, 1f, .5f)
+            }, 1);
+        }
+        if (!system.isPlaying) system.Play();
+    }
+
+    // Only the scenes that raise dust pay for it.
+    private ParticleSystem BuildDust()
+    {
+        var style = NoirStyle.Load(); if (!style || !style.materials.dust) return null;
+        _dust = Create("Poeira", style.materials.dust, MaximumPuffs, ParticleSystemRenderMode.Billboard); Shrink(_dust, .35f);
+        var drag = _dust.limitVelocityOverLifetime; drag.enabled = true; drag.dampen = .12f; drag.limit = .2f; return _dust;
     }
 
     private static bool Ready()

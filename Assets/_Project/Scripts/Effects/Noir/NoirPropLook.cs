@@ -1,260 +1,300 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 /// <summary>
-/// Plain, readable look of the bar and of what a blow sets off in the drawn rooms: striped area of the danger, the piece itself and what is
-/// left of it. The rules (<see cref="NoirRoomProp"/>, <see cref="NoirBarTables"/>) are elsewhere and never look here, so any of this can
-/// be replaced. No colliders. Black and white only.
+/// Look of what a blow sets off in the drawn rooms: striped area of the danger, stripes on the piece while it can be struck, the blow
+/// itself and what is left of it. The rules (<see cref="NoirRoomProp"/>, <see cref="NoirBarTables"/>) are elsewhere and never look here, so
+/// any of this can be replaced. No colliders. Black and white only: red belongs to the enemies.
 /// </summary>
 public abstract class NoirPropLook : MonoBehaviour
 {
-    private const float ImpactSeconds = .3f;
-    private static readonly int LevelId = Shader.PropertyToID("_Level"), GrowId = Shader.PropertyToID("_Grow"), WetId = Shader.PropertyToID("_Wet"), RippleId = Shader.PropertyToID("_Ripple"), RadiusId = Shader.PropertyToID("_Radius"), JointId = Shader.PropertyToID("_Joint");
+    private const float ImpactSeconds = .34f;
+    private static readonly int LevelId = Shader.PropertyToID("_Level"), GrowId = Shader.PropertyToID("_Grow"), OpacityId = Shader.PropertyToID("_OcclusionOpacity");
     protected static readonly Quaternion None = Quaternion.identity;
 
-    private NoirRoomProp _prop; private Renderer _area, _impact; private NoirPropState _last; private float _age = float.MaxValue; private MaterialPropertyBlock _block;
+    private NoirRoomProp _prop; private Renderer _area, _flash, _spikes; private Component _mark; private NoirPropState _last; private float _age = float.MaxValue, _reach = 1f, _force = 1f; private bool _spiked; private MaterialPropertyBlock _block;
     protected NoirStyle Style { get; private set; }
 
     protected void Bind(NoirRoomProp prop)
     {
         _prop = prop; Style = NoirStyle.Load(); if (!Style) { enabled = false; return; }
         _last = prop.State; Build();
+        _flash = NoirTramLook.Piece("Baque", transform, Style.meshes.square, Style.materials.flash, Vector3.zero, None, Vector3.one, false); _flash.enabled = false;
+        var lines = new NoirTones(); const int count = 26;
+        for (int i = 0; i < count; i++)
+        {
+            float a = i * Mathf.PI * 2f / count + .13f * (i * 7 % 5), up = .12f + .5f * (i * 5 % 7) / 7f, far = .72f + .28f * (i * 3 % 4) / 3f; var way = new Vector3(Mathf.Sin(a), up, Mathf.Cos(a)).normalized;
+            lines.Bar(way * far * (.34f + .1f * (i % 3)), way * far, .032f + .016f * (i % 3), i % 4 == 0 ? .7f : 1f, 1f);
+        }
+        _spikes = Draw("Riscos do baque", transform, lines); _spikes.enabled = false;
     }
 
     /// <summary>The exact area of the danger, off until the warning.</summary>
-    protected void Danger(Renderer area, Vector3 centre, float radius)
-    {
-        _area = area; _area.name = "Listras do perigo"; NoirRoomArt.SetHazard(_area, true); _area.enabled = false;
-        _impact = NoirTramLook.Piece("Baque", transform, Style.meshes.square, Style.materials.flash, centre + Vector3.up * .035f, None, new Vector3(radius, 1f, radius), false); _impact.enabled = false;
-    }
+    protected void Danger(Renderer area) { _area = area; _area.name = "Listras do perigo"; NoirRoomArt.SetHazard(_area, true); _area.enabled = false; }
 
     protected abstract void Build();
     protected abstract void Paint(NoirPropState state);
+    protected virtual void Entered(NoirPropState state, NoirPropState before) { }
 
     private void LateUpdate()
     {
         if (!_prop || !_area) return;
         var state = _prop.State; bool warning = state == NoirPropState.Warning;
-        if (state != _last) { if (_last == NoirPropState.Warning && state != NoirPropState.Ready) { _age = 0f; Landed(); } _last = state; } else if (_age < ImpactSeconds) _age += Time.deltaTime;
+        if (_age < ImpactSeconds) _age += Time.deltaTime;
+        if (state != _last) { var before = _last; _last = state; if (state == NoirPropState.Ready) _age = float.MaxValue; Entered(state, before); }
         if (_area.enabled != warning) _area.enabled = warning;
-        bool hit = _age < ImpactSeconds && state != NoirPropState.Ready; if (_impact.enabled != hit) _impact.enabled = hit;
-        if (hit) { float age = Mathf.Clamp01(_age / ImpactSeconds); _block ??= new MaterialPropertyBlock(); _block.SetFloat(LevelId, (1f - age) * (1f - age) * .7f); _block.SetFloat(GrowId, 1f - Mathf.Pow(1f - age, 4f)); _impact.SetPropertyBlock(_block); }
+        if (_mark) Show(_mark, state == NoirPropState.Ready && _prop.Powered);
+        bool hit = _age < ImpactSeconds; if (_flash.enabled != hit) { _flash.enabled = hit; _spikes.enabled = hit && _spiked; }
+        if (hit)
+        {
+            float age = Mathf.Clamp01(_age / ImpactSeconds), grow = 1f - Mathf.Pow(1f - age, 4f); _block ??= new MaterialPropertyBlock();
+            _block.Clear(); _block.SetFloat(LevelId, (1f - age) * (1f - age) * .55f * _force); _block.SetFloat(GrowId, grow); _flash.SetPropertyBlock(_block);
+            _block.Clear(); _block.SetFloat(OpacityId, age < .45f ? 1f : (1f - age) / .55f); _spikes.SetPropertyBlock(_block); _spikes.transform.localScale = Vector3.one * (_reach * (.45f + .6f * grow));
+        }
         Paint(state);
     }
 
-    protected virtual void Landed() { }
+    /// <summary>White lines, a flash on the floor and dust where something heavy lands.</summary>
+    protected void Strike(Vector3 local, float reach, float force, int puffs, bool spiked = true)
+    {
+        _age = 0f; _spiked = spiked; _reach = reach; _force = force; _flash.transform.localPosition = new Vector3(local.x, .035f, local.z); _flash.transform.localScale = new Vector3(reach, 1f, reach); _spikes.transform.localPosition = local;
+        Vector3 at = transform.TransformPoint(local); NoirInk.Dust(new Vector3(at.x, 0f, at.z), reach * .75f, puffs); NoirInk.Splinters(at + Vector3.up * .2f, 14);
+    }
 
+    protected static float Wave(float speed, float phase = 0f) => Mathf.Sin(Time.time * speed + phase);
     protected Transform Group(string label, Transform parent, Vector3 at) { var group = new GameObject(label).transform; group.SetParent(parent, false); group.localPosition = at; return group; }
-    protected Renderer Draw(string label, Transform parent, NoirTones tones) => Tones(label, parent, tones, Style);
+    protected Renderer Draw(string label, Transform parent, NoirTones tones) => NoirTramLook.Piece(label, parent, tones.ToMesh(label), Style.materials.tone ? Style.materials.tone : Style.materials.white, Vector3.zero, None, Vector3.one, false);
+    protected Renderer Draw(string label, Transform parent, ServerCoreGeometry solid, Material material, bool shadow) => NoirTramLook.Piece(label, parent, solid.ToMesh(label), material, Vector3.zero, None, Vector3.one, shadow);
     protected static void Show(Component piece, bool on) { if (piece.gameObject.activeSelf != on) piece.gameObject.SetActive(on); }
 
-    private static Renderer Tones(string label, Transform parent, NoirTones tones, NoirStyle style) => NoirTramLook.Piece(label, parent, tones.ToMesh(label), style.materials.tone ? style.materials.tone : style.materials.white, Vector3.zero, None, Vector3.one, false);
+    /// <summary>What says "strike here", only while striking does something.</summary>
+    protected void Mark(Component mark) { _mark = mark; Show(mark, false); }
 
-    /// <summary>Striped foot: strike here, as on the base of the sign.</summary>
+    /// <summary>Foot of iron as on the sign; its stripes and the dashes around it are the mark.</summary>
     protected void StrikeBase(Transform parent)
     {
-        NoirTramLook.Piece("Base", parent, Style.meshes.signBase, Style.materials.iron, Vector3.zero, None, Vector3.one, true);
-        NoirTramLook.Piece("Listras da base", parent, Style.meshes.signBaseEdge, Style.materials.edge, Vector3.zero, None, Vector3.one, false);
+        NoirTramLook.Piece("Base", parent, Style.meshes.signBase, Style.materials.iron, Vector3.zero, None, Vector3.one, true); var rim = new NoirTones(); rim.Ring(Vector3.up * .03f, .44f, .035f, .5f, 14); Draw("Aro da base", parent, rim);
+        var mark = Group("Marca de golpe", parent, Vector3.zero); NoirTramLook.Piece("Listras da base", mark, Style.meshes.signBaseEdge, Style.materials.edge, Vector3.zero, None, Vector3.one, false);
+        var dashes = new NoirTones(); const int count = 14;
+        for (int i = 0; i < count; i++) { float a = i * Mathf.PI * 2f / count, b = a + Mathf.PI * 2f / count; Vector3 P(float t, float r) => new Vector3(Mathf.Sin(t) * r, .012f, Mathf.Cos(t) * r); dashes.Quad(P(a, .56f), P(a, .68f), P(b, .68f), P(b, .56f), i % 2 == 0 ? .9f : .02f); }
+        Draw("Tracejado", mark, dashes); Mark(mark);
     }
 
-    // ------------------------------------------------------------------ bar
-
-    /// <summary>Floor, walls, counter and stage of a bar, in the space of <paramref name="root"/>, which stands at the centre of the room.</summary>
-    internal static void DressBar(Transform root, RoomShape shape, NoirRoomData.Bar bar)
-    {
-        var style = NoirStyle.Load(); if (!style) return;
-        Vector3 centre = root.position; var map = NoirCityMap.Of(root); var offset = new Vector2(centre.x, centre.z); var contour = new Vector2[shape.Outline.Count]; for (int i = 0; i < contour.Length; i++) contour[i] = offset + shape.Outline[i]; map.Contours.Add(contour);
-        var floor = NoirTramLook.Piece("Piso do bar", root, shape.FloorMesh(), style.materials.pavement ? style.materials.pavement : style.materials.floor, Vector3.zero, None, Vector3.one, false);
-        var dry = new MaterialPropertyBlock(); dry.SetFloat(WetId, .03f); dry.SetFloat(RippleId, 0f); dry.SetFloat(JointId, .2f); floor.SetPropertyBlock(dry);
-        var solid = new ServerCoreGeometry(); var tones = new NoirTones();
-        Planks(tones, shape, bar.counter.yaw);
-        foreach (var wall in shape.Walls)
-        {
-            // Tall only where the camera looks at its inside and it hides no other place.
-            Vector2 way = wall.Outward, a = offset + wall.A, b = offset + wall.B; const float thick = .3f; float height = .9f;
-            if (way.y > .3f) height = Mathf.Max(height, map.TallestOver(new[] { a + way * .05f, b + way * .05f, (a + b) * .5f + way * .05f, a + way * thick, b + way * thick }, 3.4f));
-            map.Take(a, b, b + way * thick, a + way * thick, true);
-            Vector3 A = V3(wall.A), B = V3(wall.B), out_ = V3(way), up = Vector3.up * height; solid.Block((A + B) * .5f + out_ * thick * .5f + up * .5f, new Vector3(wall.Length, height, thick), Quaternion.LookRotation(out_));
-            tones.Bar(A + up, B + up, .06f, .95f); tones.Bar(A + up + out_ * thick, B + up + out_ * thick, .05f, .7f); tones.Bar(A + Vector3.up * .03f, B + Vector3.up * .03f, .05f, .8f);
-            if (height > 2f) tones.Bar(A + Vector3.up * 1f - out_ * .02f, B + Vector3.up * 1f - out_ * .02f, .04f, .4f);
-        }
-        Counter(solid, tones, bar.counter); if (bar.HasStage) Stage(solid, tones, bar.stage);
-        NoirTramLook.Piece("Paredes e balcão", root, solid.ToMesh("Bar"), style.materials.wall, Vector3.zero, None, Vector3.one, true); Tones("Traços do bar", root, tones, style);
-    }
-
-    private static Vector3 V3(Vector2 p) => new Vector3(p.x, 0f, p.y);
-
-    /// <summary>Long lines along the counter, cut at the walls.</summary>
-    private static void Planks(NoirTones tones, RoomShape shape, float yaw)
-    {
-        const float gap = .55f, step = .4f; float reach = shape.CenteredSize.magnitude * .5f;
-        for (float across = -reach; across <= reach; across += gap)
-        {
-            float from = float.NaN;
-            for (float along = -reach; along <= reach + step; along += step)
-            {
-                bool on = along <= reach && shape.Contains(V3(P(along)), .05f); if (on && float.IsNaN(from)) from = along;
-                if (on || float.IsNaN(from)) continue;
-                Vector3 a = V3(P(from)), b = V3(P(along - step)), side = V3(RoomShape.Rotate(new Vector2(0f, .014f), yaw)), lift = Vector3.up * .006f; tones.Quad(a - side + lift, a + side + lift, b + side + lift, b - side + lift, .06f); from = float.NaN;
-            }
-            Vector2 P(float along) => RoomShape.Rotate(new Vector2(along, across), yaw);
-        }
-    }
-
-    private static void Counter(ServerCoreGeometry solid, NoirTones tones, in NoirRoomData.Piece piece)
-    {
-        const float top = 1.1f, bench = .75f, shelf = .4f, tall = 2.5f; var turn = Quaternion.Euler(0f, piece.yaw, 0f); Vector3 at = piece.point, size = piece.size; float half = size.z * .5f; Vector3 P(float x, float y, float z) => at + turn * new Vector3(x, y, z);
-        Vector3 front = P(0f, 0f, half - bench * .5f), box = new Vector3(size.x, top, bench); solid.Block(front + Vector3.up * top * .5f, box, turn); tones.Edges(front, box + Vector3.one * .02f, turn, .055f, .95f);
-        solid.Block(P(0f, tall * .5f, -half + shelf * .5f), new Vector3(size.x, tall, shelf), turn); float face = -half + shelf + .02f;
-        tones.Quad(P(-size.x * .48f, .5f, face), P(-size.x * .48f, tall - .1f, face), P(size.x * .48f, tall - .1f, face), P(size.x * .48f, .5f, face), .85f);
-        for (int row = 0; row < 3; row++)
-        {
-            float y = .55f + row * .64f; tones.Bar(P(-size.x * .48f, y, face + .03f), P(size.x * .48f, y, face + .03f), .06f, .05f); int bottles = Mathf.FloorToInt(size.x / .3f);
-            for (int i = 0; i < bottles; i++) if ((i * 7 + row * 5) % 9 != 0) { float x = (i + .5f - bottles * .5f) * .3f; tones.Bar(P(x, y + .06f, face + .05f), P(x, y + .3f + (i * 3 + row) % 4 * .05f, face + .05f), .1f, .03f); }
-        }
-        // The ends close the way in: nobody walks behind it.
-        for (int s = -1; s <= 1; s += 2) { Vector3 end = P(s * (size.x * .5f - .1f), 0f, -.15f), gate = new Vector3(.2f, top, size.z - bench - shelf); solid.Block(end + Vector3.up * top * .5f, gate, turn); tones.Edges(end, gate, turn, .04f, .8f); }
-    }
-
-    private static void Stage(ServerCoreGeometry solid, NoirTones tones, in NoirRoomData.Piece piece)
-    {
-        const float height = .4f; var turn = Quaternion.Euler(0f, piece.yaw, 0f); var size = new Vector3(piece.size.x, height, piece.size.z); solid.Block(piece.point + Vector3.up * height * .5f, size, turn); tones.Edges(piece.point, size + Vector3.one * .02f, turn, .06f, .95f);
-        // A closed piano, so that it reads as something to go around.
-        Vector3 foot = piece.point + turn * new Vector3(-size.x * .18f, height, -size.z * .12f), piano = new Vector3(2.4f, 1f, 1.5f); solid.Block(foot + Vector3.up * piano.y * .5f, piano, turn); tones.Edges(foot, piano + Vector3.one * .02f, turn, .05f, .85f);
-        Vector3 stand = piece.point + turn * new Vector3(size.x * .3f, height, size.z * .2f); tones.Bar(stand, stand + Vector3.up * 1.4f, .05f, .6f); tones.Bar(stand + Vector3.up * 1.4f, stand + Vector3.up * 1.42f + turn * Vector3.forward * .25f, .09f, .9f);
-    }
-
-    /// <summary>
-    /// Door of the bar on the barrier <paramref name="barrier"/>, whose switching it follows: two leaves that open away from the fight, a frame and the name.
-    /// </summary>
-    internal static void BarDoor(Transform barrier, float width, Vector3 inward)
-    {
-        var style = NoirStyle.Load(); if (!style || !barrier.parent) return;
-        const float high = 2.5f; var look = new GameObject("Porta do bar").AddComponent<NoirGateLook>(); look.transform.SetParent(barrier.parent, false); look.transform.SetPositionAndRotation(barrier.position, Quaternion.LookRotation(inward));
-        Transform Leaf(int side)
-        {
-            float leaf = width * .5f - .22f; var pivot = new GameObject(side < 0 ? "Folha esquerda" : "Folha direita").transform; pivot.SetParent(look.transform, false); pivot.localPosition = new Vector3(side * (width * .5f - .2f), 0f, 0f); var solid = new ServerCoreGeometry(); var lines = new NoirTones();
-            Vector3 foot = new Vector3(-side * leaf * .5f, .04f, 0f), size = new Vector3(leaf, high - .2f, .09f); solid.Block(foot + Vector3.up * size.y * .5f, size, None); lines.Edges(foot, size + Vector3.one * .02f, None, .05f, .95f);
-            for (int s = -1; s <= 1; s += 2) { float x = leaf * .32f, z = s * .06f; lines.Quad(foot + new Vector3(-x, 1.1f, z), foot + new Vector3(-x, 1.95f, z), foot + new Vector3(x, 1.95f, z), foot + new Vector3(x, 1.1f, z), .7f); lines.Bar(foot + new Vector3(-side * leaf * .4f, .8f, z * 1.6f), foot + new Vector3(-side * leaf * .4f, 1.3f, z * 1.6f), .05f, 1f); }
-            NoirTramLook.Piece("Folha", pivot, solid.ToMesh("Folha"), style.materials.wall, Vector3.zero, None, Vector3.one, true); Tones("Traços da folha", pivot, lines, style); return pivot;
-        }
-        look.Swings(Leaf(-1), Leaf(1), 82f);
-        var posts = new ServerCoreGeometry(); var edge = new NoirTones(); Vector3 lintel = Vector3.up * high, beam = new Vector3(width + .4f, .22f, .3f);
-        for (int s = -1; s <= 1; s += 2) { Vector3 foot = Vector3.right * s * (width * .5f), post = new Vector3(.3f, high, .3f); posts.Block(foot + Vector3.up * high * .5f, post, None); edge.Edges(foot, post + Vector3.one * .02f, None, .05f, .95f); }
-        posts.Block(lintel + Vector3.up * .11f, beam, None); edge.Edges(lintel, beam + Vector3.one * .02f, None, .05f, .95f);
-        // The name hangs over the door, always readable from the camera, which looks along +z of the world.
-        var toCamera = look.transform.InverseTransformDirection(Vector3.back); var right = look.transform.InverseTransformDirection(Vector3.right); Vector3 sign = lintel + Vector3.up * .75f; float half = NoirTones.WidthOf("BAR") * .7f * .5f + .2f;
-        Vector3 Q(float x, float y, float z) => sign + right * x + Vector3.up * y + toCamera * z; edge.Quad(Q(-half, -.48f, 0f), Q(-half, .48f, 0f), Q(half, .48f, 0f), Q(half, -.48f, 0f), .02f); edge.Text("BAR", Q(0f, 0f, .04f), right, Vector3.up, .7f, 1f, 1f);
-        for (int s = -1; s <= 1; s += 2) { edge.Bar(Q(-half, s * .48f, .02f), Q(half, s * .48f, .02f), .06f, 1f); edge.Bar(Q(s * half, -.48f, .02f), Q(s * half, .48f, .02f), .06f, 1f); }
-        var frame = new GameObject("Batente").transform; frame.SetParent(look.transform, false); NoirTramLook.Piece("Madeira", frame, posts.ToMesh("Batente"), style.materials.wall, Vector3.zero, None, Vector3.one, true); Tones("Traços do batente", frame, edge, style);
-        look.Watch(barrier.gameObject);
-    }
-
-    /// <summary>Soft light on the floor with the radius of the danger, as under a street lamp.</summary>
-    protected Renderer Pool(Vector3 at, float radius)
-    {
-        var pool = NoirTramLook.Piece("Luz no chão", transform, Style.meshes.square, Style.materials.pool, at + Vector3.up * .012f, None, new Vector3(radius, 1f, radius), false);
-        var block = new MaterialPropertyBlock(); block.SetFloat(LevelId, 1f); block.SetFloat(RadiusId, radius); pool.SetPropertyBlock(block); return pool;
-    }
+    /// <summary>Door of the bar on the barrier <paramref name="barrier"/>, whose switching it follows. <paramref name="inward"/> points into the room.</summary>
+    internal static void BarDoor(Transform barrier, float width, Vector3 inward) => NoirRunArt.BarDoor(barrier, width, inward);
 }
 
-/// <summary>Winch, rope and chandelier: it drops along the warning and its candles go out on the floor.</summary>
+/// <summary>
+/// Winch, chain and chandelier. The chain runs out along the warning, the chandelier drops at the end of it, breaks and its light goes out.
+/// While it hangs it turns almost to nothing whenever it covers somebody.
+/// </summary>
 public sealed class NoirChandelierLook : NoirPropLook
 {
-    private const float Rest = .25f;
-    private NoirChandelier _rule; private Transform _ring; private Component _candles, _light, _rope; private Vector3 _fall;
+    private const float Rest = .16f, Wide = 1.5f, Faded = .16f, LookSeconds = .08f, Ceiling = 1.5f;
+    private static readonly int OpacityId = Shader.PropertyToID("_OcclusionOpacity");
+    private static readonly Collider[] Overlaps = new Collider[64];
+    private NoirChandelier _rule; private Transform _ring, _wheel, _loose; private Component _candles, _light, _chain, _stub, _rush, _glass; private Renderer[] _hanging; private Vector3 _fall, _pull; private Camera _camera;
+    private float _opacity = 1f, _wait; private bool _covers; private MaterialPropertyBlock _fade;
 
     public void Configure(NoirChandelier rule) { _rule = rule; _fall = transform.InverseTransformPoint(rule.FallPoint); Bind(rule); }
 
     protected override void Build()
     {
-        float radius = _rule.Tuning.radius; Danger(NoirRoomArt.HazardDisc(transform, _fall + Vector3.up * .022f, radius), _fall, radius);
-        StrikeBase(transform); var winch = new NoirTones(); Vector3 hub = Vector3.up * 1.05f;
-        for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8f, b = a + Mathf.PI / 8f; Vector3 P(float t) => hub + new Vector3(0f, Mathf.Sin(t), Mathf.Cos(t)) * .42f; winch.Bar(P(a), P(b), .09f, 1f); if (i % 4 == 0) winch.Bar(hub, P(a), .06f, .9f); }
-        winch.Bar(Vector3.zero, hub, .16f, .5f); Draw("Roda do guincho", transform, winch);
+        float radius = _rule.Tuning.radius; Danger(NoirRoomArt.HazardDisc(transform, _fall + Vector3.up * .022f, radius)); StrikeBase(transform); Vector3 hub = Vector3.up * 1.25f;
+        var post = new ServerCoreGeometry(); post.Loft(Vector3.zero, None, 8, (.25f, .1f), (1.7f, .08f)); post.Loft(hub, transform.localRotation * Quaternion.Euler(90f, 0f, 0f), 10, (-.16f, .16f), (.16f, .16f)); Draw("Poste do guincho", transform, post, Style.materials.iron, true);
+        // The wheel faces the camera, whatever the angle of the winch.
+        _wheel = Group("Roda do guincho", transform, hub); _wheel.position += Vector3.back * .22f; _wheel.rotation = None; var wheel = new NoirTones();
+        for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8f, b = a + Mathf.PI / 8f; Vector3 P(float t, float r) => new Vector3(Mathf.Sin(t), Mathf.Cos(t), 0f) * r; wheel.Bar(P(a, .46f), P(b, .46f), .09f, .95f); if (i % 4 == 2) { wheel.Bar(Vector3.zero, P(a, .46f), .055f, .7f); wheel.Bar(P(a, .46f), P(a, .58f), .06f, .8f); } }
+        wheel.Disc(Vector3.back * .05f, Vector3.right, Vector3.up, .13f, .75f, NoirTones.Paint, 0f, 12); Draw("Aro", _wheel, wheel);
 
-        _light = Pool(_fall, radius * 1.05f); Vector3 beam = _fall + Vector3.up * (_rule.Height + 1.4f); var rope = new NoirTones(); rope.Bar(hub, beam, .045f, .6f); rope.Bar(beam, _fall + Vector3.up * _rule.Height, .045f, .6f); _rope = Draw("Corda", transform, rope);
-        _ring = Group("Lustre", transform, _fall + Vector3.up * _rule.Height); var iron = new NoirTones(); var flames = new NoirTones(); float wide = radius * .62f;
-        iron.Ring(Vector3.zero, wide, .12f, .95f, 20); iron.Ring(Vector3.up * .3f, wide * .5f, .09f, .95f, 14);
-        for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f; var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); iron.Bar(way * wide, Vector3.up * .3f, .06f, .8f); iron.Bar(way * wide, way * wide + Vector3.up * .22f, .08f, .8f); flames.Bar(way * wide + Vector3.up * .28f, way * wide + Vector3.up * .5f, .14f, 1f, 1f); }
-        iron.Bar(Vector3.up * .3f, Vector3.up * .75f, .08f, .8f); Draw("Ferro", _ring, iron); _candles = Draw("Velas", _ring, flames);
+        if (Style.materials.houseLight) { var pool = new NoirRunArt.Lights(); pool.Disc(_fall + Vector3.up * .012f, radius * 1.12f, .085f); _light = NoirTramLook.Piece("Luz do lustre", transform, pool.ToMesh("Luz do lustre"), Style.materials.houseLight, Vector3.zero, None, Vector3.one, false); } else _light = Group("Luz do lustre", transform, _fall);
+        Vector3 beam = _fall + Vector3.up * (_rule.Height + Ceiling); _pull = (beam - hub).normalized; var chain = new NoirTones(); Links(chain, hub, beam, .045f, .5f); _chain = Draw("Corrente", transform, chain);
+        // The end that got loose flies up in waves.
+        _loose = Group("Corrente solta", transform, hub); var loose = new NoirTones(); Vector3 sag = Vector3.Cross(_pull, Vector3.right).normalized, before = Vector3.zero;
+        for (int k = 1; k <= 16; k++) { float t = k / 16f; var next = _pull * 4.2f * t + sag * .3f * Mathf.Sin(t * 13f) * t; loose.Bar(before, next, .06f, .75f); before = next; } Draw("Elos", _loose, loose); Show(_loose, false);
+
+        _ring = Group("Lustre", transform, _fall + Vector3.up * _rule.Height); var iron = new NoirTones(); var flames = new NoirTones(); var stub = new NoirTones(); var core = new ServerCoreGeometry();
+        core.Loft(Vector3.zero, None, 10, (-.12f, .05f), (0f, .17f), (.42f, .1f), (.5f, .22f), (.62f, .06f)); iron.Ring(Vector3.zero, Wide, .1f, .95f, 26); iron.Ring(Vector3.up * .42f, Wide * .56f, .085f, .95f, 18);
+        Arms(10, Wide, 0f); Arms(6, Wide * .56f, .42f); Links(stub, Vector3.up * .6f, Vector3.up * Ceiling, .05f, .6f);
+        void Arms(int count, float wide, float y)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float a = i * Mathf.PI * 2f / count; Vector3 way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)), tip = way * wide + Vector3.up * y, across = new Vector3(way.z, 0f, -way.x); iron.Bar(way * .12f + Vector3.up * (y + .08f), tip, .035f, .65f); iron.Bar(tip + Vector3.up * .06f, tip + Vector3.up * .2f, .09f, .85f);
+                for (int k = 0; k < 3; k++) { Vector3 drop = tip + Vector3.down * (.14f + .13f * k); float s = .045f - .009f * k; iron.Quad(drop + Vector3.up * s, drop + Vector3.right * s, drop - Vector3.up * s * 1.4f, drop - Vector3.right * s, .75f); }
+                // Two crossed leaves of flame.
+                Vector3 wick = tip + Vector3.up * .24f; foreach (var side in new[] { way, across }) flames.Quad(wick, wick + side * .075f + Vector3.up * .11f, wick + Vector3.up * .32f, wick - side * .075f + Vector3.up * .11f, 1f, 1f);
+            }
+        }
+        var metal = Draw("Miolo", _ring, core, Style.materials.iron, false); var hoops = Draw("Ferro", _ring, iron); var candles = Draw("Velas", _ring, flames); var short_ = Draw("Corrente do lustre", _ring, stub); _candles = candles; _stub = short_; _hanging = new[] { metal, hoops, candles, short_ };
+
+        var rush = new NoirTones(); for (int i = -3; i <= 3; i++) { float x = i * .42f, low = .9f + .12f * Mathf.Abs(i); rush.Bar(new Vector3(x, low, (i * 5 % 3) * .3f), new Vector3(x, low + 1f + .2f * (i & 1), (i * 5 % 3) * .3f), .035f, .75f); }
+        _rush = Draw("Riscos da queda", _ring, rush);
+        var glass = new NoirTones(); var random = new System.Random(11);
+        for (int i = 0; i < 34; i++)
+        {
+            float a = (float)random.NextDouble() * 6.283f, r = Mathf.Lerp(.4f, 1f, Mathf.Sqrt((float)random.NextDouble())) * radius * .92f, s = .035f + .05f * (float)random.NextDouble(), t = (float)random.NextDouble() * 3f; Vector3 at = _fall + new Vector3(Mathf.Sin(a) * r, .02f, Mathf.Cos(a) * r), x = new Vector3(Mathf.Sin(t), 0f, Mathf.Cos(t)) * s, z = new Vector3(x.z, 0f, -x.x) * .55f;
+            glass.Quad(at - x, at + z, at + x * 1.2f, at - z * .6f, .5f + .3f * (float)random.NextDouble());
+        }
+        _glass = Draw("Cacos no chão", transform, glass); Show(_glass, false); Show(_rush, false); Entered(_rule.State, _rule.State);
     }
 
-    protected override void Landed() { NoirInk.Splinters(_rule.FallPoint + Vector3.up * .5f, 14); }
+    private static void Links(NoirTones into, Vector3 a, Vector3 b, float thick, float tone)
+    {
+        float length = (b - a).magnitude; int count = Mathf.Max(2, Mathf.RoundToInt(length / .2f)); Vector3 way = (b - a) / count;
+        for (int i = 0; i < count; i++) into.Bar(a + way * (i + .2f), a + way * (i + .75f), i % 2 == 0 ? thick : thick * .6f, i % 2 == 0 ? tone : tone * .7f);
+    }
+
+    protected override void Entered(NoirPropState state, NoirPropState before)
+    {
+        bool ready = state == NoirPropState.Ready, warning = state == NoirPropState.Warning, up = ready || warning;
+        Show(_chain, ready); Show(_loose, warning); Show(_candles, up); Show(_stub, up); Show(_light, up); Show(_glass, !up); if (!warning) Show(_rush, false);
+        if (!ready) { _covers = false; }
+        if (before == NoirPropState.Warning && !up) { Strike(_fall + Vector3.up * .25f, _rule.Tuning.radius, 1f, 14); NoirInk.Splinters(_rule.FallPoint + Vector3.up * .5f, 20); }
+    }
 
     protected override void Paint(NoirPropState state)
     {
-        float fall = _rule.WarningProgress; fall *= fall * fall; // it gives way first, then drops
-        _ring.localPosition = _fall + Vector3.up * Mathf.Lerp(_rule.Height, Rest, fall); _ring.localRotation = state == NoirPropState.Warning ? Quaternion.Euler(Mathf.Sin(Time.time * 26f) * 4f, 0f, Mathf.Cos(Time.time * 21f) * 4f) : state == NoirPropState.Ready ? None : Quaternion.Euler(6f, 20f, 3f);
-        bool lit = state == NoirPropState.Ready || state == NoirPropState.Warning; Show(_candles, lit); Show(_light, state == NoirPropState.Ready); Show(_rope, state == NoirPropState.Ready);
+        float warning = _rule.WarningProgress, fall = Mathf.Clamp01((warning - .45f) / .55f); fall *= fall; // it gives way first, then drops
+        if (state == NoirPropState.Warning)
+        {
+            float jolt = Mathf.Clamp01(warning * 6f); _ring.localPosition = _fall + Vector3.up * (Mathf.Lerp(_rule.Height, Rest, fall) - .12f * jolt * (1f - fall)); _ring.localRotation = Quaternion.Euler(Wave(24f) * 5f, 0f, Wave(19f, 1f) * 5f);
+            _wheel.localRotation = Quaternion.Inverse(transform.localRotation) * Quaternion.Euler(0f, 0f, 900f * warning * warning + 120f * warning); _loose.localPosition = Vector3.up * 1.25f + _pull * (7f * warning * warning); _loose.localRotation = Quaternion.Euler(Wave(31f) * 4f, Wave(27f) * 4f, 0f); Show(_rush, fall > .12f);
+        }
+        else if (state == NoirPropState.Ready) { _ring.localPosition = _fall + Vector3.up * _rule.Height; _ring.localRotation = Quaternion.Euler(Wave(.9f) * .9f, 0f, Wave(.7f, 2f) * .9f); }
+        else { _ring.localPosition = _fall + Vector3.up * Rest; _ring.localRotation = Quaternion.Euler(3f, 20f, 2f); }
+
+        if ((_wait -= Time.deltaTime) <= 0f) { _wait = LookSeconds; _covers = (state == NoirPropState.Ready || state == NoirPropState.Warning && fall < .3f) && Covers(); }
+        float goal = !_covers ? 1f : state == NoirPropState.Ready ? Faded : .5f; if (_opacity == goal) return;
+        _opacity = Mathf.MoveTowards(_opacity, goal, Time.deltaTime * 6f); _fade ??= new MaterialPropertyBlock(); _fade.SetFloat(OpacityId, _opacity); foreach (var piece in _hanging) piece.SetPropertyBlock(_fade);
+    }
+
+    /// <summary>Somebody stands where the camera sees the chandelier.</summary>
+    private bool Covers()
+    {
+        if (!_camera) _camera = Camera.main; if (!_camera) return false;
+        Vector3 eye = _camera.transform.position, centre = _rule.FallPoint; float height = _rule.Height, reach = Wide + .45f;
+        Vector3 ground = eye + (centre + Vector3.up * height - eye) * (eye.y / Mathf.Max(eye.y - height, 1f)); // the spot of the floor behind its middle
+        int count = Physics.OverlapBoxNonAlloc(new Vector3((ground.x + centre.x) * .5f, 1f, (ground.z + centre.z) * .5f), new Vector3(Mathf.Abs(ground.x - centre.x) * .5f + reach + .5f, 1f, Mathf.Abs(ground.z - centre.z) * .5f + reach + .5f), Overlaps, None, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            var actor = Overlaps[i].GetComponentInParent<Actor>(); if (!actor || actor.IsDead) continue; Vector3 foot = actor.transform.position;
+            for (float y = .2f; y < 2.2f; y += .8f) { Vector3 way = foot + Vector3.up * y - eye, at = eye + way * ((eye.y - height) / Mathf.Max(-way.y, .01f)); at -= centre; if (at.x * at.x + at.z * at.z < reach * reach) return true; }
+        }
+        return false;
     }
 }
 
-/// <summary>Hydrant, jet and puddle. The puddle is round with a clear rim, unlike the electric one, which is a dashed rectangle with sparks.</summary>
+/// <summary>Hydrant, jet and puddle. The puddle is black with a white wavy rim, unlike the electric one, which is a dashed rectangle with sparks.</summary>
 public sealed class NoirHydrantLook : NoirPropLook
 {
-    private NoirHydrant _rule; private Component _jet, _puddle, _cap;
+    private const float JetSeconds = 1.7f, DrySeconds = .9f;
+    private NoirHydrant _rule; private Transform _body, _leak, _puddle, _wave; private Component _jetA, _jetB, _cap; private float _spray;
 
     public void Configure(NoirHydrant rule) { _rule = rule; Bind(rule); }
 
     protected override void Build()
     {
-        float radius = _rule.Tuning.radius; Danger(NoirRoomArt.HazardDisc(transform, Vector3.up * .022f, radius), Vector3.zero, radius); StrikeBase(transform);
-        var iron = new ServerCoreGeometry(); iron.Loft(Vector3.zero, None, 10, (0f, .27f), (.12f, .27f)); iron.Loft(Vector3.zero, None, 10, (.12f, .2f), (.72f, .2f)); for (int s = -1; s <= 1; s += 2) iron.Loft(new Vector3(s * .2f, .55f, 0f), Quaternion.Euler(0f, 0f, -s * 90f), 8, (0f, .11f), (.14f, .11f));
-        NoirTramLook.Piece("Corpo", transform, iron.ToMesh("Hidrante"), Style.materials.iron, Vector3.zero, None, Vector3.one, true); var rims = new NoirTones(); rims.Ring(Vector3.up * .12f, .28f, .05f, .9f); rims.Ring(Vector3.up * .72f, .23f, .05f, 1f); for (int s = -1; s <= 1; s += 2) rims.Disc(new Vector3(s * .35f, .55f, 0f), Vector3.forward, Vector3.up, .11f, .9f); Draw("Traços", transform, rims);
-        var cap = new NoirTones(); cap.Ring(Vector3.up * .8f, .18f, .06f, 1f); cap.Ring(Vector3.up * .92f, .09f, .06f, 1f); _cap = Draw("Tampa", transform, cap);
+        float radius = _rule.Tuning.radius; Danger(NoirRoomArt.HazardDisc(transform, Vector3.up * .022f, radius)); StrikeBase(transform); _body = Group("Hidrante", transform, Vector3.zero);
+        var iron = new ServerCoreGeometry(); iron.Loft(Vector3.zero, None, 10, (.28f, .27f), (.36f, .27f)); iron.Loft(Vector3.zero, None, 10, (.36f, .2f), (.86f, .2f)); foreach (int s in new[] { -1, 1 }) iron.Loft(new Vector3(s * .18f, .68f, 0f), Quaternion.Euler(0f, 0f, -s * 90f), 8, (0f, .11f), (.17f, .11f)); iron.Loft(new Vector3(0f, .62f, -.18f), Quaternion.Euler(-90f, 0f, 0f), 8, (0f, .13f), (.1f, .13f));
+        Draw("Corpo", _body, iron, Style.materials.iron, true); var rims = new NoirTones(); rims.Ring(Vector3.up * .36f, .28f, .045f, .85f); rims.Ring(Vector3.up * .86f, .22f, .05f, .95f); foreach (int s in new[] { -1, 1 }) { rims.Bar(new Vector3(s * .205f, .38f, 0f), new Vector3(s * .205f, .56f, 0f), .035f, .8f); rims.Disc(new Vector3(s * .36f, .68f, 0f), Vector3.forward, Vector3.up, .11f, .85f); } rims.Disc(new Vector3(0f, .62f, -.29f), Vector3.right, Vector3.up, .13f, .85f, NoirTones.Paint, .08f); Draw("Traços", _body, rims);
+        var top = Group("Tampa", _body, Vector3.up * .86f); var dome = new ServerCoreGeometry(); dome.Loft(Vector3.zero, None, 10, (0f, .23f), (.1f, .21f), (.22f, .1f), (.3f, .045f)); Draw("Domo", top, dome, Style.materials.iron, true); var cap = new NoirTones(); cap.Ring(Vector3.up * .1f, .215f, .04f, .95f); cap.Bar(Vector3.up * .28f, Vector3.up * .34f, .08f, .95f); Draw("Traços da tampa", top, cap); _cap = top;
 
-        var water = new NoirTones(); const int streams = 22;
-        for (int i = 0; i < streams; i++)
-        {
-            float a = i * Mathf.PI * 2f / streams, far = radius * (i % 3 == 0 ? .5f : .85f), high = i % 3 == 0 ? 3.4f : 2.6f; var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); Vector3 before = Vector3.up * .8f;
-            for (int k = 1; k <= 7; k++) { float t = k / 7f; var next = way * far * t + Vector3.up * (.8f * (1f - t) + high * 4f * t * (1f - t)); water.Bar(before, next, .05f, .95f); before = next; }
-        }
-        water.Bar(Vector3.up * .7f, Vector3.up * 3.2f, .16f, 1f); _jet = Draw("Jato", transform, water);
+        _leak = Group("Vazamento", transform, Vector3.up * .72f); var drips = new NoirTones(); foreach (var (yaw, far) in new[] { (75f, 1f), (-80f, .9f), (195f, .7f), (150f, .55f), (20f, .6f) }) Arc(drips, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, .2f, far, .35f, -.7f, .045f, .95f, 6); Draw("Fios", _leak, drips);
+        _jetA = Jet(3); _jetB = Jet(8);
 
-        var pool = new NoirTones(); Vector3 P(int i, float r) { float a = i * Mathf.PI * 2f / 48f; r *= 1f - .05f * (1f + Mathf.Sin(a * 5f + 1f)); return new Vector3(Mathf.Sin(a) * r, .014f, Mathf.Cos(a) * r); }
-        for (int i = 0; i < 48; i++)
+        _puddle = Group("Poça", transform, Vector3.up * .014f); var pool = new NoirTones(); const int sides = 56;
+        Vector3 Edge(int i, float r, float y) { float a = i * Mathf.PI * 2f / sides; r *= 1f - .045f * (1f + Mathf.Sin(a * 5f + 1f)) - .02f * (1f + Mathf.Sin(a * 3f)); return new Vector3(Mathf.Sin(a) * r, y, Mathf.Cos(a) * r); }
+        for (int i = 0; i < sides; i++)
         {
-            pool.Quad(Vector3.up * .014f, P(i, radius), P(i + 1, radius), Vector3.up * .014f, .035f);
-            foreach (var (r, thick, tone) in new[] { (radius, .07f, .85f), (radius * .68f, .03f, .3f), (radius * .36f, .03f, .3f) }) pool.Quad(P(i, r - thick) + Vector3.up * .003f, P(i, r) + Vector3.up * .003f, P(i + 1, r) + Vector3.up * .003f, P(i + 1, r - thick) + Vector3.up * .003f, tone);
+            pool.Quad(Vector3.zero, Edge(i, radius, 0f), Edge(i + 1, radius, 0f), Vector3.zero, .055f); pool.Quad(Edge(i, radius - .1f, .002f), Edge(i, radius, .002f), Edge(i + 1, radius, .002f), Edge(i + 1, radius - .1f, .002f), .88f);
+            pool.Quad(Edge(i, radius * .74f, .002f), Edge(i, radius * .74f + .035f, .002f), Edge(i + 1, radius * .74f + .035f, .002f), Edge(i + 1, radius * .74f, .002f), .32f);
         }
-        _puddle = Draw("Poça", transform, pool);
+        Draw("Água", _puddle, pool); _wave = Group("Onda", _puddle, Vector3.up * .003f); var wave = new NoirTones(); for (int i = 0; i < sides; i++) wave.Quad(Edge(i, radius * .97f, 0f), Edge(i, radius, 0f), Edge(i + 1, radius, 0f), Edge(i + 1, radius * .97f, 0f), .5f); Draw("Anel", _wave, wave); Entered(_rule.State, _rule.State);
+
+        Transform Jet(int seed)
+        {
+            var jet = Group("Jato", transform, Vector3.up * .8f); var water = new NoirTones(); var random = new System.Random(seed); float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            for (int i = 0; i < 22; i++) { float a = Next(0f, 6.28f), r = Next(0f, .15f); Vector3 foot = new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r); water.Bar(foot, foot * 1.7f + Vector3.up * Next(1.7f, 2.9f), Next(.05f, .12f), i % 4 == 0 ? .55f : 1f); }
+            for (int i = 0; i < 24; i++) { float a = i * Mathf.PI / 12f + Next(-.1f, .1f); Arc(water, new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)), .08f, Next(.3f, .84f) * radius, Next(1.9f, 2.8f), -.78f, Next(.03f, .065f), i % 3 == 0 ? .62f : 1f, 8); }
+            // Crown where it falls back.
+            for (int i = 0; i < 18; i++) { float a = i * Mathf.PI / 9f + Next(-.12f, .12f), r = Next(.45f, .85f) * radius; Vector3 at = new Vector3(Mathf.Sin(a) * r, -.76f, Mathf.Cos(a) * r); foreach (float s in new[] { -.09f, .09f }) water.Bar(at, at + new Vector3(s, Next(.12f, .28f), 0f), .03f, .85f); }
+            Draw("Água", jet, water); return jet;
+        }
+    }
+
+    /// <summary>Thread of water that leaves up to <paramref name="top"/> and falls to <paramref name="end"/>.</summary>
+    private static void Arc(NoirTones into, Vector3 way, float near, float far, float top, float end, float thick, float tone, int steps)
+    { Vector3 before = way * near; for (int k = 1; k <= steps; k++) { float t = k / (float)steps; var next = way * Mathf.Lerp(near, far, t) + Vector3.up * (top * 4f * t * (1f - t) * (1f - t * .25f) + end * t * t); into.Bar(before, next, thick, tone); before = next; } }
+
+    protected override void Entered(NoirPropState state, NoirPropState before)
+    {
+        bool closed = state == NoirPropState.Ready || state == NoirPropState.Warning, open = state == NoirPropState.Acting; Show(_cap, closed); Show(_leak, state == NoirPropState.Warning); Show(_puddle, open); Show(_jetA, open); Show(_jetB, false);
+        if (before == NoirPropState.Warning && open) { Strike(Vector3.up * .5f, _rule.Tuning.radius, .8f, 0, false); NoirInk.Splinters(transform.position + Vector3.up * 1.6f, 24); _spray = .12f; }
     }
 
     protected override void Paint(NoirPropState state)
     {
-        bool open = state == NoirPropState.Acting; float left = _rule.WaterLeft, since = open ? _rule.Elapsed : 0f; Show(_cap, state == NoirPropState.Ready || state == NoirPropState.Warning); Show(_puddle, open && left > 0f); Show(_jet, open && since < 1.6f);
-        // It keeps its size while it slows, and only dries in the last moment.
-        if (open) { float grow = Mathf.Min(1f, .4f + since * 4f) * Mathf.Clamp01(left * 12f + .001f); _puddle.transform.localScale = new Vector3(grow, 1f, grow); float jet = since < 1.6f ? Mathf.Sin(Mathf.Clamp01(since / 1.6f + .12f) * Mathf.PI) * (.94f + .06f * Mathf.Sin(Time.time * 40f)) : 0f; _jet.transform.localScale = new Vector3(1f, Mathf.Max(.05f, jet), 1f); }
-        else if (state == NoirPropState.Warning) { transform.localScale = Vector3.one; _cap.transform.localPosition = Random.insideUnitSphere * .04f; }
-        else _cap.transform.localPosition = Vector3.zero;
+        if (state == NoirPropState.Warning)
+        {
+            float p = _rule.WarningProgress; _body.localPosition = new Vector3(Wave(61f) * .035f, 0f, Wave(53f, 1f) * .02f) * (.4f + p); _body.localRotation = Quaternion.Euler(Wave(47f) * 3f * p, 0f, Wave(57f) * 4f * p); _cap.transform.localPosition = Vector3.up * (.86f + .07f * p * Mathf.Abs(Wave(37f)));
+            float spurt = (.45f + .75f * p) * (.85f + .15f * Wave(43f)); _leak.localScale = new Vector3(spurt, .75f + .35f * p, spurt); return;
+        }
+        if (_body.localPosition != Vector3.zero) { _body.localPosition = Vector3.zero; _body.localRotation = None; _cap.transform.localPosition = Vector3.up * .86f; }
+        if (state != NoirPropState.Acting) return;
+        // The puddle keeps the size of its harm while it slows, and only withers in the last moment.
+        float since = _rule.Elapsed, left = _rule.WaterLeft * _rule.Tuning.puddleSeconds, grow = Mathf.Min(1f, .35f + since * 5f) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(left / DrySeconds)); _puddle.localScale = new Vector3(Mathf.Max(.001f, grow), 1f, Mathf.Max(.001f, grow));
+        float ring = Mathf.Repeat(since * .8f, 1f); _wave.localScale = new Vector3(.12f + .82f * ring, 1f, .12f + .82f * ring);
+        // Two drawings by turns: the water never stands still. Afterwards it only bubbles.
+        bool first = Mathf.Repeat(since * 13f, 1f) < .5f; float force = since < JetSeconds ? Mathf.Clamp01(since * 9f) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((JetSeconds - since) / .55f)) : 0f, bubble = .13f * Mathf.Clamp01(left / DrySeconds), high = Mathf.Max(bubble, force); Show(_jetA, first && high > .01f); Show(_jetB, !first && high > .01f);
+        float width = Mathf.Lerp(.16f, 1f, Mathf.Clamp01(force * 1.6f)); var size = new Vector3(width, high * 1.06f, width); _jetA.transform.localScale = _jetB.transform.localScale = size; float drop = Mathf.Lerp(.86f, .8f, force); _jetA.transform.localPosition = _jetB.transform.localPosition = Vector3.up * drop;
+        if (force > .5f && (_spray -= Time.deltaTime) <= 0f) { _spray = .12f; NoirInk.Splinters(transform.position + Vector3.up * 2.4f, 3); }
     }
 }
 
-/// <summary>The car of the city with a striped tail: strike there. It rocks during the warning.</summary>
+/// <summary>
+/// The car of the city with a striped tail: strike there. During the warning its lamps wake and its tail shakes; it leaves with lines of
+/// speed and dust, and ends in a crash.
+/// </summary>
 public sealed class NoirCarLook : NoirPropLook
 {
-    private NoirCar _rule; private Transform _car, _lines;
+    private NoirCar _rule; private Transform _car, _lines, _rush, _skid; private Component _lamps, _beam; private float _half, _dust;
 
     public void Configure(NoirCar rule) { _rule = rule; Bind(rule); }
 
     protected override void Build()
     {
-        var lane = _rule.Tuning.lane; float middle = _rule.LaneCentre; Danger(NoirRoomArt.HazardArea(transform, new Vector3(0f, .022f, middle), lane), new Vector3(0f, 0f, middle + lane.y * .5f), lane.x * .8f);
+        var lane = _rule.Tuning.lane; var size = _rule.Tuning.size; _half = size.z * .5f; Danger(NoirRoomArt.HazardArea(transform, new Vector3(0f, .022f, _rule.LaneCentre), lane));
         // Under the body, so the camera fades it as any cover, except its lines: the tail to strike is seen even with Dante right behind it.
         // The drawn car is 4.8 m long.
-        _car = NoirRoomArt.GateCar(_rule.Body, Style); _car.localScale = new Vector3(_rule.Tuning.size.x / 1.9f, 1f, _rule.Tuning.size.z / 4.8f);
-        var tail = new NoirTones(); float half = _rule.Tuning.size.x * .44f, z = -_rule.Tuning.size.z * .5f - .03f; const int stripes = 8;
-        for (int i = 0; i < stripes; i++) { float a = Mathf.Lerp(-half, half, i / (float)stripes), b = Mathf.Lerp(-half, half, (i + 1f) / stripes); tail.Quad(new Vector3(b, .32f, z), new Vector3(b, .62f, z), new Vector3(a, .62f, z), new Vector3(a, .32f, z), i % 2 == 0 ? 1f : .02f); tail.Quad(new Vector3(a, .011f, z - .5f), new Vector3(a, .011f, z - .15f), new Vector3(b, .011f, z - .15f), new Vector3(b, .011f, z - .5f), i % 2 == 0 ? 1f : .02f); }
-        _lines = Group("Traços do carro", transform, Vector3.zero); Draw("Listras da traseira", _lines, tail);
-        foreach (string label in new[] { "Vidros", "Faróis" }) { var piece = _car.Find(label); if (piece) piece.SetParent(_lines, true); }
+        _car = NoirRoomArt.GateCar(_rule.Body, Style); _car.localScale = new Vector3(size.x / 1.9f, 1f, size.z / 4.8f); _lines = Group("Traços do carro", transform, Vector3.zero);
+        var glass = _car.Find("Vidros"); if (glass) glass.SetParent(_lines, true); var lamps = _car.Find("Faróis"); if (lamps) { lamps.SetParent(_lines, true); _lamps = lamps; }
+        // It lies on the floor of the fight, not on the street 8 cm below.
+        var beam = _car.Find("Facho"); if (beam) { beam.SetParent(_lines, true); beam.localPosition = Vector3.up * .028f; _beam = beam; }
+
+        var mark = Group("Marca de golpe", _lines, Vector3.zero); var tail = new NoirTones(); float wide = size.x * .44f, z = -_half - .04f; const int stripes = 9; Vector3 T(float x, float y, float off) => new Vector3(x, y, z - off);
+        for (int i = 0; i < stripes; i++) { float a = Mathf.Lerp(-wide, wide, i / (float)stripes), b = Mathf.Lerp(-wide, wide, (i + 1f) / stripes), tone = i % 2 == 0 ? .95f : .02f; tail.Quad(T(b - .05f, .3f, 0f), T(b + .05f, .62f, 0f), T(a + .05f, .62f, 0f), T(a - .05f, .3f, 0f), tone); tail.Quad(T(a, .011f, .45f), T(a, .011f, .2f), T(b, .011f, .2f), T(b, .011f, .45f), tone); }
+        Draw("Listras da traseira", mark, tail); Mark(mark);
+
+        var rush = new NoirTones(); _rush = Group("Riscos de velocidade", transform, Vector3.zero); for (int i = 0; i < 11; i++) { float x = Mathf.Lerp(-1f, 1f, i / 10f), y = .12f + .36f * (i * 5 % 4), from = -.25f - .3f * (i * 3 % 4); rush.Bar(new Vector3(x, y, from), new Vector3(x, y, from - 1.4f - .55f * (i * 7 % 3)), .045f, i % 3 == 0 ? .55f : .85f); } Draw("Riscos", _rush, rush);
+        var skid = new NoirTones(); _skid = Group("Marcas de pneu", transform, new Vector3(0f, .009f, -_half + .75f)); foreach (float x in new[] { -.7f, .7f }) skid.Quad(new Vector3(x - .11f, 0f, 0f), new Vector3(x - .11f, 0f, 1f), new Vector3(x + .11f, 0f, 1f), new Vector3(x + .11f, 0f, 0f), .02f); Draw("Borracha", _skid, skid); Entered(_rule.State, _rule.State);
+    }
+
+    protected override void Entered(NoirPropState state, NoirPropState before)
+    {
+        bool lit = state == NoirPropState.Warning || state == NoirPropState.Acting; if (_lamps) Show(_lamps, lit); if (_beam) Show(_beam, lit); Show(_rush, state == NoirPropState.Acting); Show(_skid, state == NoirPropState.Acting || state == NoirPropState.Spent); _dust = 0f;
+        if (before == NoirPropState.Acting && state == NoirPropState.Spent) Strike(new Vector3(0f, .55f, _rule.Slid + _half), 1.75f, .9f, 8);
     }
 
     protected override void Paint(NoirPropState state)
     {
-        _car.localRotation = state == NoirPropState.Warning ? Quaternion.Euler(Mathf.Sin(Time.time * 34f) * 1.2f, 0f, 0f) : None;
-        _lines.localPosition = _rule.Body.localPosition; _lines.localRotation = _car.localRotation;
+        float shake = state == NoirPropState.Warning ? .5f + _rule.WarningProgress : 0f, slid = _rule.Slid;
+        // It turns on its front wheels: only the tail jumps.
+        var turn = shake > 0f ? Quaternion.Euler(Mathf.Abs(Wave(31f)) * 1.8f * shake, Wave(43f) * .9f * shake, 0f) : None; Vector3 axle = Vector3.forward * _half * .62f, off = axle - turn * axle;
+        _car.localRotation = turn; _car.localPosition = off; _lines.localPosition = _rule.Body.localPosition + off; _lines.localRotation = turn;
+        if (state != NoirPropState.Acting) { if (state == NoirPropState.Spent) _skid.localScale = new Vector3(1f, 1f, Mathf.Max(.01f, slid)); return; }
+        float left = 1f - Mathf.Clamp01(_rule.Elapsed / _rule.Tuning.slideSeconds); _skid.localScale = new Vector3(1f, 1f, Mathf.Max(.01f, slid)); _rush.localPosition = Vector3.forward * (slid - _half); _rush.localScale = new Vector3(1f, 1f, Mathf.Clamp(left * 1.5f, .05f, 1f) * Mathf.Clamp01(slid * .7f));
+        if ((_dust -= Time.deltaTime) <= 0f && left > .1f) { _dust = .05f; NoirInk.Dust(transform.TransformPoint(0f, 0f, slid - _half - .1f), .8f, 3, .75f); }
     }
 }
 
@@ -265,27 +305,43 @@ public sealed class NoirBarTablesLook : MonoBehaviour
 
     public void Configure(NoirBarTables rule)
     {
-        _rule = rule; var style = NoirStyle.Load(); if (!style) return;
-        for (int i = 0; i < rule.Count; i++)
-        {
-            var table = rule.Table(i); var turn = Quaternion.Euler(0f, table.yaw, 0f); float radius = table.size.x * .5f, high = table.size.y;
-            var solid = new ServerCoreGeometry(); var lines = new NoirTones(); solid.Loft(Vector3.zero, Quaternion.identity, 8, (0f, .22f), (.06f, .06f), (high - .06f, .06f)); solid.Loft(Vector3.zero, Quaternion.identity, 16, (high - .06f, radius), (high, radius)); lines.Ring(Vector3.up * high, radius, .06f, .8f, 18); lines.Bar(new Vector3(.12f, high, .1f), new Vector3(.12f, high + .3f, .1f), .09f, .9f);
-            for (int k = 0; k < 3; k++)
-            {
-                var side = Quaternion.Euler(0f, k * 120f, 0f); Vector3 P(float x, float y, float z) => side * new Vector3(x, y, z + radius + .28f);
-                lines.Quad(P(-.2f, .45f, -.2f), P(-.2f, .45f, .2f), P(.2f, .45f, .2f), P(.2f, .45f, -.2f), .3f); for (int s = -1; s <= 1; s += 2) { lines.Bar(P(s * .2f, 0f, .2f), P(s * .2f, .95f, .26f), .045f, .55f); lines.Bar(P(s * .2f, 0f, -.2f), P(s * .2f, .45f, -.2f), .045f, .4f); }
-                for (int s = 0; s < 2; s++) lines.Bar(P(-.2f, .7f + s * .2f, .24f), P(.2f, .7f + s * .2f, .24f), .05f, .6f);
-            }
-            var pieces = new NoirTones(); for (int k = 0; k < 12; k++) { float a = k * 2.4f, r = .15f + k % 4 * .24f; var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var foot = way * r + Vector3.up * .04f; var lie = new Vector3(Mathf.Sin(a * 1.7f), 0f, Mathf.Cos(a * 1.7f)) * (.12f + k % 3 * .08f); pieces.Bar(foot - lie, foot + lie, .05f + k % 2 * .03f, .3f + k % 3 * .12f); }
-            var whole = Make("Mesa " + (i + 1)); NoirTramLook.Piece("Tampo", whole, solid.ToMesh("Mesa"), style.materials.wall, Vector3.zero, Quaternion.identity, Vector3.one, true); Lines(whole, lines); var broken = Make("Mesa quebrada " + (i + 1)); Lines(broken, pieces); broken.gameObject.SetActive(false); _whole.Add(whole.gameObject); _broken.Add(broken.gameObject);
+        _rule = rule; var style = NoirStyle.Load(); if (!style || rule.Count == 0) return;
+        // Every table has the same size: one drawing for all.
+        float radius = rule.Table(0).size.x * .5f, high = rule.Table(0).size.y; var none = Quaternion.identity; var tone = style.materials.tone ? style.materials.tone : style.materials.white;
+        var solid = new ServerCoreGeometry(); var lines = new NoirTones(); solid.Loft(Vector3.zero, none, 10, (0f, .28f), (.05f, .26f), (.08f, .05f), (high - .06f, .05f)); solid.Loft(Vector3.zero, none, 16, (high - .06f, radius), (high, radius)); lines.Disc(Vector3.up * (high + .006f), Vector3.right, Vector3.forward, radius, .075f, NoirTones.Paint, 0f, 22); lines.Ring(Vector3.up * high, radius, .05f, .8f, 22); lines.Ring(Vector3.up * .05f, .27f, .025f, .35f);
+        Vector3 bottle = new Vector3(.12f, high, .1f); lines.Bar(bottle + Vector3.up * .06f, bottle + Vector3.up * .15f, .12f, .7f); lines.Bar(bottle + Vector3.up * .22f, bottle + Vector3.up * .33f, .05f, .7f); foreach (var g in new[] { new Vector3(-.2f, high + .06f, -.12f), new Vector3(.02f, high + .06f, -.32f) }) lines.Bar(g, g + Vector3.up * .06f, .09f, .92f);
+        for (int k = 0; k < 3; k++) { var side = Quaternion.Euler(0f, k * 120f + k * k * 9f, 0f); Chair(solid, lines, side * new Vector3(0f, 0f, radius + .36f), side, 1f); }
 
-            Transform Make(string label) { var made = new GameObject(label).transform; made.SetParent(transform, false); made.localPosition = table.point; made.localRotation = turn; return made; }
-            void Lines(Transform parent, NoirTones tones) => NoirTramLook.Piece("Traços", parent, tones.ToMesh("Traços da mesa"), style.materials.tone ? style.materials.tone : style.materials.white, Vector3.zero, Quaternion.identity, Vector3.one, false);
+        var rubble = new ServerCoreGeometry(); var pieces = new NoirTones();
+        // The top in two halves, the foot fallen, one chair on its back and splinters. All of it low: nothing here stops anybody.
+        foreach (int s in new[] { -1, 1 })
+        {
+            Vector3 at = new Vector3(s * .26f, .06f, s * .16f); var lie = Quaternion.Euler(s * 3f, 24f, s * -5f); const int arc = 9; Vector3 P(int i, float y) { float a = Mathf.PI * i / (arc - 1f); return at + lie * new Vector3(s * Mathf.Sin(a) * radius, y, Mathf.Cos(a) * radius); }
+            for (int i = 0; i + 1 < arc; i++) { pieces.Quad(P(0, .05f), P(i, .05f), P(i + 1, .05f), P(0, .05f), .075f); pieces.Bar(P(i, .05f), P(i + 1, .05f), .04f, .55f); }
+            Vector3 last = P(0, .05f); for (int i = 1; i <= 6; i++) { var next = Vector3.Lerp(P(0, .05f), P(arc - 1, .05f), i / 6f) + lie * new Vector3((i % 2 == 0 ? .05f : -.05f) * (i < 6 ? 1f : 0f), 0f, 0f); pieces.Bar(last, next, .04f, .6f); last = next; }
         }
+        rubble.Loft(new Vector3(-.5f, .06f, -.5f), Quaternion.Euler(88f, 35f, 0f), 8, (0f, .05f), (.55f, .05f)); Chair(rubble, pieces, new Vector3(.95f, .24f, -.35f), Quaternion.Euler(0f, 70f, 0f) * Quaternion.Euler(-88f, 0f, 0f), .7f);
+        for (int k = 0; k < 14; k++) { float a = k * 2.4f, r = .35f + k % 5 * .2f; var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var foot = way * r + Vector3.up * .035f; var lie = new Vector3(Mathf.Sin(a * 1.7f), 0f, Mathf.Cos(a * 1.7f)) * (.08f + k % 3 * .07f); pieces.Bar(foot - lie, foot + lie, .035f + k % 2 * .025f, .32f + k % 3 * .12f); }
+        Mesh wood = solid.ToMesh("Mesa"), marks = lines.ToMesh("Traços da mesa"), low = rubble.ToMesh("Mesa quebrada"), scraps = pieces.ToMesh("Pedaços da mesa");
+
+        for (int i = 0; i < rule.Count; i++) { var table = rule.Table(i); _whole.Add(Make("Mesa " + (i + 1), table, wood, marks)); var broken = Make("Mesa quebrada " + (i + 1), table, low, scraps); broken.SetActive(false); _broken.Add(broken); }
         rule.Broke += OnBroke; rule.Restored += OnRestored;
+
+        GameObject Make(string label, NoirRoomData.Piece table, Mesh body, Mesh drawn)
+        {
+            var made = new GameObject(label).transform; made.SetParent(transform, false); made.localPosition = table.point; made.localRotation = Quaternion.Euler(0f, table.yaw, 0f);
+            NoirTramLook.Piece("Madeira", made, body, style.materials.wall, Vector3.zero, none, Vector3.one, true); NoirTramLook.Piece("Traços", made, drawn, tone, Vector3.zero, none, Vector3.one, false); return made.gameObject;
+        }
+    }
+
+    private static void Chair(ServerCoreGeometry solid, NoirTones lines, Vector3 at, Quaternion turn, float bright)
+    {
+        Vector3 P(float x, float y, float z) => at + turn * new Vector3(x, y, z); solid.Block(P(0f, .43f, 0f), new Vector3(.42f, .06f, .42f), turn); lines.Quad(P(-.2f, .466f, -.2f), P(-.2f, .466f, .2f), P(.2f, .466f, .2f), P(.2f, .466f, -.2f), .15f * bright);
+        for (int s = -1; s <= 1; s += 2) { lines.Bar(P(s * .2f, .46f, -.2f), P(s * .2f, .46f, .2f), .03f, .5f * bright); lines.Bar(P(-.2f, .46f, s * .2f), P(.2f, .46f, s * .2f), .03f, .5f * bright); lines.Bar(P(s * .19f, 0f, .2f), P(s * .19f, .95f, .25f), .045f, .52f * bright); lines.Bar(P(s * .19f, 0f, -.19f), P(s * .19f, .43f, -.19f), .045f, .4f * bright); }
+        foreach (float y in new[] { .68f, .8f, .93f }) lines.Bar(P(-.19f, y, .24f), P(.19f, y, .24f), .055f, .66f * bright);
     }
 
     private void OnDestroy() { if (_rule) { _rule.Broke -= OnBroke; _rule.Restored -= OnRestored; } }
-    private void OnBroke(int table) { _whole[table].SetActive(false); _broken[table].SetActive(true); NoirInk.Splinters(_whole[table].transform.position + Vector3.up * .6f, 8); }
+    private void OnBroke(int table) { _whole[table].SetActive(false); _broken[table].SetActive(true); Vector3 at = _whole[table].transform.position; NoirInk.Splinters(at + Vector3.up * .6f, 10); NoirInk.Dust(at, .5f, 4, .55f); }
     private void OnRestored() { for (int i = 0; i < _whole.Count; i++) { _whole[i].SetActive(true); _broken[i].SetActive(false); } }
 }

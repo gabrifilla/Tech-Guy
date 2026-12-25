@@ -24,7 +24,7 @@ public static partial class NoirRunArt
     {
         var art = new GameObject("Arte da sala noir").AddComponent<NoirRoomArt>(); art.transform.SetParent(root, false); art.SetContour(shape);
         var style = NoirStyle.Load(); if (!style) return art;
-        if (data.bar != null) { NoirPropLook.DressBar(art.transform, shape, data.bar); return art; } // indoors: no shops, no street furniture, no rain
+        if (data.bar != null) { DressBar(art, shape, data.bar); return art; } // indoors: no shops, no lamps, no rain
         Add(art.transform, "Piso", shape.FloorMesh(), style.materials.pavement ? style.materials.pavement : style.materials.floor, false);
         Vector2 centre = Flat(root.position); var map = NoirCityMap.Of(root); var place = PlaceOf(shape, data); var city = new NoirRoomArt.City(style, centre + shape.Bounds.size, TradeOf(place));
         var contour = new Vector2[shape.Outline.Count]; for (int i = 0; i < contour.Length; i++) contour[i] = centre + shape.Outline[i]; map.Contours.Add(contour);
@@ -67,7 +67,7 @@ public static partial class NoirRunArt
             NoirRoomArt.StreetCover(piece, cover.size, place == Place.Market);
         }
         var rain = new GameObject("Chuva da sala").transform; rain.SetParent(root, false); rain.localPosition = new Vector3(shape.Bounds.center.x, 0f, shape.Bounds.center.y);
-        NoirRoomArt.Rain(rain, shape.Bounds.size);
+        map.Rains.Add(NoirRoomArt.Rain(rain, shape.Bounds.size).GetComponent<Renderer>());
         return art;
     }
 

@@ -17,6 +17,10 @@ public sealed class NoirStyle : ScriptableObject
         [Tooltip("Cinzas chapados: guia, faixas, vitrines, toldos, letras.")] public Material tone;
         [Tooltip("Contorno do que fica fora da luta.")] public Material greyEdge;
         [Tooltip("Luz das vitrines e dos faróis no chão.")] public Material shopLight;
+        [Header("Bar")] [Tooltip("Tábuas do piso.")] public Material planks;
+        [Tooltip("Luz baixa das mesas, do lustre e da porta.")] public Material houseLight;
+        [Tooltip("Nuvem de pó das batidas.")] public Material dust;
+        [Tooltip("Chuva dos mapas com bar: não entra nele.")] public Material cityRain;
         [Header("Postes")] public Material pool;
         public Material cone, flash, bulb;
         [Tooltip("Marcas da luta no chão: vida e borda dos postes, janela do boss, fio de luz.")] public Material chance;

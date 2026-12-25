@@ -9,12 +9,16 @@ using UnityEngine;
 public sealed class NoirGateLook : MonoBehaviour
 {
     private const float OpenSeconds = .75f, CloseSeconds = .35f;
-    private Transform _a, _b; private Vector3 _drive; private float _swing, _open, _goal;
+    private static readonly int LevelId = Shader.PropertyToID("_Level");
+    private Renderer _light; private MaterialPropertyBlock _block; private Transform _a, _b; private Vector3 _drive; private float _swing, _open, _goal;
 
     /// <summary>One car that moves by <paramref name="drive"/>, in the space of this object.</summary>
     public void Drives(Transform car, Vector3 drive) { _a = car; _drive = drive; Pose(); }
     /// <summary>Two leaves that turn on their hinges, the second the other way.</summary>
     public void Swings(Transform left, Transform right, float degrees) { _a = left; _b = right; _swing = degrees; Pose(); }
+
+    /// <summary>Light that spills out: a thread of it while closed, all of it when open.</summary>
+    public void Spills(Renderer light) { _light = light; Pose(); }
 
     public void Watch(GameObject barrier) => barrier.AddComponent<NoirGateSignal>().Tell(this);
     internal void Set(bool open) { _goal = open ? 1f : 0f; enabled = true; }
@@ -30,6 +34,8 @@ public sealed class NoirGateLook : MonoBehaviour
         float t = Mathf.SmoothStep(0f, 1f, _open);
         if (_b) { _a.localRotation = Quaternion.Euler(0f, _swing * t, 0f); _b.localRotation = Quaternion.Euler(0f, -_swing * t, 0f); }
         else if (_a) _a.localPosition = _drive * t;
+        if (!_light) return;
+        _block ??= new MaterialPropertyBlock(); _block.SetFloat(LevelId, Mathf.Lerp(.4f, 1f, t)); _light.SetPropertyBlock(_block);
     }
 }
 

@@ -28,6 +28,12 @@ public sealed class NoirCityMap : MonoBehaviour
     public readonly List<Way> Ways = new List<Way>();
     /// <summary>Contours of the rooms in the world, for the lines painted on the street around them.</summary>
     public readonly List<Vector2[]> Contours = new List<Vector2[]>();
+    /// <summary>The ones of <see cref="Contours"/> that have a roof: no rain in them, and a pavement of their own around.</summary>
+    public readonly List<Vector2[]> Indoor = new List<Vector2[]>();
+    public readonly List<Renderer> Rains = new List<Renderer>();
+    /// <summary>Metres from a house to its kerb.</summary>
+    public const float HousePavement = 2.4f;
+    private float[] _indoor;
     public Rect Area => new Rect(_min, new Vector2(_wide, _deep) * Cell);
 
     private void Start() => NoirRunArt.DressStreet(this); // every room already stands
@@ -110,6 +116,38 @@ public sealed class NoirCityMap : MonoBehaviour
         var result = new float[count]; for (int i = 0; i < count; i++) result[i] = square[i] == int.MaxValue ? 99f : Mathf.Max(0f, Mathf.Sqrt(square[i]) * Cell - Cell * .5f); return result;
     }
 
+    /// <summary>Metres to the wall of the nearest house, positive inside it; -99 far away. Null without houses.</summary>
+    private float[] Houses()
+    {
+        if (_indoor != null || Indoor.Count == 0 || _wide == 0) return _indoor;
+        _indoor = new float[_wide * _deep]; for (int i = 0; i < _indoor.Length; i++) _indoor[i] = -99f;
+        const float reach = HousePavement + 3.5f;
+        foreach (var house in Indoor)
+        {
+            Vector2 min = house[0], max = min; foreach (var p in house) { min = Vector2.Min(min, p); max = Vector2.Max(max, p); }
+            int x0 = Mathf.Max(0, Mathf.FloorToInt((min.x - reach - _min.x) / Cell)), x1 = Mathf.Min(_wide - 1, Mathf.CeilToInt((max.x + reach - _min.x) / Cell)), z0 = Mathf.Max(0, Mathf.FloorToInt((min.y - reach - _min.y) / Cell)), z1 = Mathf.Min(_deep - 1, Mathf.CeilToInt((max.y + reach - _min.y) / Cell));
+            for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++)
+            {
+                Vector2 at = _min + new Vector2(x + .5f, z + .5f) * Cell; bool inside = false; float near = float.MaxValue;
+                for (int i = 0, j = house.Length - 1; i < house.Length; j = i++)
+                {
+                    Vector2 a = house[j], b = house[i], along = b - a, off = at - a; if (a.y > at.y != b.y > at.y && at.x < a.x + along.x * (at.y - a.y) / along.y) inside = !inside;
+                    near = Mathf.Min(near, (off - along * Mathf.Clamp01(Vector2.Dot(off, along) / Mathf.Max(along.sqrMagnitude, 1e-6f))).sqrMagnitude);
+                }
+                int cell = z * _wide + x; near = Mathf.Sqrt(near); _indoor[cell] = Mathf.Max(_indoor[cell], inside ? near : -near);
+            }
+        }
+        return _indoor;
+    }
+
+    /// <summary>Plan of the houses for the rain: .5 on the wall line, 1 three metres inside. Null without houses. The caller owns it.</summary>
+    public Texture2D HousePlan()
+    {
+        var houses = Houses(); if (houses == null) return null;
+        var pixels = new byte[houses.Length]; for (int i = 0; i < pixels.Length; i++) pixels[i] = (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(.5f + houses[i] / 6f));
+        var plan = new Texture2D(_wide, _deep, TextureFormat.R8, false, true) { name = "Casas da cidade", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; plan.SetPixelData(pixels, 0); plan.Apply(false, true); return plan;
+    }
+
     /// <summary>Metres to the nearest floor, to about a quarter of a metre; far away outside the plan.</summary>
     public float ToFloor(Vector2 p) { int cell = CellAt(p); return cell < 0 || _far.Length == 0 ? 99f : _far[cell]; }
 
@@ -121,6 +159,7 @@ public sealed class NoirCityMap : MonoBehaviour
     {
         wide = _wide; deep = _deep; if (_far.Length == 0) return null;
         var built = _fromBuilt = Distances(cell => _built[cell]); var value = new float[_far.Length]; for (int i = 0; i < value.Length; i++) value[i] = Mathf.Max(Mathf.Min(_far[i], street + 3f) - street, around - Mathf.Min(built[i], around + 3f));
+        var houses = Houses(); if (houses != null) for (int i = 0; i < value.Length; i++) value[i] = Mathf.Max(value[i], Mathf.Min(3f, HousePavement + houses[i]));
         var next = new float[value.Length];
         for (int pass = 0; pass < 2; pass++)
         {

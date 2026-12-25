@@ -33,7 +33,21 @@ public static class NoirStreetBuilder
             x.SetFloat("_Floor", 1f); x.SetFloat("_Slats", 0f); x.SetFloat("_LitShare", 1f); x.SetFloat("_Strength", .2f); x.SetFloat("_Src", (float)BlendMode.SrcAlpha); x.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha);
             x.SetFloat("_ZWrite", 0f); x.renderQueue = (int)RenderQueue.Geometry + 30;
         });
-        BuildCar(style.meshes); AssetDatabase.SaveAssets();
+        FillBar(style); BuildCar(style.meshes); AssetDatabase.SaveAssets();
+    }
+
+    [MenuItem("Tech Guy/Noir/Gerar materiais do bar")]
+    public static void GenerateBar()
+    {
+        var style = AssetDatabase.LoadAssetAtPath<NoirStyle>(Root + "/Resources/" + NoirStyle.ResourcePath + ".asset"); if (!style) throw new InvalidOperationException("Noir art is missing. Run Tech Guy/Noir/Gerar arte.");
+        FillBar(style); EditorUtility.SetDirty(style); AssetDatabase.SaveAssetIfDirty(style); Debug.Log("Noir bar materials ready at " + Root);
+    }
+
+    private static void FillBar(NoirStyle style)
+    {
+        var m = style.materials; m.planks = Make("Tábuas do bar", "Planks", x => { }); m.houseLight = Make("Luz do bar", "House Light", x => { });
+        m.dust = Make("Poeira", "House Light", x => { x.SetFloat("_Dust", 1f); x.SetFloat("_Tone", .5f); x.renderQueue = (int)RenderQueue.Transparent - 60; });
+        m.cityRain = Make("Chuva da cidade", "City Rain", x => { var rain = m.rain; if (!rain) return; foreach (string p in new[] { "_Height", "_Length", "_Width", "_Slant", "_Opacity" }) x.SetFloat(p, rain.GetFloat(p)); });
     }
 
     private static Material Make(string name, string shader, Action<Material> tune)
