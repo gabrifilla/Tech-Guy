@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// A proximity gate that loads <see cref="Destination"/> when the player walks into its radius.
@@ -40,7 +39,7 @@ public sealed class ScenePortal : MonoBehaviour
         if (!Application.CanStreamedLevelBeLoaded(_destination))
         { Debug.LogError("Portal destination is missing from Build Settings: " + _destination, this); return false; }
         _entered = true;
-        SceneManager.LoadSceneAsync(_destination);
+        SceneTransition.Load(_destination);
         return true;
     }
 

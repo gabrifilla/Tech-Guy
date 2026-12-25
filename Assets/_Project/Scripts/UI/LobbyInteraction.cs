@@ -110,7 +110,7 @@ public sealed class LobbyInteraction : MonoBehaviour
         else if (Application.CanStreamedLevelBeLoaded(_nearest.destinationScene))
         {
             _loading = true;
-            SceneManager.LoadSceneAsync(_nearest.destinationScene);
+            SceneTransition.Load(_nearest.destinationScene, loaded => { if (!loaded) _loading = false; });
         }
         else
         {

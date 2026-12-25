@@ -119,7 +119,8 @@
 - **Código:** `RoomFamilies`, `RoomShape`, `RunMap`, `ManualRunRandomizer.Map`, `ManualStageEnvironment.Shapes`, `ProgressionDirector.Map`.
 - **Verificado:** testes do mapa em 300 seeds do Universo 1 e 25 com as formas do noir; arte 2/2; quatro seeds abertas em Play com capturas.
 - **Não testado:** percorrer a run a pé, portal de vitória, mapa de pausa e entrada pelo Nexus. Os testes PlayMode antigos das salas (09, 09B, Rooms04 e outros com ids fixos) devem falhar e não foram rodados.
-- **Aberto:** travada de 0,9 a 1,5 s ao abrir a run no Editor. Depois do playtest: apagar as salas 09/09B e os testes delas (autorizado em 25/12) e levar o gerador ao noir, cujas formas já existem no código, desligadas.
+- **Ao abrir a run e voltar ao Nexus:** a tela escurece, segura preta durante a carga (até 1,3 s no Editor) e clareia com a sala pronta (`SceneTransition`). O jogo fica parado no escuro. Teste do portal ida e volta 1/1; volta por morte e por extração não testadas.
+- **Aberto:** depois do playtest, apagar as salas 09/09B e os testes delas (autorizado em 25/12). O gerador já foi levado ao noir, numa cena de teste.
 - **O que jogar:** duas runs pelo Nexus. A forma da sala se lê de longe? Algum rack esconde inimigo? Dá para lutar bem na Meia-lua e na Ampulheta?
 
 ### Salas do Universo 1 no estilo "Núcleo do Servidor" (22/12/2026) — implementada, aguardando playtest

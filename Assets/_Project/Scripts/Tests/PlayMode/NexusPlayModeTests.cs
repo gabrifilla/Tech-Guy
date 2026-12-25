@@ -150,8 +150,24 @@ namespace TechGuy.Tests
             InputSystem.QueueStateEvent(_keyboard, new KeyboardState()); yield return null; yield return null; yield return null;
         }
 
+        /// <summary>Waits for the scene and for the black to clear. The longest frame of the way must have been spent in the dark.</summary>
         private static IEnumerator Arrive(string scene)
-        { yield return Until(() => SceneManager.GetActiveScene().name == scene, 20f, "Never reached " + scene); yield return null; yield return null; yield return null; }
+        {
+            float last = Time.realtimeSinceStartup, shown = SceneTransition.Darkness, longest = 0f, during = 0f, end = last + 20f;
+            bool arrived = false;
+            while (!arrived || SceneTransition.IsActive)
+            {
+                yield return null;
+                float now = Time.realtimeSinceStartup; Assert.Less(now, end, "Never reached " + scene + " or never cleared.");
+                if (now - last > longest) { longest = now - last; during = shown; }
+                if (!arrived && SceneManager.GetActiveScene().name == scene)
+                { arrived = true; Assert.AreEqual(1f, shown, "The scene changes behind black."); Assert.IsTrue(GameplayModal.IsOpen, "Nothing starts in the dark."); }
+                last = now; shown = SceneTransition.Darkness;
+            }
+            Debug.Log("Transition to " + scene + ": longest frame " + (longest * 1000f).ToString("0") + " ms with darkness " + during.ToString("0.00") + ".");
+            Assert.AreEqual(1f, during, "The longest frame is hidden.");
+            Assert.IsFalse(GameplayModal.IsOpen); Assert.AreEqual(1f, Time.timeScale);
+        }
 
         private static IEnumerator Until(Func<bool> done, float seconds, string what)
         { float end = Time.realtimeSinceStartup + seconds; while (!done()) { Assert.Less(Time.realtimeSinceStartup, end, what); yield return null; } }
