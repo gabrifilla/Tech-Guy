@@ -160,11 +160,11 @@ public sealed class EnemyCombatActions : MonoBehaviour
                 _animation.Contact(motion); ResolvedImpacts++;
                 if (heavy)
                 {
-                    _wave=CombatGroundRing.Create(null,"Ground impact",Warm);
+                    _wave=CombatGroundRing.Create(null,"Ground impact",NoirPalette.Plain(Warm));
                     _wave.Draw(area.Center,area.Reach,.18f);
                 }
-                else GauntletImpactVfx.Spawn(origin,forward,reach,1,Warm,false,false,motion.Side());
-            }, t=>_animation.Strike(motion,t*windup,0,windup,windup+.5f), showWarning:heavy, impactHold:0);
+                else GauntletImpactVfx.Spawn(origin,forward,reach,1,NoirPalette.Plain(Warm),false,false,motion.Side());
+            }, t=>_animation.Strike(motion,t*windup,0,windup,windup+.5f), showWarning:heavy, impactHold:0, attacker:transform);
         if (!_warning.Completed || !valid()) yield break;
         yield return Recover(motion,windup,heavy ? .85f : .3f,valid);
         if (_wave) { Destroy(_wave.gameObject); _wave=null; }
@@ -209,7 +209,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
             _agent.Move(forward*allowed);
             Vector3 finish=_agent.nextPosition;
             if(!hit && SegmentContains(target.transform.position,start,finish,radius))
-            { target.TakeDamage(damage); hit=true; }
+            { target.TakeDamageFrom(damage,start); hit=true; }
             travelled+=Vector3.Distance(start,finish);
             // No progress ends the dash. The old guard ignored steps under 1 mm, and the NavMeshAgent does not move that
             // little: the last sliver of a dash looped forever and froze the enemy in place (playtest 14/11/2026).
@@ -233,7 +233,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
         _bolt.name="Enemy frost projectile";
         var collider=_bolt.GetComponent<Collider>(); collider.enabled=false; Destroy(collider);
         _boltMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-        _boltMaterial.SetColor("_BaseColor",Frost);
+        _boltMaterial.SetColor("_BaseColor",NoirPalette.Danger(Frost));
         _bolt.GetComponent<Renderer>().sharedMaterial=_boltMaterial;
         var trail=_bolt.AddComponent<TrailRenderer>(); trail.sharedMaterial=_boltMaterial;
         trail.time=.12f; trail.startWidth=.2f; trail.endWidth=0;
@@ -259,14 +259,14 @@ public sealed class EnemyCombatActions : MonoBehaviour
             Vector3 finish=start+forward*allowed;
             _bolt.transform.position=finish;
             if(SegmentContains(target.transform.position,start,finish,.5f))
-            { target.TakeDamage(damage); break; }
+            { target.TakeDamageFrom(damage,transform.position); break; }
             travelled+=allowed;
             if(allowed+.001f<step) break;
             yield return null;
         }
         if(_bolt && valid())
         {
-            _wave=CombatGroundRing.Create(null,"Frost shatter",Frost);
+            _wave=CombatGroundRing.Create(null,"Frost shatter",NoirPalette.Plain(Frost));
             Vector3 point=_bolt.transform.position; point.y=transform.position.y;
             _wave.Draw(point,.45f,.12f);
             _bolt.SetActive(false);
@@ -283,7 +283,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
             ()=>_animation.Contact(SkillMotion.Slam),
             t=>_animation.Strike(SkillMotion.Slam,t*1.3f,0,1.3f,2),impactHold:0);
         if(!_warning.Completed || !valid()) yield break;
-        _wave=CombatGroundRing.Create(null,"Expanding core shockwave",Warm);
+        _wave=CombatGroundRing.Create(null,"Expanding core shockwave",NoirPalette.Danger(Warm));
         ResolvedImpacts++;
         bool hit=false;
         float radius=0;
@@ -293,7 +293,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
             float next=Mathf.Min(10,radius+6f*Time.deltaTime);
             _wave.Draw(center,next,.3f);
             if(!hit && WaveContains(target.transform.position,center,radius,next,.3f))
-            { target.TakeDamage(damage); hit=true; }
+            { target.TakeDamageFrom(damage,transform.position); hit=true; }
             radius=next;
             yield return null;
         }
@@ -560,7 +560,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
         AttackCenter=area.Center; AttackRadius=area.Reach;
         yield return _warning.Execute(new[]{area},target,windup,damage,HookColor,valid,
             ()=>{ _animation.Contact(motion); ResolvedImpacts++; },
-            t=>_animation.Strike(motion,t*windup,0,windup,windup+.5f),showWarning:true,impactHold:0);
+            t=>_animation.Strike(motion,t*windup,0,windup,windup+.5f),showWarning:true,impactHold:0,attacker:transform);
         if(!_warning.Completed || !valid()) yield break;
         // Short chain flick so the hit reads as the chain, not a punch.
         EnsureChainVisuals(withHead:false);
@@ -593,7 +593,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
         if(!_chainMaterial)
         {
             _chainMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            _chainMaterial.SetColor("_BaseColor",HookColor);
+            _chainMaterial.SetColor("_BaseColor",NoirPalette.Danger(HookColor));
         }
         if(!_chain)
         {
@@ -724,7 +724,7 @@ public sealed class EnemyCombatActions : MonoBehaviour
             _agent.Move(forward*allowed);
             Vector3 finish=_agent.nextPosition;
             if(!hit && SegmentContains(target.transform.position,start,finish,LungeRadius))
-            { target.TakeDamage(damage); hit=true; }
+            { target.TakeDamageFrom(damage,start); hit=true; }
             travelled+=Vector3.Distance(start,finish);
             // No progress ends the dash. The old guard ignored steps under 1 mm, and the NavMeshAgent does not move that
             // little: the last sliver of a dash looped forever and froze the enemy in place (playtest 14/11/2026).

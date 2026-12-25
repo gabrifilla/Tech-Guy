@@ -119,6 +119,7 @@ public sealed class PlayerHUD : MonoBehaviour
         _holder.AbilityUsed += OnUsed;
         _holder.AbilityRejected += OnRejected;
         _player.HealthChanged += OnHealthChanged;
+        _player.DamageReceived += OnDamaged;
         _player.ManaChanged += OnManaChanged;
         _bound = true;
         if (!_breaker) _breaker = _player.GetComponent<BreakerGauntletCombat>();
@@ -133,7 +134,7 @@ public sealed class PlayerHUD : MonoBehaviour
         ObserveEnergyPolicy(null);
         if (!_bound) return;
         if (_holder) { _holder.AbilityUsed -= OnUsed; _holder.AbilityRejected -= OnRejected; }
-        if (_player) { _player.HealthChanged -= OnHealthChanged; _player.ManaChanged -= OnManaChanged; }
+        if (_player) { _player.HealthChanged -= OnHealthChanged; _player.DamageReceived -= OnDamaged; _player.ManaChanged -= OnManaChanged; }
         _bound = false;
     }
 
@@ -186,6 +187,12 @@ public sealed class PlayerHUD : MonoBehaviour
         RectTransformUtility.RectangleContainsScreenPoint(_dock, position, null);
 
     private void OnHealthChanged(Actor actor) => RefreshResources();
+    private void OnDamaged(Actor actor, float lost)
+    {
+        if (!(actor.PublishedDamageTransaction is HpDamageTransaction hit)) return;
+        float maximum = Mathf.Max(1f, actor.maxHealth);
+        if (hit.After > 0f) _life.Hurt(hit.Before / maximum, hit.After / maximum); else _life.Settle();
+    }
     private void OnManaChanged(PlayerActor actor) => RefreshResources();
     private void RefreshResources()
     {

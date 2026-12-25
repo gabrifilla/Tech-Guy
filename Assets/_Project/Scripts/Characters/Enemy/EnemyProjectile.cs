@@ -185,7 +185,7 @@ public sealed class EnemyProjectile : MonoBehaviour
 
         if (_runtimeMaterial == null)
             _runtimeMaterial = new Material(Shader.Find(UnlitShader));
-        _runtimeMaterial.SetColor("_BaseColor", _color);
+        _runtimeMaterial.SetColor("_BaseColor", NoirPalette.Danger(_color)); // re-tinted on every shot
         if (_renderer) _renderer.sharedMaterial = _runtimeMaterial;
     }
 
@@ -252,7 +252,7 @@ public sealed class EnemyProjectile : MonoBehaviour
         transform.position = finish;
 
         if (result.AppliedDamage && _target && !_target.IsDead)
-            _target.TakeDamage(_damage);
+            _target.TakeDamageFrom(_damage, _target.transform.position - _direction);
 
         if (result.ShouldDestroy)
             ReleaseToPool();
@@ -283,7 +283,7 @@ public sealed class EnemyProjectile : MonoBehaviour
 
         bool applied = _motion.ResolveImpact(inArea);
         if (applied && _target && !_target.IsDead)
-            _target.TakeDamage(_damage);
+            _target.TakeDamageFrom(_damage, _launchPoint);
 
         ReleaseToPool(); // projectile + its impact telegraph removed on land (R10.5)
     }

@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abbc305d8012bca478f2f6826ee0a8c2, type: 3}
+  m_Name: NoirStyle
+  m_EditorClassIdentifier: TechGuy::NoirStyle
+  materials:
+    floor: {fileID: 2100000, guid: 08929b745fe083d478def50bc2b15b3f, type: 2}
+    wall: {fileID: 2100000, guid: 4f21aa5e22ac0eb4e93cb890c43575be, type: 2}
+    iron: {fileID: 2100000, guid: bc053eff573a5e14492d5d7ff3ac71cf, type: 2}
+    edge: {fileID: 2100000, guid: cdb5e8d639571484185b9a458d4aacbb, type: 2}
+    white: {fileID: 2100000, guid: d49c2f2b08e77e44a82f59558b4aa743, type: 2}
+    window: {fileID: 2100000, guid: c15d578c576a1d248abe68130cc0daaa, type: 2}
+    windowLight: {fileID: 2100000, guid: ab0df3dcb759a3c4e995ecde1bbdfb71, type: 2}
+    rain: {fileID: 2100000, guid: 024c8dc8974c2dc46a06495c00b65fd3, type: 2}
+    pool: {fileID: 2100000, guid: 2adcea37c15ea5e4493a8d21a56e4119, type: 2}
+    cone: {fileID: 2100000, guid: 8c228df3956d46944b0afc6128d28930, type: 2}
+    flash: {fileID: 2100000, guid: c1e40219cab8b074294f85f33f469797, type: 2}
+    bulb: {fileID: 2100000, guid: 5dda1d592f466a0498bbe2c450fb1ca2, type: 2}
+    chance: {fileID: 2100000, guid: 15945bdd794cd3641a3cbee2eca1c833, type: 2}
+    coat: {fileID: 2100000, guid: 355ea99b406e71c448a8fc373353eb3b, type: 2}
+    pale: {fileID: 2100000, guid: b91dcad71d67e2f429188d50069d9e09, type: 2}
+    drop: {fileID: 2100000, guid: d6bd82386d6ec604ebc9371577630390, type: 2}
+    stain: {fileID: 2100000, guid: 7569d0bb257e8584b9c2cd4a27c0af57, type: 2}
+    hazard: {fileID: 2100000, guid: 384483001c1856148ab8e21d9a5589f9, type: 2}
+    arc: {fileID: 2100000, guid: d49c2f2b08e77e44a82f59558b4aa743, type: 2}
+    warning: {fileID: 2100000, guid: eb66245bc619fd74ca171eb0e0837e02, type: 2}
+    warningFill: {fileID: 2100000, guid: 0fb7a69a8b559694e95532717a8752df, type: 2}
+  meshes:
+    square: {fileID: 3916814577536083217, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    cone: {fileID: 5034655330298866064, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    post: {fileID: -2222522675025685949, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    lampHead: {fileID: 8567186373721151303, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    lampBulb: {fileID: 8460814774031527531, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    lampBroken: {fileID: -2925505865700283299, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    hat: {fileID: 8593147253385496562, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    hatBand: {fileID: -8635307553871373478, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    skirt: {fileID: -3468711614026448306, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    collar: {fileID: -3601238703306283701, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    shirt: {fileID: 3291861370482847900, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    gun: {fileID: -4981934396679312653, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    eyes: {fileID: -6743990820706193881, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    ratBody: {fileID: -8941963976562337780, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    ratTail: {fileID: -8506850128377894087, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    shoulders: {fileID: 5007567981656915314, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    dot: {fileID: -1230810798117517307, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    bowler: {fileID: 6809581288731343956, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    bowlerBand: {fileID: -8865535902338432337, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    beanie: {fileID: -64681633335395120, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    beanieBand: {fileID: -8646371930153286681, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    cap: {fileID: 3444927287059967593, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    topHat: {fileID: -215892225251561870, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    topHatBand: {fileID: -8791001104532639323, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    scarf: {fileID: 2841045428020230502, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    cigar: {fileID: -1989437612512949587, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    rifle: {fileID: -7379364668824661746, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    drumGun: {fileID: -2340126032557555165, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    umbrella: {fileID: 1702663902720711474, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    umbrellaRibs: {fileID: 4728621187429735835, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    bomb: {fileID: -5567465057473733344, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    fuse: {fileID: 6940033363292475711, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    pole: {fileID: 4926625874661038048, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    hook: {fileID: 657057916636635088, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    rail: {fileID: -6287177755375461119, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    tunnel: {fileID: -8484198791135345377, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    tunnelEdge: {fileID: 2984797784007120396, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    tram: {fileID: -6353995123223337989, guid: 5467e13df0199234d8cbeb5f2bcc8c0c, type: 2}
+    tramEdge: {fileID: 7926631469857526156, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    tramWindows: {fileID: 6472423726574775677, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    signBase: {fileID: 3877498351051442538, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    signBaseEdge: {fileID: 1620353603990390339, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    signPost: {fileID: 4057485517418630082, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    signBoard: {fileID: -3500806088745983862, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    signFrame: {fileID: -4998970463768954980, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    signLetters: {fileID: 167141175173548117, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+  atmosphere: {fileID: 9155047625044623105, guid: 0a0c75130367f094ea879edb7253c876,
+    type: 3}

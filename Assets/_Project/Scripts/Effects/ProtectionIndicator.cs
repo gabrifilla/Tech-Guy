@@ -292,7 +292,7 @@ public sealed class ProtectionIndicator : MonoBehaviour
     private Color PulseColor(Color baseColor)
     {
         // Brighten toward white during the pulse so an absorbed hit reads as a flash.
-        return Color.Lerp(baseColor, Color.white, PulseAmount());
+        return NoirPalette.Plain(Color.Lerp(baseColor, Color.white, PulseAmount()));
     }
 
     private float PulseWidth(float baseWidth) => baseWidth * (1f + PulseAmount() * 0.5f);

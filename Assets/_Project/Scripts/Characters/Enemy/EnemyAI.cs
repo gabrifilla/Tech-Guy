@@ -116,7 +116,10 @@ public class EnemyAI : MonoBehaviour
     private bool RetreatIsBudgeted => _hasEncounterBounds && IsRangedArchetype(ResolveArchetypeId());
     /// <summary>True once this ranged/control enemy has used its retreat budget in the current encounter.</summary>
     public bool EncounterRetreatExhausted => RetreatIsBudgeted && _encounterRetreatSpent >= _encounterRetreatBudget;
-    private bool MayRetreatByDistance => !IsStandoffKiter(ResolveArchetypeId()) && !EncounterRetreatExhausted;
+    private bool MayRetreatByDistance => !IsStandoffKiter(ResolveArchetypeId()) && !EncounterRetreatExhausted && !PressesInTheDark;
+    /// <summary>Blackout rule of this enemy (noir universe). Null everywhere else, and then nothing changes.</summary>
+    internal NoirEnemy Noir { get; set; }
+    private bool PressesInTheDark => Noir && Noir.PressesUnlitTarget;
     public bool IsRetreating => _retreating;
     public KiteController.Phase RetreatPhase => _kite.Current;
 
@@ -459,7 +462,8 @@ public class EnemyAI : MonoBehaviour
 
     private void UpdatePerception()
     {
-        playerInSightRange = CheckPlayerInRange(sightRange);
+        // In a blackout nobody goes back to patrolling: the enemies know where the player is, they just cannot aim.
+        playerInSightRange = CheckPlayerInRange(sightRange) || (Noir && Noir.RuleActive);
         float meleeRange=Mathf.Min(attackRange,1.45f*Mathf.Clamp(transform.lossyScale.y,.5f,2f)+.35f);
         float distance=Vector3.Distance(transform.position,player.position);
         bool hasRangedMove=(_attackTraits & (EnemyAttackTraits.Haste|EnemyAttackTraits.Frost))!=0;
@@ -651,8 +655,10 @@ public class EnemyAI : MonoBehaviour
     /// </summary>
     private void ChasePlayer()
     {
-        if (TryPreferredPositioning(allowRetreat: MayRetreatByDistance)) return;
-        Vector3 offset = _approach.Tick(Time.deltaTime, _natural.ApproachOffset, _natural.ApproachRefresh, _rng);
+        Vector3 offset = Vector3.zero;
+        bool flanking = Noir && Noir.TryGetFlankOffset(out offset);
+        if (!flanking && TryPreferredPositioning(allowRetreat: MayRetreatByDistance)) return;
+        if (!flanking) offset = _approach.Tick(Time.deltaTime, _natural.ApproachOffset, _natural.ApproachRefresh, _rng);
         Vector3 desired = player.position + offset;
 
         if (offset != Vector3.zero &&
@@ -727,7 +733,20 @@ public class EnemyAI : MonoBehaviour
         // NavMesh-reachable point that restores the standoff instead of firing this frame. Only the
         // Shooter reports a standoff distance; melee and other ranged archetypes fall straight through
         // to the attack path, so their behavior is unchanged.
-        if (TryMaintainStandoff()) return;
+        if (PressesInTheDark)
+        {
+            // Blackout: an unlit player breaks the aim. Close in instead of kiting; after long enough, fire blind.
+            EndRetreat();
+            if (Noir.TargetHidden && (!Noir.BlindShotReady || Time.time < nextAttackTime))
+            {
+                // It slides while braking, so it brakes that much earlier.
+                float braking = agent.velocity.sqrMagnitude / (2f * Mathf.Max(agent.acceleration, .1f));
+                if (PlanarDistance(transform.position, player.position) > Noir.DarkDistance + braking) agent.SetDestination(player.position);
+                else { FacePlayer(); agent.ResetPath(); }
+                return;
+            }
+        }
+        else if (TryMaintainStandoff()) return;
 
         // In an encounter a ranged/control enemy whose shot is blocked by geometry closes in to find a line,
         // instead of waiting behind cover at its preferred distance (or, out of budget, unable to back off).
@@ -764,6 +783,7 @@ public class EnemyAI : MonoBehaviour
 
         alreadyAttacked = true;
         _attackStartedAt = Time.time;
+        if (Noir) Noir.NotifyAttackStarted();
         _attackRoutine = StartCoroutine(TelegraphedAttack());
     }
 
@@ -1102,6 +1122,16 @@ public class EnemyAI : MonoBehaviour
         Vector3 direction = player.position - transform.position;
         direction.y = 0f;
         return EnemyFacing.IsFacing(transform.forward, direction);
+    }
+
+    /// <summary>Stops the walk cycle of an enemy held by a stun (Update skips locomotion while it is held).</summary>
+    internal void ShowHeldPose()
+    {
+        if (!animator || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null) return;
+        _walkingAnimation = false;
+        if (_hasMovementBlendParameter) animator.SetFloat(MovementBlendParameter, 0f);
+        else if (animator.HasState(0, Animator.StringToHash(IdleAnimation)))
+            animator.CrossFadeInFixedTime(IdleAnimation, EnemyLocomotionPresentation.TransitionSeconds, 0);
     }
 
     private void SetMovementAnimation()

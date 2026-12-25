@@ -42,7 +42,7 @@ public sealed class CombatGroundFill : MonoBehaviour
         fill._renderer = go.AddComponent<MeshRenderer>();
         fill._renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         fill._renderer.receiveShadows = false;
-        fill._material = CreateTransparentMaterial();
+        fill._material = NoirPalette.Warning(CreateTransparentMaterial(), true);
         fill._overScales = IcoScaleWarning.Attach(fill._renderer, fill._material);
 
         fill.SetColor(color);
@@ -95,6 +95,7 @@ public sealed class CombatGroundFill : MonoBehaviour
     /// <summary>Tints the fill. Alpha is preserved from <paramref name="color"/>.</summary>
     public void SetColor(Color color)
     {
+        color = NoirPalette.DangerFill(color); // only enemy attacks use this fill; unchanged outside the noir
         _material.SetColor("_BaseColor", color);
         if (_overScales) _overScales.SetColor("_BaseColor", color);
     }

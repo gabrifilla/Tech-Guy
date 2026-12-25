@@ -52,7 +52,7 @@ public class CombatReactionController : MonoBehaviour
     private readonly RankInterruptStagger _interruptStagger = new RankInterruptStagger();
     private Actor _owner;
     private EnemyAI _enemyAI;
-    private SectorBoss _sectorBoss;
+    private ICombatBoss _boss;
     private EnemyCombatActions _presentationActions;
     private SkillAnimationPlayer _presentationSkill;
     private bool _ownsFlinch, _flinchWasWalking;
@@ -108,7 +108,7 @@ public class CombatReactionController : MonoBehaviour
     {
         _owner = GetComponent<Actor>();
         _enemyAI = GetComponent<EnemyAI>();
-        _sectorBoss = GetComponent<SectorBoss>();
+        TryGetComponent(out _boss);
         if (!animator) animator = GetComponentInChildren<Animator>();
         if (!agent) agent = GetComponent<NavMeshAgent>();
         if (!body) body = GetComponent<Rigidbody>();
@@ -140,6 +140,27 @@ public class CombatReactionController : MonoBehaviour
         staggerResistance = SafeResistance(newStaggerResistance); stunResistance = SafeResistance(newStunResistance);
         knockUpResistance = SafeResistance(newKnockUpResistance); knockbackResistance = SafeResistance(newKnockbackResistance);
         RebuildState(new ReactionConfiguration(rank, _reactionCategory, _reactionAuthoring, stunResistance, vulnerabilityWindowSeconds, breakImmunityDuration));
+    }
+    // Extra posture taken from outside (e.g. standing in the light), keyed by source like Actor's damage multipliers.
+    private readonly System.Collections.Generic.Dictionary<Object, float> _stanceTakenModifiers = new System.Collections.Generic.Dictionary<Object, float>();
+    /// <summary>
+    /// Scales the posture damage this enemy takes while <paramref name="source"/> keeps it registered; health and the Asura bar
+    /// are untouched. Sources multiply each other; a value that is not finite or not above zero is ignored. Death and
+    /// disabling (pool return) clear every source, so it must be set again when the enemy comes back.
+    /// </summary>
+    public void SetStanceDamageTakenMultiplier(Object source, float multiplier)
+    {
+        if (source && ReactionNumeric.IsFinite(multiplier) && multiplier > 0f) _stanceTakenModifiers[source] = multiplier;
+    }
+    /// <summary>Safe to call for a source that was never registered or is already being destroyed.</summary>
+    public void RemoveStanceDamageTakenMultiplier(Object source)
+    {
+        if (!ReferenceEquals(source, null)) _stanceTakenModifiers.Remove(source);
+    }
+    private float StanceDamageTaken(float damage)
+    {
+        foreach (var pair in _stanceTakenModifiers) if (pair.Key) damage *= pair.Value; // a destroyed source no longer counts
+        return damage;
     }
     private static float SafeResistance(float value) => ReactionNumeric.Safe(value, 0f, 1f, 1f);
     public void ConfigureProfile(EnemyProfile profile)
@@ -209,7 +230,7 @@ public class CombatReactionController : MonoBehaviour
         if (!Alive) return;
         if (request.Attacker) BindGameplayClock(request.Attacker.GetComponent<HitStopRunner>());
         bool breakWillOccur = !State.IsBreakImmune && request.StanceDamage > 0f
-            && (double)request.StanceDamage * stanceDamageMultiplier >= CurrentStance;
+            && (double)StanceDamageTaken(request.StanceDamage) * stanceDamageMultiplier >= CurrentStance;
         // One cancellation authority: a breaking hit resolves its break instead of an immediate stagger.
         if (!breakWillOccur)
         {
@@ -226,7 +247,7 @@ public class CombatReactionController : MonoBehaviour
         if (!Alive) return InterruptWindowGate.NotInterrupted;
         if (request.Attacker) BindGameplayClock(request.Attacker.GetComponent<HitStopRunner>());
         bool breaking = !State.IsBreakImmune && request.StanceDamage > 0f
-            && (double)request.StanceDamage * stanceDamageMultiplier >= CurrentStance;
+            && (double)StanceDamageTaken(request.StanceDamage) * stanceDamageMultiplier >= CurrentStance;
         var decision = breaking ? InterruptWindowGate.NotInterrupted : ResolveInterrupt(staggerValue);
         ResolvePosture(request);
         return decision;
@@ -245,19 +266,37 @@ public class CombatReactionController : MonoBehaviour
         if (decision.CancelsAttack) _enemyAI.TryInterruptAttack();
         return decision;
     }
-    private void ResolvePosture(HitReactionRequest request)
+    private void InterruptOffense()
     {
-        if (!State.ApplyStanceDamage(request.StanceDamage)) return;
         // Runtime spawners may add offensive components after this controller's Awake.
         if (!_enemyAI) TryGetComponent(out _enemyAI);
-        if (!_sectorBoss) TryGetComponent(out _sectorBoss);
+        if (!(_boss as Object)) TryGetComponent(out _boss); // through Object, so a destroyed boss counts as missing
+        if (_enemyAI) _enemyAI.InterruptAttack();
+        if (_boss as Object) _boss.InterruptAttack();
+    }
+    /// <summary>
+    /// Stuns for <paramref name="seconds"/> of the gameplay clock (pause and hitstop hold it) without touching posture: no break,
+    /// no opening, no <see cref="StanceBroken"/>. Partial stun resistance does not shorten it; the category's limit of continuous
+    /// control still applies. False when nothing was applied: dead, immune, protected while resuming, or already controlled for as long.
+    /// </summary>
+    public bool TryApplyStun(float seconds)
+    {
+        if (!Alive || BreakEffectResistance.IsFullyImmune(stunResistance) || !State.StartTimedStun(seconds)) return false;
+        _pushDistance = 0f;
+        InterruptOffense();
+        SynchronizeControl();
+        PlayAnimation(stunAnimation);
+        return true;
+    }
+    private void ResolvePosture(HitReactionRequest request)
+    {
+        if (!State.ApplyStanceDamage(StanceDamageTaken(request.StanceDamage))) return;
         _watchdogReported = false;
         LastBreakAttacker = request.Attacker;
         _breakSequence = checked(_breakSequence + 1);
         _interruptStagger.Reset();
         _pushDistance = 0f;
-        if (_enemyAI) _enemyAI.InterruptAttack();
-        if (_sectorBoss) _sectorBoss.InterruptAttack();
+        InterruptOffense();
         var config = State.Configuration;
         var effect = ReactionPolicy.ResolveBreak(config, request.BreakEffect, stunResistance, knockUpResistance, knockbackResistance);
         StartPhysical(effect, request);
@@ -511,6 +550,7 @@ public class CombatReactionController : MonoBehaviour
         bool wasOpen = _state != null && _state.IsVulnerable;
         CleanupOwnedPresentation(); _state?.Reset(); _interruptStagger.Reset(); ReleaseAgentStop();
         LastBreakAttacker = null;
+        _stanceTakenModifiers.Clear();
         if (wasOpen) VulnerabilityChanged?.Invoke(false);
     }
     private void OnDestroy() { if (_owner) _owner.Died -= OnDeath; }

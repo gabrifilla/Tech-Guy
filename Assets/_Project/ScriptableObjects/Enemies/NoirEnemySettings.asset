@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abd09b125ca24994a20f3301eb12b596, type: 3}
+  m_Name: NoirEnemySettings
+  m_EditorClassIdentifier: TechGuy::NoirEnemySettings
+  _values:
+    LitStanceMultiplier: 1.25
+    RevealDistance: 2.5
+    RevealAfterCombatSeconds: 1.5
+    CommonStunSeconds: 1
+    EliteStunSeconds: 0.4
+    ShooterSeeDistance: 2.5
+    ShooterDarkDistance: 5
+    BlindShotSeconds: 2.5
+    FlankOffset: 3
+    FlankReleaseDistance: 3.1
+    FlankMaxSeconds: 3
+    FlankRearmDistance: 6
+    LightSampleSeconds: 0.1
+  _helper:
+    FirstTrySeconds: 3
+    DouseSeconds: 2
+    FightAfterInterruptSeconds: 5
+    FightAfterDouseSeconds: 6
+    StandDistance: 1.2
+    WalkTimeoutSeconds: 7

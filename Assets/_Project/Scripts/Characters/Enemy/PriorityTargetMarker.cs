@@ -71,7 +71,7 @@ public sealed class PriorityTargetMarker : MonoBehaviour
 
         // Persistent marker exists for as long as this component lives; it is only added by
         // EnemyVariant on priority archetypes, so its mere presence already satisfies R21.2.
-        _markerRing = CombatGroundRing.Create(transform, "PriorityMarkerRing", _markerColor);
+        _markerRing = CombatGroundRing.Create(transform, "PriorityMarkerRing", NoirPalette.Plain(_markerColor));
 
         _owner.Died += HandleOwnerDied;
         _subscribed = true;
@@ -98,7 +98,7 @@ public sealed class PriorityTargetMarker : MonoBehaviour
 
         _roleActionActive = true;
         if (_roleActionCueRing == null)
-            _roleActionCueRing = CombatGroundRing.Create(transform, "PriorityRoleActionCue", _roleActionCueColor);
+            _roleActionCueRing = CombatGroundRing.Create(transform, "PriorityRoleActionCue", NoirPalette.Plain(_roleActionCueColor));
     }
 
     /// <summary>

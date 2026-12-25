@@ -18,6 +18,22 @@ public readonly struct GauntletStrikeArea
         => new GauntletStrikeArea(AreaHitShape.Box, origin, direction, range, width, 0f, origin + direction * (range * .5f));
     internal static GauntletStrikeArea Circle(Vector3 origin, Vector3 direction, float ahead, float radius)
         => new GauntletStrikeArea(AreaHitShape.Sphere, origin, direction, 0f, 0f, radius, origin + direction * ahead);
+
+    /// <summary>Whether a point on the floor, seen as a disc of radius <paramref name="padding"/>, touches the area. Height is ignored.</summary>
+    public bool Contains(Vector3 point, float padding = 0f)
+    {
+        float reach = Mathf.Max(0f, padding);
+        if (Shape == AreaHitShape.Sphere)
+        {
+            float x = point.x - Center.x, z = point.z - Center.z; reach += Radius;
+            return Radius > 0f && x * x + z * z <= reach * reach;
+        }
+        if (Range <= 0f || Width <= 0f) return false;
+        float dx = point.x - Origin.x, dz = point.z - Origin.z;
+        float along = dx * Direction.x + dz * Direction.z, across = Mathf.Abs(dx * Direction.z - dz * Direction.x);
+        float ahead = Mathf.Max(0f, Mathf.Max(-along, along - Range)), aside = Mathf.Max(0f, across - Width * .5f);
+        return ahead * ahead + aside * aside <= reach * reach;
+    }
 }
 
 public readonly struct GauntletFinisherCharge

@@ -168,6 +168,7 @@ public sealed partial class BreakerGauntletCombat
             ScheduleAsuraColossal(context, snapshot, volley);
         }
         AsuraSignals.Raise(new AsuraPunch(salvo, 0, _asuraFists));
+        var area = AsuraArea(settings);
         // One feedback scope for the whole punch and its wave: a single hitstop, however many enemies were hit.
         using (_player.BeginImpactFeedback(HitStop.ClampDuration(last ? settings.hitStop : settings.salvoHitStop), ExecutionId.Next().Value, salvo))
         {
@@ -175,6 +176,7 @@ public sealed partial class BreakerGauntletCombat
             if (last) ReportBlow(context, step.damageMultiplier, true, hits);
             if (wave) StrikeRhythmWave(context, settings, step, principal, center);
         }
+        ReportSkillStrike(snapshot, area);
     }
 
     private TargetedStrike AsuraStrike(Actor target, float multiplier, float stance, float chest)

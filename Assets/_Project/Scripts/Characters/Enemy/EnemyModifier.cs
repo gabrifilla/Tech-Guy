@@ -63,8 +63,9 @@ public sealed class EnemyModifierTag : MonoBehaviour
     {
         Modifier = modifier;
         if (modifier == EnemyModifier.None) { if (_ring) Destroy(_ring.gameObject); _ring = null; return; }
-        if (!_ring) _ring = CombatGroundRing.Create(transform, "Modificador " + modifier, modifier == EnemyModifier.Leque ? LequeColor : RajadaColor);
-        _ring.SetColor(modifier == EnemyModifier.Leque ? LequeColor : RajadaColor);
+        Color color = NoirPalette.Plain(modifier == EnemyModifier.Leque ? LequeColor : RajadaColor);
+        if (!_ring) _ring = CombatGroundRing.Create(transform, "Modificador " + modifier, color);
+        _ring.SetColor(color);
     }
 
     private void LateUpdate()

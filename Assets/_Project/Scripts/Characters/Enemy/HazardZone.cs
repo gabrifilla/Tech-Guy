@@ -114,7 +114,7 @@ public sealed class HazardZone : MonoBehaviour
         _trigger.isTrigger = true;
         _trigger.radius = Radius;
 
-        _telegraph = CombatGroundRing.Create(transform, "Hazard zone", ResolveColor());
+        _telegraph = CombatGroundRing.Create(transform, "Hazard zone", NoirPalette.Danger(ResolveColor()));
         _telegraph.Draw(transform.position, Radius, 0.12f);
 
         _removeAt = Time.time + HazardZoneModel.ClampLifetime(_lifetime);

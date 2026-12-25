@@ -17,7 +17,7 @@ public sealed class CombatGroundRing : MonoBehaviour
         ring._line.positionCount = 65;
         ring._line.widthMultiplier = 0.07f;
         ring._line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        ring._material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        ring._material = NoirPalette.Warning(new Material(Shader.Find("Universal Render Pipeline/Unlit")), false);
         ring._overScales = IcoScaleWarning.Attach(ring._line, ring._material);
         ring.SetColor(color);
         return ring;
@@ -38,6 +38,7 @@ public sealed class CombatGroundRing : MonoBehaviour
 
     public void SetColor(Color color)
     {
+        color = NoirPalette.GroundRing(color); // unchanged outside the noir
         _material.SetColor("_BaseColor", color);
         if (_overScales) _overScales.SetColor("_BaseColor", new Color(color.r, color.g, color.b, 1f));
     }

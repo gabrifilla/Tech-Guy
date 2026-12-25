@@ -797,7 +797,7 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
             WeaponRunModifiers.CatalogId(snapshot.Asura ? WeaponBoon.AsuraEcho : WeaponBoon.FlurryEcho));
         int enemiesDamaged;
         bool finalBlow = finisher && !secondary && HasFinisher(snapshot);
-        int side = Motion(ability,index).Side(); var area = finalBlow ? StrikeArea(step) : default;
+        int side = Motion(ability,index).Side(); var area = secondary ? default : StrikeArea(step);
         if (finalBlow) Finisher.RaiseEnded(false);
         bool scales = !secondary && UsesScales(snapshot);
         try { enemiesDamaged = SequencedAreaAttackAbility.ApplyHitStep(transform,_player,_weapon,step,!scales,snapshot.EffectColor,context,_energyPolicy,index); }
@@ -807,12 +807,18 @@ public sealed partial class BreakerGauntletCombat : MonoBehaviour
         OnLoudImpact(context, snapshot, step, claimedProducer, enemiesDamaged);
         if (claimedProducer) ReportBlow(context, step.damageMultiplier, true, enemiesDamaged);
         if (AsuraForm != null && !secondary && !snapshot.Asura) ReportFormStrike(step);
-        if (scales) { ScaleImpact(snapshot, step, finisher, enemiesDamaged); return enemiesDamaged; }
+        if (scales)
+        {
+            ScaleImpact(snapshot, step, finisher, enemiesDamaged);
+            if (!secondary) ReportSkillStrike(snapshot, area);
+            return enemiesDamaged;
+        }
         bool radial=step.hitShape==AreaHitShape.Sphere;
         Vector3 origin=transform.TransformPoint(step.localOffset)+(radial ? Vector3.up*(step.sphereRadius-1f) : Vector3.zero);
         GauntletImpactVfx.Spawn(origin,transform.forward,
             step.hitShape==AreaHitShape.Sphere ? step.sphereRadius*2 : step.rangeOverride,
             radial ? step.sphereRadius*2 : step.boxSize.x,snapshot.EffectColor,snapshot.Shock && finisher,snapshot.Asura && finisher,Motion(ability,index).Side(),radial);
+        if (!secondary) ReportSkillStrike(snapshot, area);
         return enemiesDamaged;
     }
 

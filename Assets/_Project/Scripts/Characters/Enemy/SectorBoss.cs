@@ -5,7 +5,7 @@ using UnityEngine.AI;
 /// <summary>A heavy brawler: closes distance, commits to physical strikes and releases core shockwaves.</summary>
 [RequireComponent(typeof(Actor), typeof(EnemyAI), typeof(CombatReactionController))]
 [DisallowMultipleComponent]
-public sealed class SectorBoss : MonoBehaviour
+public sealed class SectorBoss : MonoBehaviour, ICombatBoss
 {
     [SerializeField] private PlayerActor _player;
     [SerializeField, Min(1)] private float _maximumHealth = 1800;

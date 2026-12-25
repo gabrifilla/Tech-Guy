@@ -21,9 +21,10 @@ public sealed class EnemyAttackExecution
         public FillBinding(CombatGroundFill fill, in EnemyAttackArea area) { Fill = fill; Area = area; }
     }
 
+    /// <param name="attacker">Who hits, so the hurt feedback points there. Without one, the centre of the area that hit.</param>
     public IEnumerator Execute(EnemyAttackArea[] areas, Actor target, float windup, float damage,
         Color color, Func<bool> canAttack, Action onImpact = null, Action<float> animateWindup = null,
-        bool showWarning = true, float impactHold = .16f)
+        bool showWarning = true, float impactHold = .16f, Transform attacker = null)
     {
         Cancel();
         int version = _version;
@@ -66,7 +67,7 @@ public sealed class EnemyAttackExecution
         foreach (var area in areas ?? Array.Empty<EnemyAttackArea>())
         {
             if (damage <= 0 || !area.Contains(target.transform.position)) continue;
-            target.TakeDamage(damage);
+            target.TakeDamageFrom(damage, attacker ? attacker.position : area.Center);
             break; // Crosses and overlapping circles still hit only once per beat.
         }
         foreach (var outline in _outlines) outline.SetColor(Color.white);

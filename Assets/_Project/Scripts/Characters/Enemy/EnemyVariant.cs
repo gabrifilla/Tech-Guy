@@ -32,7 +32,7 @@ public sealed class EnemyVariant : MonoBehaviour
         _earlyReaction = reaction;
         _earlyReactionProfile = profile;
     }
-    public float VisualScaleMultiplier => EnemyVisualStyle.SizeMultiplier(_profile ? _profile.Rarity : EnemyRarity.Normal, GetComponent<SectorBoss>());
+    public float VisualScaleMultiplier => EnemyVisualStyle.SizeMultiplier(_profile ? _profile.Rarity : EnemyRarity.Normal, TryGetComponent(out ICombatBoss _));
     private readonly List<GameObject> _affixes = new List<GameObject>();
 
     public EnemyProfile Profile => _profile;
@@ -122,11 +122,12 @@ public sealed class EnemyVariant : MonoBehaviour
             Destroy(affix);
         }
         _affixes.Clear();
-        if (TryGetComponent(out SectorBoss boss))
+        if (TryGetComponent(out ICombatBoss boss))
         {
             AffixSummary = "";
             _actor.SetDamageTakenMultiplier(this,1f);
-            _actor.SetMaxHealth(boss.MaximumHealth);
+            // Any other boss sets its own health.
+            if (boss is SectorBoss sector) _actor.SetMaxHealth(sector.MaximumHealth);
             ApplyStanceProfile();
             return;
         }

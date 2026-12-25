@@ -32,12 +32,24 @@ public partial class PlayerActor : Actor, IExternalPullTarget
         var previous = _feedbackScope;
         if (previous == null)
         {
-            if (!_reactionHitStop) _reactionHitStop = GetComponent<HitStopRunner>() ?? gameObject.AddComponent<HitStopRunner>();
+            EnsureReactionHitStop();
             _feedbackScope = new ImpactFeedbackScope(value => { if (_reactionHitStop) _reactionHitStop.Apply(value); }, duration ?? DefaultCommonHitStop(), execution, impactIndex);
         }
         else _feedbackScope = previous.Child(duration, execution, impactIndex);
         return new FeedbackLease(this, previous, _feedbackScope);
     }
+    private void EnsureReactionHitStop()
+    {
+        if (!_reactionHitStop && !TryGetComponent(out _reactionHitStop)) _reactionHitStop = gameObject.AddComponent<HitStopRunner>();
+    }
+
+    /// <summary>Hit-stop of a heavy blow taken. Same runner as the punches, so input and timers wait the same way.</summary>
+    internal void HoldForHurt(float seconds)
+    {
+        if (seconds <= 0f) return;
+        EnsureReactionHitStop(); _reactionHitStop.Apply(seconds);
+    }
+
     private float DefaultCommonHitStop()
     {
         // Preserve ordinary Bow/Spear timing. Their explicit impact scopes can still author feedback,
@@ -83,7 +95,6 @@ public partial class PlayerActor : Actor, IExternalPullTarget
         }
     }
 
-    private Animator animator;
     private AbilityHolder abilityHolder;
     private PlayerOnHitEffects onHitEffects;
     private RunBoons _runBoons;
@@ -186,9 +197,9 @@ public partial class PlayerActor : Actor, IExternalPullTarget
             manaBar.gameObject.SetActive(true);
         }
 
-        animator = GetComponent<Animator>();
         abilityHolder = GetComponent<AbilityHolder>();
         if (!TryGetComponent<PauseMenuUI>(out _)) gameObject.AddComponent<PauseMenuUI>();
+        PlayerHurtFeedback.Ensure(this);
 
         WeaponScript weaponToEquip = startingWeapon
             ? startingWeapon
@@ -1051,11 +1062,8 @@ public partial class PlayerActor : Actor, IExternalPullTarget
     {
         if (Time.timeScale <= 0f) return;
         float resolvedAmount = Stats.ReduceIncomingDamage(amount);
+        // The answer of the body is PlayerHurtFeedback: a clip here would replace the punch or the dash being played.
         base.TakeDamage(resolvedAmount);
-        if (animator && !(abilityHolder && abilityHolder.IsCasting))
-        {
-            animator.Play("GetHit");
-        }
     }
 
     public void RefreshResourceStats(bool fillToMax = false) => RefreshResourceStats(fillToMax, false);

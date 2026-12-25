@@ -76,6 +76,7 @@ public sealed class ShieldSupportBehavior : ArchetypeBehavior
 
     private PriorityTargetMarker _marker;
     private Coroutine _loop;
+    private CombatGroundRing _noirRing;
 
     protected override void Awake()
     {
@@ -123,6 +124,7 @@ public sealed class ShieldSupportBehavior : ArchetypeBehavior
         if (_loop != null) { StopCoroutine(_loop); _loop = null; }
         // Any in-flight channel is abandoned without granting a shield; drop its telegraph + cue this frame.
         _channel.Cancel();
+        ClearNoirRing();
         HoldPosition(false);
         if (_marker) _marker.HideRoleActionCue();
     }
@@ -168,12 +170,20 @@ public sealed class ShieldSupportBehavior : ArchetypeBehavior
         // Per-frame gate: the channel proceeds only while this behavior may still act. A control lock or
         // stance break flips CanAct false, EnemyAttackExecution cancels the windup, and Completed stays
         // false — so the completion branch below never runs and no shield is granted (R14.5).
+        // In the noir red means an attack: the range of this support channel is a plain ring instead of the shared red area.
+        bool noir = NoirPalette.Active;
+        if (noir)
+        {
+            _noirRing = CombatGroundRing.Create(null, "Shield channel", NoirPalette.Plain(_channelColor));
+            _noirRing.Draw(area.Center, area.Reach, .12f);
+        }
         yield return _channel.Execute(
-            new[] { area }, target, _channelWindup, 0f, _channelColor,
+            noir ? System.Array.Empty<EnemyAttackArea>() : new[] { area }, target, _channelWindup, 0f, _channelColor,
             canAttack: () => CanAct,
             showWarning: true, impactHold: 0f);
 
         bool completed = _channel.Completed;
+        ClearNoirRing();
 
         // Release the stationary hold and the cue whether the channel completed or was interrupted.
         HoldPosition(false);
@@ -182,6 +192,12 @@ public sealed class ShieldSupportBehavior : ArchetypeBehavior
         if (!completed) yield break; // Interrupted: grant nothing (R14.5).
 
         GrantShieldsToAllies();
+    }
+
+    private void ClearNoirRing()
+    {
+        if (_noirRing) Destroy(_noirRing.gameObject);
+        _noirRing = null;
     }
 
     /// <summary>

@@ -13,6 +13,8 @@ public sealed class PostureReactionState
         public StanceBreakEffect Effect;
         public float Started;
         public float Ends;
+        /// <summary>Stun given for a set time by <see cref="StartTimedStun"/>; a posture break never mistakes it for its own.</summary>
+        public bool Timed;
     }
 
     private readonly List<Lease> _leases = new List<Lease>();
@@ -123,7 +125,7 @@ public sealed class PostureReactionState
     {
         if (effect == StanceBreakEffect.None || !Enum.IsDefined(typeof(StanceBreakEffect), effect)
             || !ReactionNumeric.InRange(duration, 0.01f, 10f)) return 0;
-        var existing = _leases.Find(lease => lease.Effect == effect);
+        var existing = _leases.Find(lease => lease.Effect == effect && !lease.Timed);
         float end = Now + duration;
         if (existing != null)
         {
@@ -140,6 +142,24 @@ public sealed class PostureReactionState
         int token = ++_nextToken;
         _leases.Add(new Lease { Token = token, Generation = _generation, Effect = effect, Started = Now, Ends = end });
         return token;
+    }
+
+    /// <summary>
+    /// Stun outside a posture break: posture, opening and break immunity stay as they are. Refused under resume protection,
+    /// when a control already lasts as long, or on top of another stun when the category ignores reapplication.
+    /// </summary>
+    public bool StartTimedStun(float seconds)
+    {
+        if (_protectResume || !ReactionNumeric.InRange(seconds, 0.01f, 10f)) return false;
+        float end = Now + seconds;
+        if (!float.IsNaN(_firstControlStarted)) end = Math.Min(end, _firstControlStarted + Configuration.ContinuousLimit);
+        if (end - Now < 0.01f) return false;
+        foreach (var lease in _leases)
+            if (lease.Ends >= end || lease.Effect == StanceBreakEffect.Stun && Configuration.Reapplication == ReactionReapplication.Ignore) return false;
+        if (float.IsNaN(_firstControlStarted)) _firstControlStarted = Now;
+        _leases.RemoveAll(lease => lease.Timed);
+        _leases.Add(new Lease { Token = ++_nextToken, Generation = _generation, Effect = StanceBreakEffect.Stun, Started = Now, Ends = end, Timed = true });
+        return true;
     }
 
     public bool Owns(int token, int generation) => generation == _generation

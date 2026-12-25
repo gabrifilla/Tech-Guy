@@ -54,6 +54,18 @@
 - **Problema visual conhecido:** com os três ligados e Dante cercado, o soco básico vira uma massa roxa, e inimigos e avisos curtos se leem mal. Ajustar depois do playtest.
 - **Para descartar:** apagar `Scripts/Prototypes/Golpes`, `Scenes/Review/GolpesTest*` e os ganchos (`BreakerGauntletCombat.Blows.cs` e as linhas que o chamam). **Para a 5f.2:** o punho (14 m/s) chegaria antes do tornado do Titanic e gastaria a propagação dele; o tornado precisa ter prioridade.
 
+## Universo noir — cena de teste (24/12/2026, ajustada em 25/12) — aguardando novo playtest
+- **O que é:** o design aprovado em 22/12 numa cena separada, só no Editor: **Tech Guy ▸ Protótipo ▸ Noir ▸ Jogar teste**. Fora das runs, do build e do save. Adiantado a pedido do desenvolvedor; a ordem das etapas não mudou.
+- **Teclas:** 1 fio na poça, 2 blecaute, 3 bonde, 4 letreiro, 5 segundo blecaute (com Ajudante), 6 O Acendedor (**só a fase 1**); 0 repõe os inimigos; Enter recomeça no fim. As salas também se encadeiam ao vencer.
+- **Regra da luz:** o poste tem 3 de vida nas salas de blecaute e 6 no boss: soco básico tira 1, habilidade 2, Asura 3. A vida é um anel de giz no chão, em preto e branco, que só aparece com Dante perto ou quando o poste apanha; nada é desenhado sobre o poste. O último poste aceso não estoura nas salas, mas estoura no boss, onde os postes voltam em 15 s. Números em **Noir ▸ Ajustar números** (`NoirTuning`), `NoirEnemySettings` e `AcendedorSettings`.
+- **Ajustes de 25/12/2026, depois do primeiro playtest:** O Acendedor avisa por 0,75 a 1,2 s, espera pelo menos 0,45 s entre golpes e 1,4 s no fim do combo; ele só cai se estiver dentro do círculo de luz do poste estourado, ou se for o poste que ele está apagando, e a borda da luz pulsa em branco quando isso vale; um anel mostra quanto tempo fica de joelhos (3 s), e leva 14 s para poder cair de novo; a sala do bonde tem dois trilhos desenhados, um por sentido, a cada 13 s e 9,5 s. **Dano no Dante, no jogo inteiro:** clarão, contorno vermelho, estrela e escamas no lado do golpe, borda vermelha na tela, escama da vida quebrando e pausa de 0,045 s só em golpe de 8% da vida ou mais; sem tremer a tela. 18 de 18 testes focados passaram antes dos dois últimos consertos do efeito de dano; o resultado foi conferido no Play Mode.
+- **Conferido:** compila; 23/23 testes focados (rodados antes dos últimos ajustes de arte, barras e inimigos); as seis salas percorridas em Play com entrada simulada e vida reposta por script; save igual.
+- **Não verificado:** luta inteira com O Acendedor (estimativa de 1min25 a 2 min), uma luta no Universo 1 depois das mudanças no código comum (a cena abre sem erros), Asura no último poste do boss. O desenvolvedor jogou em 25/12 e adorou o visual; os ajustes do mesmo dia esperam novo playtest. O efeito de dano não foi visto fora da cena do noir.
+- **Build de 25/12/2026:** `Builds/TechGuy_2026-12-25`, sem erros; o menu abriu. As cenas de teste do noir e dos 3 Golpes não entram nele.
+- **Provisório:** corpos dos inimigos e do boss, até o diretor de arte propor e o desenvolvedor aprovar.
+- **Fora por enquanto:** fases 2 e 3, Fotógrafa e quadro de pistas, segredos, sala de descanso.
+- **Antes de entrar na run:** os rótulos de `ProgressionDirector.EnemyLabels.cs` precisam respeitar inimigo escondido; Volátil, Mirror, Healer, Maestro e a aura de gelo dos raros ainda têm cor; a regra do Sniper no escuro não foi feita.
+
 ## Habilidades da Manopla (23/12/2026) — no jogo, aguardando playtest
 - **Pedido:** impacto como o da Forma Asura, mas no estilo do jogo e com espaço para as cartas mudarem cada golpe. A força vem das escamas roxas da Ico. Imagens aprovadas: `SourceArt/Conceitos/2026-12-23/golpe_*.png`.
 - **Esquiva:** weave de boxe com guarda alta e rastro roxo; para os lados é slip, para trás é pull back. 5 m, recarga e i-frames iguais. Arco e Lança seguem com o rolamento.
@@ -94,7 +106,7 @@
 - **Multiverso no centro do replay** (plano, seção 8): Universo 2 = noir, antes do cartoon; toda run passa por todos os universos, com o primeiro fixo e a ordem dos demais **sorteada**; nomes exibidos de boons em mistura de artes marciais e tecnologia (IDs intactos); lista inicial: tecnológico, noir, cartoon, pixel, mangá e realista.
 - **Golpes** liberados por conquistas (concluir runs, segredos, combinações), como em Binding of Isaac. **Sem mestres:** só as armas ensinam, enquanto equipadas. **Sem sistema de elementos:** ficam os efeitos dos combos (lentidão que congela, choque que ricocheteia).
 - **Retorno sobre as salas:** genéricas, sem cara de jogo, e toda run parece ter as mesmas salas e recompensas. Primeira correção abaixo; a sala de referência visual vem em seguida.
-- **Universo noir, design aprovado em 22/12/2026, nada construído:** sangue preto; a luz só vira regra em duas salas de blecaute e no boss (O Acendedor); NPC Fotógrafa com quadro de pistas. Resumo no plano, seção 8; primeiro teste jogável no roteiro, Etapa 8.
+- **Universo noir, design aprovado em 22/12/2026, cena de teste montada em 24/12/2026 (seção acima):** sangue preto; a luz só vira regra em duas salas de blecaute e no boss (O Acendedor); NPC Fotógrafa com quadro de pistas. Resumo no plano, seção 8; primeiro teste jogável no roteiro, Etapa 8.
 
 ### Variação entre runs (21/12/2026) — implementada, aguardando playtest
 - **Causa medida (500 seeds):** a forma das salas já variava (497 sequências diferentes), mas os inimigos seguiam o número da sala e os tipos de recompensa eram iguais em 500 de 500 runs.

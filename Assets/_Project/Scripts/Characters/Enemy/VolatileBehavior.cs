@@ -125,7 +125,7 @@ public sealed class VolatileBlast : MonoBehaviour
         if (_elapsed < VolatileBlastModel.Fuse) { Draw(); return; }
         _done = true;
         if (_player && !_player.IsDead && _player.isActiveAndEnabled && VolatileBlastModel.Hits(transform.position, _player.transform.position))
-            _player.TakeDamage(VolatileBlastModel.Damage);
+            _player.TakeDamageFrom(VolatileBlastModel.Damage, transform.position);
         if (_ring) { _ring.Draw(transform.position + Vector3.up * .05f, VolatileBlastModel.Radius, .35f); _ring.SetColor(Color.white); }
         if (_core) _core.gameObject.SetActive(false);
         Destroy(gameObject, .15f);

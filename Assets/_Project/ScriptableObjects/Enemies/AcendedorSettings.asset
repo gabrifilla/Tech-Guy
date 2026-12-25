@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02dd946417aa4f329abeedc00a74449c, type: 3}
+  m_Name: AcendedorSettings
+  m_EditorClassIdentifier: TechGuy::AcendedorSettings
+  _values:
+    maximumHealth: 3600
+    chaseSpeed: 6
+    chaseAcceleration: 60
+    turnDegreesPerSecond: 720
+    closestDistance: 1.8
+    openingDelay: 1
+    comboRecovery: 1.4
+    maxIdleSeconds: 2.2
+    interruptedPause: 0.4
+    douseInterval: 14
+    douseSeconds: 3
+    douseDelayAfterKneel: 8
+    extraStrike:
+      name: "Apag\xE3o"
+      shape: 0
+      reach: 3.2
+      width: 1.3
+      angle: 150
+      castDistance: 3.5
+      windup: 1.05
+      gapAfter: 0.6
+      damage: 45
+      motion: 2
+    kneelSeconds: 3
+    kneelDamageTaken: 1.5
+    lightMargin: 0.5
+    kneelCooldown: 14
+    kneelStanceTaken: 0.5
+    windowGuardAfterBreak: 4
+    combos:
+    - name: Ronda
+      startDistance: 5.5
+      strikes:
+      - name: Estocada
+        shape: 2
+        reach: 6.5
+        width: 1.3
+        angle: 150
+        castDistance: 0
+        windup: 0.9
+        gapAfter: 0.45
+        damage: 28
+        motion: 1
+      - name: Segunda estocada
+        shape: 2
+        reach: 6.5
+        width: 1.3
+        angle: 150
+        castDistance: 0
+        windup: 0.8
+        gapAfter: 0.9
+        damage: 28
+        motion: 0
+      - name: Varrida
+        shape: 1
+        reach: 4.5
+        width: 1.3
+        angle: 150
+        castDistance: 0
+        windup: 0.95
+        gapAfter: 0.6
+        damage: 34
+        motion: 1
+    - name: Vassourada
+      startDistance: 3.8
+      strikes:
+      - name: Varrida
+        shape: 1
+        reach: 4.2
+        width: 1.3
+        angle: 130
+        castDistance: 0
+        windup: 0.8
+        gapAfter: 0.5
+        damage: 26
+        motion: 1
+      - name: "Rev\xE9s"
+        shape: 1
+        reach: 4.8
+        width: 1.3
+        angle: 170
+        castDistance: 0
+        windup: 0.75
+        gapAfter: 0.9
+        damage: 26
+        motion: 0
+      - name: Pancada do gancho
+        shape: 0
+        reach: 2.4
+        width: 1.3
+        angle: 150
+        castDistance: 4
+        windup: 1.1
+        gapAfter: 0.6
+        damage: 40
+        motion: 2
+    - name: Gancho
+      startDistance: 5
+      strikes:
+      - name: Pancada do gancho
+        shape: 0
+        reach: 2.2
+        width: 1.3
+        angle: 150
+        castDistance: 5
+        windup: 1
+        gapAfter: 0.7
+        damage: 34
+        motion: 2
+      - name: Estocada
+        shape: 2
+        reach: 6
+        width: 1.3
+        angle: 150
+        castDistance: 0
+        windup: 0.8
+        gapAfter: 0.45
+        damage: 26
+        motion: 1
+      - name: Giro da vara
+        shape: 0
+        reach: 4
+        width: 1.3
+        angle: 150
+        castDistance: 0
+        windup: 1.2
+        gapAfter: 0.6
+        damage: 38
+        motion: 0

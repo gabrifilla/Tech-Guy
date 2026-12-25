@@ -26,6 +26,9 @@ public class Actor : MonoBehaviour
     private RunDamageSource _nextDamageSource;
     /// <summary>The next hit ignores <see cref="IIncomingDamageFilter"/> (the Guarda's front). Consumed by that hit.</summary>
     internal bool NextDamagePiercesFilter;
+    private Vector3? _nextDamageOrigin;
+    /// <summary>Where this damage came from, when the attacker said so. Valid only inside <see cref="DamageReceived"/>.</summary>
+    public Vector3? PublishedDamageOrigin { get; private set; }
     private long _hpTransactionSequence;
     // Valid only inside the existing DamageReceived callback, including delayed/reentrant publication.
     public HpDamageTransaction? PublishedDamageTransaction { get; private set; }
@@ -141,8 +144,17 @@ public class Actor : MonoBehaviour
         HealthChanged -= OnHealthChangedUpdateBar;
     }
 
+    /// <summary>The same hit as <see cref="TakeDamage"/>, telling where it came from so the answer on screen points there.</summary>
+    public void TakeDamageFrom(float amount, Vector3 origin)
+    {
+        _nextDamageOrigin = origin;
+        try { TakeDamage(amount); } finally { _nextDamageOrigin = null; }
+    }
+
     public virtual void TakeDamage(float amount)
     {
+        Vector3? origin = _nextDamageOrigin;
+        _nextDamageOrigin = null;
         Action<float> confirm = _nextDamageReceipt;
         Action<Action> notifications = _nextDamageNotifications;
         RunDamageSource source = _nextDamageSource;
@@ -193,9 +205,11 @@ public class Actor : MonoBehaviour
             if (actualDamage > 0f)
             {
                 var previousTransaction = PublishedDamageTransaction;
+                var previousOrigin = PublishedDamageOrigin;
                 PublishedDamageTransaction = hpTransaction;
+                PublishedDamageOrigin = origin;
                 try { DamageReceived?.Invoke(this, actualDamage); }
-                finally { PublishedDamageTransaction = previousTransaction; }
+                finally { PublishedDamageTransaction = previousTransaction; PublishedDamageOrigin = previousOrigin; }
             }
             if (fullyAbsorbed) DamageAbsorbed?.Invoke(this);
             HealthChanged?.Invoke(this);

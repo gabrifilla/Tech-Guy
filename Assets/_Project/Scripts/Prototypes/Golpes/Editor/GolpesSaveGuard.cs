@@ -24,7 +24,7 @@ public static class GolpesSaveGuard
     private static void OnState(PlayModeStateChange state)
     {
         if (state != PlayModeStateChange.ExitingEditMode ||
-            !Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).path == GolpesTestBuilder.ScenePath)) return;
+            !Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).path is GolpesTestBuilder.ScenePath or NoirTestBuilder.ScenePath)) return;
         try { GolpesSave.Begin(); }
         catch (Exception exception)
         {

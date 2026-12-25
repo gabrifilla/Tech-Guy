@@ -11,6 +11,10 @@ public class EnemyTargetUI : MonoBehaviour
     [SerializeField] private Image healthFill;
 
     private Actor target;
+    private INoirVisibility targetVisibility;
+    private bool targetHasBossBar;
+    private Color healthColor;
+    private bool healthColorKnown;
     private float targetMaxHealth;
     private float healthFillWidth;
 
@@ -54,6 +58,9 @@ public class EnemyTargetUI : MonoBehaviour
     public void SetTarget(Actor actor)
     {
         target = actor;
+        targetVisibility = target != null ? target.GetComponent<INoirVisibility>() : null;
+        // O Acendedor already has his own bar in this same place.
+        targetHasBossBar = target != null && target.TryGetComponent(out AcendedorBoss _);
         targetMaxHealth = 0f;
         healthFillWidth = 0f;
         if (target != null)
@@ -66,6 +73,8 @@ public class EnemyTargetUI : MonoBehaviour
     public void ClearTarget()
     {
         target = null;
+        targetVisibility = null;
+        targetHasBossBar = false;
         targetMaxHealth = 0f;
         healthFillWidth = 0f;
         UpdateUi(true);
@@ -85,7 +94,7 @@ public class EnemyTargetUI : MonoBehaviour
             return;
         }
 
-        if (target == null)
+        if (target == null || targetHasBossBar || EnemyCombatFeedback.IsHidden(targetVisibility))
         {
             if (root.gameObject.activeSelf)
             {
@@ -101,9 +110,9 @@ public class EnemyTargetUI : MonoBehaviour
 
         nameText.text = target.name;
         EnemyVariant variant = target.GetComponent<EnemyVariant>();
-        SectorBoss boss = target.GetComponent<SectorBoss>();
-        nameText.color = EnemyVisualStyle.NameColor(variant && variant.Profile ? variant.Profile.Rarity : EnemyRarity.Normal, boss);
-        if (boss) nameText.text = boss.DisplayName;
+        target.TryGetComponent(out ICombatBoss boss);
+        nameText.color = NoirPalette.Plain(EnemyVisualStyle.NameColor(variant && variant.Profile ? variant.Profile.Rarity : EnemyRarity.Normal, boss != null));
+        if (boss != null) nameText.text = EnemyCombatFeedback.BossName(boss) ?? target.name;
         if (target.maxHealth > targetMaxHealth)
         {
             targetMaxHealth = target.maxHealth;
@@ -113,6 +122,8 @@ public class EnemyTargetUI : MonoBehaviour
             targetMaxHealth = target.health;
         }
 
+        if (!healthColorKnown) { healthColor = healthFill.color; healthColorKnown = true; }
+        healthFill.color = EnemyCombatFeedback.HealthColor(healthColor);
         float maxHealth = Mathf.Max(targetMaxHealth, 0.0001f);
         float fill = Mathf.Clamp01(target.health / maxHealth);
         SetHealthFill(fill);
