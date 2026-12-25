@@ -18,7 +18,7 @@ MonoBehaviour:
     cooldown: 1
     push: 0
     hitStop: 0.04
-    fists: 1
+    fists: 0
     spread: 0
     range: 5
     fixedDamage: 0
@@ -90,6 +90,7 @@ MonoBehaviour:
   pushSeconds: 0.18
   pushOnHeavy: 0.25
   drawnFist: 1.5
+  everyPunchFists: 1
   fistShare: 0.5
   fistSpeed: 14
   fistWidth: 1.2

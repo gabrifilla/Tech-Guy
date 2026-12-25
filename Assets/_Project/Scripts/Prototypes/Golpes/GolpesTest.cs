@@ -17,9 +17,9 @@ public sealed class GolpesTest : MonoBehaviour, IGauntletBlowHook
     [SerializeField] private GolpesTuning _tuning;
 
     // Dying reloads the scene and keeps what was on; a new Play starts with everything off.
-    private static bool _weight, _air, _charge;
+    private static bool _weight, _air, _charge, _everyPunch;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void NewPlay() => _weight = _air = _charge = false;
+    private static void NewPlay() => _weight = _air = _charge = _everyPunch = false;
 
     private readonly List<Actor> _victims = new List<Actor>(), _struck = new List<Actor>();
     private readonly GolpePushes _pushes = new GolpePushes();
@@ -53,7 +53,7 @@ public sealed class GolpesTest : MonoBehaviour, IGauntletBlowHook
         _weapon.abilities = (Ability[])_gauntlet.abilities.Clone();
         for (int i = 0; i < _weapon.abilities.Length; i++)
             if (_gauntlet.abilities[i] is BreakerGauntletAbility skill) { _weapon.abilities[i] = Instantiate(skill); ((Object)_weapon.abilities[i]).name = ((Object)skill).name; }
-        Set(_weight, _air, _charge);
+        Set(_weight, _air, _charge, _everyPunch);
         _player.EquipWeapon(_weapon);
         Bind();
     }
@@ -78,10 +78,10 @@ public sealed class GolpesTest : MonoBehaviour, IGauntletBlowHook
     // ------------------------------------------------------------------ keys
 
     /// <summary>Valid for the next punch or skill: what is already in the air keeps what it started with.</summary>
-    public void Set(bool weight, bool air, bool charge)
+    public void Set(bool weight, bool air, bool charge, bool airEveryPunch = false)
     {
-        _weight = weight; _air = air; _charge = charge;
-        _on = new GolpesOn(weight, air, charge, weight ? _tuning.drawnFist : 1f);
+        _weight = weight; _air = air; _charge = charge; _everyPunch = airEveryPunch;
+        _on = new GolpesOn(weight, air, charge, weight ? _tuning.drawnFist : 1f, airEveryPunch);
         Weigh(weight);
         Signals.Raise(_on);
     }
@@ -145,12 +145,13 @@ public sealed class GolpesTest : MonoBehaviour, IGauntletBlowHook
             // The scope of the blow is still open: this only makes its single pause longer.
             using (var feedback = _player.BeginImpactFeedback(0f)) feedback.Scope.ConfirmBreak(true, feedback.Scope.Maximum + row.hitStop);
         }
-        if (!on.Air && !on.Charge) return;
+        int fists = _tuning.Fists(row, on);
+        if (fists == 0 && !on.Charge) return;
 
-        var attack = new GolpeAttack(_player, blow, _tuning, weight, on);
+        var attack = new GolpeAttack(_player, blow, _tuning, weight, fists > 0, on.Charge);
         attack.Hold();
         if (!row.hitsVictims) attack.FistDone.UnionWith(_victims);
-        if (on.Air) _fists.Throw(attack, row, row.fixedDamage > 0f ? row.fixedDamage : blow.Multiplier * _tuning.fistShare, transform.position, forward);
+        if (fists > 0) _fists.Throw(attack, row, fists, row.fixedDamage > 0f ? row.fixedDamage : blow.Multiplier * _tuning.fistShare, transform.position, forward);
         // Asura plants everything at once, so the distance to Dante spreads the blasts from the inside out.
         if (on.Charge && slot == GauntletActionSlot.R && _tuning.asuraFusePerMetre > 0f) attack.Wave = new ChargeWave(transform.position);
         if (on.Charge) foreach (var enemy in _victims) _charges.Plant(attack, enemy, row.charges, _tuning);

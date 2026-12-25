@@ -46,7 +46,8 @@
 - **Pontos fracos:** um quadro da pose antiga aparece entre um soco e outro; com o inimigo colado o punho o atravessa; o pé da frente arrasta na volta. Avanço, Sequência e o primeiro golpe do Abalo ainda usam os clipes antigos.
 - **Não usar** o menu "Build Skill Animation Library": ele apaga a entrada do uppercut.
 
-## Etapa 5f.1 — teste de 3 Golpes (24/12/2026) — aguardando playtest
+## Etapa 5f.1 — teste de 3 Golpes (24/12/2026) — jogado em 25/12, ajuste do Soco de Ar para rejogar
+- **Retorno do Gabriel (25/12/2026):** gostou muito dos três. Soco de Ar em todo soco básico polui a tela: isso tem de vir de um modificador conquistado. Agora o normal solta só no 3º soco, e o reforçado em todos (tecla 2 alterna desligado, normal e reforçado). Carga Plantada está fraca: balancear depois.
 - **O que é:** protótipo descartável, só no Editor: **Tech Guy ▸ Protótipo ▸ Golpes ▸ Jogar teste**. Teclas 1 Peso-Pesado, 2 Soco de Ar, 3 Carga Plantada, 4 enche o Asura, 5 repõe os 15 inimigos. Fora das cartas, das runs, do build e do save.
 - **Regra:** Peso-Pesado dá 1,5x de dano, é mais lento e empurra; Soco de Ar solta um punho que atravessa (8 no Asura); Carga Plantada explode em 0,9 s e detona as vizinhas (no Asura, de dentro para fora). Combinam por ordem fixa, sem código por dupla. Teto de 32 acertos extras por ataque; nada extra carrega o Asura nem a recarga. Números em `Scripts/Prototypes/Golpes` ▸ `GolpesTuning.asset`.
 - **Conferido:** testes 3/3; save e PlayerPrefs iguais depois de sair e morrer; pausa, morte, reposição e desligar não deixam nada preso; 15 inimigos com os três ligados: 6,4 ms de média no Editor (6,0 sem nenhum).

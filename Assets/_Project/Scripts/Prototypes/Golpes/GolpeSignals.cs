@@ -6,10 +6,13 @@ using UnityEngine;
 public readonly struct GolpesOn
 {
     public readonly bool Weight, Air, Charge;
+    /// <summary>Reinforced Soco de Ar, as a modifier found in the run would be: basic punches 1 and 2 throw too.</summary>
+    public readonly bool AirEveryPunch;
     /// <summary>Size of the drawn fist. The area never changes.</summary>
     public readonly float FistScale;
     public bool Any => Weight || Air || Charge;
-    public GolpesOn(bool weight, bool air, bool charge, float fistScale) { Weight = weight; Air = air; Charge = charge; FistScale = fistScale; }
+    public GolpesOn(bool weight, bool air, bool charge, float fistScale, bool airEveryPunch = false)
+    { Weight = weight; Air = air; Charge = charge; FistScale = fistScale; AirEveryPunch = air && airEveryPunch; }
 }
 
 public readonly struct AirFistBorn

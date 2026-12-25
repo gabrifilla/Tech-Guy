@@ -31,7 +31,7 @@ public sealed class GolpeRow
 public sealed class GolpesTuning : ScriptableObject
 {
     [Header("Por ataque")]
-    public GolpeRow basic = new GolpeRow { name = "Básico 1 e 2", range = 5f };
+    public GolpeRow basic = new GolpeRow { name = "Básico 1 e 2", fists = 0, range = 5f };
     public GolpeRow basicFinal = new GolpeRow { name = "Básico 3", push = 1.5f, charges = 2 };
     public GolpeRow advance = new GolpeRow { name = "Avanço (Q)", cooldown = 1.25f, push = 1.5f, charges = 2 };
     public GolpeRow sequence = new GolpeRow { name = "Sequência (E)", push = 1.5f, charges = 3 };
@@ -50,6 +50,8 @@ public sealed class GolpesTuning : ScriptableObject
     [Min(.1f)] public float drawnFist = 1.5f;
 
     [Header("Soco de Ar")]
+    [Tooltip("Punhos dos socos básicos 1 e 2 com o Soco de Ar reforçado. Sem o reforço, vale o número da linha do ataque.")]
+    [Min(0)] public int everyPunchFists = 1;
     [Min(0f)] public float fistShare = .5f;
     [Min(.1f)] public float fistSpeed = 14f;
     [Min(.1f)] public float fistWidth = 1.2f;
@@ -80,6 +82,9 @@ public sealed class GolpesTuning : ScriptableObject
     [Header("Teto")]
     [Tooltip("Acertos derivados por ataque: punhos, explosão no dono e vizinhos.")]
     [Min(1)] public int maxHits = 32;
+
+    internal int Fists(GolpeRow row, GolpesOn on) =>
+        !on.Air ? 0 : on.AirEveryPunch && ReferenceEquals(row, basic) ? Mathf.Max(row.fists, everyPunchFists) : row.fists;
 
     internal GolpeRow Row(GauntletActionSlot slot, bool final) => slot switch
     {

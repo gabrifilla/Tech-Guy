@@ -36,9 +36,9 @@ public sealed class GolpesArena : MonoBehaviour
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
         var on = _test.On;
-        if (keyboard.digit1Key.wasPressedThisFrame) _test.Set(!on.Weight, on.Air, on.Charge);
-        if (keyboard.digit2Key.wasPressedThisFrame) _test.Set(on.Weight, !on.Air, on.Charge);
-        if (keyboard.digit3Key.wasPressedThisFrame) _test.Set(on.Weight, on.Air, !on.Charge);
+        if (keyboard.digit1Key.wasPressedThisFrame) _test.Set(!on.Weight, on.Air, on.Charge, on.AirEveryPunch);
+        if (keyboard.digit2Key.wasPressedThisFrame) _test.Set(on.Weight, !on.AirEveryPunch, on.Charge, on.Air && !on.AirEveryPunch); // Off, normal, reinforced.
+        if (keyboard.digit3Key.wasPressedThisFrame) _test.Set(on.Weight, on.Air, !on.Charge, on.AirEveryPunch);
         if (keyboard.digit4Key.wasPressedThisFrame) _test.FillAsura();
         if (keyboard.digit5Key.wasPressedThisFrame) Spawn();
     }
@@ -88,14 +88,14 @@ public sealed class GolpesArena : MonoBehaviour
         _title.fontSize = Mathf.RoundToInt(18 * scale); _line.fontSize = Mathf.RoundToInt(14 * scale); _line.normal.textColor = new Color(.88f, .9f, .94f);
         var old = GUI.color; GUI.color = new Color(0f, 0f, 0f, .6f);
         GUI.DrawTexture(new Rect(12 * scale, (Top - 4) * scale, 300 * scale, 122 * scale), Texture2D.whiteTexture); GUI.color = old;
-        Row(scale, Top, "[1] Peso-Pesado", on.Weight); Row(scale, Top + 26, "[2] Soco de Ar", on.Air); Row(scale, Top + 52, "[3] Carga Plantada", on.Charge);
+        Row(scale, Top, "[1] Peso-Pesado", on.Weight); Row(scale, Top + 26, "[2] Soco de Ar", on.Air, on.AirEveryPunch ? "em todo soco" : "LIGADO"); Row(scale, Top + 52, "[3] Carga Plantada", on.Charge);
         GUI.Label(new Rect(22 * scale, (Top + 84) * scale, 285 * scale, 26 * scale), "[4] encher o Asura   [5] repor inimigos", _line);
     }
 
-    private void Row(float scale, float y, string text, bool on)
+    private void Row(float scale, float y, string text, bool on, string state = "LIGADO")
     {
         _title.normal.textColor = on ? new Color(.78f, .55f, 1f) : new Color(.6f, .62f, .66f);
-        GUI.Label(new Rect(22 * scale, y * scale, 285 * scale, 28 * scale), text + (on ? ": LIGADO" : ": desligado"), _title);
+        GUI.Label(new Rect(22 * scale, y * scale, 285 * scale, 28 * scale), text + ": " + (on ? state : "desligado"), _title);
     }
 }
 #endif

@@ -52,6 +52,25 @@ namespace TechGuy.Tests
         }
 
         [UnityTest]
+        public IEnumerator GolpesAirFistLeavesOnlyTheThirdPunchUnlessReinforced()
+        {
+            BuildAuthoredBasicPlayer(); yield return null; _player.Stats.criticalChance = 0f;
+            var victim = BasicVictim(Vector3.forward * 1.2f); victim.SetMaxHealth(100000); victim.RestoreHealthToMax(); Physics.SyncTransforms();
+            var golpes = AddGolpes(); yield return null;
+            // The damage of a punch is noted before its fist leaves, so the count is the number of the punch.
+            var punches = new List<float>(); var throwers = new List<int>(); int charges = 0;
+            golpes.Signals.FistBorn += _ => throwers.Add(punches.Count); golpes.Signals.ChargeChanged += _ => charges++;
+            golpes.Set(false, true, false); yield return null; yield return ThreePunches(victim, punches);
+            CollectionAssert.AreEqual(new[] { 3 }, throwers, "Normal");
+            punches.Clear(); throwers.Clear(); golpes.Set(false, true, false, true); yield return null; yield return ThreePunches(victim, punches);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, throwers, "Reinforced");
+            throwers.Clear(); golpes.Set(false, true, true); yield return null;
+            Assert.IsTrue(_controls.TryDirectionalBasicAttack(_player.transform.position + Vector3.forward * 4f)); yield return WaitForBasicEnd();
+            Assert.AreEqual(0, throwers.Count); Assert.AreEqual(1, charges, "Punch 1 still plants.");
+            golpes.Set(false, false, false);
+        }
+
+        [UnityTest]
         public IEnumerator GolpesDominoKeepsItsLimitAndEnds()
         {
             yield return LoudRig(); _player.Stats.criticalChance = 0f;

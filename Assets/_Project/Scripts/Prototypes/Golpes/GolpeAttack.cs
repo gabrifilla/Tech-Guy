@@ -47,12 +47,12 @@ internal sealed class GolpeAttack
     private int _hits;
     private int Hits { get => _hits; set { _hits = value; if (value > MostHits) MostHits = value; } }
 
-    public GolpeAttack(PlayerActor player, in GauntletBlow blow, GolpesTuning tuning, in GolpeWeight weight, in GolpesOn on)
+    public GolpeAttack(PlayerActor player, in GauntletBlow blow, GolpesTuning tuning, in GolpeWeight weight, bool air, bool charge)
     {
         _player = player; _energy = blow.Energy; _weapon = blow.Weapon; Slot = blow.Context.Slot; Weight = weight;
-        _maxHits = tuning.maxHits; _maxFistHits = tuning.maxFistHits; ChargesPerFist = on.Charge ? tuning.chargesPerFist : 0;
-        if (on.Air) _fists = blow.Contexts.BeginChild(blow.Context, GauntletImpactOrigin.Technique, "prototype.golpes.air");
-        if (on.Charge) _charges = blow.Contexts.BeginChild(blow.Context, GauntletImpactOrigin.Technique, "prototype.golpes.charge");
+        _maxHits = tuning.maxHits; _maxFistHits = tuning.maxFistHits; ChargesPerFist = charge ? tuning.chargesPerFist : 0;
+        if (air) _fists = blow.Contexts.BeginChild(blow.Context, GauntletImpactOrigin.Technique, "prototype.golpes.air");
+        if (charge) _charges = blow.Contexts.BeginChild(blow.Context, GauntletImpactOrigin.Technique, "prototype.golpes.charge");
     }
 
     public bool Live => _energy.IsLive(_fists ?? _charges);

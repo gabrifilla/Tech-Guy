@@ -31,9 +31,9 @@ internal sealed class AirFists
 
     public int Count => _fists.Count;
 
-    public void Throw(GolpeAttack attack, GolpeRow row, float multiplier, Vector3 feet, Vector3 forward)
+    public void Throw(GolpeAttack attack, GolpeRow row, int count, float multiplier, Vector3 feet, Vector3 forward)
     {
-        for (int i = 0; i < row.fists; i++)
+        for (int i = 0; i < count; i++)
         {
             // Straight ahead first, then one to each side: a fan of 3, or a full circle of 8.
             float angle = row.spread * ((i + 1) / 2) * (i % 2 == 1 ? 1f : -1f);
