@@ -82,6 +82,7 @@
 - **Arte:** o visual aprovado da `NoirTest` segue paredes tortas e curvas; aviso vermelho e luz dos postes param na parede da sala. `NoirTest` e os números do playtest não mudaram.
 - **Verificado:** 4 testes do plano (100 seeds), três mapas percorridos por script até o boss, capturas. Universo 1 dá os mesmos mapas de antes. Arte sem custo mensurável no quadro.
 - **Não testado:** nenhuma luta jogada de verdade, build, texto de ajuda preto no canto (correção feita sem reproduzir o defeito).
+- **Cidade em volta (25/12, depois do playtest):** ele gostou das salas, mas se sentiu preso. A sala virou calçada com guia, asfalto, carros, lojas com nome e um marco por família; corredores são beco (grade) ou travessia (carro que sai da frente). Só visual. Não jogado. Seguem: bar por dentro, lustre, hidrante e carro que desliza.
 - **Aberto:** a Trégua (sala sem inimigos que cura) fica, salvo decisão contrária.
 
 ## Habilidades da Manopla (23/12/2026) — no jogo, aguardando playtest

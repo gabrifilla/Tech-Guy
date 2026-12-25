@@ -12,10 +12,25 @@ public sealed class NoirCityMap : MonoBehaviour
     private const float Eye = 16f, HalfScreen = .67f, Ahead = 19f, Behind = 9f, Cell = .5f, HeightStep = .5f, ViewerStep = 3.5f;
 
     private byte[] _region = System.Array.Empty<byte>(); // 0 = no floor; rooms first, then passages
-    private bool[] _taken = System.Array.Empty<bool>();
+    private bool[] _taken = System.Array.Empty<bool>(), _built = System.Array.Empty<bool>();
+    private float[] _far = System.Array.Empty<float>(), _fromBuilt; // metres to the nearest floor and building
     private int _wide, _deep, _rooms;
     private Vector2 _min;
     private readonly List<(Vector2 at, int region)> _viewers = new List<(Vector2, int)>();
+
+    /// <summary>One passage, decided before the rooms are drawn, so its gates and its neighbours agree with it.</summary>
+    public sealed class Way
+    {
+        public Vector2 Middle, Along; public float Length; public bool Crossing;
+        /// <summary>To which side the car of each gate drives off, at the beginning and at the end; 1 is the right of <see cref="Along"/>.</summary>
+        public int[] Exits = { 1, 1 };
+    }
+    public readonly List<Way> Ways = new List<Way>();
+    /// <summary>Contours of the rooms in the world, for the lines painted on the street around them.</summary>
+    public readonly List<Vector2[]> Contours = new List<Vector2[]>();
+    public Rect Area => new Rect(_min, new Vector2(_wide, _deep) * Cell);
+
+    private void Start() => NoirRunArt.DressStreet(this); // every room already stands
 
     /// <summary>The plan of the map that holds <paramref name="inside"/>. Without a map around it, an empty one: nothing is in the way.</summary>
     public static NoirCityMap Of(Transform inside)
@@ -48,8 +63,9 @@ public sealed class NoirCityMap : MonoBehaviour
         }
         if (count == 0) return;
         const float around = 24f; _min = min - Vector2.one * around; _wide = Mathf.CeilToInt((max.x - min.x + around * 2f) / Cell); _deep = Mathf.CeilToInt((max.y - min.y + around * 2f) / Cell);
-        _region = new byte[_wide * _deep]; _taken = new bool[_wide * _deep];
+        _region = new byte[_wide * _deep]; _taken = new bool[_wide * _deep]; _built = new bool[_wide * _deep];
         for (int i = 0; i < floors.Count; i++) { byte region = (byte)regions[i]; Fill(floors[i], cell => { if (_region[cell] == 0) _region[cell] = region; }); }
+        _far = Distances(cell => _region[cell] != 0);
         int step = Mathf.RoundToInt(ViewerStep / Cell);
         for (int z = 0; z < _deep; z += step) for (int x = 0; x < _wide; x += step)
         { var at = _min + new Vector2(x + .5f, z + .5f) * Cell; if (OnFloor(at)) _viewers.Add((at, _region[x + z * _wide])); }
@@ -70,6 +86,52 @@ public sealed class NoirCityMap : MonoBehaviour
             if (!left || !right) put(x + z * _wide);
         }
     }
+
+    /// <summary>Metres from the middle of each cell to the edge of the nearest marked one. Two sweeps that hand on the nearest cell.</summary>
+    private float[] Distances(System.Func<int, bool> marked)
+    {
+        int count = _wide * _deep; var source = new int[count]; var square = new int[count];
+        for (int i = 0; i < count; i++) { bool on = marked(i); source[i] = on ? i : -1; square[i] = on ? 0 : int.MaxValue; }
+        void Ask(int cell, int x, int z, int other)
+        {
+            int from = source[other]; if (from < 0) return;
+            int dx = x - from % _wide, dz = z - from / _wide, d = dx * dx + dz * dz; if (d < square[cell]) { square[cell] = d; source[cell] = from; }
+        }
+        for (int z = 1; z < _deep; z++)
+        {
+            int row = z * _wide; for (int x = 1; x < _wide - 1; x++) { int c = row + x; Ask(c, x, z, c - 1); Ask(c, x, z, c - _wide); Ask(c, x, z, c - _wide - 1); Ask(c, x, z, c - _wide + 1); }
+            for (int x = _wide - 2; x >= 0; x--) Ask(row + x, x, z, row + x + 1);
+        }
+        for (int z = _deep - 2; z >= 0; z--)
+        {
+            int row = z * _wide; for (int x = _wide - 2; x > 0; x--) { int c = row + x; Ask(c, x, z, c + 1); Ask(c, x, z, c + _wide); Ask(c, x, z, c + _wide - 1); Ask(c, x, z, c + _wide + 1); }
+            for (int x = 1; x < _wide; x++) Ask(row + x, x, z, row + x - 1);
+        }
+        var result = new float[count]; for (int i = 0; i < count; i++) result[i] = square[i] == int.MaxValue ? 99f : Mathf.Max(0f, Mathf.Sqrt(square[i]) * Cell - Cell * .5f); return result;
+    }
+
+    /// <summary>Metres to the nearest floor, to about a quarter of a metre; far away outside the plan.</summary>
+    public float ToFloor(Vector2 p) { int cell = CellAt(p); return cell < 0 || _far.Length == 0 ? 99f : _far[cell]; }
+
+    /// <summary>
+    /// Metres to the edge of the pavement across the street, positive on it: past <paramref name="street"/> from every floor, or within
+    /// <paramref name="around"/> of a building. Softened, so slanted walls give straight kerbs.
+    /// </summary>
+    public float[] Pavement(float street, float around, out int wide, out int deep)
+    {
+        wide = _wide; deep = _deep; if (_far.Length == 0) return null;
+        var built = _fromBuilt = Distances(cell => _built[cell]); var value = new float[_far.Length]; for (int i = 0; i < value.Length; i++) value[i] = Mathf.Max(Mathf.Min(_far[i], street + 3f) - street, around - Mathf.Min(built[i], around + 3f));
+        var next = new float[value.Length];
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int z = 0; z < _deep; z++) for (int x = 0; x < _wide; x++) { int c = z * _wide + x; next[c] = (value[x > 0 ? c - 1 : c] + value[c] * 2f + value[x < _wide - 1 ? c + 1 : c]) * .25f; }
+            for (int z = 0; z < _deep; z++) for (int x = 0; x < _wide; x++) { int c = z * _wide + x; value[c] = (next[z > 0 ? c - _wide : c] + next[c] * 2f + next[z < _deep - 1 ? c + _wide : c]) * .25f; }
+        }
+        return value;
+    }
+    /// <summary>Metres to the nearest building, once <see cref="Pavement"/> was asked.</summary>
+    public float ToBuilding(Vector2 p) { int cell = CellAt(p); return cell < 0 || _fromBuilt == null ? 99f : _fromBuilt[cell]; }
+    public bool IsTaken(Vector2 p) { int cell = CellAt(p); return cell >= 0 && _taken[cell]; }
 
     private int CellAt(Vector2 p)
     { int x = Mathf.FloorToInt((p.x - _min.x) / Cell), z = Mathf.FloorToInt((p.y - _min.y) / Cell); return x < 0 || z < 0 || x >= _wide || z >= _deep ? -1 : x + z * _wide; }
@@ -101,7 +163,8 @@ public sealed class NoirCityMap : MonoBehaviour
     public bool IsBehindAll(IReadOnlyList<Vector2> points, float ahead)
     { foreach (var p in points) for (float z = 1f; z <= ahead; z += 1f) for (int side = -1; side <= 1; side++) if (Region(p + new Vector2(side * 5f, z)) != 0) return false; return true; }
 
-    public void Take(Vector2 a, Vector2 b, Vector2 c, Vector2 d) { if (_wide > 0) Fill(new[] { a, b, c, d }, cell => _taken[cell] = true); }
+    /// <summary>Nothing else stands here. <paramref name="building"/>: with a pavement around it.</summary>
+    public void Take(Vector2 a, Vector2 b, Vector2 c, Vector2 d, bool building = false) { if (_wide > 0) Fill(new[] { a, b, c, d }, cell => { _taken[cell] = true; if (building) _built[cell] = true; }); }
 
     /// <summary>
     /// Tallest solid over these points that hides no floor of the place where Dante is, wherever he stands, up to <paramref name="limit"/>.

@@ -402,7 +402,6 @@ public sealed partial class NoirRoomArt : MonoBehaviour
         {
             var m = _style.materials;
             if (_floor.Points.Count > 0) Add(parent, "Piso", _floor.ToMesh("Piso noir"), m.floor, false);
-            if (_outside.Points.Count > 0) Add(parent, "Rua além do meio-fio", _outside.ToMesh("Rua noir"), m.outside ? m.outside : m.floor, false);
             if (_light.Points.Count > 0) Add(parent, "Luz das persianas", _light.ToMesh("Luz das persianas"), m.windowLight, false);
             if (_windows.Points.Count > 0) Add(parent, "Janelas", _windows.ToMesh("Janelas"), m.window, false);
             if (_walls.VertexCount > 0) Add(parent, "Paredes", _walls.ToMesh("Paredes noir"), m.wall, castShadow);

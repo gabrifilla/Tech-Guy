@@ -11,7 +11,12 @@ public sealed class NoirStyle : ScriptableObject
     {
         [Header("Cenário")] public Material floor;
         public Material wall, iron, edge, white, window, windowLight, rain;
-        [Tooltip("Rua além do meio-fio nas salas sorteadas, mais escura que o piso onde se anda. Vazio usa o piso.")] public Material outside;
+        [Header("Rua das salas sorteadas")] [Tooltip("Asfalto e calçada do outro lado, em volta das salas.")] public Material outside;
+        [Tooltip("Piso da luta, um pouco mais claro que o das salas fixas. Vazio usa o piso comum.")] public Material pavement;
+        [Tooltip("Piso dos corredores.")] public Material cobble, asphalt;
+        [Tooltip("Cinzas chapados: guia, faixas, vitrines, toldos, letras.")] public Material tone;
+        [Tooltip("Contorno do que fica fora da luta.")] public Material greyEdge;
+        [Tooltip("Luz das vitrines e dos faróis no chão.")] public Material shopLight;
         [Header("Postes")] public Material pool;
         public Material cone, flash, bulb;
         [Tooltip("Marcas da luta no chão: vida e borda dos postes, janela do boss, fio de luz.")] public Material chance;
@@ -37,6 +42,8 @@ public sealed class NoirStyle : ScriptableObject
         [Header("Bonde e letreiro")] public Mesh rail;
         public Mesh tunnel, tunnelEdge, tram, tramEdge, tramWindows;
         public Mesh signBase, signBaseEdge, signPost, signBoard, signFrame, signLetters;
+        [Header("Carro, frente em +z, em metros")] public Mesh car;
+        public Mesh carOutline, carTrim;
     }
 
     public MaterialSet materials = new MaterialSet();

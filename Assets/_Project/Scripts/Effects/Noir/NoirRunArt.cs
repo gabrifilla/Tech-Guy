@@ -3,13 +3,14 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// The one place that draws the drawn rooms and passages of the noir, with the pieces of <see cref="NoirRoomArt"/>: buildings at the back
-/// and at the sides, wherever they hide no floor, and only a kerb with bollards towards the camera. The rule, the colliders and the pieces
-/// that already have a look (lamps, tram, sign, puddle) are made elsewhere. Nothing here may have a collider.
+/// The one place that draws the drawn rooms and passages of the noir, with the pieces of <see cref="NoirRoomArt"/>. A room is a pavement:
+/// shops at the back and at the sides wherever they hide no floor, and everywhere else a kerb, something parked or fenced on it that says
+/// why Dante stops there, the street and the blocks across it. The rule, the colliders and the pieces that already have a look (lamps,
+/// tram, sign, puddle) are made elsewhere. Nothing here may have a collider.
 /// </summary>
-public static class NoirRunArt
+public static partial class NoirRunArt
 {
-    private const float Lowest = 3.4f, Parapet = .35f, NearRoof = 5f, CityEdge = 16f, TunnelHeight = 3.2f, TunnelDepth = RoomShape.TunnelLength - .3f;
+    private const float Lowest = 3.4f, Parapet = .35f, NearRoof = 5f, TunnelHeight = 3.2f, TunnelDepth = RoomShape.TunnelLength - .3f;
     private static readonly float[] Depths = { 5f, 3f, 1.5f, .5f };
 
     private struct Lot { public NoirRoomArt.Stretch Front; public float Depth, Height; public bool Follows; }
@@ -23,10 +24,9 @@ public static class NoirRunArt
     {
         var art = new GameObject("Arte da sala noir").AddComponent<NoirRoomArt>(); art.transform.SetParent(root, false); art.SetContour(shape);
         var style = NoirStyle.Load(); if (!style) return art;
-        Add(art.transform, "Piso", shape.FloorMesh(), style.materials.floor, false);
-        Vector2 centre = Flat(root.position); var map = NoirCityMap.Of(root); var city = new NoirRoomArt.City(style, centre + shape.Bounds.size);
-        // The street goes on past the kerb and between the buildings.
-        city.Ground(centre + shape.Bounds.center, shape.Bounds.size + Vector2.one * CityEdge * 2f);
+        Add(art.transform, "Piso", shape.FloorMesh(), style.materials.pavement ? style.materials.pavement : style.materials.floor, false);
+        Vector2 centre = Flat(root.position); var map = NoirCityMap.Of(root); var place = PlaceOf(shape, data); var city = new NoirRoomArt.City(style, centre + shape.Bounds.size, TradeOf(place));
+        var contour = new Vector2[shape.Outline.Count]; for (int i = 0; i < contour.Length; i++) contour[i] = centre + shape.Outline[i]; map.Contours.Add(contour);
 
         var walls = new List<RoomWall>(); var island = new List<RoomWall>(); foreach (var wall in shape.Walls) (wall.AroundHole ? island : walls).Add(wall);
         var ends = new HashSet<int>(); if (data.trams.Length > 0 && shape.Street is RoomStreet street) for (int i = 0; i < walls.Count; i++) if (IsEnd(street, walls[i])) ends.Add(i);
@@ -35,7 +35,7 @@ public static class NoirRunArt
             var end = new NoirRoomArt.Stretch(centre + walls[i].A, centre + walls[i].B, walls[i].Outward, walls[i].Outward, walls[i].Outward);
             Terminus(city, map, end, data.trams, centre, trackWidth);
         }
-        var lots = new List<Lot>(); float walked = 1.3f;
+        var lots = new List<Lot>();
         for (int i = 0; i < walls.Count; i++)
         {
             if (ends.Contains(i)) continue;
@@ -43,7 +43,7 @@ public static class NoirRunArt
             bool follows = !ends.Contains(before) && Meets(walls[before], wall);
             Split(lots, city, centre + wall.A, centre + wall.B, Meets(walls[before], wall) ? Mitre(walls[before].Outward, wall.Outward) : wall.Outward, Meets(wall, walls[after]) ? Mitre(wall.Outward, walls[after].Outward) : wall.Outward, wall.Outward, follows);
         }
-        Build(city, map, lots, ref walked); Skyline(city, map, lots);
+        Build(city, map, lots); Edge(city, map, lots, place); Skyline(city, map, lots); Across(city, map, lots);
 
         if (island.Count > 2)
         {
@@ -51,7 +51,7 @@ public static class NoirRunArt
             for (int i = 0; i < island.Count; i++)
             {
                 var wall = island[i]; var before = island[(i + island.Count - 1) % island.Count]; var after = island[(i + 1) % island.Count]; radius = Mathf.Min(radius, Vector2.Dot(wall.A - middle, -wall.Outward));
-                city.Kerb(new NoirRoomArt.Stretch(centre + wall.A, centre + wall.B, Mitre(before.Outward, wall.Outward), Mitre(wall.Outward, after.Outward), wall.Outward), ref walked);
+                city.Kerb(new NoirRoomArt.Stretch(centre + wall.A, centre + wall.B, Mitre(before.Outward, wall.Outward), Mitre(wall.Outward, after.Outward), wall.Outward));
             }
             radius -= .7f; var foot = centre + middle; var tips = new[] { foot, foot + Vector2.up * .3f, foot + Vector2.left * .3f, foot + Vector2.right * .3f };
             if (radius > .8f) city.Fountain(foot, radius, Mathf.Clamp(map.TallestOver(tips, 2.4f), 1.3f, 2.4f));
@@ -63,34 +63,11 @@ public static class NoirRunArt
             // Under its collider, as in the fixed rooms, so the camera can fade it when Dante stands behind.
             var piece = new GameObject("Cobertura noir").transform; piece.SetParent(art.transform, false); piece.localPosition = cover.point + Vector3.up * cover.size.y * .5f; piece.localRotation = Quaternion.Euler(0f, cover.yaw, 0f);
             foreach (var solid in Physics.OverlapSphere(piece.position, .05f, Physics.AllLayers, QueryTriggerInteraction.Ignore)) if (solid is BoxCollider && (solid.transform.position - piece.position).sqrMagnitude < .01f) { piece.SetParent(solid.transform, true); break; }
-            NoirRoomArt.Cover(piece, Vector3.zero, cover.size);
+            NoirRoomArt.StreetCover(piece, cover.size, place == Place.Market);
         }
         var rain = new GameObject("Chuva da sala").transform; rain.SetParent(root, false); rain.localPosition = new Vector3(shape.Bounds.center.x, 0f, shape.Bounds.center.y);
         NoirRoomArt.Rain(rain, shape.Bounds.size);
         return art;
-    }
-
-    /// <summary>One passage, from door to door. <paramref name="root"/> stands in its middle with local z along it.</summary>
-    public static void DressPassage(Transform root, float width, float length)
-    {
-        var style = NoirStyle.Load(); if (!style) return;
-        var floor = new Mesh { name = "Piso da passagem" }; float x = width * .5f, z = length * .5f;
-        floor.vertices = new[] { new Vector3(-x, 0f, -z), new Vector3(-x, 0f, z), new Vector3(x, 0f, z), new Vector3(x, 0f, -z) }; floor.triangles = new[] { 0, 1, 2, 0, 2, 3 };
-        floor.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up }; floor.RecalculateBounds(); Add(root, "Piso", floor, style.materials.floor, false);
-        var map = NoirCityMap.Of(root); var city = new NoirRoomArt.City(style, Flat(root.position));
-        for (int s = -1; s <= 1; s += 2)
-        {
-            Vector2 outward = Flat(root.right) * s, middle = Flat(root.position) + outward * x, along = Flat(root.forward) * z; var lots = new List<Lot>(); float walked = 1.3f;
-            Split(lots, city, middle - along, middle + along, outward, outward, outward, false); Build(city, map, lots, ref walked); Skyline(city, map, lots);
-        }
-        city.Flush(root, "Beco");
-    }
-
-    /// <summary>One closed gate, as tall as it can be. <paramref name="root"/> stands on the floor, local x across the passage; it is hidden while the gate is open.</summary>
-    public static void DressGate(Transform root, float width, float thickness)
-    {
-        Vector2 foot = Flat(root.position), side = Flat(root.right) * width * .5f; float height = Mathf.Clamp(NoirCityMap.Of(root).TallestOver(new[] { foot - side * .8f, foot, foot + side * .8f }, 2.8f, true), 1.4f, 2.8f);
-        NoirRoomArt.Gate(root, Vector3.up * height * .5f, new Vector3(width, height, thickness * .6f));
     }
 
     // ------------------------------------------------------------------ what stands where
@@ -121,7 +98,7 @@ public static class NoirRunArt
     /// <summary>Side walls may be tall, because the camera looks along them; the far side stays lower so its roof is still on the screen.</summary>
     private static Vector2 Wanted(Vector2 normal) { float far = Mathf.InverseLerp(.35f, .8f, normal.y); return new Vector2(Mathf.Lerp(6.5f, 4.9f, far), Mathf.Lerp(11.5f, 5.9f, far)); }
 
-    private static void Build(NoirRoomArt.City city, NoirCityMap map, List<Lot> lots, ref float walked)
+    private static void Build(NoirRoomArt.City city, NoirCityMap map, List<Lot> lots)
     {
         for (int i = 0; i < lots.Count; i++) { var lot = lots[i]; Measure(map, ref lot); lots[i] = lot; }
         // The list closes on itself: start where a building starts.
@@ -129,7 +106,7 @@ public static class NoirRunArt
         for (int k = 0; k < lots.Count;)
         {
             var lot = lots[(start + k) % lots.Count];
-            if (lot.Height <= 0f) { city.Kerb(lot.Front, ref walked); k++; continue; }
+            if (lot.Height <= 0f) { city.Kerb(lot.Front); k++; continue; }
             var front = new List<NoirRoomArt.Stretch>(); float length = 0f, allowed = lot.Height, depth = lot.Depth, facing = 0f; int first = k; var previous = lots[(start + k + lots.Count - 1) % lots.Count];
             do
             {
@@ -141,7 +118,6 @@ public static class NoirRunArt
             bool Touches(in Lot a, in Lot b) => b.Follows && a.Height > 0f && b.Height > 0f;
             city.Building(front, new NoirRoomArt.BuildingLook { Depth = depth, Height = height, FirstOpen = !Touches(previous, lots[(start + first) % lots.Count]), LastOpen = !Touches(lot, next), LastLine = !Beside(lot, next), Roof = allowed - height > 1.6f });
             for (int i = first; i < k; i++) { var built = lots[(start + i) % lots.Count]; built.Height = height; built.Depth = depth; lots[(start + i) % lots.Count] = built; }
-            walked = 1.3f;
         }
     }
 
@@ -164,7 +140,7 @@ public static class NoirRunArt
             lot.Height = height; lot.Depth = depth; if (height >= wanted.x) break;
         }
         if (lot.Height < Lowest) { lot.Height = 0f; return; }
-        map.Take(s.A, s.B, s.B + s.OutB * lot.Depth, s.A + s.OutA * lot.Depth);
+        map.Take(s.A, s.B, s.B + s.OutB * lot.Depth, s.A + s.OutA * lot.Depth, true);
     }
 
     /// <summary>Taller and darker buildings behind the first row, where the camera can afford them.</summary>
@@ -176,7 +152,7 @@ public static class NoirRunArt
             const float depth = 5f; Vector2 along = (s.B - s.A).normalized * (s.Length * .5f + .8f), foot = s.Middle + s.Normal * 9f, back = foot + s.Normal * depth;
             var points = new[] { foot - along, foot, foot + along, back - along, back + along }; if (!map.IsFree(foot - along, foot + along, back + along, back - along, 5f) || !map.IsBehindAll(points, 15f)) continue;
             float height = Mathf.Min(city.Range(12.5f, 15f), map.TallestOver(points, 15.2f) - Parapet); if (height < lot.Height + 1f) continue;
-            map.Take(foot - along, foot + along, back + along, back - along);
+            map.Take(foot - along, foot + along, back + along, back - along, true);
             city.Building(new[] { new NoirRoomArt.Stretch(foot - along, foot + along, s.Normal, s.Normal, s.Normal) }, new NoirRoomArt.BuildingLook { Depth = depth, Height = height, FirstOpen = true, LastOpen = true, Plain = true });
         }
     }
@@ -185,9 +161,14 @@ public static class NoirRunArt
     private static void Terminus(NoirRoomArt.City city, NoirCityMap map, NoirRoomArt.Stretch end, NoirRoomData.Track[] tracks, Vector2 centre, float trackWidth)
     {
         Vector2 backA = end.A + end.OutA * TunnelDepth, backB = end.B + end.OutB * TunnelDepth; var points = new[] { end.A, end.Middle, end.B, backA, (backA + backB) * .5f, backB };
-        float height = end.Normal.y < -.15f ? 0f : map.TallestOver(points, 9f) - Parapet; map.Take(end.A, end.B, backB, backA);
+        float height = end.Normal.y < -.15f ? 0f : map.TallestOver(points, 9f) - Parapet; map.Take(end.A, end.B, backB, backA, true);
         if (height >= 4.4f) { city.Building(new[] { end }, new NoirRoomArt.BuildingLook { Depth = TunnelDepth, Height = Mathf.Min(height, city.Range(6.6f, 8.6f)), FirstOpen = true, LastOpen = true, FirstStorey = 1 }); return; }
-        float walked = 1.3f; city.Kerb(end, ref walked);
+        city.Kerb(end);
+        // Bollards beside the mouths, never on the rails.
+        Vector2 way = (end.B - end.A).normalized; var free = new List<Vector2> { new Vector2(.2f, end.Length - .2f) };
+        foreach (var track in tracks) { float at = Vector2.Dot(centre + Flat(track.point) - end.A, way), half = trackWidth * .5f + .35f; for (int i = free.Count - 1; i >= 0; i--) { var span = free[i]; if (at + half < span.x || at - half > span.y) continue; free.RemoveAt(i); free.Add(new Vector2(span.x, at - half)); free.Add(new Vector2(at + half, span.y)); } }
+        foreach (var span in free)
+        { if (span.y - span.x < .1f) continue; int count = Mathf.CeilToInt((span.y - span.x) / 2f); var posts = new List<Vector2>(); for (int i = 0; i <= count; i++) posts.Add(end.A + way * Mathf.Lerp(span.x, span.y, i / (float)count) + end.Normal * .17f); city.Chain(posts); }
         foreach (var track in tracks)
         {
             Vector2 at = centre + Flat(track.point); at += end.Normal * Vector2.Dot(end.A - at, end.Normal);
@@ -205,9 +186,9 @@ public static class NoirRunArt
 
     // ------------------------------------------------------------------ pieces
 
-    private static void Add(Transform parent, string label, Mesh mesh, Material material, bool shadow)
+    private static MeshRenderer Add(Transform parent, string label, Mesh mesh, Material material, bool shadow)
     {
         var piece = new GameObject(label); piece.transform.SetParent(parent, false); piece.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var renderer = piece.AddComponent<MeshRenderer>(); renderer.sharedMaterial = material; renderer.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        var renderer = piece.AddComponent<MeshRenderer>(); renderer.sharedMaterial = material; renderer.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off; return renderer;
     }
 }

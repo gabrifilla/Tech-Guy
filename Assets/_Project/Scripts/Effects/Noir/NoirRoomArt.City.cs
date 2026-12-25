@@ -79,19 +79,36 @@ public sealed partial class NoirRoomArt
     internal sealed class City
     {
         private readonly Batch _draw;
-        public City(NoirStyle style, Vector2 seed) { _draw = new Batch(style, seed); }
+        public City(NoirStyle style, Vector2 seed, Trade trade) { _draw = new Batch(style, seed); _draw.Follow(trade); }
         public float Range(float a, float b) => _draw.Range(a, b);
-        /// <summary>Street where nobody walks.</summary>
-        public void Ground(Vector2 middle, Vector2 size) => _draw.Ground(V3(middle, -.03f), size);
         public void Building(IReadOnlyList<Stretch> front, in BuildingLook look) => _draw.Building(front, look);
-        public void Kerb(Stretch s, ref float walked) => _draw.Kerb(s, ref walked);
+        public void Kerb(Stretch s) => _draw.Kerb(s);
+        public void Rail(IReadOnlyList<Vector2> line) => _draw.Rail(line);
+        public void Chain(IReadOnlyList<Vector2> posts) => _draw.Chain(posts);
+        public void Car(Vector2 at, Vector2 way, bool lights) => _draw.Car(at, way, lights);
+        public void Crate(Vector2 at, float yaw, float size) => _draw.Crate(at, yaw, size);
+        public void Bin(Vector2 at) => _draw.Bin(at);
+        public void Hydrant(Vector2 at) => _draw.Hydrant(at);
+        public void Bench(Vector2 at, Vector2 outward) => _draw.Bench(at, outward);
+        public void Stall(Vector2 at, Vector2 outward, float width) => _draw.Stall(at, outward, width);
+        public void Kiosk(Vector2 at, string name) => _draw.Kiosk(at, name);
+        public void Shelter(Vector2 at, Vector2 outward) => _draw.Shelter(at, outward);
+        public void Clock(Vector2 at, float height) => _draw.Clock(at, height);
+        public void TrafficLight(Vector2 at) => _draw.TrafficLight(at);
+        public void Metro(Vector2 at, Vector2 outward) => _draw.Metro(at, outward);
+        public void Table(Vector2 at) => _draw.Table(at);
+        public void LowWall(Vector2 a, Vector2 b, Vector2 outward, float height) => _draw.LowWall(a, b, outward, height);
+        public void Pillar(Vector2 at, Vector2 way) => _draw.Pillar(at, way);
+        public void Zebra(Vector2 from, Vector2 way, Vector2 across, float length, float width, float y, float tone) => _draw.Zebra(from, way, across, length, width, y, tone);
+        public void Paint(Vector2 a, Vector2 b, float width, float y, float tone) => _draw.Paint(a, b, width, y, tone);
+        public void Roof(Vector2 foot, Vector2 way, float width, float depth, float height) => _draw.Roof(foot, way, width, depth, height);
         public void Tunnel(Vector2 mouth, Vector2 outward, float width, float height, float depth) => _draw.Tunnel(mouth, outward, width, height, depth);
         public void Cutting(Vector2 mouth, Vector2 outward, float width, float length) => _draw.Cutting(mouth, outward, width, length);
         public void Fountain(Vector2 centre, float radius, float height) => _draw.Fountain(V3(centre), radius, height);
 
         public void Flush(Transform parent, string label)
         {
-            var root = new GameObject(label).transform; root.SetParent(parent, false); root.SetPositionAndRotation(Vector3.zero, Quaternion.identity); _draw.Flush(root);
+            var root = new GameObject(label).transform; root.SetParent(parent, false); root.SetPositionAndRotation(Vector3.zero, Quaternion.identity); _draw.FlushCity(root);
         }
     }
 
@@ -99,7 +116,7 @@ public sealed partial class NoirRoomArt
 
     private sealed partial class Batch
     {
-        private const float Setback = .05f, KerbWidth = .5f, KerbHeight = .22f, PostGap = 2.6f;
+        private const float Setback = .05f;
 
         private void Bar(Vector3 a, Vector3 b, float thickness = Line)
         { Vector3 along = b - a; _edges.Block((a + b) * .5f, new Vector3(thickness, thickness, along.magnitude + thickness), Quaternion.LookRotation(along, Mathf.Abs(along.normalized.y) > .9f ? Vector3.right : Vector3.up)); }
@@ -107,27 +124,23 @@ public sealed partial class NoirRoomArt
         private static void Prism(ServerCoreGeometry into, in Stretch s, float near, float far, float bottom, float top)
             => into.Sweep(V3(s.A), V3(s.OutA), V3(s.B), V3(s.OutB), new Vector2(near, bottom), new Vector2(far, bottom), new Vector2(far, top), new Vector2(near, top));
 
-        private readonly Flat _outside = new Flat();
-        public void Ground(Vector3 centre, Vector2 size)
-        {
-            float x = size.x * .5f, z = size.y * .5f;
-            _outside.Quad(centre + new Vector3(-x, 0f, -z), centre + new Vector3(-x, 0f, z), centre + new Vector3(x, 0f, z), centre + new Vector3(x, 0f, -z), 0f);
-        }
-
         /// <summary>One building whose front follows the wall, however it bends.</summary>
         public void Building(IReadOnlyList<Stretch> front, in BuildingLook look)
         {
             float depth = look.Depth, height = look.Height; bool ledges = !look.Plain; int storeys = Mathf.Max(1, Mathf.FloorToInt((height - .7f) / Storey)), entrance = -1; float widest = 0f;
             for (int i = 0; i < front.Count; i++) if (front[i].Length > widest) { widest = front[i].Length; entrance = i; }
+            int board = widest < 3.5f ? entrance : -1;
             if (look.Plain || look.FirstStorey > 0 || front[entrance].Normal.y < .1f || widest < 1.9f || front.Count > 1 && widest < 3.6f && _random.NextDouble() < .5) entrance = -1;
             for (int i = 0; i < front.Count; i++)
             {
                 var s = front[i]; Vector2 a = s.A + s.OutA * Setback, b = s.B + s.OutB * Setback;
-                Prism(_walls, s, Setback, depth, 0f, height); Prism(_iron, s, depth * .08f + Setback, depth * .95f, height, height + .3f);
+                Prism(_walls, s, Setback, depth, StreetLevel - .02f, height); Prism(_iron, s, depth * .08f + Setback, depth * .95f, height, height + .3f);
                 Bar(V3(a, height), V3(b, height)); Bar(V3(a, .02f), V3(b, .02f));
                 if (depth > 1f) Bar(V3(s.A + s.OutA * depth, height), V3(s.B + s.OutB * depth, height));
                 Vector3 foot = V3((a + b) * .5f); var turn = Quaternion.LookRotation(V3(s.Normal)); float width = (b - a).magnitude;
-                Windows((x, y, z) => foot + turn * new Vector3(x, y, z), turn, width, storeys, look.FirstStorey, i == entrance, !look.Plain, !look.Plain);
+                bool shop = !_trade.Back && !look.Plain && look.FirstStorey == 0 && s.Normal.y > .2f && width >= 1.6f;
+                if (shop) Shop((x, y, z) => foot + turn * new Vector3(x, y, z), turn, width, s.Normal.y, height, i == entrance && widest >= 4.2f, i == board);
+                Windows((x, y, z) => foot + turn * new Vector3(x, y, z), turn, width, storeys, shop ? 1 : look.FirstStorey, i == entrance && !shop, !look.Plain);
                 // Only at the back: on a side wall the platforms would hang over the floor where people fight.
                 if (!look.Plain && look.FirstStorey == 0 && storeys > 2 && width > 5.5f && s.Normal.y > .6f) FireEscape((x, y, z) => foot + turn * new Vector3(x, y, z), turn, width * .5f - 1.6f, storeys);
             }
@@ -142,7 +155,7 @@ public sealed partial class NoirRoomArt
                 Bar(V3(far), V3(far, height)); Bar(V3(near, .02f), V3(far, .02f));
                 Vector2 normal = new Vector2(outward.y, -outward.x).normalized; if (Vector2.Dot(normal, away) < 0f) normal = -normal;
                 Vector3 foot = V3((near + far) * .5f); var turn = Quaternion.LookRotation(V3(-normal));
-                Windows((x, y, z) => foot + turn * new Vector3(x, y, z), turn, (far - near).magnitude, Mathf.Max(1, Mathf.FloorToInt((height - .7f) / Storey)), 0, false, ledges, false);
+                Windows((x, y, z) => foot + turn * new Vector3(x, y, z), turn, (far - near).magnitude, Mathf.Max(1, Mathf.FloorToInt((height - .7f) / Storey)), 0, false, ledges);
             }
         }
 
@@ -164,7 +177,7 @@ public sealed partial class NoirRoomArt
             }
         }
 
-        private void Windows(System.Func<float, float, float, Vector3> at, Quaternion turn, float width, int storeys, int firstStorey, bool entrance, bool ledges, bool shine)
+        private void Windows(System.Func<float, float, float, Vector3> at, Quaternion turn, float width, int storeys, int firstStorey, bool entrance, bool ledges)
         {
             // A short stretch of a curve still gets its column, a little narrower.
             float pane = Mathf.Min(WindowWidth, width - .4f); if (pane < .8f) return;
@@ -177,24 +190,8 @@ public sealed partial class NoirRoomArt
                     Vector3 Pane(float u, float v) => at(x + (u - .5f) * pane, y + v * WindowHeight, -.025f);
                     _windows.Quad(Pane(0, 0), Pane(0, 1), Pane(1, 1), Pane(1, 0), order);
                     if (ledges) _edges.Block(at(x, y - .08f, -.09f), new Vector3(pane + .25f, .05f, .18f), turn);
-                    if (storey > 0 || !shine) continue;
-                    // The same blinds on the wet floor, stretched away from the wall.
-                    Vector3 Shine(float u, float v) => at(x + (u - .5f) * pane * (1f + v * .35f) + v * 1.1f, .012f, -.7f - v * 3.4f);
-                    _light.Quad(Shine(0, 0), Shine(0, 1), Shine(1, 1), Shine(1, 0), order);
+                    // No blinds on the floor here: beside a street they pass for a crossing, that is, for a way out.
                 }
-        }
-
-        /// <summary>Kerb with bollards along the wall. <paramref name="walked"/> keeps their distance from one stretch to the next.</summary>
-        public void Kerb(in Stretch s, ref float walked)
-        {
-            Prism(_walls, s, 0f, KerbWidth, -.05f, KerbHeight); Bar(V3(s.A, KerbHeight), V3(s.B, KerbHeight), .04f);
-            float length = s.Length; Vector2 along = (s.B - s.A) / Mathf.Max(length, .001f);
-            for (; walked < length; walked += PostGap)
-            {
-                Vector3 at = V3(s.A + along * walked + s.Normal * KerbWidth * .5f);
-                _iron.Loft(at, Quaternion.identity, 8, (.22f, .11f), (.62f, .09f), (.7f, .05f)); _edges.Loft(at, Quaternion.identity, 8, (.5f, .105f), (.56f, .105f));
-            }
-            walked -= length;
         }
 
         /// <summary>Vault over the rails beyond the wall, low because the camera looks over it. The mouth itself belongs to the tram.</summary>

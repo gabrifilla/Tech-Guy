@@ -22,6 +22,12 @@ MonoBehaviour:
     windowLight: {fileID: 2100000, guid: ab0df3dcb759a3c4e995ecde1bbdfb71, type: 2}
     rain: {fileID: 2100000, guid: 024c8dc8974c2dc46a06495c00b65fd3, type: 2}
     outside: {fileID: 2100000, guid: 7abb9f6610b03554388d8f8000127900, type: 2}
+    pavement: {fileID: 2100000, guid: f6eb8bfc5eb70584aadb7b4b86cfc6d5, type: 2}
+    cobble: {fileID: 2100000, guid: 2feb4f7e1d7a239469809099c708793d, type: 2}
+    asphalt: {fileID: 2100000, guid: ef2965c18b9e1af4bafa2972d566af19, type: 2}
+    tone: {fileID: 2100000, guid: f5d2bd0638831fd46b090017b4e317a8, type: 2}
+    greyEdge: {fileID: 2100000, guid: bdb55ea0452e1b5448207e1b3787a525, type: 2}
+    shopLight: {fileID: 2100000, guid: 415df760e3d576443bb534fdb89b0e26, type: 2}
     pool: {fileID: 2100000, guid: 2adcea37c15ea5e4493a8d21a56e4119, type: 2}
     cone: {fileID: 2100000, guid: 8c228df3956d46944b0afc6128d28930, type: 2}
     flash: {fileID: 2100000, guid: c1e40219cab8b074294f85f33f469797, type: 2}
@@ -111,6 +117,11 @@ MonoBehaviour:
     signFrame: {fileID: -4998970463768954980, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
       type: 2}
     signLetters: {fileID: 167141175173548117, guid: 5467e13df0199234d8cbeb5f2bcc8c0c,
+      type: 2}
+    car: {fileID: -5870267293439509349, guid: e487532e672587646b26db632c148bae, type: 2}
+    carOutline: {fileID: 5724102355890605903, guid: e487532e672587646b26db632c148bae,
+      type: 2}
+    carTrim: {fileID: -2275665426691539416, guid: e487532e672587646b26db632c148bae,
       type: 2}
   atmosphere: {fileID: 9155047625044623105, guid: 0a0c75130367f094ea879edb7253c876,
     type: 3}

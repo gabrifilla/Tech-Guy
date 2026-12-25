@@ -55,7 +55,7 @@ public static class NoirArtBuilder
             x.SetFloat("_Lift", .05f); x.SetFloat("_Src", (float)BlendMode.SrcAlpha); x.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); x.SetFloat("_ZWrite", 0f); x.renderQueue = (int)RenderQueue.Transparent;
         });
 
-        BuildMeshes(style.meshes);
+        BuildMeshes(style.meshes); NoirStreetBuilder.Fill(style);
         style.atmosphere = Atmosphere();
         EditorUtility.SetDirty(style); AssetDatabase.SaveAssets();
         return style;

@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: "Rua al\xE9m do meio-fio"
-  m_Shader: {fileID: 4800000, guid: 47f4a760b0c0d1342896e3d592ce708c, type: 3}
+  m_Shader: {fileID: 4800000, guid: 7c1c116f72d60dc42968ead1bae774ea, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -22,15 +22,23 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _NoirCity:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BlackoutTone: 0.2
+    - _BlackoutTone: 0.3
     - _Joint: 0.15
-    - _Ripple: 0.25
+    - _KerbLine: 0.29
+    - _Kind: 0
+    - _Pavement: 0.125
+    - _Ripple: 0.2
     - _ShadowTone: 0.5
-    - _Tone: 0.085
-    - _Wet: 0.2
-    m_Colors: []
+    - _Tone: 0.059
+    - _Wet: 0.16
+    m_Colors:
+    - _NoirCityArea: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
