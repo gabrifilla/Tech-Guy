@@ -23,12 +23,15 @@ Shader "Tech Guy/Noir/Warning"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "NoirCommon.hlsl"
+            #include "NoirContour.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
                 float _Lift, _Src, _Dst, _ZWrite;
             CBUFFER_END
             // Smallest and largest xz of the room of the fight, written by NoirRoomArt. All zero = nothing is cut.
             float4 _NoirArena;
+            // The same for a room with a drawn contour, which is cut along its walls. All zero = only the box above.
+            float4 _NoirContourArea;
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
             Varyings Vert(float4 positionOS : POSITION)
             // On the floor (y 0 in every noir room): the line of a shot is born at the height of the gun and would cover the legs.
@@ -37,6 +40,7 @@ Shader "Tech Guy/Noir/Warning"
             {
                 float2 inside = min(i.positionWS.xz - _NoirArena.xy, _NoirArena.zw - i.positionWS.xz);
                 if (_NoirArena.z > _NoirArena.x) clip(min(inside.x, inside.y));
+                NoirCutAtContour(i.positionWS.xz, _NoirContourArea);
                 return (half4)_BaseColor;
             }
             ENDHLSL

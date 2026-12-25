@@ -66,6 +66,14 @@
 - **Fora por enquanto:** fases 2 e 3, Fotógrafa e quadro de pistas, segredos, sala de descanso.
 - **Antes de entrar na run:** os rótulos de `ProgressionDirector.EnemyLabels.cs` precisam respeitar inimigo escondido; Volátil, Mirror, Healer, Maestro e a aura de gelo dos raros ainda têm cor; a regra do Sniper no escuro não foi feita.
 
+### Run noir sorteada (25/12/2026), aguardando playtest
+- **O que é:** cena `Review/NoirRun` (menu Tech Guy ▸ Protótipo ▸ Noir ▸ Jogar run sorteada). Mapa novo a cada Play, com Rua em curva, Esquina, Largo, Rotatória, Cruzamento, Avenida, Retângulo e L em qualquer ângulo, dois blecautes por caminho e o Acendedor numa arena redonda. O bonde passa só na Avenida, com dois trilhos. Não grava no save.
+- **Teclas:** 1 próxima sala, 2 boss, 0 repõe inimigos, Enter no fim sorteia outra. `_fixedSeed` no objeto "Run do noir" repete um mapa.
+- **Arte:** o visual aprovado da `NoirTest` segue paredes tortas e curvas; aviso vermelho e luz dos postes param na parede da sala. `NoirTest` e os números do playtest não mudaram.
+- **Verificado:** 4 testes do plano (100 seeds), três mapas percorridos por script até o boss, capturas. Universo 1 dá os mesmos mapas de antes. Arte sem custo mensurável no quadro.
+- **Não testado:** nenhuma luta jogada de verdade, build, texto de ajuda preto no canto (correção feita sem reproduzir o defeito).
+- **Aberto:** a Trégua (sala sem inimigos que cura) fica, salvo decisão contrária.
+
 ## Habilidades da Manopla (23/12/2026) — no jogo, aguardando playtest
 - **Pedido:** impacto como o da Forma Asura, mas no estilo do jogo e com espaço para as cartas mudarem cada golpe. A força vem das escamas roxas da Ico. Imagens aprovadas: `SourceArt/Conceitos/2026-12-23/golpe_*.png`.
 - **Esquiva:** weave de boxe com guarda alta e rastro roxo; para os lados é slip, para trás é pull back. 5 m, recarga e i-frames iguais. Arco e Lança seguem com o rolamento.

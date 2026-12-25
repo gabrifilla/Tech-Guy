@@ -28,7 +28,8 @@ public sealed class NoirRoomData
     [Serializable] public struct Track { public Vector3 point; public float yaw, length, firstWarning, interval; }
     /// <summary>Base of the sign and centre of the fall from it.</summary>
     [Serializable] public struct Sign { public Vector3 point, landing; }
-    [Serializable] public struct Cover { public Vector3 point; public Vector3 size; }
+    /// <summary>The yaw is only used by the drawn rooms.</summary>
+    [Serializable] public struct Cover { public Vector3 point; public Vector3 size; public float yaw; }
 
     public string name = "Sala";
     public NoirRoomKind kind;

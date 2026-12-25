@@ -9,6 +9,8 @@ Shader "Tech Guy/Noir/Glow"
         _Level ("Nível", Range(0,1)) = 1
         _Grow ("Crescimento do clarão", Range(0,1)) = 1
         _Core ("Raio da estrela na arena, em metros", Float) = 3.5
+        [HideInInspector] _NoirContour ("Contorno da sala (escrito pelo poste)", 2D) = "white" {}
+        [HideInInspector] _NoirContourArea ("Onde fica o contorno; zero não corta", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -23,8 +25,10 @@ Shader "Tech Guy/Noir/Glow"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "NoirCommon.hlsl"
+            #include "NoirContour.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float _Shape, _Strength, _Level, _Grow, _Core;
+                float4 _NoirContourArea;
             CBUFFER_END
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half3 normalWS : TEXCOORD1; float3 local : TEXCOORD2; };
             Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
@@ -35,6 +39,7 @@ Shader "Tech Guy/Noir/Glow"
             half4 Frag(Varyings i) : SV_Target
             {
                 float light;
+                NoirCutAtContour(i.positionWS.xz, _NoirContourArea);
                 if (_Shape < .5)
                 {
                     float facing = saturate(dot(normalize(i.normalWS), GetWorldSpaceNormalizeViewDir(i.positionWS)));

@@ -61,7 +61,7 @@ public static class RunMapGenerator
     public const int MinRooms = 6, MaxRooms = 8;
     public const int MinFightsBeforeElite = 3, MaxSquaresPerPath = 2;
     public const float MinCorridor = 7f, MaxCorridor = 15f;
-    private const float RoomGap = 4f, NeighbourGap = 3f, CorridorRoomGap = 4.5f, CorridorGap = 5.4f, StartRadius = 8.5f;
+    private const float RoomGap = 4f, NeighbourGap = 3f, CorridorRoomGap = 4.5f, CorridorGap = 5.4f, StartRadius = 8.5f, TunnelGap = 1.5f;
     private const int LargestPack = 11, Draws = 60, Contours = 3, Placements = 6;
 
     public static RunMap Generate(ulong seed, RoomFamilySet families, float coverChance = 0f, BossArenaSpec boss = null)
@@ -315,7 +315,28 @@ public static class RunMapGenerator
             }
             for (int i = 0; i < incoming.Count; i++) for (int j = i + 1; j < incoming.Count; j++)
                 if (RoomOutline.SegmentDistance(From[incoming[i].Id], To[incoming[i].Id], From[incoming[j].Id], To[incoming[j].Id]) < CorridorGap) return false;
+            if (!TunnelsFit(id, incoming)) return false;
             _placed[id] = true; foreach (var edge in incoming) _linked[edge.Id] = true;
+            return true;
+        }
+
+        /// <summary>Beyond both ends of a street the tram is still inside its tunnel: no room and no passage there.</summary>
+        private bool TunnelsFit(int id, List<ManualConnectionDefinition> incoming)
+        {
+            const float half = RoomOutline.StreetWidth * .5f;
+            for (int owner = 0; owner < _placed.Length; owner++)
+            {
+                var street = _outlines[owner].Street; if (street == null || owner != id && !_placed[owner]) continue;
+                Vector2 out0 = (street[0] - street[1]).normalized * RoomShape.TunnelLength;
+                for (int end = 0; end < 2; end++)
+                {
+                    Vector2 a = At[owner] + street[end], b = a + (end == 0 ? out0 : -out0);
+                    for (int other = 0; other < _placed.Length; other++)
+                        if (other != owner && (owner == id ? _placed[other] : other == id) && _outlines[other].Gap(At[other], a, b) < half + TunnelGap) return false;
+                    foreach (var edge in _map.Connections)
+                        if ((owner == id && _linked[edge.Id] || incoming.Contains(edge)) && RoomOutline.SegmentDistance(a, b, From[edge.Id], To[edge.Id]) < half + RoomShape.DoorWidth * .5f + TunnelGap) return false;
+                }
+            }
             return true;
         }
 

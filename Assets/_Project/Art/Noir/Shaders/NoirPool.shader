@@ -13,6 +13,8 @@ Shader "Tech Guy/Noir/Pool"
         _Level ("Força", Range(0,1)) = 1
         _Douse ("Quanto já apagaram", Range(0,1)) = 0
         [HideInInspector] _Cracks ("Trincas do vidro (escrito pelo poste)", Range(0,1)) = 0
+        [HideInInspector] _NoirContour ("Contorno da sala (escrito pelo poste)", 2D) = "white" {}
+        [HideInInspector] _NoirContourArea ("Onde fica o contorno; zero não corta", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -29,8 +31,10 @@ Shader "Tech Guy/Noir/Pool"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #include "NoirCommon.hlsl"
+            #include "NoirContour.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float _Tone, _Joint, _ShadowTone, _Ring, _Radius, _Level, _Douse, _Scenery, _Cracks;
+                float4 _NoirContourArea;
             CBUFFER_END
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float2 disc : TEXCOORD1; };
             Varyings Vert(float4 positionOS : POSITION)
@@ -38,6 +42,7 @@ Shader "Tech Guy/Noir/Pool"
             half4 Frag(Varyings i) : SV_Target
             {
                 float d = length(i.disc), pixel = fwidth(d);
+                NoirCutAtContour(i.positionWS.xz, _NoirContourArea);
                 float2 p = i.positionWS.xz, slab = NoirSlabs(p);
                 float edge = 1 - smoothstep(1 - pixel, 1, d);
                 clip(edge * _Level - .004);

@@ -23,7 +23,8 @@ public sealed class NoirRoomEncounter : MonoBehaviour
     private BasicFistSignals _fists;
 
     public event Action<NoirRoomEncounter> Won;
-    public NoirRoomData Data => _tuning.rooms[_index];
+    [NonSerialized] private NoirRoomData _drawn;
+    public NoirRoomData Data => _drawn ?? _tuning.rooms[_index];
     public NoirLight Light => _light ??= Data.kind == NoirRoomKind.Boss
         ? NoirLight.ForBoss(_lamps, _tuning.bossFlashRadius, _tuning.lampReach, _tuning.sameSkillGap, _tuning.bossRelightSeconds, _tuning.bossLampHits)
         : new NoirLight(_lamps, _tuning.flashRadius, _tuning.lampReach, _tuning.sameSkillGap, _tuning.lampHits);
@@ -36,6 +37,10 @@ public sealed class NoirRoomEncounter : MonoBehaviour
 
     public void Configure(PlayerActor player, NoirTuning tuning, int index, NoirLamp[] lamps, MonoBehaviour[] hazards, GameObject entrance, GameObject exit, NoirRoomArt art)
     { _player = player; _tuning = tuning; _index = index; _lamps = lamps; _hazards = hazards; _entrance = entrance; _exit = exit; _art = art; }
+
+    /// <summary>A room of a drawn run, which opens and closes its own gates. Call before activating the object.</summary>
+    public void ConfigureDrawn(PlayerActor player, NoirTuning tuning, NoirRoomData data, NoirLamp[] lamps, MonoBehaviour[] hazards, NoirRoomArt art)
+    { Configure(player, tuning, 0, lamps, hazards, null, null, art); _drawn = data; }
 
     private void OnEnable() { if (_player) _player.Died += OnPlayerDied; Light.RuleChanged += OnRuleChanged; Light.Flashed += OnFlashed; }
     private void OnDisable()

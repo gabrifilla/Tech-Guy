@@ -191,12 +191,7 @@ public sealed partial class ManualStageEnvironment
     }
 
     private static GameObject GeneratedBox(Transform root, string label, Vector3 position, Vector3 size, Material material)
-    {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = label;
-        go.transform.SetParent(root, false); go.transform.position = position; go.transform.localScale = size;
-        go.GetComponent<Renderer>().sharedMaterial = material;
-        return go;
-    }
+        => RunMapGeometry.Box(root, label, position, size, material);
     private static Transform GeneratedAnchor(Transform root, Vector3 position)
     {
         var anchor = new GameObject("Door anchor").transform;

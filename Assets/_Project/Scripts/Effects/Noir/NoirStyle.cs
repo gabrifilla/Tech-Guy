@@ -11,6 +11,7 @@ public sealed class NoirStyle : ScriptableObject
     {
         [Header("Cenário")] public Material floor;
         public Material wall, iron, edge, white, window, windowLight, rain;
+        [Tooltip("Rua além do meio-fio nas salas sorteadas, mais escura que o piso onde se anda. Vazio usa o piso.")] public Material outside;
         [Header("Postes")] public Material pool;
         public Material cone, flash, bulb;
         [Tooltip("Marcas da luta no chão: vida e borda dos postes, janela do boss, fio de luz.")] public Material chance;

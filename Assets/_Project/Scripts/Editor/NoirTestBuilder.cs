@@ -77,7 +77,7 @@ public static class NoirTestBuilder
 
     // ------------------------------------------------------------------ data
 
-    private static NoirTuning Tuning()
+    internal static NoirTuning Tuning()
     {
         var tuning = AssetDatabase.LoadAssetAtPath<NoirTuning>(TuningPath);
         if (tuning) return tuning; // Keeps what was tuned in the Inspector.
@@ -191,7 +191,7 @@ public static class NoirTestBuilder
 
     // ------------------------------------------------------------------ scene
 
-    private static void SetUpPlayer(GameObject player, Camera camera, Vector3 start)
+    internal static void SetUpPlayer(GameObject player, Camera camera, Vector3 start)
     {
         player.name = "Player - Dante"; player.SetActive(true);
         player.transform.SetPositionAndRotation(start + Vector3.up * .1f, Quaternion.identity);

@@ -21,6 +21,7 @@ MonoBehaviour:
     window: {fileID: 2100000, guid: c15d578c576a1d248abe68130cc0daaa, type: 2}
     windowLight: {fileID: 2100000, guid: ab0df3dcb759a3c4e995ecde1bbdfb71, type: 2}
     rain: {fileID: 2100000, guid: 024c8dc8974c2dc46a06495c00b65fd3, type: 2}
+    outside: {fileID: 2100000, guid: 7abb9f6610b03554388d8f8000127900, type: 2}
     pool: {fileID: 2100000, guid: 2adcea37c15ea5e4493a8d21a56e4119, type: 2}
     cone: {fileID: 2100000, guid: 8c228df3956d46944b0afc6128d28930, type: 2}
     flash: {fileID: 2100000, guid: c1e40219cab8b074294f85f33f469797, type: 2}

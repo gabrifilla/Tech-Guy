@@ -20,7 +20,7 @@ public sealed class RoomFamilySet
     public static readonly RoomFamilySet Universe1 = new RoomFamilySet(MetaProgressStore.Universe1,
         RoomFamily.Reactor, RoomFamily.Crescent, RoomFamily.Hourglass, RoomFamily.Fan, RoomFamily.Clover, RoomFamily.Islands,
         RoomFamily.Diamond, RoomFamily.Crater, RoomFamily.Rectangle, RoomFamily.LShape);
-    /// <summary>Ready for the noir universe; nothing uses it yet.</summary>
+    /// <summary>The noir. Its avenue is the only room where a tram runs (<see cref="RoomShape.Street"/>).</summary>
     public static readonly RoomFamilySet Noir = new RoomFamilySet("universe-noir",
         RoomFamily.BentStreet, RoomFamily.Corner, RoomFamily.Plaza, RoomFamily.Roundabout, RoomFamily.Crossing, RoomFamily.Avenue,
         RoomFamily.Rectangle, RoomFamily.LShape);
@@ -51,10 +51,13 @@ internal sealed class RoomOutline
     public Vector2[] Outer { get; }
     public IReadOnlyList<Vector2[]> Holes { get; }
     public float Radius { get; }
+    /// <summary>Middle of both ends of the straight street that crosses the room from wall to wall; null in the other families.</summary>
+    public Vector2[] Street { get; }
+    public const float StreetWidth = 11f, StreetDoorMargin = 1f;
 
-    public RoomOutline(RoomFamily family, Vector2[] outer, IReadOnlyList<Vector2[]> holes)
+    public RoomOutline(RoomFamily family, Vector2[] outer, IReadOnlyList<Vector2[]> holes, Vector2[] street = null)
     {
-        Family = family; Outer = outer; Holes = holes;
+        Family = family; Outer = outer; Holes = holes; Street = street;
         foreach (var p in outer) Radius = Mathf.Max(Radius, p.magnitude);
     }
 
@@ -62,7 +65,7 @@ internal sealed class RoomOutline
     public RoomOutline Turned(float degrees)
     {
         var holes = new List<Vector2[]>(); foreach (var hole in Holes) holes.Add(Array.ConvertAll(hole, p => RoomShape.Rotate(p, degrees)));
-        return new RoomOutline(Family, Array.ConvertAll(Outer, p => RoomShape.Rotate(p, degrees)), holes) { _doors = Doors, _turned = _turned + degrees };
+        return new RoomOutline(Family, Array.ConvertAll(Outer, p => RoomShape.Rotate(p, degrees)), holes, Street == null ? null : Array.ConvertAll(Street, p => RoomShape.Rotate(p, degrees))) { _doors = Doors, _turned = _turned + degrees };
     }
 
     // Where a clean door fits, every few degrees, measured once and shared by the turned copies: laying a map asks this thousands of times.
@@ -95,20 +98,22 @@ internal sealed class RoomOutline
         List<Vector2[]> loops = Loops(family, rng);
         for (int i = 0; i < 50 && !loops.TrueForAll(IsSimple); i++) loops = Loops(family, rng);
         float angle = U(rng, 0f, 360f) * Mathf.Deg2Rad; bool mirror = rng.Roll(.5);
-        float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle);
+        float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle); Vector2[] street = null;
+        if (family == RoomFamily.Avenue) loops.Add(street = new[] { new Vector2(-20f, -.5f), new Vector2(20f, -.5f) }); // turned with the walls below
         for (int i = 0; i < loops.Count; i++)
         {
             var loop = loops[i];
             for (int j = 0; j < loop.Length; j++)
             { var p = loop[j]; if (mirror) p.x = -p.x; loop[j] = new Vector2(p.x * cos - p.y * sin, p.x * sin + p.y * cos); }
         }
-        return Centered(family, loops);
+        if (street != null) loops.RemoveAt(loops.Count - 1);
+        return Centered(family, loops, street);
     }
 
     public static RoomOutline Circle(float radius, int sides = 24)
     { return Centered(RoomFamily.Round, new List<Vector2[]> { Ngon(sides, radius, Mathf.PI / sides) }); }
 
-    private static RoomOutline Centered(RoomFamily family, List<Vector2[]> loops)
+    private static RoomOutline Centered(RoomFamily family, List<Vector2[]> loops, Vector2[] street = null)
     {
         // The first loop is the outer one. Normalise the winding, then move the origin to the centroid of the floor.
         float total = 0f; Vector2 centroid = Vector2.zero;
@@ -121,7 +126,8 @@ internal sealed class RoomOutline
         }
         centroid /= 3f * total;
         foreach (var loop in loops) for (int i = 0; i < loop.Length; i++) loop[i] -= centroid;
-        return new RoomOutline(family, loops[0], loops.GetRange(1, loops.Count - 1));
+        if (street != null) for (int i = 0; i < street.Length; i++) street[i] -= centroid;
+        return new RoomOutline(family, loops[0], loops.GetRange(1, loops.Count - 1), street);
     }
 
     private static List<Vector2[]> Loops(RoomFamily family, SeededRng rng)
@@ -327,6 +333,12 @@ internal sealed class RoomOutline
             float aside = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(at, n)) - DoorHalf), behind = Mathf.Max(0f, foot - Vector2.Dot(at, neck.Direction));
             if (aside * aside + behind * behind < margin * margin) return false;
         }
+        if (Street != null)
+        {
+            // Never at the ends of the street: that is where the tram comes out of the wall.
+            Vector2 middle = (Street[0] + Street[1]) * .5f, along = (Street[1] - Street[0]).normalized; float free = (Street[1] - Street[0]).magnitude * .5f - StreetDoorMargin;
+            foreach (var p in new[] { neck.Right, neck.Left, neck.RightEnd, neck.LeftEnd }) if (Mathf.Abs(Vector2.Dot(p - middle, along)) > free) return false;
+        }
         return Runs(neck.Right, neck.RightEdge, -1, neck.Direction) && Runs(neck.Left, (neck.LeftEdge + 1) % count, 1, neck.Direction);
 
         // The wall leaving the door, at its first stretch and seen over a few metres.
@@ -352,7 +364,7 @@ internal sealed class RoomOutline
         points.Add(neck.Right); points.Add(neck.RightEnd); points.Add(neck.LeftEnd); points.Add(neck.Left);
         for (int i = points.Count - 1; i >= 0 && points.Count > 3; i--)
             if ((points[i] - points[(i + 1) % points.Count]).sqrMagnitude < .0004f) points.RemoveAt(i);
-        return new RoomOutline(Family, points.ToArray(), Holes);
+        return new RoomOutline(Family, points.ToArray(), Holes, Street);
     }
 
     // ---------------------------------------------------------------- measures

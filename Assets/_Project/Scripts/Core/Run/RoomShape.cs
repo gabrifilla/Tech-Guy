@@ -37,12 +37,22 @@ public readonly struct RoomCover
 }
 
 /// <summary>
+/// Straight band of floor that crosses a room from wall to wall. Its length runs along local z of Quaternion.Euler(0, yaw, 0). No door
+/// ever opens at its ends, and nothing else of the map stands within <see cref="RoomShape.TunnelLength"/> beyond them.
+/// </summary>
+public readonly struct RoomStreet
+{
+    public readonly Vector2 Center; public readonly float Yaw, Length, Width;
+    public RoomStreet(Vector2 center, float yaw, float length, float width) { Center = center; Yaw = yaw; Length = length; Width = width; }
+}
+
+/// <summary>
 /// The floor of one room, for any universe: a polygon with holes, its doorways and its covers. Metres, relative to the room's
 /// centre, which is always free floor. Immutable; no scene, no random state. Points use x and z.
 /// </summary>
 public sealed class RoomShape
 {
-    public const float DoorWidth = 4f, WallThickness = .5f;
+    public const float DoorWidth = 4f, WallThickness = .5f, TunnelLength = 10f;
     private readonly Vector2[] _outer, _hall; private readonly List<Vector2[]> _holes; private readonly ulong _seed;
     private readonly List<RoomPort> _ports; private readonly List<RoomCover> _covers = new List<RoomCover>(); private readonly List<RoomWall> _walls = new List<RoomWall>();
 
@@ -60,6 +70,8 @@ public sealed class RoomShape
     public Vector2 CenteredSize => new Vector2(Mathf.Max(-Bounds.xMin, Bounds.xMax), Mathf.Max(-Bounds.yMin, Bounds.yMax)) * 2f;
     /// <summary>Floor area without the door necks, in m².</summary>
     public float Area { get; }
+    /// <summary>Only the avenue has one.</summary>
+    public RoomStreet? Street { get; }
 
     private RoomShape(RoomOutline hall, RoomOutline full, Vector2 anchor, List<RoomPort> ports, ulong seed)
     {
@@ -69,6 +81,11 @@ public sealed class RoomShape
         Vector2 min = _outer[0], max = _outer[0];
         foreach (var p in _outer) { min = Vector2.Min(min, p); max = Vector2.Max(max, p); }
         Bounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        if (hall.Street != null)
+        {
+            Vector2 a = hall.Street[0] - anchor, b = hall.Street[1] - anchor, along = b - a;
+            Street = new RoomStreet((a + b) * .5f, Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg, along.magnitude, RoomOutline.StreetWidth);
+        }
         BuildWalls(_outer, false); foreach (var hole in _holes) BuildWalls(hole, true);
     }
 
@@ -184,18 +201,19 @@ public sealed class RoomShape
     /// <summary>
     /// Places a roster on free floor: apart from each other, away from doors and centre. Pressure roles wait in the middle distance from
     /// the entrance; <paramref name="isBackline"/> roles take the far end, together or split to the sides. Null when it does not fit.
+    /// <paramref name="allowed"/> refuses points the shape knows nothing about, such as the track of a tram.
     /// </summary>
-    public List<ManualEnemySpawn> Arrange(IReadOnlyList<ManualEnemySpawn> roster, Func<GameObject, bool> isBackline)
-        => Arrange(roster, isBackline, 6f, 2.4f) ?? Arrange(roster, isBackline, 5f, 1.8f);
+    public List<ManualEnemySpawn> Arrange(IReadOnlyList<ManualEnemySpawn> roster, Func<GameObject, bool> isBackline, Func<Vector3, bool> allowed = null)
+        => Arrange(roster, isBackline, 6f, 2.4f, allowed) ?? Arrange(roster, isBackline, 5f, 1.8f, allowed);
 
-    private List<ManualEnemySpawn> Arrange(IReadOnlyList<ManualEnemySpawn> roster, Func<GameObject, bool> isBackline, float doorDistance, float spacing)
+    private List<ManualEnemySpawn> Arrange(IReadOnlyList<ManualEnemySpawn> roster, Func<GameObject, bool> isBackline, float doorDistance, float spacing, Func<Vector3, bool> allowed)
     {
         var slots = new List<(Vector3 point, float entry, float noise)>(); ulong noise = _seed;
         for (float x = Bounds.xMin + 1.3f; x < Bounds.xMax; x += 1.6f)
             for (float z = Bounds.yMin + 1.3f; z < Bounds.yMax; z += 1.6f)
             {
                 noise = SeedDerivation.SplitMix64(noise); var p = new Vector3(x, 0f, z);
-                if (p.sqrMagnitude <= 16f || !InHall(p, 1.25f) || !Clear(p, 1.25f)) continue;
+                if (p.sqrMagnitude <= 16f || !InHall(p, 1.25f) || !Clear(p, 1.25f) || allowed != null && !allowed(p)) continue;
                 float entry = float.PositiveInfinity; bool free = true;
                 foreach (var port in _ports)
                 { float d = (port.Point3 - p).magnitude; free &= d >= doorDistance; if (port.Incoming) entry = Mathf.Min(entry, d); }

@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 /// low. Nothing here has a collider. The static methods work in the editor and in play; the component animates the blackout.
 /// </summary>
 [DisallowMultipleComponent]
-public sealed class NoirRoomArt : MonoBehaviour
+public sealed partial class NoirRoomArt : MonoBehaviour
 {
     private const float DefaultDoor = 5f, WindowWidth = 1.35f, WindowHeight = 1.75f, Storey = 2.85f;
     private static readonly int BlackoutId = Shader.PropertyToID("_NoirBlackout"), ArenaId = Shader.PropertyToID("_NoirArena");
@@ -34,7 +34,7 @@ public sealed class NoirRoomArt : MonoBehaviour
         NoirPalette.Exit(); _moving = false; _value = _flare = 0f;
         if (_lead == this) _lead = null;
         if (NoirPalette.Active) return;
-        Shader.SetGlobalFloat(BlackoutId, 0f); Shader.SetGlobalVector(ArenaId, Vector4.zero);
+        Shader.SetGlobalFloat(BlackoutId, 0f); Shader.SetGlobalVector(ArenaId, Vector4.zero); Shader.SetGlobalVector(ContourAreaId, Vector4.zero);
     }
 
     /// <summary>
@@ -66,7 +66,7 @@ public sealed class NoirRoomArt : MonoBehaviour
     {
         _player = player;
         Vector3 c = transform.position; Vector2 h = size * .5f + Vector2.one * .1f;
-        Shader.SetGlobalVector(ArenaId, new Vector4(c.x - h.x, c.z - h.y, c.x + h.x, c.z + h.y)); NoirDanteLook.On(player);
+        Shader.SetGlobalVector(ArenaId, new Vector4(c.x - h.x, c.z - h.y, c.x + h.x, c.z + h.y)); CutAtContour(); NoirDanteLook.On(player);
     }
 
     /// <summary>The windows of the whole city answer a flash that covers the arena, for a moment: the blackout lifts by half and falls back.</summary>
@@ -263,7 +263,7 @@ public sealed class NoirRoomArt : MonoBehaviour
     // ------------------------------------------------------------------ pieces
 
     /// <summary>Pieces gathered per material, so a whole room costs a handful of draw calls.</summary>
-    private sealed class Batch
+    private sealed partial class Batch
     {
         private const float Line = .055f;
         private readonly NoirStyle _style;
@@ -295,7 +295,7 @@ public sealed class NoirRoomArt : MonoBehaviour
 
         public Batch(NoirStyle style, Vector2 size) { _style = style; _random = Seeded(size, 5); }
 
-        private float Range(float a, float b) => a + (float)_random.NextDouble() * (b - a);
+        public float Range(float a, float b) => a + (float)_random.NextDouble() * (b - a);
 
         public void Floor(Vector3 centre, Vector2 size)
         {
@@ -314,7 +314,7 @@ public sealed class NoirRoomArt : MonoBehaviour
             }
         }
 
-        private void Building(Vector3 foot, Quaternion turn, float width, float height, float depth, bool near)
+        public void Building(Vector3 foot, Quaternion turn, float width, float height, float depth, bool near)
         {
             Vector3 P(float x, float y, float z) => foot + turn * new Vector3(x, y, z);
             _walls.Block(P(0f, height * .5f, depth * .5f), new Vector3(width, height, depth), turn);
@@ -402,6 +402,7 @@ public sealed class NoirRoomArt : MonoBehaviour
         {
             var m = _style.materials;
             if (_floor.Points.Count > 0) Add(parent, "Piso", _floor.ToMesh("Piso noir"), m.floor, false);
+            if (_outside.Points.Count > 0) Add(parent, "Rua além do meio-fio", _outside.ToMesh("Rua noir"), m.outside ? m.outside : m.floor, false);
             if (_light.Points.Count > 0) Add(parent, "Luz das persianas", _light.ToMesh("Luz das persianas"), m.windowLight, false);
             if (_windows.Points.Count > 0) Add(parent, "Janelas", _windows.ToMesh("Janelas"), m.window, false);
             if (_walls.VertexCount > 0) Add(parent, "Paredes", _walls.ToMesh("Paredes noir"), m.wall, castShadow);

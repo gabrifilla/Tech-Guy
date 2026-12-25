@@ -42,6 +42,13 @@ public sealed class NoirLampVisual : MonoBehaviour
 
     public INoirLamp Lamp => _lamp;
 
+    // Only in rooms with a drawn contour; without it nothing is cut.
+    private Texture _contour;
+    private Vector4 _contourArea;
+    /// <summary>The pool and the flash end at the wall of the room. Values of <see cref="NoirRoomArt.Contour"/>.</summary>
+    public void CutAt(Texture contour, Vector4 area) { _contour = contour; _contourArea = area; if (_pool) Paint(true); }
+    private void Cut() { if (!_contour) return; _block.SetTexture(NoirRoomArt.ContourId, _contour); _block.SetVector(NoirRoomArt.ContourAreaId, _contourArea); }
+
     private float FlashLength => _wide ? WideFlashSeconds : FlashSeconds;
 
     public void Configure(INoirLamp lamp)
@@ -192,9 +199,9 @@ public sealed class NoirLampVisual : MonoBehaviour
         if (!force && !flashing && !_flash.enabled && Mathf.Approximately(_level, _shownLevel) && Mathf.Approximately(douse, _shownDouse) && hits == _shownHits) return;
         _shownLevel = _level; _shownDouse = douse; _shownHits = hits; _block ??= new MaterialPropertyBlock();
 
-        _block.Clear(); _block.SetFloat(LevelId, _level); _block.SetFloat(DouseId, douse); _block.SetFloat(RadiusId, _lamp?.LightRadius ?? 1f); _block.SetFloat(CracksId, cracks);
+        _block.Clear(); _block.SetFloat(LevelId, _level); _block.SetFloat(DouseId, douse); _block.SetFloat(RadiusId, _lamp?.LightRadius ?? 1f); _block.SetFloat(CracksId, cracks); Cut();
         _pool.SetPropertyBlock(_block); _pool.enabled = _level > .01f;
-        _block.Clear(); _block.SetFloat(LevelId, _level); _cone.SetPropertyBlock(_block); _cone.enabled = _level > .01f;
+        _block.Clear(); _block.SetFloat(LevelId, _level); Cut(); _cone.SetPropertyBlock(_block); _cone.enabled = _level > .01f;
         _block.Clear(); float bulb = Mathf.Lerp(.12f, 1f, _level); _block.SetFloat(LitId, bulb); _block.SetFloat(DarkId, bulb); _block.SetFloat(GlowId, _level * .7f); _block.SetFloat(CracksId, cracks);
         _bulb.SetPropertyBlock(_block);
 
@@ -204,7 +211,7 @@ public sealed class NoirLampVisual : MonoBehaviour
         {
             _block.Clear(); _block.SetFloat(LevelId, flash); _block.SetFloat(GrowId, _wide ? age : 1f - Mathf.Pow(1f - age, 4f));
             if (_wide) { _block.SetFloat(ShapeId, 2f); _block.SetFloat(StrengthId, .55f); _block.SetFloat(CoreId, _lamp.LightRadius); }
-            _flash.SetPropertyBlock(_block);
+            Cut(); _flash.SetPropertyBlock(_block);
         }
         _light.intensity = LightIntensity * Mathf.Max(_level, flash * 1.6f); _light.enabled = _light.intensity > .05f;
     }
