@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -62,7 +61,7 @@ public sealed class GolpesArt : MonoBehaviour
         if (_basic != null) { _basic.Thrown -= OnThrown; _basic.Landed -= OnLanded; _basic.Cancelled -= OnCancelled; }
     }
 
-    // The native scales create their field with the first strike; the first fist of the test must already have it.
+    // The native scales create their field with the first strike; the first Golpe must already have it.
     private bool Ready { get { if (!_scales && _player) _scales = GolpesScales.Ensure(IcoScaleField.Ensure(gameObject, _player.HandTransform)); return _scales; } }
 
     // ------------------------------------------------------------------ Peso-Pesado
@@ -145,7 +144,7 @@ public sealed class GolpesArt : MonoBehaviour
 
     private void LateUpdate()
     {
-        // The Manopla is equipped after the test wakes up: until then there is nobody to listen to.
+        // Without a Manopla yet there is nobody to listen to.
         if (!_listening) Listen(true);
         if (!_listening || !Ready) return;
         if (_player.IsDead) { _scales.Clear(); _loading = false; return; }
@@ -157,4 +156,3 @@ public sealed class GolpesArt : MonoBehaviour
         for (int i = _echoes.Count - 1; i >= 0; i--) if (Time.time - _echoes[i].At > ChainMemory) _echoes.RemoveAt(i);
     }
 }
-#endif

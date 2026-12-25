@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,7 +9,7 @@ internal sealed class AirFists
         public int Id; public GolpeAttack Attack; public Vector3 Position, Direction;
         public float Multiplier, Width, Speed, Left, Drag; public bool Ended;
     }
-    private static Collider[] _found = new Collider[64];
+    private Collider[] _found = new Collider[64];
     // Skin: a fist always stops short of the wall, or the next ray would start inside it and see nothing.
     private const float Height = 1f, Skin = .05f;
 
@@ -97,4 +96,3 @@ internal sealed class AirFists
         _signals.Raise(new AirFistEnd(fist.Id, fist.Position, reason));
     }
 }
-#endif

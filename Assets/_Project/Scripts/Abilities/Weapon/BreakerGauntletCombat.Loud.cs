@@ -391,7 +391,10 @@ public sealed partial class BreakerGauntletCombat
                 targetLayers = BasicTargetLayers(), reactionType = HitReactionType.Push, hitStrength = HitStrength.Light,
                 pushDistance = GauntletLoudBoons.BlastPush, stanceDamage = 6f, breakEffect = StanceBreakEffect.None
             };
+            // Detonator (5f.2, not approved yet): without the two BlowHook lines the ring is the one of before.
+            if (BlowHook) BlowHook.ForgetStruck();
             ApplyDerived(root, GauntletLoudBoons.BlastDashId, blast, end, transform.rotation);
+            if (BlowHook) BlowHook.DetonateStruck();
             FusionDashTrail(root, start, end);
             GauntletImpactVfx.Spawn(end + Vector3.up * .1f, transform.forward, GauntletLoudBoons.BlastRadius * 2f,
                 GauntletLoudBoons.BlastRadius * 2f, DashBlastColor, true, false, 1, true);

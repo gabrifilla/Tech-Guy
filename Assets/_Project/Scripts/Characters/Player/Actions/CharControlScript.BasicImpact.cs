@@ -35,8 +35,8 @@ public partial class CharControlScript
         combat.Configure(weapon);
         bool finisher = attackAnimations != null && attackAnimations.Length > 0 && attackIndex == attackAnimations.Length - 1;
         _basicFinal = finisher;
-        _basicMultiplier = combat.BlowHook?.BasicMultiplier(finisher) ?? 1f;
         _basicContext = combat.BeginBasicExecutionWithFinisher(finisher); _basicEnergy = combat.EnergyPolicy;
+        _basicMultiplier = _basicContext?.Snapshot?.BasicWeight ?? 1f;
         _basicTornadoDamage = 0f;
         if (finisher && _basicContext?.Snapshot?.BasicMutationId == TitanicFistsDefinition.Id)
         {

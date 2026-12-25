@@ -18,7 +18,7 @@ public static class GolpesTestBuilder
 {
     public const string ScenePath = "Assets/_Project/Scenes/Review/GolpesTest.unity";
     private const string Support = "Assets/_Project/Scenes/Review/GolpesTest";
-    private const string TuningPath = "Assets/_Project/Scripts/Prototypes/Golpes/GolpesTuning.asset";
+    private const string TuningPath = "Assets/_Project/Resources/Combat/GolpesTuning.asset";
     private const string SourceScene = "Assets/_Project/Scenes/FirstSector.unity";
     private const string Archetypes = "Assets/_Project/Prefabs/EnemyArchetypes/";
     private const string Menu = "Tech Guy/Protótipo/Golpes/";
@@ -65,7 +65,7 @@ public static class GolpesTestBuilder
         SetUpPlayer(player, camera);
         if (!player.GetComponentInChildren<DanteVisual>(true)) throw new InvalidOperationException("The Dante of FirstSector has no DanteVisual.");
         BuildArena(player.transform.position, groups.SelectMany(g => g.spots).ToArray());
-        var test = player.AddComponent<GolpesTest>(); test.Configure(gauntlet, Tuning());
+        var test = player.AddComponent<GolpesTest>(); test.Configure(gauntlet);
         new GameObject("Teste dos Golpes").AddComponent<GolpesArena>().Configure(player.GetComponent<PlayerActor>(), test, groups, Size);
         if (!SharedHudBuilder.InstallInScene(scene)) throw new InvalidOperationException("Shared HUD is missing.");
         EditorSceneManager.SaveScene(scene, ScenePath);

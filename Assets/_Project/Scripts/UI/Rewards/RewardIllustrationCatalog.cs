@@ -50,6 +50,12 @@ public static class RewardIllustrationCatalog
             case GauntletFusions.FrozenHuntId:return Cards+"cadeia_fantasma";
             case GauntletFusions.JudgementFistId:return Cards+"replica_colossal";
             case GauntletFusions.LiveFenceId:return Cards+"ringue_eletrico";
+            // Golpes borrow the closest drawing until theirs exist. None of these belongs to another "Reforço" card, so the
+            // same picture does not show up twice in one offer.
+            case GauntletGolpeCatalog.HeavyWeightId:return Cards+"uppercut_catapulta";
+            case GauntletGolpeCatalog.AirFistId:return Cards+"punhos_titanicos";
+            case GauntletGolpeCatalog.PlantedChargeId:return Cards+"detonacao";
+            case GauntletGolpeCatalog.AirFistEveryPunchId:return Cards+"asura_cadenciado";
             default:string key=KeyFor(id);return key==null?null:"UI/RunExp05/"+key;
         }
     }

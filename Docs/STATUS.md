@@ -47,13 +47,22 @@
 - **Pontos fracos:** um quadro da pose antiga aparece entre um soco e outro; com o inimigo colado o punho o atravessa; o pé da frente arrasta na volta. Avanço, Sequência e o primeiro golpe do Abalo ainda usam os clipes antigos.
 - **Não usar** o menu "Build Skill Animation Library": ele apaga a entrada do uppercut.
 
+## Etapa 5f.2 — os três Golpes como cartas da run (25/12/2026) — aguardando playtest
+
+- **O que é:** Peso-Pesado, Soco de Ar e Carga Plantada entram nas recompensas de reforço, sem ocupar espaço. **Rajada de Ar** (punho em todo soco básico) só aparece depois do Soco de Ar. A força da Carga não mudou: as sinergias já a aumentam.
+- **Sinergias:** Abalo Magnético junta o grupo e a cadeia pega todos; Furacão planta 3 em volta; Avanço em Cadeia planta 2 por salto; Tempestade Titânica faz a explosão conduzir raio; Esquiva Explosiva detona na hora as cargas de quem atinge. O tornado do Titanic tem prioridade: no 3º soco, os Golpes dão dano, mas não gastam a propagação dele.
+- **Como jogar:** **Tech Guy ▸ Playtest ▸ Golpes na run**, marcar as cartas e entrar numa run pelo Nexus. Vale até fechar o Editor, e a run grava no save normalmente.
+- **Verificado:** 12 testes focados, uma vez, todos passaram. Em Play no Universo 1, com inimigos posicionados e golpes por script: cartas entram, os cinco ataques disparam, detonação pela esquiva, limpeza ao fim da sala e na morte, save intacto.
+- **Não verificado:** sensação, Peso-Pesado, Rajada e Avanço em Cadeia numa run real, noir, boss e build. **Risco no build:** a variante com instancing de `IcoScale.shader` pode ser removida e sumir com as escamas.
+- **Falta:** desenhos próprios das 4 cartas (usam emprestados), desbloqueio por conquista, níveis e o resto da lista. A cena da 5f.1 usa o mesmo código da run e sai quando os Golpes forem aprovados.
+
 ## Etapa 5f.1 — teste de 3 Golpes (24/12/2026) — jogado em 25/12, ajuste do Soco de Ar para rejogar
 - **Retorno do Gabriel (25/12/2026):** gostou muito dos três. Soco de Ar em todo soco básico polui a tela: isso tem de vir de um modificador conquistado. Agora o normal solta só no 3º soco, e o reforçado em todos (tecla 2 alterna desligado, normal e reforçado). Carga Plantada está fraca: balancear depois.
 - **O que é:** protótipo descartável, só no Editor: **Tech Guy ▸ Protótipo ▸ Golpes ▸ Jogar teste**. Teclas 1 Peso-Pesado, 2 Soco de Ar, 3 Carga Plantada, 4 enche o Asura, 5 repõe os 15 inimigos. Fora das cartas, das runs, do build e do save.
 - **Regra:** Peso-Pesado dá 1,5x de dano, é mais lento e empurra; Soco de Ar solta um punho que atravessa (8 no Asura); Carga Plantada explode em 0,9 s e detona as vizinhas (no Asura, de dentro para fora). Combinam por ordem fixa, sem código por dupla. Teto de 32 acertos extras por ataque; nada extra carrega o Asura nem a recarga. Números em `Scripts/Prototypes/Golpes` ▸ `GolpesTuning.asset`.
 - **Conferido:** testes 3/3; save e PlayerPrefs iguais depois de sair e morrer; pausa, morte, reposição e desligar não deixam nada preso; 15 inimigos com os três ligados: 6,4 ms de média no Editor (6,0 sem nenhum).
 - **Problema visual conhecido:** com os três ligados e Dante cercado, o soco básico vira uma massa roxa, e inimigos e avisos curtos se leem mal. Ajustar depois do playtest.
-- **Para descartar:** apagar `Scripts/Prototypes/Golpes`, `Scenes/Review/GolpesTest*` e os ganchos (`BreakerGauntletCombat.Blows.cs` e as linhas que o chamam). **Para a 5f.2:** o punho (14 m/s) chegaria antes do tornado do Titanic e gastaria a propagação dele; o tornado precisa ter prioridade.
+- **Na 5f.2:** o código dos Golpes foi para `Scripts/Abilities/Weapon/Golpes`; em `Scripts/Prototypes/Golpes` ficou só a cena de teste. `GolpesSave` e `GolpesSaveGuard` também protegem as cenas do noir: não apagar junto.
 
 ## Universo noir — cena de teste (24/12/2026, ajustada em 25/12) — aguardando novo playtest
 - **O que é:** o design aprovado em 22/12 numa cena separada, só no Editor: **Tech Guy ▸ Protótipo ▸ Noir ▸ Jogar teste**. Fora das runs, do build e do save. Adiantado a pedido do desenvolvedor; a ordem das etapas não mudou.

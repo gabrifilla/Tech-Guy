@@ -322,7 +322,9 @@ namespace TechGuy.Tests.Fluidity.EditMode
                 case 0: return new[] { WeaponRunModifiers.CatalogId(WeaponBoon.FlurryEcho), WeaponRunModifiers.CatalogId(WeaponBoon.AsuraEcho),
                     GauntletContentAuthoring.ForMutation(GauntletMutation.CadencedAsura).Id, BoonReworkCatalog.UppercutId,
                     GauntletExpansionCatalog.EchoingFistId, GauntletExpansionCatalog.TemporalEchoId, TitanicFistsDefinition.Id }
-                    .Concat(GauntletLoudBoons.Definitions().Select(definition => definition.Id)); // Etapa 5a
+                    .Concat(GauntletLoudBoons.Definitions().Select(definition => definition.Id)) // Etapa 5a
+                    // Etapa 5f.2: Rajada de Ar only becomes compatible once Soco de Ar is owned.
+                    .Concat(new[] { GauntletGolpeCatalog.HeavyWeightId, GauntletGolpeCatalog.AirFistId, GauntletGolpeCatalog.PlantedChargeId });
                 case 1: return new[] { WeaponRunModifiers.CatalogId(WeaponBoon.Ricochet), WeaponRunModifiers.CatalogId(WeaponBoon.RapidBurst),
                     BowBoonCatalog.HuntingBondId, BowBoonCatalog.JudgmentArrowId, BowBoonCatalog.MineGardenId };
                 default: return new[] { WeaponRunModifiers.CatalogId(WeaponBoon.EchoThrust), WeaponRunModifiers.CatalogId(WeaponBoon.PhantomSpear),

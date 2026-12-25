@@ -13,23 +13,30 @@ internal readonly struct GauntletBlow
     { Context = context; Contexts = contexts; Energy = energy; Weapon = weapon; Multiplier = multiplier; Final = final; }
 }
 
-/// <summary>Seam of the Golpes review scene (Etapa 5f.1). Nobody sets it in a run.</summary>
-internal interface IGauntletBlowHook
-{
-    /// <summary>Asked once when a punch starts; 1 is the punch of today.</summary>
-    float BasicMultiplier(bool final);
-    void Landed(in GauntletBlow blow);
-    /// <summary>Death, weapon swap or end of the encounter.</summary>
-    void Cancel();
-}
-
 public sealed partial class BreakerGauntletCombat
 {
-    internal IGauntletBlowHook BlowHook { get; set; }
+    /// <summary>Golpes of this player; null until the first card, and then nothing of theirs runs.</summary>
+    internal GolpesCombat BlowHook { get; private set; }
+    internal GauntletGolpes OwnedGolpes => _player ? _player.RunModifiers?.Golpes ?? default : default;
+
+    /// <summary>Called with every loadout refresh, which includes taking a card.</summary>
+    internal void RefreshGolpes()
+    {
+        var owned = OwnedGolpes;
+        if (!BlowHook && !owned.HeavyWeight && !owned.AirFist && !owned.PlantedCharge) return;
+        EnsureGolpes().Own(owned);
+    }
+
+    internal GolpesCombat EnsureGolpes() { if (!BlowHook) BlowHook = GolpesCombat.Attach(this); return BlowHook; }
+
+    internal float GolpeCooldown(Ability ability)
+        => BlowHook && _weapon && ability is BreakerGauntletAbility ? BlowHook.Cooldown(System.Array.IndexOf(_weapon.abilities, ability)) : 1f;
 
     internal void ReportBlow(GauntletImpactContext context, float multiplier, bool final, int hits)
     {
-        if (BlowHook != null && hits > 0 && _contexts.IsValid(context))
+        if (!BlowHook || hits <= 0 || context?.Snapshot == null || !_contexts.IsValid(context)) return;
+        var golpes = context.Snapshot.Golpes;
+        if (golpes.HeavyWeight || golpes.AirFist || golpes.PlantedCharge)
             BlowHook.Landed(new GauntletBlow(context, _contexts, _energyPolicy, _weapon, multiplier, final));
     }
 }

@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System;
 using UnityEngine;
 
@@ -6,7 +5,7 @@ using UnityEngine;
 public readonly struct GolpesOn
 {
     public readonly bool Weight, Air, Charge;
-    /// <summary>Reinforced Soco de Ar, as a modifier found in the run would be: basic punches 1 and 2 throw too.</summary>
+    /// <summary>Rajada de Ar: basic punches 1 and 2 throw too.</summary>
     public readonly bool AirEveryPunch;
     /// <summary>Size of the drawn fist. The area never changes.</summary>
     public readonly float FistScale;
@@ -100,4 +99,3 @@ public sealed class GolpeSignals
     internal void Raise(in ChargeBlast value) => SignalSender.Send(ChargeExploded, value);
     internal void RaiseCancelled(int id) => SignalSender.Send(ChargeCancelled, id);
 }
-#endif

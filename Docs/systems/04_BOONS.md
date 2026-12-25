@@ -1,6 +1,8 @@
 # Boons — poder que modifica gameplay
 
-## Golpes e Ferramentas — direção decidida em 18/11/2026 e revista em 21/12/2026, não implementada
+## Golpes e Ferramentas — direção decidida em 18/11/2026 e revista em 21/12/2026, primeira parte implementada em 25/12/2026
+
+**No código (5f.2, 25/12/2026):** Peso-Pesado, Soco de Ar, Carga Plantada e o modificador Rajada de Ar (`GauntletGolpeCatalog.cs`), já liberados no sorteio enquanto não há desbloqueio. O Asura dispara Golpes só no soco principal. O restante desta seção continua sendo direção. Estado em `Docs/STATUS.md`.
 
 Nada disto existe no código ainda. Decisões e pendências no [plano](../plano/TECH_GUY_PLANO_RESET_DE_LOOP.md) (entrada de 18/11/2026). Enquanto não houver implementação, as seções "Estado vigente" abaixo continuam descrevendo o build.
 
@@ -9,7 +11,7 @@ Nada disto existe no código ainda. Decisões e pendências no [plano](../plano/
 Contrato pretendido:
 - **Eixos e ordem fixa de composição:** tamanho/ritmo → quantidade → emissão → trajetória → efeito no contato (por exemplo, lentidão que congela ou choque que ricocheteia). Cada Golpe altera só o seu eixo; a ordem fixa torna qualquer combinação previsível.
 - **O punho é a fonte:** tudo sai de um golpe do jogador, de preferência de um golpe que acertou; o contato continua sendo o golpe mais forte.
-- **Golpes-chave:** o básico dispara em todo golpe que acerta; Avanço e Abalo no impacto principal; Sequência no golpe final; Asura em todo golpe, mais fraco, e amplificado no último.
+- **Golpes-chave:** o básico dispara em todo golpe que acerta; Avanço e Abalo no impacto principal; Sequência no golpe final; Asura no soco principal.
 - **Empilhamento:** sem teto pequeno por run (alvo de 2–3 por universo); repetir um Golpe sobe o nível dele; opostos se aplicam juntos, multiplicando atributos diferentes, para gerar um terceiro estilo.
 - **Causalidade:** o que um Golpe gera é derivado: mesma raiz causal, sem Asura, dentro do teto de 32 e cancelado com o encontro. Pools para ondas e fragmentos; medir com 32/64 inimigos.
 - **Migração:** Réplicas, Rastro Elétrico e Punho Colossal viram Golpes globais com os mesmos IDs. Ignite, Frost, Conductor e Detonation **não** viram Golpes nem formam uma categoria de elementos (21/12/2026): seguem como efeitos dentro das fusões e dos combos, com os mesmos IDs. Mutations, Fusões, boons de dash e a Tempestade Titânica (que concede Conductor + Detonation) ficam.

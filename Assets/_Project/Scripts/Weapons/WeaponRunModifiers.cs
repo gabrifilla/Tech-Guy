@@ -118,6 +118,9 @@ public sealed class WeaponRunModifiers
     private readonly List<LegacyRankRecord> _legacySource = new List<LegacyRankRecord>();
     public IReadOnlyList<LegacyRankRecord> LegacySource => _legacySource.AsReadOnly();
     public BoonExpansionInventory Expansion { get; } = new BoonExpansionInventory();
+    /// <summary>Golpes owned right now. Copy it when an attack starts; do not re-read it for something already in the air.</summary>
+    internal GauntletGolpes Golpes => new GauntletGolpes(Expansion.Has(GauntletGolpeCatalog.HeavyWeightId), Expansion.Has(GauntletGolpeCatalog.AirFistId),
+        Expansion.Has(GauntletGolpeCatalog.AirFistEveryPunchId), Expansion.Has(GauntletGolpeCatalog.PlantedChargeId));
     public bool HasViolentFall { get; private set; }
     public bool TryAcquireViolentFall()
     {

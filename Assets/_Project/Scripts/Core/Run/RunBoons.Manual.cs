@@ -72,6 +72,24 @@ public sealed partial class RunBoons
         _manualIcoLevel = Mathf.Clamp(icoLevel, 1, Rapport.IcoMaxLevel);
         _manualEliteExtraChoices = Mathf.Max(0, eliteExtraChoices);
         if (_manualRewards != null) _manualBaseOfferCount = _manualRewards.OfferCount;
+        ApplyPlaytestGolpes();
+    }
+
+    // Editor-only menu (empty plan otherwise). It runs here because only a real run configures rapport, so isolated
+    // fixtures never receive these cards, and because each card must still be one this run could be offered.
+    private void ApplyPlaytestGolpes()
+    {
+        if (_manualRoute == null || WeaponModifiers == null || WeaponModifiers.Family != RunWeaponFamily.Gauntlet) return;
+        var plan = GolpesRunPlaytest.Plan();
+        if (plan.Count == 0) return;
+        var refused = new List<string>();
+        foreach (string id in plan)
+        {
+            var offer = ManualEligible(RunRewardKind.Mutation).Concat(ManualEligible(RunRewardKind.Technique)).FirstOrDefault(o => o.Id == id);
+            if (offer == null || !ApplyOffer(offer, false)) refused.Add(id);
+        }
+        Debug.Log("Golpes na run: começou com " + GolpesRunPlaytest.Names(plan.Except(refused)) + ".", this);
+        if (refused.Count > 0) Debug.LogWarning("Golpes na run: não coube " + GolpesRunPlaytest.Names(refused) + ".", this);
     }
 
     /// <summary>Eligible offers for this run: the catalog's, minus the boons Ico's rapport has not unlocked yet.</summary>

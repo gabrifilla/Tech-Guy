@@ -40,6 +40,14 @@ public sealed class RunModifierPresentation
         var view = new RunModifierPresentation { Description = offer.Description };
         if (BoonExpansionCatalog.TryDefinition(offer.Id, out var extension))
         {
+            if (extension.Family == BoonFamily.Golpe)
+            {
+                // Its slots are every move at once, so the slot letters say nothing here.
+                view.Category = "GOLPE"; view.Scope = extension.RequiredBoonIds.Count > 0 ? "ATAQUE BÁSICO" : "TODOS OS GOLPES";
+                view.Symbol = "III"; view.MaxRank = extension.MaxRank; view.Accent = new Color(.45f, .85f, .64f);
+                view.Description = extension.Description; // without the "Alvo" line: Scope already says it
+                return view;
+            }
             view.Category = extension.Family == BoonFamily.Resonance ? "RESONANCE / DUO" : extension.Family.ToString().ToUpperInvariant();
             view.Scope = extension.Slots.ToString(); view.Symbol = extension.Family == BoonFamily.Resonance ? "<>" : view.Scope;
             view.MaxRank = extension.MaxRank;
@@ -114,10 +122,14 @@ public sealed class RunModifierPresentation
         view.Description = view.Description.Replace("TRANSFORMA Q: ", "");
         return view;
     }
+    /// <summary>What a Golpe reaches: every move, or the Golpe it improves.</summary>
+    public static string GolpeReach(BoonDefinition golpe) => golpe.RequiredBoonIds.Count > 0 && BoonExpansionCatalog.TryDefinition(golpe.RequiredBoonIds[0], out var improved)
+        ? "melhora " + improved.Title : "muda todos os golpes";
     public static string Hint(RunBoons run, string id)
     {
         if (id == BoonReworkCatalog.ViolentFallId) return EclipseBoonCatalog.FallDescription;
-        if (BoonExpansionCatalog.TryDefinition(id, out var expansion)) return expansion.Family == BoonFamily.Resonance
+        if (BoonExpansionCatalog.TryDefinition(id, out var expansion)) return expansion.Family == BoonFamily.Golpe
+            ? "GOLPE · " + GolpeReach(expansion) + ". Não ocupa espaço de habilidade." : expansion.Family == BoonFamily.Resonance
             ? "FUSÃO · você já tem o que ela pede. Até duas fusões por run."
             : "APRIMORAMENTO · até dois por habilidade. O cartão diz onde ele vale.";
         if (id == RunBoonOfferCatalog.ExhaustedId) return "SEM ESCOLHA · só segue para a próxima sala.";

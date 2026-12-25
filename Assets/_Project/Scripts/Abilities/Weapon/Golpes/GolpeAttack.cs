@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -30,6 +29,8 @@ internal sealed class GolpeAttack
     private readonly GauntletImpactContext _fists, _charges;
     private readonly List<TargetedStrike> _strike = new List<TargetedStrike>(1);
     private readonly int _maxHits, _maxFistHits;
+    // Third punch with Punhos Titânicos: the tornado is slower than a fist, so what this attack leaves may not spend its rays.
+    private readonly ProtocolRuntime _muted;
     private int _users, _fistHits;
 
     public readonly GauntletActionSlot Slot;
@@ -42,17 +43,20 @@ internal sealed class GolpeAttack
     public ChargeWave Wave;
     /// <summary>Charges of this attack still in the arena. Each one keeps a hit for its owner.</summary>
     public int LiveCharges;
-    /// <summary>Most derived hits any attack has dealt; only the test reads it.</summary>
-    public static int MostHits;
-    private int _hits;
-    private int Hits { get => _hits; set { _hits = value; if (value > MostHits) MostHits = value; } }
+    /// <summary>Derived hits dealt so far.</summary>
+    public int Hits { get; private set; }
 
     public GolpeAttack(PlayerActor player, in GauntletBlow blow, GolpesTuning tuning, in GolpeWeight weight, bool air, bool charge)
     {
         _player = player; _energy = blow.Energy; _weapon = blow.Weapon; Slot = blow.Context.Slot; Weight = weight;
-        _maxHits = tuning.maxHits; _maxFistHits = tuning.maxFistHits; ChargesPerFist = charge ? tuning.chargesPerFist : 0;
-        if (air) _fists = blow.Contexts.BeginChild(blow.Context, GauntletImpactOrigin.Technique, "prototype.golpes.air");
-        if (charge) _charges = blow.Contexts.BeginChild(blow.Context, GauntletImpactOrigin.Technique, "prototype.golpes.charge");
+        var snapshot = blow.Context.Snapshot;
+        bool tornado = Slot == GauntletActionSlot.Basic && snapshot != null && snapshot.BasicFinisher && snapshot.BasicMutationId == TitanicFistsDefinition.Id;
+        if (tornado) player.TryGetComponent(out _muted);
+        _maxHits = tornado ? Mathf.Min(tuning.maxHits, tuning.titanicMaxHits) : tuning.maxHits; _maxFistHits = tuning.maxFistHits; ChargesPerFist = charge ? tuning.chargesPerFist : 0;
+        // The result screen names the damage by card, and it only does so for producers that are not a Technique. Protocols
+        // treat Persistent and Technique alike.
+        if (air) _fists = blow.Contexts.BeginChild(blow.Context, GauntletImpactOrigin.Persistent, blow.Final ? GauntletGolpeCatalog.AirFistId : GauntletGolpeCatalog.AirFistEveryPunchId);
+        if (charge) _charges = blow.Contexts.BeginChild(blow.Context, GauntletImpactOrigin.Persistent, GauntletGolpeCatalog.PlantedChargeId);
     }
 
     public bool Live => _energy.IsLive(_fists ?? _charges);
@@ -64,7 +68,8 @@ internal sealed class GolpeAttack
         if (_charges != null) _energy.Close(_charges);
     }
 
-    public bool TakeFistHit() { if (_fistHits >= _maxFistHits || Hits >= _maxHits) return false; _fistHits++; Hits++; return true; }
+    /// <summary>Like a neighbour, a fist never takes the hit kept for the owner of a charge.</summary>
+    public bool TakeFistHit() { if (_fistHits >= _maxFistHits || Hits + LiveCharges >= _maxHits) return false; _fistHits++; Hits++; return true; }
     public bool TakeOwnerHit() { if (Hits >= _maxHits) return false; Hits++; return true; }
     /// <summary>Neighbours come last: they never take the hit kept for an owner.</summary>
     public bool TakeNeighbourHit() { if (Hits + LiveCharges >= _maxHits) return false; Hits++; return true; }
@@ -77,7 +82,9 @@ internal sealed class GolpeAttack
         _strike.Clear();
         _strike.Add(new TargetedStrike(target, multiplier, 0f, direction, target.transform.position + Vector3.up));
         // No posture and an empty scope: a derived hit never pauses the game.
-        using (_player.BeginImpactFeedback(0f)) _player.ApplyTargetedStrikes(_strike, Plain, _weapon, false, context, _energy, impact);
+        if (_muted) _muted.MutePropagation(true);
+        try { using (_player.BeginImpactFeedback(0f)) _player.ApplyTargetedStrikes(_strike, Plain, _weapon, false, context, _energy, impact); }
+        finally { if (_muted) _muted.MutePropagation(false); }
     }
 }
 
@@ -132,4 +139,3 @@ internal sealed class GolpePushes
     // Fast at first, then it settles.
     private static float Travel(in Push push) { float left = 1f - Mathf.Clamp01(push.Elapsed / push.Seconds); return push.Distance * (1f - left * left); }
 }
-#endif

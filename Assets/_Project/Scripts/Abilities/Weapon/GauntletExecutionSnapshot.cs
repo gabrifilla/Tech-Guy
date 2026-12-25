@@ -26,6 +26,10 @@ public sealed class GauntletExecutionSnapshot
     private readonly float _volleyBase;
     /// <summary>Share of the whole Asura carried by this salvo (1 in the plain Asura; 25/25/50 in the Cadenciado).</summary>
     internal float VolleyFraction(int salvo) => _volleyBase > 0f && salvo >= 0 && salvo < DirectStepCount ? _steps[salvo].damageMultiplier / _volleyBase : 1f;
+    /// <summary>Golpes owned when the attack started; its fists and charges keep them.</summary>
+    internal GauntletGolpes Golpes { get; }
+    /// <summary>Peso-Pesado on a basic punch, 1 without it. A skill already carries it in its steps.</summary>
+    internal float BasicWeight { get; } = 1f;
     public Color EffectColor { get; }
     public GauntletMutation? Mutation { get; }
     public EclipseCombatSettings Eclipse { get; }
@@ -60,6 +64,9 @@ public sealed class GauntletExecutionSnapshot
         ProtocolBasicEffects titanicEffects = ProtocolBasicEffects.None)
     {
         Slot = slot;
+        Golpes = modifiers?.Golpes ?? default;
+        var heavy = Golpes.HeavyWeight ? GolpesTuning.Shared.Row(slot, basicFinisher) : null;
+        if (heavy != null && slot == GauntletActionSlot.Basic) BasicWeight = heavy.damage;
         BasicMutationId = slot == GauntletActionSlot.Basic ? modifiers?.Expansion.MutationId(BoonSlot.Basic) : null;
         TitanicEffects = BasicMutationId == TitanicFistsDefinition.Id ? titanicEffects : ProtocolBasicEffects.None;
         BasicFinisher = basicFinisher; ViolentFall = modifiers?.HasViolentFall == true;
@@ -101,7 +108,7 @@ public sealed class GauntletExecutionSnapshot
         if (selections != null && selections.TryGet(slot, out var selected)) Mutation = selected;
         // ShockRing is a legacy selection of Epicenter, with its existing rank radius preserved.
         if (slot == GauntletActionSlot.E && Rank(WeaponBoon.ShockRing) > 0) Mutation = GauntletMutation.Epicenter;
-        var charged = ability.Finisher;
+        var charged = heavy != null ? WithLongerCharge(ability.Finisher, GolpesTuning.Shared.sequenceExtraCharge) : ability.Finisher;
         if (charged != null && !Asura && Mutation != GauntletMutation.EclipseUppercut && Mutation != GauntletMutation.DemolishingAdvance
             && !Hurricane && !Meteor && !MagnetShock && charged.Fits(direct.Count) && _profile?.WithFinisher(charged) is { } rhythm)
         {
@@ -110,6 +117,18 @@ public sealed class GauntletExecutionSnapshot
         }
         foreach (var step in direct) _volleyBase += step.damageMultiplier;
         ApplyMutation(direct);
+        if (heavy != null)
+        {
+            // The main blow is the last direct one, whatever the cards did to the others. Echoes are composed from it below.
+            direct[direct.Count - 1].damageMultiplier *= heavy.damage;
+            if (Volley != null && Mutation != GauntletMutation.CadencedAsura)
+            {
+                // Same share of the Asura as before; only the damage of its extra fists grows. In the Cadenciado the share of
+                // the third salvo carries the extra damage by itself.
+                _volleyBase = 0f; foreach (var step in direct) _volleyBase += step.damageMultiplier;
+                Volley.extraFistMultiplier *= heavy.damage; Volley.duration += GolpesTuning.Shared.asuraExtraRecovery;
+            }
+        }
         if (Mutation == GauntletMutation.EclipseUppercut)
         {
             ActiveTime = Eclipse.Duration; AdvanceDistance = 0f; AdvanceDuration = 0f;
@@ -325,6 +344,13 @@ public sealed class GauntletExecutionSnapshot
             step.hitShape = AreaHitShape.Sphere; step.sphereRadius = radius;
             step.rangeOverride = .01f; step.localOffset = new Vector3(0f, 1f - radius, 0f);
         }
+    }
+
+    private static GauntletFinisherSettings WithLongerCharge(GauntletFinisherSettings source, float extra)
+    {
+        if (source?.contacts == null || source.contacts.Length == 0) return source;
+        var copy = source.Copy(); copy.contacts[copy.contacts.Length - 1] += extra;
+        copy.duration += extra; copy.skillCancel += extra; return copy;
     }
 
     private static bool FiniteNonnegative(float value) => !float.IsNaN(value) && !float.IsInfinity(value) && value >= 0f;

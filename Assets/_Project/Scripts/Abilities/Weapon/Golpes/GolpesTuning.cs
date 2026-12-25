@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System;
 using UnityEngine;
 
@@ -27,9 +26,24 @@ public sealed class GolpeRow
     [Min(0)] public int charges = 1;
 }
 
-/// <summary>Every number of the Golpes test. Valid during Play; the Peso-Pesado rereads them when it is turned on.</summary>
+/// <summary>Every number of the Golpes, for the run and for the review scene. Valid during Play, from the next attack on.</summary>
 public sealed class GolpesTuning : ScriptableObject
 {
+    private static GolpesTuning _shared;
+    /// <summary>Read only when a Golpe is owned. A lost asset falls back to the same numbers, written below.</summary>
+    internal static GolpesTuning Shared
+    {
+        get
+        {
+            if (_shared) return _shared;
+            _shared = Resources.Load<GolpesTuning>("Combat/GolpesTuning");
+            if (_shared) return _shared;
+            Debug.LogError("Resources/Combat/GolpesTuning is missing: the Golpes use their default numbers.");
+            _shared = CreateInstance<GolpesTuning>(); _shared.hideFlags = HideFlags.DontSave;
+            return _shared;
+        }
+    }
+
     [Header("Por ataque")]
     public GolpeRow basic = new GolpeRow { name = "Básico 1 e 2", fists = 0, range = 5f };
     public GolpeRow basicFinal = new GolpeRow { name = "Básico 3", push = 1.5f, charges = 2 };
@@ -82,9 +96,11 @@ public sealed class GolpesTuning : ScriptableObject
     [Header("Teto")]
     [Tooltip("Acertos derivados por ataque: punhos, explosão no dono e vizinhos.")]
     [Min(1)] public int maxHits = 32;
+    [Tooltip("O mesmo teto no 3º soco com Punhos Titânicos: o resto fica para o tornado e os raios.")]
+    [Min(1)] public int titanicMaxHits = 12;
 
-    internal int Fists(GolpeRow row, GolpesOn on) =>
-        !on.Air ? 0 : on.AirEveryPunch && ReferenceEquals(row, basic) ? Mathf.Max(row.fists, everyPunchFists) : row.fists;
+    internal int Fists(GolpeRow row, GauntletGolpes on) =>
+        !on.AirFist ? 0 : on.AirFistEveryPunch && ReferenceEquals(row, basic) ? Mathf.Max(row.fists, everyPunchFists) : row.fists;
 
     internal GolpeRow Row(GauntletActionSlot slot, bool final) => slot switch
     {
@@ -92,4 +108,3 @@ public sealed class GolpesTuning : ScriptableObject
         _ => final ? basicFinal : basic
     };
 }
-#endif

@@ -37,7 +37,8 @@ public static class GolpesSaveGuard
     // refused by a compile error and an Editor that closed in the middle.
     private static void Watch()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.timeSinceStartup < _next) return;
+        // isPlayingOrWillChangePlaymode is already false while the Play closes; the run writes its result only after that.
+        if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.timeSinceStartup < _next) return;
         _next = EditorApplication.timeSinceStartup + .25;
         if (!GolpesSave.Pending) return;
         try { GolpesSave.End(); }

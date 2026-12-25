@@ -376,7 +376,7 @@ public class AbilityHolder : MonoBehaviour
             _arsenalCombat = gameObject.AddComponent<ArsenalCombat>();
         if (usesBreaker && !_breakerCombat)
             _breakerCombat = gameObject.AddComponent<BreakerGauntletCombat>();
-        if (_breakerCombat) _breakerCombat.Configure(usesBreaker ? currentWeapon : null);
+        if (_breakerCombat) { _breakerCombat.Configure(usesBreaker ? currentWeapon : null); _breakerCombat.RefreshGolpes(); }
         ConfigureExpansionExecutors();
 
         if (keys is null || keys.Length < activeAbilities.Length)
@@ -925,6 +925,7 @@ public class AbilityHolder : MonoBehaviour
         float cooldownMultiplier = playerActor
             ? playerActor.Stats.CooldownMultiplier
             : 1f;
+        if (_breakerCombat) cooldownTime *= _breakerCombat.GolpeCooldown(ability);
         return Mathf.Max(0f, cooldownTime * cooldownMultiplier);
     }
 

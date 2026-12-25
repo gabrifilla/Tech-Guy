@@ -7,6 +7,12 @@ public sealed partial class ProtocolRuntime
     private Collider[] _queryColliders = new Collider[128];
     private readonly List<Actor> _queryTargets = new List<Actor>(128);
     private bool _draining;
+    private int _propagationMutes;
+    /// <summary>
+    /// While muted, a confirmed hit neither conducts nor detonates its kill, so it spends no target of the root. Damage and
+    /// elements stay. Resolved in the same call: always close it in a finally.
+    /// </summary>
+    internal void MutePropagation(bool on) => _propagationMutes += on ? 1 : -1;
     partial void InitializeDamageBuffers() { _queryColliders = new Collider[_inventory.Catalog.Limits.CollidersPerQuery]; }
     private struct ProtocolDamageWork
     {
@@ -64,7 +70,7 @@ public sealed partial class ProtocolRuntime
         {
             if (!ProtocolEligibility.Detonates(producer) || !root.ClaimDeath(before.Handle.TargetId, before.Handle.Generation)) return;
             _boons?.Hooks?.RaiseProtocolImpact(new ProtocolCombatEvent(root, before, producer, depth, damage));
-            if (depth >= _inventory.Catalog.Limits.MaxDepth) return;
+            if (depth >= _inventory.Catalog.Limits.MaxDepth || _propagationMutes > 0) return;
             QueueConductor(root, target, before, damage, producer, depth, true);
             int rank = root.Rank(ProtocolKind.Detonation);
             if (rank > 0)
@@ -126,7 +132,7 @@ public sealed partial class ProtocolRuntime
         ProtocolProducer producer, int depth, bool deadSource)
     {
         int conductor = root.Rank(ProtocolKind.Conductor);
-        if (conductor > 0 && ProtocolEligibility.Conducts(producer))
+        if (conductor > 0 && _propagationMutes == 0 && ProtocolEligibility.Conducts(producer))
         {
             var definition = _inventory.Catalog.Get(ProtocolKind.Conductor);
             QueueEmission(root, target, before.Position, definition.RadiusBase + definition.RadiusPerRank * conductor,

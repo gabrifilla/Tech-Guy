@@ -128,7 +128,7 @@
 - **Antes de começar:** commit do que já está aprovado (5a–5e e 5N estão sem commit), porque a 5f mexe no grafo, nos limites e no inventário de boons.
 - **Ordem:**
   - 5f.1 — protótipo descartável: base dos Golpes no `GauntletImpactContext` e 3 Golpes de eixos diferentes (Soco de Ar, Peso-Pesado, Carga Plantada), atrás de um interruptor só do Editor. O desenvolvedor joga e decide se segue; se não, descarta sem mexer no catálogo.
-  - 5f.2 — migração: Réplicas, Rastro Elétrico e Punho Colossal viram Golpes com os mesmos IDs (os elementos não, decisão de 21/12/2026); novos limites do grafo; Golpe repetido sobe de nível; opostos se multiplicam; ofertas mirando 2–3 Golpes por universo; cartas do C05 com os nomes novos e o alcance no topo.
+  - 5f.2 — **primeira parte feita em 25/12/2026, aguardando playtest:** os 3 Golpes e a Rajada de Ar como cartas da run. Falta a migração: Réplicas, Rastro Elétrico e Punho Colossal viram Golpes com os mesmos IDs (os elementos não, decisão de 21/12/2026); novos limites do grafo; Golpe repetido sobe de nível; opostos se multiplicam; ofertas mirando 2–3 Golpes por universo; cartas do C05 com os nomes novos e o alcance no topo.
   - 5f.3 — catálogo de ~10–12 Golpes e falas da Ico sobre cada um.
   - 5f.4 — liberação por conquistas *(decidida em 21/12/2026)*: pool inicial menor e Golpes liberados ao concluir runs, descobrir segredos e descobrir combinações, com aviso na tela de resultado e migração do save. Ver plano, seção 8.
 - **Depois da 5f.2, se aprovadas:** Ferramentas (item ativo na tela de recompensas), ganhas na loja (5e) ou na sala de descanso (Etapa 8).

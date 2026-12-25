@@ -1,12 +1,11 @@
-#if UNITY_EDITOR
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Drawing of the three Golpes of the throwaway test: heavier fists, fists that leave the hand and charges stuck in the
+/// Drawing of the three Golpes: heavier fists, fists that leave the hand and charges stuck in the
 /// chest. It decides nothing and has its own budget of pieces, so the scales of the native strikes are never short.
-/// Everything runs on game time: pause and hit-stop hold it. Delete the folder and nothing of the game notices.
+/// Everything runs on game time: pause and hit-stop hold it.
 /// </summary>
 [DefaultExecutionOrder(610)] // After IcoScaleField: the pose of the hand is final.
 [DisallowMultipleComponent]
@@ -42,7 +41,7 @@ public sealed class GolpesScales : MonoBehaviour
     private bool _slammed;
     private Vector3 _slamPoint;
 
-    /// <summary>Pieces drawn in the last frame, for the test panel.</summary>
+    /// <summary>Pieces drawn in the last frame.</summary>
     public int Drawn => _drawn;
 
     public static GolpesScales Ensure(IcoScaleField field)
@@ -74,7 +73,7 @@ public sealed class GolpesScales : MonoBehaviour
         }
     }
 
-    // The field has no way to change its look, and should not get one because of a throwaway test.
+    // The field has no way to change its look yet; it belongs to the native scales.
     private static readonly FieldInfo LookField = typeof(IcoScaleField).GetField("_look", BindingFlags.Instance | BindingFlags.NonPublic);
     private void Wear(IcoScaleLook look) { if (LookField == null) Debug.LogError("Golpes: IcoScaleField._look mudou de nome; o Peso-Pesado fica sem o punho maior."); else LookField.SetValue(_field, look); }
 
@@ -466,4 +465,3 @@ public sealed class GolpesScales : MonoBehaviour
         foreach (var batch in _batches) if (batch != null && batch.Mesh) Destroy(batch.Mesh);
     }
 }
-#endif

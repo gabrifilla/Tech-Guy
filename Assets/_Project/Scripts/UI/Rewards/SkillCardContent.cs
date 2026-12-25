@@ -106,14 +106,16 @@ public sealed class SkillCardContent
         {
             string source = Clean(view.Description);
             string body = SplitPrefix(source, out string prefix, out char prefixSlot);
-            char slot = OfferTarget(offer.Description, view.Scope, prefixSlot);
+            // A Golpe changes every move: the single slot its offer names is bookkeeping, not a key to show.
+            bool isGolpe = BoonExpansionCatalog.TryDefinition(offer.Id, out var golpe) && golpe.Family == BoonFamily.Golpe;
+            char slot = isGolpe ? '\0' : OfferTarget(offer.Description, view.Scope, prefixSlot);
             card.Phrase = RewardChoicePresentation.WithCurrentKeys(FirstSentence(body));
             card.Full = RewardChoicePresentation.WithCurrentKeys(Sentence(body));
             card.Key = GauntletLoudBoons.IsDashBoon(offer.Id) ? GamePreferences.BindingLabel(GameControl.Dash)
                 : slot == '\0' ? "" : RewardChoicePresentation.WithCurrentKeys(slot.ToString());
             string move = slot != '\0' ? abilityName?.Invoke("QWER".IndexOf(slot)) ?? "" : prefix.Length > 0 ? prefix : ScopeName(view.Scope);
             string family1 = KindName(view.Category);
-            card.Meta = move.Length == 0 ? Sentence(family1) : family1.Length == 0 ? move : move + " · " + family1;
+            card.Meta = isGolpe ? "Golpe · " + RunModifierPresentation.GolpeReach(golpe) : move.Length == 0 ? Sentence(family1) : family1.Length == 0 ? move : move + " · " + family1;
             // Effects named inside a description (a fusion that grants them) are explained by the catalog.
             if (protocols != null)
                 card.Terms = new[] { ProtocolKind.Ignite, ProtocolKind.Frost, ProtocolKind.Conductor, ProtocolKind.Detonation }
@@ -184,7 +186,8 @@ public sealed class SkillCardContent
     private static string Category(string id, List<BoonDefinition> definitions)
     {
         var family = definitions.FirstOrDefault(d => d.Id == id)?.Family;
-        return family == BoonFamily.Resonance ? "RESONANCE / DUO" : family == BoonFamily.Augment ? "AUGMENT" : "MUTATION";
+        return family == BoonFamily.Resonance ? "RESONANCE / DUO" : family == BoonFamily.Augment ? "AUGMENT"
+            : family == BoonFamily.Golpe ? "GOLPE" : "MUTATION";
     }
 
     private static string Description(BoonDefinition definition) => Clean(
@@ -292,6 +295,7 @@ public static class SkillPalette
         switch (category)
         {
             case "RESONANCE / DUO": name = Hex(0xffdc96); light = Hex(0xffc04d); return;
+            case "GOLPE": name = Hex(0xb4e6c8); light = Hex(0x5fcf98); return;
             case "AUGMENT": case "TECHNIQUE": name = Hex(0xc5d8e2); light = Hex(0xa9c8d8); return;
             default: name = Hex(0xa9c4ff); light = Hex(0x7f9dff); return;
         }

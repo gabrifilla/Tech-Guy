@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -97,6 +96,21 @@ internal sealed class PlantedCharges
         }
     }
 
+    /// <summary>
+    /// Detonator of the Esquiva Explosiva: the ring counts as one blast, so whoever it reached goes off after the chain
+    /// interval. The charges of the Asura keep their wave.
+    /// </summary>
+    public void Detonate(List<Actor> reached, GolpesTuning tuning)
+    {
+        HashSet<Actor> chain = null;
+        foreach (var charge in _charges)
+        {
+            if (charge.Gone || charge.Chain != null || charge.Attack.Wave != null || !reached.Contains(charge.Owner)) continue;
+            charge.Chain = chain ??= new HashSet<Actor>();
+            charge.Left = Mathf.Min(charge.Left, Mathf.Max(.0001f, tuning.chainDelay));
+        }
+    }
+
     public void Clear()
     {
         for (int i = 0; i < _charges.Count; i++) if (!_charges[i].Gone) { Remove(_charges[i]); _signals.RaiseCancelled(_charges[i].Id); }
@@ -140,4 +154,3 @@ internal sealed class PlantedCharges
 
     private static void Remove(Charge charge) { charge.Gone = true; charge.Attack.LiveCharges--; charge.Attack.Release(); }
 }
-#endif

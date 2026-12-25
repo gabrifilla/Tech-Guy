@@ -13,6 +13,7 @@ public static class BoonExpansionCatalog
         foreach (var definition in GauntletExpansionCatalog.Definitions()) yield return definition;
         foreach (var definition in GauntletLoudBoons.Definitions()) yield return definition;
         foreach (var definition in GauntletFusions.Definitions()) yield return definition;
+        foreach (var definition in GauntletGolpeCatalog.Definitions()) yield return definition;
         foreach (var definition in BowBoonCatalog.Definitions()) yield return definition;
         foreach (var definition in SpearBoonCatalog.Definitions()) yield return definition;
     }
@@ -36,6 +37,9 @@ public static class BoonExpansionCatalog
     public static BoonSlotMask Targets(BoonCapabilityGraph graph, BoonDefinition definition)
     {
         if (graph == null || definition == null) return BoonSlotMask.None;
+        // A Golpe is one card over every attack: it binds all of its targets or none.
+        if (definition.Family == BoonFamily.Golpe)
+            return graph.CanAcquire(definition.Id, definition.Slots, out _) ? definition.Slots : BoonSlotMask.None;
         // Resolve each support to exactly one live skill, never borrowing a capability from another slot.
         foreach (BoonSlot slot in Enum.GetValues(typeof(BoonSlot)))
             if ((definition.Slots & BoonCapabilityGraph.Mask(slot)) != 0 && graph.CanAcquire(definition.Id, slot, out _))
@@ -58,7 +62,8 @@ public static class BoonExpansionCatalog
         {
             if (!definition.EnabledForOffers || GauntletExpansionCatalog.RetiredFromDraw(definition.Id) || !HasTarget(definition, weapon) ||
                 (kind == RunRewardKind.Mutation ? definition.Family != BoonFamily.Mutation :
-                 kind != RunRewardKind.Technique || definition.Family != BoonFamily.Augment && definition.Family != BoonFamily.Resonance)) continue;
+                 kind != RunRewardKind.Technique || definition.Family != BoonFamily.Augment && definition.Family != BoonFamily.Resonance &&
+                 definition.Family != BoonFamily.Golpe)) continue;
             if (!GauntletFusions.ExtraRequirementMet(definition.Id, modifiers)) continue;
             var targets = Targets(graph, definition); if (targets == BoonSlotMask.None) continue;
             int complement = definition.RequiredBoonIds.Count > 0 || graph.Acquisitions.Any(a =>
@@ -67,8 +72,10 @@ public static class BoonExpansionCatalog
             // Etapa 5b: an eligible Manopla fusion leads its reward (the door announces "FUSÃO").
             if (definition.Family == BoonFamily.Resonance && (definition.Weapons & BoonWeaponMask.Gauntlet) != 0)
                 complement = GauntletFusions.DrawWeight;
+            bool golpe = definition.Family == BoonFamily.Golpe;
+            if (golpe) complement = GauntletGolpeCatalog.DrawWeight(definition.Id);
             yield return new RunBoons.Offer(definition.Id, definition.Title,
-                definition.Description + "\nAlvo: " + targets + ".", complement);
+                definition.Description + "\nAlvo: " + (golpe ? "todos os golpes" : targets.ToString()) + ".", complement);
         }
     }
     public static IReadOnlyList<string> ComboHints(WeaponRunModifiers modifiers)

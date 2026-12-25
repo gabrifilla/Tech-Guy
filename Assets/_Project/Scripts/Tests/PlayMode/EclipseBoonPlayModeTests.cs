@@ -65,8 +65,8 @@ namespace TechGuy.Tests
             var sourceRoute = BuildManualRewardRoute().Session.Route;
             // This scenario verifies ticket acquisition, not drop rates. Seed the known Q/Fall
             // sequence independently of the fresh session GUID; keep the production draw intact.
-            // Etapa 5a (14/11/2026): the larger Gauntlet pool moved the draw; seed 2 reproduces the Q/Fall sequence.
-            var route = new ManualRoutePolicy(new ManualRouteSnapshot(sourceRoute, sourceRoute.Nodes, rewardSeed: 2UL));
+            // Etapa 5f.2 (25/12/2026): the three Golpes moved the draw again; seed 1 reproduces the Q/Fall sequence.
+            var route = new ManualRoutePolicy(new ManualRouteSnapshot(sourceRoute, sourceRoute.Nodes, rewardSeed: 1UL));
             Assert.IsTrue(_eclipseRun.BindManualRun(route));
             foreach (int node in new[] { 1, 2, 4 })
             { ReachManualReward(route, node); Assert.IsTrue(route.TryCompleteReward(route.Session.Id, node, 0, false, RewardReady)); }
