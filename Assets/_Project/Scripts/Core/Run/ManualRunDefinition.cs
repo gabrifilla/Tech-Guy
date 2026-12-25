@@ -80,6 +80,9 @@ public sealed class ManualNodeDefinition
     public Vector2 ArenaSize => _arenaSize;
     public FirstSectorRoomLayout SpatialLayout { get; private set; }
     internal void ConfigureSpatialLayout(FirstSectorRoomLayout layout) { SpatialLayout = layout; }
+    /// <summary>Drawn floor of this run's copy (every room of a generated map has one); null on the authored route.</summary>
+    public RoomShape Shape { get; private set; }
+    internal void ConfigureShape(RoomShape shape) { Shape = shape; }
     /// <summary>Route compaction (11/11/2026): moves this run copy's room; spawns and layout are relative to the centre.</summary>
     internal void ConfigureCenter(Vector3 center) { _center = center; }
     /// <summary>Room-pack prototype: replaces this run copy's roster (never the authored asset; the snapshot is a copy).</summary>
@@ -122,6 +125,7 @@ public sealed class ManualNodeDefinition
         foreach (var spawn in _spawns) spawns.Add(new ManualEnemySpawn(spawn.Prefab, spawn.Offset, spawn.Rank, spawn.Modifier));
         var copy = new ManualNodeDefinition(Id, Label, Kind, Reward, Acquisitions, Center, ArenaSize, RepairFraction, spawns);
         copy.ConfigureSpatialLayout(SpatialLayout);
+        copy.ConfigureShape(Shape);
         copy.IsSerene = IsSerene;
         if (_rewardSteps != null) copy.ConfigureRewardSteps(_rewardSteps);
         return copy;

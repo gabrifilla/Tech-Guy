@@ -35,6 +35,7 @@ public sealed partial class ManualRunUI
         foreach (var node in session.Route.Nodes)
         {
             Vector3 offset = position - node.Center;
+            if (node.Shape != null) { if (node.Shape.Contains(offset)) return node.Id; continue; }
             if (Mathf.Abs(offset.x) <= node.ArenaSize.x * .5f && Mathf.Abs(offset.z) <= node.ArenaSize.y * .5f) return node.Id;
         }
         return -1;

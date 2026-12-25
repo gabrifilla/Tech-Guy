@@ -10,6 +10,11 @@ public static class ProceduralRunGeometryPlan
     {
         if (route == null) throw new ArgumentNullException(nameof(route));
         var result = new Dictionary<int, Vector3[]>();
+        if (route.Corridors.Count > 0) // a generated map already knows its passages
+        {
+            foreach (var corridor in route.Corridors) result.Add(corridor.EdgeId, new[] { corridor.From, corridor.To });
+            return result;
+        }
         foreach (var edge in route.Connections)
         {
             var from = route.Node(edge.From);

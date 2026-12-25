@@ -1,10 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
 /// Which enemy pack each combat room gets this run (21/12/2026: they used to follow the room id, so every run had the
 /// same fights in the same order). Pure and seeded with its own stream: the 09/09B draw and geometry are untouched.
-/// Rules: no pack repeats in a run; the opening room only draws readable packs; Campo Minado waits for the first fork.
+/// Rules: no pack repeats on a path; the opening room only draws readable packs; Campo Minado waits for the first fork.
 /// </summary>
 public static class RoomPackPlan
 {
@@ -45,13 +46,42 @@ public static class RoomPackPlan
         foreach (var node in route.Nodes.Where(n => n.Kind == ManualNodeKind.Combat).OrderBy(n => depths[n.Id]).ThenBy(n => n.Id))
         {
             bool opening = result.Count == 0;
-            bool Allowed(string pack) => opening ? Opening.Contains(pack) : pack != CampoMinado || depths[node.Id] > firstForkEnd;
+            // A long map refills the deck: even then, no path meets the same pack twice.
+            var met = new HashSet<string>(route.Paths.Where(p => p.Contains(node.Id)).SelectMany(p => p).Where(result.ContainsKey).Select(id => result[id]));
+            bool Allowed(string pack) => opening ? Opening.Contains(pack) : !met.Contains(pack) && (pack != CampoMinado || depths[node.Id] > firstForkEnd);
             int index = deck.FindIndex(Allowed);
             if (index < 0) { deck.AddRange(Shuffled(rng)); index = deck.FindIndex(Allowed); } // only routes longer than the deck refill
+            if (index < 0) return AssignLong(route, depths, firstForkEnd, rng); // both branches together used every pack
             result.Add(node.Id, deck[index]);
             deck.RemoveAt(index);
         }
         return result;
+    }
+
+    /// <summary>
+    /// A map with more fights than packs: alternatives of a fork share packs so that no path repeats one. Backtracks over the
+    /// rooms, always trying the packs least used so far first.
+    /// </summary>
+    private static Dictionary<int, string> AssignLong(ManualRouteSnapshot route, IReadOnlyDictionary<int, int> depths, int firstForkEnd, SeededRng rng)
+    {
+        var nodes = route.Nodes.Where(n => n.Kind == ManualNodeKind.Combat).OrderBy(n => depths[n.Id]).ThenBy(n => n.Id).ToList();
+        var orders = nodes.Select(_ => Shuffled(rng)).ToList(); var result = new Dictionary<int, string>();
+        if (!Place(0)) throw new InvalidOperationException("No enemy packs fit this route without repeating one on a path.");
+        return result;
+
+        bool Place(int index)
+        {
+            if (index == nodes.Count) return true;
+            int id = nodes[index].Id;
+            var met = new HashSet<string>(route.Paths.Where(p => p.Contains(id)).SelectMany(p => p).Where(result.ContainsKey).Select(other => result[other]));
+            foreach (string pack in orders[index].OrderBy(p => result.Values.Count(used => used == p)).ToList())
+            {
+                if (met.Contains(pack) || (index == 0 ? !Opening.Contains(pack) : pack == CampoMinado && depths[id] <= firstForkEnd)) continue;
+                result.Add(id, pack); if (Place(index + 1)) return true;
+                result.Remove(id);
+            }
+            return false;
+        }
     }
 
     private static List<string> Shuffled(SeededRng rng)

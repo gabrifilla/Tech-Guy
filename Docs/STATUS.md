@@ -110,6 +110,18 @@
 - **Testes:** `ElectricFloorStripPlayModeTests` 1/1 (aviso de 1 s, um único dano no jogador e no inimigo); conferida no Play Mode por capturas. Sem playtest nem medição em build.
 - **Só depois da aprovação:** levar o estilo às salas do Universo 1.
 
+### Salas e mapa sorteados do zero no Universo 1 (25/12/2026), aguardando playtest
+- **Pedido:** as salas pareciam "um cubo só"; variar salas e ângulos, sem nenhuma run repetir a sequência de outra.
+- **Formas:** Reator, Meia-lua, Ampulheta, Leque, Trevo, Ilhas, Diamante e Cratera, mais Retângulo e L (no máximo dois desses por caminho). Tamanho, proporção, ângulo e espelho sorteados. Arena do boss redonda, 28 m.
+- **Mapa:** bifurcações, ramos e direção sorteados. O ritmo não mudou: 6 a 8 encontros por caminho, contando o boss.
+- **Sem repetir:** o save (`MetaProgress` v3, migra v1 e v2) guarda a sequência de cada caminho já sorteado. Seed pedida à mão é respeitada, mesmo repetida.
+- **Arte:** "Núcleo do Servidor" adaptada a paredes e corredores em qualquer ângulo.
+- **Código:** `RoomFamilies`, `RoomShape`, `RunMap`, `ManualRunRandomizer.Map`, `ManualStageEnvironment.Shapes`, `ProgressionDirector.Map`.
+- **Verificado:** testes do mapa em 300 seeds do Universo 1 e 25 com as formas do noir; arte 2/2; quatro seeds abertas em Play com capturas.
+- **Não testado:** percorrer a run a pé, portal de vitória, mapa de pausa e entrada pelo Nexus. Os testes PlayMode antigos das salas (09, 09B, Rooms04 e outros com ids fixos) devem falhar e não foram rodados.
+- **Aberto:** travada de 0,9 a 1,5 s ao abrir a run no Editor. Depois do playtest: apagar as salas 09/09B e os testes delas (autorizado em 25/12) e levar o gerador ao noir, cujas formas já existem no código, desligadas.
+- **O que jogar:** duas runs pelo Nexus. A forma da sala se lê de longe? Algum rack esconde inimigo? Dá para lutar bem na Meia-lua e na Ampulheta?
+
 ### Salas do Universo 1 no estilo "Núcleo do Servidor" (22/12/2026) — implementada, aguardando playtest
 - **O que mudou:** todas as salas e corredores do FirstSector usam o estilo da sala de referência. Só aparência: colisão, NavMesh, portas, nascimentos e sorteio são os mesmos. Coberturas viraram racks caídos; corredores, pontes de dados; portão fechado, barreira de energia.
 - **Identidade por sala:** um marco fora do piso, sorteado por run (núcleo rachado, torre partida, nó de cabos, rasgo de corrupção, cascata de blocos, monólito). Início, loja, serena e boss têm marco próprio.

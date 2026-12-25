@@ -42,15 +42,17 @@ public static class SpecialRoomPlan
         // Shop: a branch room (like the serene room) when one is free, otherwise any reforço fight.
         var branch = new List<int>();
         foreach (int id in SereneRoomPlan.Candidates(route))
-            if (taken == null || !taken.Contains(id)) branch.Add(id);
+            if (taken == null || !taken.Contains(id) && !SharesBranch(route, id, taken)) branch.Add(id); // a branch keeps at least one fight
         var reforco = new List<int>();
         foreach (var node in route.Nodes)
             if (node.Kind == ManualNodeKind.Combat && node.TotalAcquisitions > 0 && node.RewardAt(0) == RunRewardKind.Technique &&
                 (taken == null || !taken.Contains(node.Id))) reforco.Add(node.Id);
         int shop = -1, challenge = -1;
-        var lateBranch = branch.FindAll(id => EncountersBefore(route, id) >= MinEncountersBeforeShop);
-        var lateReforco = reforco.FindAll(id => EncountersBefore(route, id) >= MinEncountersBeforeShop);
-        var shopPool = lateBranch.Count > 0 ? lateBranch : lateReforco;
+        var lateBranch = branch.FindAll(id => EncountersBefore(route, id, taken) >= MinEncountersBeforeShop);
+        var lateReforco = reforco.FindAll(id => EncountersBefore(route, id, taken) >= MinEncountersBeforeShop);
+        // Off the trunk when possible: a shop every path crosses takes a fight away from all of them.
+        var optional = lateReforco.FindAll(id => { foreach (var path in route.Paths) if (System.Array.IndexOf(path, id) < 0) return true; return false; });
+        var shopPool = lateBranch.Count > 0 ? lateBranch : optional.Count > 0 ? optional : lateReforco;
         if (shopPool.Count > 0) shop = shopPool[rng.NextInt(0, shopPool.Count)];
         // Challenge: any other reforço fight, never on the shop's fork (the other side stays an ordinary choice).
         reforco.Remove(shop);
@@ -66,7 +68,8 @@ public static class SpecialRoomPlan
     }
 
     /// <summary>The fewest fights a player can have won before reaching <paramref name="id"/> (over every path to it).</summary>
-    public static int EncountersBefore(ManualRouteSnapshot route, int id)
+    /// <param name="without">Rooms counted as if they had no fight.</param>
+    public static int EncountersBefore(ManualRouteSnapshot route, int id, ICollection<int> without = null)
     {
         int fewest = int.MaxValue;
         foreach (var path in route.Paths)
@@ -76,11 +79,18 @@ public static class SpecialRoomPlan
             {
                 if (node == id) { found = true; break; }
                 var n = route.Node(node);
-                if (n != null && n.IsEncounter && n.Kind != ManualNodeKind.Boss) count++;
+                if (n != null && n.IsEncounter && n.Kind != ManualNodeKind.Boss && (without == null || !without.Contains(node))) count++;
             }
             if (found) fewest = System.Math.Min(fewest, count);
         }
         return fewest == int.MaxValue ? 0 : fewest;
+    }
+
+    private static bool SharesBranch(ManualRouteSnapshot route, int id, ICollection<int> taken)
+    {
+        foreach (var group in route.Groups) foreach (var side in new[] { group.FirstBranch, group.SecondBranch })
+            if (Contains(side, id)) foreach (int other in taken) if (other != id && Contains(side, other)) return true;
+        return false;
     }
 
     private static bool SameFork(ManualRouteSnapshot route, int a, int b)

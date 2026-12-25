@@ -24,6 +24,7 @@ public sealed class FirstSectorContentDefinition : ScriptableObject
     public Material CoveredFloor=>_coveredFloor;
     public Material RoomTrim=>_roomTrim;
     public IReadOnlyList<GameObject> AdditionalEnemies => _additionalEnemies;
+    public float CoverChance=>_coverChance;
     public bool HasCover(ulong seed, ManualNodeDefinition node)
     {
         if(node.Kind!=ManualNodeKind.Combat)return false;

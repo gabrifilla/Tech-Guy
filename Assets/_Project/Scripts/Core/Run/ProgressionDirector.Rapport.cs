@@ -55,7 +55,8 @@ public sealed partial class ProgressionDirector
         ulong seed = route.RewardSeed ?? 0UL;
         var rng = new SeededRng(SeedDerivation.SplitMix64(seed ^ SereneStream));
         bool wanted = rng.Roll(GiftEconomy.SereneRoomChance) || ForceSereneRoom;
-        var candidates = SereneRoomPlan.Candidates(route);
+        // The shop is in every run: a serene room never takes its last place.
+        var candidates = SereneRoomPlan.Candidates(route).FindAll(id => SpecialRoomPlan.Plan(route, new[] { id }).ShopNode >= 0);
         if (!wanted || candidates.Count == 0) return;
         var node = route.Node(candidates[rng.NextInt(0, candidates.Count)]);
         node.ConvertToSerene(SereneRestFraction);
@@ -182,7 +183,8 @@ public static class SereneRoomPlan
     private static void Consider(ManualRouteSnapshot route, IReadOnlyList<int> branch, IReadOnlyList<int> other, List<int> result)
     {
         if (branch == null || other == null) return;
-        if (other.Any(id => route.Node(id) != null && route.Node(id).Kind == ManualNodeKind.Repair)) return;
+        // A repair room on either side already makes this fork a rest; converting its neighbour would leave a path without a fight.
+        if (other.Concat(branch).Any(id => route.Node(id) != null && route.Node(id).Kind == ManualNodeKind.Repair)) return;
         foreach (int id in branch)
         {
             var node = route.Node(id);

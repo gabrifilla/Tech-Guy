@@ -29,6 +29,9 @@ public sealed class RunSeedSource : MonoBehaviour
     [SerializeField, Tooltip("Optional fixed Run_Seed as an unsigned 64-bit integer. Leave blank for a random seed.")]
     private string _seed = string.Empty;
 
+    /// <summary>True when the last seed was typed by someone (Inspector or one-shot review command) instead of drawn at random.</summary>
+    public bool LastSeedWasRequested { get; private set; }
+
     /// <summary>
     /// Tries to produce the configured Run_Seed. Returns <c>true</c> and the parsed value
     /// when the authored text is a valid unsigned 64-bit integer; returns <c>false</c>
@@ -39,6 +42,7 @@ public sealed class RunSeedSource : MonoBehaviour
     /// <returns><c>true</c> when a valid seed was provided; otherwise <c>false</c>.</returns>
     public bool TryGetSeed(out ulong seed)
     {
+        LastSeedWasRequested = true;
 #if UNITY_EDITOR
         // Explicit one-shot review command; never a PlayerPrefs or published-scene change.
         string requested=UnityEditor.SessionState.GetString(NextEditorSeedKey,"");
@@ -47,6 +51,7 @@ public sealed class RunSeedSource : MonoBehaviour
 #endif
         if (_randomizeEachRun)
         {
+            LastSeedWasRequested = false;
             seed = System.BitConverter.ToUInt64(System.Guid.NewGuid().ToByteArray(), 0);
             return true;
         }
@@ -55,6 +60,7 @@ public sealed class RunSeedSource : MonoBehaviour
             return true;
         }
 
+        LastSeedWasRequested = false;
         seed = 0UL;
         return false;
     }

@@ -26,6 +26,7 @@ public static class TitanicConductorPlaytestRewards
             if (node.Kind != ManualNodeKind.Combat && node.Kind != ManualNodeKind.Elite) return node.Copy();
             var copy = new ManualNodeDefinition(node.Id, node.Label, node.Kind, RunRewardKind.Mutation, 2,
                 node.Center, node.ArenaSize, node.RepairFraction, node.Spawns);
+            copy.ConfigureShape(node.Shape);
             copy.ConfigureRewardSteps(new[] { new ManualRewardStep(RunRewardKind.Mutation, 1),
                 new ManualRewardStep(RunRewardKind.Protocol, 1) });
             return copy;

@@ -104,6 +104,10 @@ public sealed class DevBossShortcut : MonoBehaviour
                     for (int z = -r; z <= r && !found; z++)
                         if (layout.Clear(new Vector3(x, 0, z), 1.5f)) { target = center + new Vector3(x, 0, z); found = true; }
         }
+        // Drawn maps: the centre is free floor, but the boss stands on it, so the fight starts from the door.
+        var shape = _director.ManualEnvironment.NodeShape(nodeId);
+        if (shape != null && nodeId == _director.ManualSession.Route.BossNode && shape.Ports.Count > 0)
+            target = center + shape.Ports[0].Point3 - shape.Ports[0].Normal3 * 5f;
         var agent = _player.GetComponent<NavMeshAgent>();
         if (agent && agent.isActiveAndEnabled) return agent.Warp(target);
         _player.transform.position = target; return true;

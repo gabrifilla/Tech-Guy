@@ -4,20 +4,21 @@ using UnityEngine;
 
 public enum RoomHazardKind { Strip, Capacitor }
 
-/// <summary>One scenery hazard of a room. <see cref="Point"/> is relative to the room's centre; strips run along x (yaw 90) or z (yaw 0).</summary>
+/// <summary>One scenery hazard of a room. <see cref="Point"/> is relative to the room's centre; strips run along z turned by the yaw.</summary>
 public readonly struct RoomHazard
 {
     public readonly RoomHazardKind Kind; public readonly Vector3 Point; public readonly float Yaw, Length, Offset;
     public RoomHazard(RoomHazardKind kind, Vector3 point, float yaw = 0f, float length = 0f, float offset = 0f)
     { Kind = kind; Point = point; Yaw = yaw; Length = length; Offset = offset; }
 
-    /// <summary>Half extents of a strip on x and z.</summary>
-    private Vector2 Half => Yaw == 0f ? new Vector2(RoomHazardPlan.StripWidth, Length) * .5f : new Vector2(Length, RoomHazardPlan.StripWidth) * .5f;
+    /// <summary>Half extents of a strip across and along itself.</summary>
+    private Vector2 Half => new Vector2(RoomHazardPlan.StripWidth, Length) * .5f;
 
     /// <summary>Distance from <paramref name="point"/> to the edge of the hazard; zero inside it.</summary>
     public float Distance(Vector3 point)
     {
-        float x = Mathf.Abs(point.x - Point.x), z = Mathf.Abs(point.z - Point.z);
+        var local = RoomShape.Rotate(new Vector2(point.x - Point.x, point.z - Point.z), -Yaw);
+        float x = Mathf.Abs(local.x), z = Mathf.Abs(local.y);
         if (Kind == RoomHazardKind.Capacitor) return Mathf.Max(0f, Mathf.Sqrt(x * x + z * z) - RoomHazardPlan.CapacitorRadius);
         x = Mathf.Max(0f, x - Half.x); z = Mathf.Max(0f, z - Half.y); return Mathf.Sqrt(x * x + z * z);
     }
@@ -35,7 +36,10 @@ public readonly struct RoomHazard
         }
         int nx = Mathf.CeilToInt(Half.x * 4f), nz = Mathf.CeilToInt(Half.y * 4f);
         for (int x = 0; x <= nx; x++) for (int z = 0; z <= nz; z++)
-            yield return Point + new Vector3(Mathf.Lerp(-Half.x, Half.x, x / (float)nx), 0f, Mathf.Lerp(-Half.y, Half.y, z / (float)nz));
+        {
+            var at = RoomShape.Rotate(new Vector2(Mathf.Lerp(-Half.x, Half.x, x / (float)nx), Mathf.Lerp(-Half.y, Half.y, z / (float)nz)), Yaw);
+            yield return Point + new Vector3(at.x, 0f, at.y);
+        }
     }
 }
 
@@ -95,6 +99,7 @@ public static class RoomHazardPlan
     /// <summary>Floor at least <paramref name="margin"/> from walls, covers and the central structure.</summary>
     public static bool IsFloor(ManualNodeDefinition node, bool covered, Vector3 point, float margin)
     {
+        if (node.Shape != null) return node.Shape.Clear(point, margin);
         if (node.SpatialLayout != null) return node.SpatialLayout.Clear(point, margin);
         return Mathf.Abs(point.x) <= node.ArenaSize.x * .5f - margin && Mathf.Abs(point.z) <= node.ArenaSize.y * .5f - margin &&
             (!covered || FirstSectorContentDefinition.IsClear(point, margin));
@@ -107,7 +112,7 @@ public static class RoomHazardPlan
             for (int step = 0; step < 8; step++)
             {
                 var point = Quaternion.Euler(0f, step * 45f, 0f) * Vector3.forward * radius;
-                if (IsFloor(node, covered, point, node.SpatialLayout != null ? 1.6f : .5f)) return point;
+                if (IsFloor(node, covered, point, node.Shape != null || node.SpatialLayout != null ? 1.6f : .5f)) return point;
             }
         return Vector3.zero;
     }
@@ -137,12 +142,13 @@ public static class RoomHazardPlan
         {
             // Every draw happens before the search, so a crowded room does not shift the next hazard's numbers.
             int longest = rng.NextInt(0, StripLengths.Length); float offset = rng.NextFloat() * MaxStripOffset;
+            float turn = _node.Shape != null && kind == RoomHazardKind.Strip ? rng.NextFloat() * 90f : 0f; // drawn rooms have no main axis
             var spots = new List<(Vector3 point, float yaw)>();
             float halfX = Mathf.Floor(_node.ArenaSize.x * .5f), halfZ = Mathf.Floor(_node.ArenaSize.y * .5f);
             for (float x = -halfX; x <= halfX; x++) for (float z = -halfZ; z <= halfZ; z++)
             {
-                spots.Add((new Vector3(x, 0f, z), 0f));
-                if (kind == RoomHazardKind.Strip) spots.Add((new Vector3(x, 0f, z), 90f));
+                spots.Add((new Vector3(x, 0f, z), turn));
+                if (kind == RoomHazardKind.Strip) spots.Add((new Vector3(x, 0f, z), turn + 90f));
             }
             for (int i = spots.Count - 1; i > 0; i--) { int j = rng.NextInt(0, i + 1); (spots[i], spots[j]) = (spots[j], spots[i]); }
             for (int length = kind == RoomHazardKind.Strip ? longest : 0; length >= 0; length--)

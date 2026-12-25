@@ -45,18 +45,9 @@ public sealed partial class ProgressionDirector
         { Debug.LogError("Manual run refused: " + error, this); enabled = false; return true; }
         if (_randomizeRooms)
         {
-            try
-            {
-                var prefabs = new List<GameObject>();
-                if (_archetypePrefabs != null) foreach (var variant in _archetypePrefabs) if (variant) prefabs.Add(variant.gameObject);
-                route = ManualRunRandomizer.Generate(route, AcquireRunSeed(), prefabs, _firstSectorContent, _manualEnvironment.SpatialLayoutsEnabled,
-                    true,_manualEnvironment.SpatialOrientationsEnabled);
-                if (_environment) _environment.SetGeometryActive(false);
-                if (!_manualEnvironment.BuildGenerated(route, out error, _firstSectorContent))
-                { Debug.LogError(error, this); enabled = false; return true; }
-            }
-            catch (Exception exception)
-            { Debug.LogError("New room generation refused: " + exception.Message, this); enabled = false; return true; }
+            if (_environment) _environment.SetGeometryActive(false);
+            route = BuildRunMap(route);
+            if (route == null) { enabled = false; return true; }
         }
         route = TitanicConductorPlaytestRewards.Apply(route, selected);
         ApplyMetaRouteUpgrades(route);

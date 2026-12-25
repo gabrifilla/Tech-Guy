@@ -65,6 +65,54 @@ public sealed class ServerCoreGeometry
         Face(origin, turn, sides);
     }
 
+    /// <summary>Convex flat plate over a contour (x, z), chamfered at the top. A sliver too thin for the chamfer stays square.</summary>
+    public void Plate(IReadOnlyList<Vector2> contour, float top, float bottom, float bevel)
+    {
+        int n = contour.Count; if (n < 3 || n > 16) return;
+        Vector2 middle = Vector2.zero; float area = 0;
+        for (int i = 0; i < n; i++) { Vector2 a = contour[i], b = contour[(i + 1) % n]; middle += a; area += a.x * b.y - a.y * b.x; }
+        middle /= n; float turn = Mathf.Sign(area); var origin = new Vector3(middle.x, (top + bottom) * .5f, middle.y); float half = (top - bottom) * .5f;
+        for (int i = 0; i < n; i++)
+        {
+            Vector2 p = contour[i], u = (p - contour[(i + n - 1) % n]).normalized, v = (contour[(i + 1) % n] - p).normalized;
+            Vector2 a = new Vector2(-u.y, u.x) * turn, b = new Vector2(-v.y, v.x) * turn; _inset[i] = p + (a + b) / Mathf.Max(1f + Vector2.Dot(a, b), .2f) * bevel;
+        }
+        for (int i = 0; i < n && bevel > 0; i++)
+            if (Vector2.Dot(_inset[(i + 1) % n] - _inset[i], contour[(i + 1) % n] - contour[i]) <= 0f) bevel = 0f;
+        Vector3 Low(int i) { var p = contour[i % n] - middle; return new Vector3(p.x, -half, p.y); }
+        Vector3 Edge(int i) { var p = contour[i % n] - middle; return new Vector3(p.x, half - bevel, p.y); }
+        Vector3 High(int i) { var p = (bevel > 0 ? _inset[i % n] : contour[i % n]) - middle; return new Vector3(p.x, half, p.y); }
+        for (int i = 0; i < n; i++)
+        {
+            if ((contour[(i + 1) % n] - contour[i]).sqrMagnitude < 1e-6f) continue;
+            Quad(origin, Quaternion.identity, Low(i), Low(i + 1), Edge(i + 1), Edge(i));
+            if (bevel > 0) Quad(origin, Quaternion.identity, Edge(i), Edge(i + 1), High(i + 1), High(i));
+        }
+        // Drawn with a given normal: three first corners almost on one line would spoil it.
+        int first = _vertices.Count;
+        for (int i = 0; i < n; i++) { _vertices.Add(origin + High(turn > 0 ? n - 1 - i : i)); _normals.Add(Vector3.up); }
+        for (int i = 1; i + 1 < n; i++) Triangle(first, first + i, first + i + 1);
+    }
+    private readonly Vector2[] _inset = new Vector2[16];
+
+    /// <summary>
+    /// Convex section (x = distance from the line, y = height) swept from <paramref name="a"/> to <paramref name="b"/>. Each end has its own
+    /// outward direction, longer than 1 at a corner, so neighbouring pieces meet in a mitre.
+    /// </summary>
+    public void Sweep(Vector3 a, Vector3 outA, Vector3 b, Vector3 outB, params Vector2[] section)
+    {
+        int n = section.Length; Vector3 middle = Vector3.zero;
+        Vector3 A(int i) { var s = section[i % n]; return a + outA * s.x + Vector3.up * s.y; }
+        Vector3 B(int i) { var s = section[i % n]; return b + outB * s.x + Vector3.up * s.y; }
+        for (int i = 0; i < n; i++) middle += A(i) + B(i);
+        middle /= n * 2;
+        for (int i = 0; i < n; i++) Quad(middle, Quaternion.identity, A(i) - middle, A(i + 1) - middle, B(i + 1) - middle, B(i) - middle);
+        for (int i = 0; i < n; i++) _corners[i] = A(i) - middle;
+        Face(middle, Quaternion.identity, n);
+        for (int i = 0; i < n; i++) _corners[i] = B(i) - middle;
+        Face(middle, Quaternion.identity, n);
+    }
+
     public void Tube(IReadOnlyList<Vector3> points, float radius, int sides)
     {
         int start = _vertices.Count; Vector3 side = Vector3.right;

@@ -8,6 +8,7 @@ using UnityEngine.AI;
 public sealed partial class ManualStageEnvironment
 {
     private NavMeshData _generatedNavigation;
+    private Material _floorMaterial, _wallMaterial;
     public bool HasGeneratedLayout => _generatedNavigation;
     public double LastNavigationBuildMilliseconds { get; private set; }
     /// <summary>Universe look of the generated rooms; null when the content has no style.</summary>
@@ -19,8 +20,8 @@ public sealed partial class ManualStageEnvironment
         error = null;
         if (!Application.isPlaying || route == null || !_geometryRoot)
         { error = "Procedural rooms require Play Mode and a valid arena template."; return false; }
-        Material floor = null, wall = null;
-        foreach (var renderer in _geometryRoot.GetComponentsInChildren<MeshRenderer>(true))
+        Material floor = _floorMaterial, wall = _wallMaterial;
+        if (!floor || !wall) foreach (var renderer in _geometryRoot.GetComponentsInChildren<MeshRenderer>(true))
         {
             if (!renderer.TryGetComponent<BoxCollider>(out var box)) continue;
             float height = Mathf.Abs(box.size.y * renderer.transform.lossyScale.y);
@@ -29,6 +30,7 @@ public sealed partial class ManualStageEnvironment
         }
         if (!floor || !wall || LayerMask.NameToLayer("Ground") < 0)
         { error = "The new rooms require floor/wall materials and the Ground layer."; return false; }
+        _floorMaterial = floor; _wallMaterial = wall;
         var corridors = ProceduralRunGeometryPlan.Create(route);
         GameObject previousRoot = _geometryRoot;
         previousRoot.SetActive(false);
@@ -36,7 +38,7 @@ public sealed partial class ManualStageEnvironment
         _geometryRoot.transform.SetParent(transform, false);
         _nodes = new List<ManualNodeBinding>();
         _connections = new List<ManualConnectionBinding>();
-        _spatialLayouts.Clear();
+        _spatialLayouts.Clear(); _shapes.Clear(); Corridors = route.Corridors;
         try
         {
             foreach (var node in route.Nodes)
@@ -44,6 +46,7 @@ public sealed partial class ManualStageEnvironment
                 var arena = new GameObject(node.Label).transform;
                 arena.SetParent(_geometryRoot.transform, false);
                 arena.position = node.Center;
+                if (node.Shape != null) { BuildShapeArena(arena, node, floor, wall); continue; }
                 if (node.SpatialLayout == null)
                     GeneratedBox(arena, "Walkable arena", node.Center + Vector3.down * .25f,
                         new Vector3(node.ArenaSize.x, .5f, node.ArenaSize.y), floor).layer = LayerMask.NameToLayer("Ground");
@@ -82,6 +85,7 @@ public sealed partial class ManualStageEnvironment
                 var root = new GameObject("Connection " + edge.Id).transform;
                 root.SetParent(_geometryRoot.transform, false);
                 Vector3[] points = corridors[edge.Id];
+                if (route.Corridors.Count > 0) { BuildShapeCorridor(root, edge.Id, points[0], points[1], floor, wall); continue; }
                 for (int i = 0; i < points.Length - 1; i++)
                     GeneratedCorridor(root, points[i], points[i + 1], floor, wall);
                 Vector3 direction = (points[1] - points[0]).normalized;
@@ -114,8 +118,9 @@ public sealed partial class ManualStageEnvironment
         }
         catch (Exception exception)
         {
+            // Back to the authored template, so another map can be tried.
             error = "Generated rooms refused: " + exception.Message;
-            _geometryRoot.SetActive(false);
+            _geometryRoot.SetActive(false); Destroy(_geometryRoot); _geometryRoot = previousRoot; ReleaseGenerated();
             return false;
         }
     }
@@ -199,6 +204,6 @@ public sealed partial class ManualStageEnvironment
     }
     private void OnDestroy()
     {
-        if (_generatedNavigation) Destroy(_generatedNavigation);
+        ReleaseGenerated();
     }
 }

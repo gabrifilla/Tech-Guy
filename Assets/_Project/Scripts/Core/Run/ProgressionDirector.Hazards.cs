@@ -17,13 +17,13 @@ public sealed partial class ProgressionDirector
     {
         _roomHazards.Clear(); _poweredHazardNode = -1;
         var art = _manualEnvironment.RoomArt;
-        if (!art || !art.IsBuilt) return;
+        if (!art) return; // the pieces come from the room style, even while its art cannot dress these rooms
         ulong seed = route.RewardSeed ?? 0UL;
         var plan = RoomHazardPlan.Plan(route, node => _firstSectorContent && _firstSectorContent.HasCover(seed, node));
         var kit = art.CreateKit(unchecked((int)seed));
         foreach (var pair in plan)
         {
-            var root = art.RoomRoot(pair.Key); Vector3 centre = route.Node(pair.Key).Center;
+            var root = art.RoomRoot(pair.Key) ?? _manualEnvironment.Node(pair.Key).Arena; Vector3 centre = route.Node(pair.Key).Center;
             if (!root) continue;
             var built = new List<IRoomHazard>();
             foreach (var hazard in pair.Value)

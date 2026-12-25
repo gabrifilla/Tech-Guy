@@ -7,7 +7,7 @@ using UnityEngine;
 /// Plans a new run from the current authored room vocabulary. It changes data only:
 /// the environment owns materialization, navigation and scene references.
 /// </summary>
-public static class ManualRunRandomizer
+public static partial class ManualRunRandomizer
 {
     private const ulong LayoutStream = 0x4C41594F5554UL;
     private const ulong EnemyStream = 0x454E454D494553UL;

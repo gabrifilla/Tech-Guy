@@ -26,13 +26,31 @@ public sealed class MetaRapportEntry
 }
 
 /// <summary>
-/// Persistent meta-progression profile, schema v2 (v1 + Fragmentos, upgrades, rescued allies and run history).
+/// Room sequences one universe has already shown, packed as fixed-width codes (<see cref="RunMapGenerator.PathCode"/>) in one text:
+/// four paths per run take 32 characters.
+/// </summary>
+[Serializable]
+public sealed class MetaRoomSequences
+{
+    public const int CodeLength = 8;
+    public string universeId = "";
+    public string codes = "";
+    public bool Contains(string code)
+    {
+        for (int i = 0; codes != null && i + CodeLength <= codes.Length; i += CodeLength) if (string.CompareOrdinal(codes, i, code, 0, CodeLength) == 0) return true;
+        return false;
+    }
+}
+
+/// <summary>
+/// Persistent meta-progression profile, schema v3 (v2 + the room sequences already drawn).
+/// v2 was v1 + Fragmentos, upgrades, rescued allies and run history.
 /// Field names are the JSON contract — rename only with a schema migration.
 /// </summary>
 [Serializable]
 public sealed class MetaProgressProfile
 {
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
 
     public int schemaVersion = CurrentSchemaVersion;
     public int runsStarted;
@@ -56,7 +74,15 @@ public sealed class MetaProgressProfile
     public List<MetaRapportEntry> rapport = new List<MetaRapportEntry>();
     public List<string> artifacts = new List<string>();
     public string equippedArtifact = "";
+    // v3 (25/12/2026): sequences of rooms already drawn, so no run repeats one.
+    public List<MetaRoomSequences> roomSequences = new List<MetaRoomSequences>();
 
+    public bool HasRoomSequence(string universeId, string code)
+    {
+        if (roomSequences == null || string.IsNullOrEmpty(code)) return false;
+        foreach (var entry in roomSequences) if (entry != null && entry.universeId == universeId && entry.Contains(code)) return true;
+        return false;
+    }
     public bool HasUpgrade(string id) => upgrades != null && upgrades.Contains(id);
     public bool HasAlly(string id) => rescuedAllies != null && rescuedAllies.Contains(id);
     public bool HasSeenDialogue(string key) => seenDialogues != null && seenDialogues.Contains(key);
@@ -153,10 +179,19 @@ public sealed class MetaProgressStore
         }
     }
 
-    public MetaProgressProfile RecordRunStarted(string sessionId = null)
+    /// <param name="roomCodes">Sequences of rooms of the drawn map, remembered in the same save so that no later run repeats them.</param>
+    public MetaProgressProfile RecordRunStarted(string sessionId = null, string universeId = null, IReadOnlyList<string> roomCodes = null)
     {
         var profile = Load();
         profile.runsStarted++;
+        if (!string.IsNullOrEmpty(universeId) && roomCodes != null)
+            foreach (string code in roomCodes)
+            {
+                if (code == null || code.Length != MetaRoomSequences.CodeLength || profile.HasRoomSequence(universeId, code)) continue;
+                var entry = profile.roomSequences.Find(e => e.universeId == universeId);
+                if (entry == null) profile.roomSequences.Add(entry = new MetaRoomSequences { universeId = universeId });
+                entry.codes += code;
+            }
         if (!string.IsNullOrEmpty(sessionId) && profile.FindRun(sessionId) == null)
         {
             profile.runHistory.Add(new MetaRunRecord { sessionId = sessionId, startedUtc = DateTime.UtcNow.ToString("o") });
@@ -313,6 +348,9 @@ public sealed class MetaProgressStore
         profile.rapport.RemoveAll(entry => entry == null || string.IsNullOrEmpty(entry.npcId));
         profile.artifacts ??= new List<string>();
         profile.equippedArtifact ??= "";
+        profile.roomSequences ??= new List<MetaRoomSequences>();
+        profile.roomSequences.RemoveAll(entry => entry == null || string.IsNullOrEmpty(entry.universeId));
+        foreach (var entry in profile.roomSequences) entry.codes ??= "";
         if (profile.gifts < 0) profile.gifts = 0;
         if (profile.giftsFoundTotal < 0) profile.giftsFoundTotal = 0;
         if (profile.equippedArtifact.Length > 0 && !profile.artifacts.Contains(profile.equippedArtifact)) profile.equippedArtifact = "";
@@ -325,7 +363,7 @@ public sealed class MetaProgressStore
     {
         reason = null;
         if (profile == null) reason = "empty document";
-        else if (profile.schemaVersion != 1 && profile.schemaVersion != MetaProgressProfile.CurrentSchemaVersion) reason = "schemaVersion " + profile.schemaVersion;
+        else if (profile.schemaVersion < 1 || profile.schemaVersion > MetaProgressProfile.CurrentSchemaVersion) reason = "schemaVersion " + profile.schemaVersion;
         else if (profile.runsStarted < 0 || profile.runsFinished < 0 || profile.victories < 0 || profile.deaths < 0 || profile.abandons < 0 ||
                  profile.fragments < 0 || profile.fragmentsEarnedTotal < 0)
             reason = "negative counter";
@@ -336,8 +374,10 @@ public sealed class MetaProgressStore
             // v1 → v2: keep run counters; Fragmentos, upgrades, allies and history start empty.
             profile.fragments = 0; profile.fragmentsEarnedTotal = 0;
             profile.upgrades.Clear(); profile.rescuedAllies.Clear(); profile.runHistory.Clear();
-            profile.schemaVersion = MetaProgressProfile.CurrentSchemaVersion;
+            profile.schemaVersion = 2;
         }
+        // v2 → v3: nothing to convert; the memory of room sequences starts empty.
+        if (profile.schemaVersion == 2) { profile.roomSequences.Clear(); profile.schemaVersion = 3; }
         return true;
     }
 

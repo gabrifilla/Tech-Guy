@@ -65,6 +65,7 @@ public sealed partial class ProgressionDirector
     /// <summary>Spatial rooms reuse their own safe-slot arrangement; rectangles use a 3×4 grid kept off the covers.</summary>
     internal static List<ManualEnemySpawn> PlacePack(ManualNodeDefinition node, List<ManualEnemySpawn> roster)
     {
+        if (node.Shape != null) return node.Shape.Arrange(roster, FirstSectorEncounterLayout.IsBackline);
         if (node.SpatialLayout != null)
         {
             try { return node.SpatialLayout.Arrange(roster); }

@@ -59,11 +59,15 @@ public sealed partial class ProgressionDirector
         }
         ManualVictoryPresenting = false;
         if (!VictoryStillPending(id)) yield break;
-        _manualPortal = ScenePortal.Spawn(ManualSession.Route.Node(ManualSession.Route.BossNode).Center + Vector3.forward * 7f,
+        _manualPortal = ScenePortal.Spawn(VictoryPortalPoint(ManualSession.Route.Node(ManualSession.Route.BossNode)),
             _player.transform, _returnScene);
         _manualPortal.transform.SetParent(transform, true);
         _manualPortal.ConfigureEntryGuard(() => ClaimManualExtraction(id), BeginManualReturn);
     }
+
+    /// <summary>North of the arena's middle, turned aside when a door or a wall is there.</summary>
+    private static Vector3 VictoryPortalPoint(ManualNodeDefinition boss) => boss.Center +
+        (boss.Shape != null ? boss.Shape.PointAwayFromDoors(Vector3.forward, 7f, 2f, 9f) : Vector3.forward * 7f);
 
     private bool VictoryStillPending(Guid id) => ManualSession != null && ManualSession.Id == id &&
         ManualSession.Phase == RunPhase.ExtractionAvailable && _player && !_player.IsDead;

@@ -39,7 +39,7 @@ public sealed partial class ProgressionDirector
     {
         if (ManualSession == null || _metaStartedSession == ManualSession.Id) return;
         _metaStartedSession = ManualSession.Id;
-        var started = (_metaProgress ??= MetaProgressStore.CreateDefault()).RecordRunStarted(ManualSession.Id.ToString());
+        var started = (_metaProgress ??= MetaProgressStore.CreateDefault()).RecordRunStarted(ManualSession.Id.ToString(), _universeId, ManualSession.Route.PathCodes);
         // Fase 1b ally: 2nd combat room on the very first run, 1st combat room from then on until rescued.
         _npcTargetRoom = started.HasAlly(MetaAllies.Unknown) ? 0 : started.runsStarted <= 1 ? 2 : 1;
     }

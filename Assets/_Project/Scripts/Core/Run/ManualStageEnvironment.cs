@@ -54,12 +54,19 @@ public sealed partial class ManualStageEnvironment : MonoBehaviour
     {
         var node = Node(nodeId);
         if (node == null || !node.EntryVolume || !node.EntryVolume.bounds.Contains(position)) return false;
+        if (_shapes.TryGetValue(nodeId, out var shape)) return shape.InHall(position - node.Arena.position, .55f);
         var layout = NodeLayout(nodeId);
         return layout == null || layout.Contains(position-node.Arena.position,.55f);
     }
 
     private readonly Dictionary<int,FirstSectorRoomLayout> _spatialLayouts = new Dictionary<int,FirstSectorRoomLayout>();
     public FirstSectorRoomLayout NodeLayout(int id) => _spatialLayouts.TryGetValue(id,out var layout) ? layout : null;
+
+    private readonly Dictionary<int, RoomShape> _shapes = new Dictionary<int, RoomShape>();
+    /// <summary>Drawn floor of a generated room, relative to its arena; null for the authored rooms.</summary>
+    public RoomShape NodeShape(int id) => _shapes.TryGetValue(id, out var shape) ? shape : null;
+    /// <summary>Passages of the generated map in world coordinates.</summary>
+    public IReadOnlyList<RunCorridor> Corridors { get; private set; } = System.Array.Empty<RunCorridor>();
 
     public void ApplyGateState(RunSessionState session)
     {

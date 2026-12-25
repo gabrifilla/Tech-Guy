@@ -154,12 +154,13 @@ public sealed partial class ProgressionDirector
     private Vector3 CapsulePosition(ManualNodeDefinition node)
     {
         var layout = _manualEnvironment ? _manualEnvironment.NodeLayout(node.Id) : null;
+        var shape = node.Shape;
         foreach (float radius in new[] { 3.5f, 4.5f, 2.5f, 5.5f })
             for (int step = 0; step < 8; step++)
             {
                 float angle = step * Mathf.PI * .25f;
                 var local = new Vector3(Mathf.Sin(angle) * radius, 0, Mathf.Cos(angle) * radius);
-                if (layout != null && !layout.Clear(local, 1.6f)) continue;
+                if (shape != null && !shape.Clear(local, 1.6f) || layout != null && !layout.Clear(local, 1.6f)) continue;
                 if (NavMesh.SamplePosition(node.Center + local, out var hit, .4f, NavMesh.AllAreas)) return hit.position;
             }
         return node.Center;

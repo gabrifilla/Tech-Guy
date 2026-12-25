@@ -46,7 +46,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
 
             _store.AddFragments(4);
             Assert.IsTrue(File.Exists(_store.FilePath), "The first save writes the v2 file.");
-            StringAssert.Contains("\"schemaVersion\": 2", File.ReadAllText(_store.FilePath));
+            StringAssert.Contains("\"schemaVersion\": 3", File.ReadAllText(_store.FilePath));
             Assert.AreEqual(v1, File.ReadAllText(_store.LegacyV1Path), "The v1 file is left untouched.");
             var reloaded = Reload();
             Assert.AreEqual(3, reloaded.runsStarted); Assert.AreEqual(4, reloaded.fragments);

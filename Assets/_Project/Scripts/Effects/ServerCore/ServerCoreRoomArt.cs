@@ -18,21 +18,61 @@ public sealed partial class ServerCoreRoomArt : MonoBehaviour
     private sealed class Room
     {
         public ManualNodeDefinition Node;
+        public RoomShape Shape;
         public Transform Arena, Art;
-        public List<Rect> Floors = new List<Rect>();
-        public Rect Bounds;
+        /// <summary>The floor in world coordinates.</summary>
+        public Area Floor;
+        public Rect Bounds => Floor.Bounds;
+        public Vector3 Centre => Node.Center;
         public ServerCoreLandmark Landmark;
         public Vector3 LandmarkPoint; public float LandmarkScale; public bool HasLandmark;
         public float Corruption;
         public readonly List<Light> Lights = new List<Light>();
-        /// <summary>World rectangles near enough to matter when something is placed around this room.</summary>
-        public List<Rect> Near;
+        /// <summary>Floors near enough to matter when something is placed around this room, its own included.</summary>
+        public List<Area> Near;
+    }
+
+    /// <summary>A walkable polygon with holes, in world coordinates (x and z).</summary>
+    private sealed class Area
+    {
+        private readonly Vector2[][] _loops; public readonly Rect Bounds;
+        public Area(params Vector2[][] loops)
+        {
+            _loops = loops; Vector2 min = loops[0][0], max = min;
+            foreach (var p in loops[0]) { min = Vector2.Min(min, p); max = Vector2.Max(max, p); }
+            Bounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        public bool Contains(float x, float z)
+        {
+            if (x < Bounds.xMin || x > Bounds.xMax || z < Bounds.yMin || z > Bounds.yMax) return false;
+            bool inside = false;
+            foreach (var loop in _loops)
+                for (int i = 0, j = loop.Length - 1; i < loop.Length; j = i++)
+                    if (loop[i].y > z != loop[j].y > z && x < (loop[j].x - loop[i].x) * (z - loop[i].y) / (loop[j].y - loop[i].y) + loop[i].x) inside = !inside;
+            return inside;
+        }
+
+        /// <summary>Nearest point of the edge.</summary>
+        public Vector2 Edge(float x, float z)
+        {
+            var p = new Vector2(x, z); Vector2 best = p; float distance = float.PositiveInfinity;
+            foreach (var loop in _loops)
+                for (int i = 0, j = loop.Length - 1; i < loop.Length; j = i++)
+                {
+                    Vector2 a = loop[j], along = loop[i] - a; var q = a + along * Mathf.Clamp01(Vector2.Dot(p - a, along) / Mathf.Max(along.sqrMagnitude, 1e-6f));
+                    float d = (q - p).sqrMagnitude; if (d < distance) { distance = d; best = q; }
+                }
+            return best;
+        }
+
+        /// <summary>Zero on the floor.</summary>
+        public float Distance(float x, float z) => Contains(x, z) ? 0f : (Edge(x, z) - new Vector2(x, z)).magnitude;
     }
 
     private sealed class Chunk { public GameObject Root; public Rect Area; public List<Light> Lights; }
 
     private readonly List<Room> _rooms = new List<Room>();
-    private readonly List<Rect> _bridges = new List<Rect>();
     private readonly List<Chunk> _chunks = new List<Chunk>();
     private readonly List<Mesh> _meshes = new List<Mesh>();
     private ManualStageEnvironment _environment;
@@ -65,6 +105,7 @@ public sealed partial class ServerCoreRoomArt : MonoBehaviour
     public void Dress(ManualRouteSnapshot route)
     {
         if (IsBuilt || route == null) return;
+        foreach (var node in route.Nodes) if (_environment.NodeShape(node.Id) == null) return; // only drawn rooms have a contour to follow
         var timer = System.Diagnostics.Stopwatch.StartNew();
         IsBuilt = true;
         ulong seed = SeedDerivation.SplitMix64((route.RewardSeed ?? 0UL) ^ Stream);
@@ -75,13 +116,13 @@ public sealed partial class ServerCoreRoomArt : MonoBehaviour
         foreach (var room in _rooms)
         {
             room.Art = NewRoot("Arte — " + room.Node.Label);
-            BuildFloor(room); BuildLimits(room); BuildLooseBlocks(room); BuildSolids(room);
+            BuildFloor(room); BuildLimits(room); BuildWells(room); BuildLooseBlocks(room); BuildSolids(room);
             _kit.Flush(room.Art); QuietShadows(room.Art);
             if (room.HasLandmark) BuildLandmark(room);
             BuildLights(room);
             _chunks.Add(new Chunk { Root = room.Art.gameObject, Area = room.Bounds, Lights = room.Lights });
         }
-        BuildBridges(route);
+        BuildBridges();
         BuildVoid();
         BuildAtmosphere();
         timer.Stop(); LastBuildMilliseconds = timer.Elapsed.TotalMilliseconds;
@@ -115,62 +156,45 @@ public sealed partial class ServerCoreRoomArt : MonoBehaviour
     {
         foreach (var node in route.Nodes.OrderBy(n => n.Center.z).ThenBy(n => n.Id))
         {
-            var room = new Room { Node = node, Arena = _environment.Node(node.Id).Arena };
-            foreach (Transform child in room.Arena)
-                if (child.name == "Walkable arena") room.Floors.Add(Footprint(child));
-            room.Bounds = room.Floors.Aggregate(Union);
+            var room = new Room { Node = node, Shape = _environment.NodeShape(node.Id), Arena = _environment.Node(node.Id).Arena };
+            room.Floor = new Area(new[] { room.Shape.Outline }.Concat(room.Shape.Holes).Select(loop => loop.Select(p => p + Flat(node.Center)).ToArray()).ToArray());
             room.Corruption = node.Kind == ManualNodeKind.Boss ? .32f : node.Kind == ManualNodeKind.Elite ? .14f : node.IsShop ? .1f : .03f;
             _rooms.Add(room);
         }
-        // Corridor floors overlap each other at the bends and reach into the rooms: keep only what is left over.
-        foreach (var binding in _environment.Connections)
-            foreach (Transform child in binding.Barrier.transform.parent)
-            {
-                if (child.name != "Corridor floor") continue;
-                var pieces = new List<Rect> { Footprint(child) };
-                foreach (var room in _rooms) foreach (var floor in room.Floors) pieces = Subtract(pieces, floor);
-                foreach (var bridge in _bridges) pieces = Subtract(pieces, bridge);
-                _bridges.AddRange(pieces);
-            }
+        var bridges = _environment.Corridors.Select(corridor =>
+        {
+            Vector2 from = Flat(corridor.From), to = Flat(corridor.To), side = Flat(Vector3.Cross(Vector3.up, corridor.Direction)) * corridor.Width * .5f;
+            return new Area(new[] { from - side, from + side, to + side, to - side });
+        }).ToList();
         foreach (var room in _rooms)
         {
             var reach = Expand(room.Bounds, 26f);
-            room.Near = _rooms.SelectMany(r => r.Floors).Concat(_bridges).Where(r => r.Overlaps(reach)).ToList();
+            room.Near = _rooms.Select(r => r.Floor).Concat(bridges).Where(area => area.Bounds.Overlaps(reach)).ToList();
         }
     }
 
-    private static Rect Footprint(Transform box)
-    { Vector3 p = box.position, s = box.lossyScale; return new Rect(p.x - s.x * .5f, p.z - s.z * .5f, s.x, s.z); }
+    private static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
+    private static Vector3 Ground(Vector2 p) => new Vector3(p.x, 0f, p.y);
     private static Rect Union(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
     private static Rect Expand(Rect r, float by) => new Rect(r.x - by, r.y - by, r.width + by * 2, r.height + by * 2);
 
-    private static List<Rect> Subtract(List<Rect> pieces, Rect cut)
-    {
-        var result = new List<Rect>();
-        foreach (var r in pieces)
-        {
-            if (!r.Overlaps(cut)) { result.Add(r); continue; }
-            float x0 = Mathf.Max(r.xMin, cut.xMin), x1 = Mathf.Min(r.xMax, cut.xMax);
-            Add(result, r.xMin, r.yMin, x0, r.yMax); Add(result, x1, r.yMin, r.xMax, r.yMax);
-            Add(result, x0, r.yMin, x1, cut.yMin); Add(result, x0, cut.yMax, x1, r.yMax);
-        }
-        return result;
-        void Add(List<Rect> list, float x, float y, float xMax, float yMax) { if (xMax - x > .05f && yMax - y > .05f) list.Add(Rect.MinMaxRect(x, y, xMax, yMax)); }
-    }
-
-    private static bool Inside(List<Rect> rects, float x, float z)
-    { foreach (var r in rects) if (x > r.xMin && x < r.xMax && z > r.yMin && z < r.yMax) return true; return false; }
+    private static bool Inside(List<Area> areas, float x, float z)
+    { foreach (var area in areas) if (area.Contains(x, z)) return true; return false; }
 
     private static float Distance(Rect r, float x, float z)
     { float dx = Mathf.Max(r.xMin - x, 0, x - r.xMax), dz = Mathf.Max(r.yMin - z, 0, z - r.yMax); return Mathf.Sqrt(dx * dx + dz * dz); }
 
-    private static float Distance(List<Rect> rects, float x, float z)
-    { float best = float.PositiveInfinity; foreach (var r in rects) best = Mathf.Min(best, Distance(r, x, z)); return best; }
+    private static float Distance(List<Area> areas, float x, float z)
+    {
+        float best = float.PositiveInfinity;
+        foreach (var area in areas) if (Distance(area.Bounds, x, z) < best) best = Mathf.Min(best, area.Distance(x, z));
+        return best;
+    }
 
     // ---------------------------------------------------------------- landmarks
     private void PlanLandmarks(ManualRouteSnapshot route, System.Random random)
     {
-        var bag = new List<ServerCoreLandmark>(); ServerCoreLandmark last = ServerCoreLandmark.Gateway;
+        var bag = new List<ServerCoreLandmark>(); var planned = new HashSet<Room>();
         foreach (var room in _rooms)
         {
             var node = room.Node;
@@ -181,9 +205,12 @@ public sealed partial class ServerCoreRoomArt : MonoBehaviour
             else
             {
                 if (bag.Count == 0) bag.AddRange(ServerCoreLandmarks.Drawn);
-                int pick; do pick = random.Next(bag.Count); while (bag.Count > 1 && bag[pick] == last);
-                last = room.Landmark = bag[pick]; bag.RemoveAt(pick);
+                // Not the one of a room next door, when the bag still has another.
+                var near = route.Connections.Where(c => c.From == node.Id || c.To == node.Id).Select(c => _rooms.Find(r => r.Node.Id == (c.From == node.Id ? c.To : c.From))).Where(r => planned.Contains(r)).Select(r => r.Landmark).ToList();
+                var free = bag.Where(kind => !near.Contains(kind)).ToList(); if (free.Count == 0) free = bag;
+                room.Landmark = free[random.Next(free.Count)]; bag.Remove(room.Landmark);
             }
+            planned.Add(room);
             if (room.Landmark == ServerCoreLandmark.CorruptionBreach) room.Corruption = Mathf.Max(room.Corruption, .16f);
             room.HasLandmark = PlaceLandmark(room, node.Kind == ManualNodeKind.Boss ? 1.45f : 1f);
         }
@@ -237,7 +264,7 @@ public sealed partial class ServerCoreRoomArt : MonoBehaviour
         float side = room.LandmarkPoint.x - room.Bounds.center.x; root.rotation = Quaternion.Euler(0, Mathf.Clamp(side * 2.2f, -32, 32), 0);
         ServerCoreLandmarks.Build(room.Landmark, _kit, root);
         // Cables tie it to the edge of the floor.
-        var m = _style.Materials; Vector3 to = room.LandmarkPoint, from = Nearest(room.Floors, to); Vector3 along = to - from; along.y = 0;
+        var m = _style.Materials; Vector3 to = room.LandmarkPoint, from = Ground(room.Floor.Edge(to.x, to.z)); Vector3 along = to - from; along.y = 0;
         if (along.sqrMagnitude > .1f)
         {
             Vector3 across = Vector3.Cross(Vector3.up, along.normalized);
@@ -250,28 +277,17 @@ public sealed partial class ServerCoreRoomArt : MonoBehaviour
         }
     }
 
-    private static Vector3 Nearest(List<Rect> rects, Vector3 p)
-    {
-        Vector3 best = p; float distance = float.PositiveInfinity;
-        foreach (var r in rects)
-        {
-            var q = new Vector3(Mathf.Clamp(p.x, r.xMin, r.xMax), 0, Mathf.Clamp(p.z, r.yMin, r.yMax)); float d = (q - p).sqrMagnitude;
-            if (d < distance) { distance = d; best = q; }
-        }
-        return best;
-    }
-
     // ---------------------------------------------------------------- light and atmosphere
     private void BuildLights(Room room)
     {
         var color = ServerCoreLandmarks.LightColor(room.Landmark);
         if (room.HasLandmark)
         {
-            Vector3 toRoom = Nearest(room.Floors, room.LandmarkPoint) - room.LandmarkPoint;
+            Vector3 toRoom = Ground(room.Floor.Edge(room.LandmarkPoint.x, room.LandmarkPoint.z)) - room.LandmarkPoint;
             room.Lights.Add(ServerCoreKit.PointLight(room.Art, "Luz do marco", room.LandmarkPoint + toRoom * .75f + Vector3.up * 3f, color, room.Node.Kind == ManualNodeKind.Boss ? 30f : 18f, 14f * room.LandmarkScale));
         }
         bool calm = room.Node.Kind == ManualNodeKind.Repair || room.Landmark == ServerCoreLandmark.Gateway;
-        if (calm) room.Lights.Add(ServerCoreKit.PointLight(room.Art, "Luz da sala", new Vector3(room.Bounds.center.x, 5f, room.Bounds.center.y), color, 26f, 14f));
+        if (calm) room.Lights.Add(ServerCoreKit.PointLight(room.Art, "Luz da sala", room.Centre + Vector3.up * 5f, color, 26f, 14f));
         foreach (var light in room.Lights) light.enabled = false;
     }
 

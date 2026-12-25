@@ -61,6 +61,12 @@ namespace TechGuy.Tests
                 var rooms = _director.ManualSession.Route.Nodes;
                 Assert.IsTrue(rooms.All(n => art.LandmarkOf(n.Id).HasValue), "Every room has a landmark.");
                 Assert.GreaterOrEqual(rooms.Select(n => art.LandmarkOf(n.Id)).Distinct().Count(), 7);
+                var environment = _director.ManualEnvironment;
+                foreach (var node in rooms) // no landmark on walkable floor, the room's own or a neighbour's
+                {
+                    var landmark = art.GetComponentsInChildren<Transform>(true).First(t => t.name.StartsWith("Marco") && t.IsChildOf(art.RoomRoot(node.Id)));
+                    foreach (var other in rooms) Assert.IsFalse(environment.NodeShape(other.Id).Contains(landmark.position - other.Center), "Landmark of " + node.Id + " on the floor of " + other.Id);
+                }
                 Debug.Log("SERVER_CORE_ART ms=" + art.LastBuildMilliseconds.ToString("F0") + " vertices=" + art.VertexCount + " renderers=" + art.GetComponentsInChildren<Renderer>(true).Length);
             }
             CollectionAssert.AreEqual(colliders[0], colliders[1]);
@@ -93,7 +99,7 @@ namespace TechGuy.Tests
                 var node = session.Route.Node(id);
                 Warp(node.Center); Assert.IsTrue(_director.TryEnterNode(session.Id, id)); yield return new WaitForSeconds(1.4f);
                 string kind = node.IsShop ? "loja" : node.IsSerene ? "serena" : node.Kind.ToString();
-                yield return Shot(seed, id, kind + "-" + (node.SpatialLayout?.Family.ToString() ?? "Rectangle") + (node.SpatialLayout?.QuarterTurns ?? 0), art);
+                yield return Shot(seed, id, kind + "-" + environment.NodeShape(id).Family, art);
                 var exit = session.Route.Connections.FirstOrDefault(c => c.From == id);
                 if (exit != null) { Warp(ProceduralRunGeometryPlan.Create(session.Route)[exit.Id][0] + Vector3.back * 3f); yield return new WaitForSeconds(.6f); yield return Shot(seed, id, "saida", art); }
                 if (session.Phase == RunPhase.RepairPending) { _director.TryResolveRepair(session.Id, id, false); yield return null; }
