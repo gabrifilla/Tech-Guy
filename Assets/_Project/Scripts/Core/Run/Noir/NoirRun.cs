@@ -21,7 +21,6 @@ public sealed class NoirRun : MonoBehaviour
     [SerializeField, Tooltip("0 sorteia um mapa novo. Qualquer outro número repete sempre o mesmo mapa; o Console mostra o número de cada run.")] private ulong _fixedSeed;
 
     private const float Top = 132f; // Under the life of the HUD.
-    private const int BuildAttempts = 8;
     // Dying reloads the scene with the same map, in the same room. A new Play, or Enter at the end, draws another.
     private static ulong _resumeSeed;
     private static int _resumeRoom = -1;
@@ -58,24 +57,12 @@ public sealed class NoirRun : MonoBehaviour
     private NoirRunStage Build()
     {
         bool resuming = _resumeRoom >= 0, requested = resuming || _fixedSeed != 0;
-        ulong seed = resuming ? _resumeSeed : _fixedSeed != 0 ? _fixedSeed : BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0), asked = seed;
-        var memory = new MetaProgressStore(MemoryPath); var profile = File.Exists(MemoryPath) ? memory.Load() : new MetaProgressProfile(); Exception failure = null;
-        var timer = new System.Diagnostics.Stopwatch(); double drawing = 0;
-        for (int attempt = 0; attempt < BuildAttempts; attempt++)
-        {
-            try
-            {
-                timer.Restart(); var plan = NoirRunPlan.DrawFresh(profile, seed, _tuning, requested, out bool fresh); drawing += timer.Elapsed.TotalMilliseconds; seed = plan.Seed;
-                timer.Restart(); var stage = new NoirRunStage(plan, _tuning, _player, transform);
-                DrawMilliseconds = drawing; BuildMilliseconds = timer.Elapsed.TotalMilliseconds;
-                if (!resuming) memory.RecordRunStarted(null, RoomFamilySet.Noir.UniverseId, plan.Map.PathCodes);
-                Debug.Log("Run noir: semente " + seed + (seed != asked ? " (derivada de " + asked + ")" : "") + ", " + plan.Rooms.Count + " salas, sorteio " + drawing.ToString("0") + " ms, montagem " + BuildMilliseconds.ToString("0") +
-                    " ms (navegação " + stage.NavigationMilliseconds.ToString("0") + " ms)." + (fresh || requested ? "" : " Nenhum mapa inédito: esta run repete uma sequência."), this);
-                _resumeSeed = seed; return stage;
-            }
-            catch (RunMapException exception) { failure = exception; Debug.LogWarning("Run noir: semente " + seed + " recusada. " + exception.Message, this); seed = ProgressionDirector.NextMapSeed(seed); }
-        }
-        Debug.LogError("Run noir não montada: " + failure?.Message, this); return null;
+        ulong seed = resuming ? _resumeSeed : _fixedSeed != 0 ? _fixedSeed : BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0);
+        var memory = new MetaProgressStore(MemoryPath); var profile = File.Exists(MemoryPath) ? memory.Load() : new MetaProgressProfile();
+        var stage = NoirRunStage.BuildFresh(profile, seed, requested, _tuning, _player, transform, out double drawing, out double building); if (stage == null) return null;
+        DrawMilliseconds = drawing; BuildMilliseconds = building; _resumeSeed = stage.Plan.Seed;
+        if (!resuming) memory.RecordRunStarted(null, RoomFamilySet.Noir.UniverseId, stage.Plan.Map.PathCodes);
+        return stage;
     }
 
     private void OnDestroy()
@@ -156,8 +143,8 @@ public sealed class NoirRun : MonoBehaviour
     private void Explain(NoirRoomEncounter room)
     {
         if (!room.Fighting) return;
-        if (room.Data.kind == NoirRoomKind.Boss) Say(ref _toldBoss, "Atrai ele para a luz e quebra o poste! O clarão derruba o Acendedor.");
-        else if (room.Data.kind == NoirRoomKind.Blackout) Say(ref _toldBlackout, "No escuro eles se escondem. Quebra um poste: o clarão cega quem estiver perto!");
+        if (room.Data.kind == NoirRoomKind.Boss) Say(ref _toldBoss, NoirUniverse.BossLine);
+        else if (room.Data.kind == NoirRoomKind.Blackout) Say(ref _toldBlackout, NoirUniverse.BlackoutLine);
     }
 
     private void Say(ref bool told, string line)

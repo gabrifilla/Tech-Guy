@@ -6,10 +6,13 @@ using UnityEngine.AI;
 public sealed class EncounterGates : MonoBehaviour
 {
     [SerializeField] private GameObject _authoredBarrier;
-    public void ConfigureAuthoredBarrier(GameObject barrier) => _authoredBarrier = barrier;
+    private GameObject _farBarrier;
+    /// <summary><paramref name="far"/>: gate at the other end of a passage that has one at each room.</summary>
+    public void ConfigureAuthoredBarrier(GameObject barrier, GameObject far = null) { _authoredBarrier = barrier; _farBarrier = far; }
     public void SetAuthoredOpen(bool open)
     {
         if (_authoredBarrier) _authoredBarrier.SetActive(!open);
+        if (_farBarrier) _farBarrier.SetActive(!open);
     }
     private GameObject _entrance, _exit;
     private Material _material;

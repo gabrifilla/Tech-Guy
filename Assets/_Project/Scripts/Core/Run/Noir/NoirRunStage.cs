@@ -24,17 +24,41 @@ public sealed class NoirRunStage
     }
 
     private const float SightDistance = 34f;
+    private const int BuildAttempts = 8;
     private readonly GameObject[] _roots; private readonly NoirRoomEncounter[] _encounters;
 
     public NoirRunPlan Plan { get; }
     public Transform Root { get; }
     public IReadOnlyList<Passage> Passages { get; }
     public double NavigationMilliseconds { get; private set; }
+    public NavMeshSurface Navigation { get; private set; }
     /// <summary>Null in the rooms without a fight.</summary>
     public NoirRoomEncounter Encounter(int room) => _encounters[room];
     public Vector3 EntryPoint(int room) => Plan.Rooms[room].Node.Center + Plan.Rooms[room].EntryPoint;
     /// <summary>Past the door, so it can close behind.</summary>
     public bool HasEntered(int room, Vector3 position) => Plan.Rooms[room].Shape.InHall(position - Plan.Rooms[room].Node.Center, 1f);
+
+    /// <summary>
+    /// Draws and builds the first map of the chain of <paramref name="seed"/> that is new to <paramref name="profile"/> and that Dante can
+    /// walk. Null, with an error in the Console, when no try worked. Nothing is saved here.
+    /// </summary>
+    public static NoirRunStage BuildFresh(MetaProgressProfile profile, ulong seed, bool requested, NoirTuning tuning, PlayerActor player, Transform parent, out double drawing, out double building)
+    {
+        ulong asked = seed; drawing = building = 0; RunMapException failure = null; var timer = new System.Diagnostics.Stopwatch();
+        for (int attempt = 0; attempt < BuildAttempts; attempt++)
+        {
+            try
+            {
+                timer.Restart(); var plan = NoirRunPlan.DrawFresh(profile, seed, tuning, requested, out bool fresh); drawing += timer.Elapsed.TotalMilliseconds; seed = plan.Seed;
+                timer.Restart(); var stage = new NoirRunStage(plan, tuning, player, parent); building = timer.Elapsed.TotalMilliseconds;
+                Debug.Log("Run noir: semente " + seed + (seed != asked ? " (derivada de " + asked + ")" : "") + ", " + plan.Rooms.Count + " salas, sorteio " + drawing.ToString("0") + " ms, montagem " + building.ToString("0") +
+                    " ms (navegação " + stage.NavigationMilliseconds.ToString("0") + " ms)." + (fresh || requested ? "" : " Nenhum mapa inédito: esta run repete uma sequência."), parent);
+                return stage;
+            }
+            catch (RunMapException exception) { failure = exception; Debug.LogWarning("Run noir: semente " + seed + " recusada. " + exception.Message, parent); seed = ProgressionDirector.NextMapSeed(seed); }
+        }
+        Debug.LogError("Run noir não montada: " + failure?.Message, parent); return null;
+    }
 
     /// <exception cref="RunMapException">The navigation does not reach some place: draw another run.</exception>
     public NoirRunStage(NoirRunPlan plan, NoirTuning tuning, PlayerActor player, Transform parent)
@@ -91,7 +115,7 @@ public sealed class NoirRunStage
         var navigation = new GameObject("Navegação").transform; navigation.SetParent(Root, false); navigation.position = minimum - new Vector3(12f, 0f, 12f); solids.SetParent(navigation, true);
         var surface = navigation.gameObject.AddComponent<NavMeshSurface>(); surface.overrideTileSize = true; surface.tileSize = 1024;
         surface.collectObjects = CollectObjects.Children; surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-        Physics.SyncTransforms(); var timer = System.Diagnostics.Stopwatch.StartNew(); surface.BuildNavMesh(); NavigationMilliseconds = timer.Elapsed.TotalMilliseconds;
+        Physics.SyncTransforms(); var timer = System.Diagnostics.Stopwatch.StartNew(); surface.BuildNavMesh(); Navigation = surface; NavigationMilliseconds = timer.Elapsed.TotalMilliseconds;
         foreach (var room in Plan.Rooms)
         {
             Vector3 centre = room.Node.Center;

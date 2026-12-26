@@ -32,8 +32,8 @@ public sealed partial class ProgressionDirector
         if (ManualSession != null && _objective && _manualDisplayedPhase != ManualSession.Phase)
         {
             _manualDisplayedPhase = ManualSession.Phase;
-            _objective.text = "SETOR 01 / INCURSÃO\n" +
-                (ManualSession.Phase == RunPhase.ExtractionAvailable ? "Entre no portal para voltar ao Nexus." :
+            _objective.text = (_noir ? "SETOR 02 / NOIR\n" : "SETOR 01 / INCURSÃO\n") +
+                (ManualSession.Phase == RunPhase.ExtractionAvailable ? NextUniverseWaits ? "Entre no portal para seguir ao próximo universo." : "Entre no portal para voltar ao Nexus." :
                  ManualSession.IsClosed ? OutcomeLabel(ManualSession.Outcome) + " · voltando ao Nexus" :
                  ManualSession.Route.Node(ManualSession.CurrentNode).Label + " · " + PhaseLabel(ManualSession.Phase) + " · [M] mapa");
         }
@@ -53,6 +53,7 @@ public sealed partial class ProgressionDirector
         }
         if(_player.IsResolvingGauntletImpact||_player.HasOpenImpactFeedback||
             (_boons&&_boons.HasConfirmedProtocolBatch)||(_manualHolder&&_manualHolder.IsGamePaused)) return;
+        if(_noir&&_noir.Fighting) return; // the room still has to give the light back and stop its hazards
         _manualCleanupPending=true;
         if(_manualHolder&&!_manualHolder.TryStopEncounterOffense()) { _manualCleanupPending=false; return; }
         var request=new RunRewardRequest(ManualSession.Id,ManualSession.CurrentNode,0);

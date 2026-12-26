@@ -41,8 +41,10 @@ namespace TechGuy.Tests
     /// <summary>Fase 1a: the extraction portal opens only after the victory banner.</summary>
     public static class RunVictoryTestSupport
     {
-        public static IEnumerator WaitForPortal(ProgressionDirector director, float timeout = 8f)
+        /// <param name="nextUniverse">False: the published run ends at this boss, for the tests of the first universe alone.</param>
+        public static IEnumerator WaitForPortal(ProgressionDirector director, float timeout = 8f, bool nextUniverse = false)
         {
+            if (!nextUniverse) typeof(ProgressionDirector).GetField("_noirTuning", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(director, null);
             float end = Time.realtimeSinceStartup + timeout;
             while (director && !director.ManualExtractionPortal)
             {

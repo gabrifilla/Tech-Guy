@@ -184,19 +184,42 @@ public sealed class MetaProgressStore
     {
         var profile = Load();
         profile.runsStarted++;
-        if (!string.IsNullOrEmpty(universeId) && roomCodes != null)
-            foreach (string code in roomCodes)
-            {
-                if (code == null || code.Length != MetaRoomSequences.CodeLength || profile.HasRoomSequence(universeId, code)) continue;
-                var entry = profile.roomSequences.Find(e => e.universeId == universeId);
-                if (entry == null) profile.roomSequences.Add(entry = new MetaRoomSequences { universeId = universeId });
-                entry.codes += code;
-            }
+        AddRoomSequences(profile, universeId, roomCodes);
         if (!string.IsNullOrEmpty(sessionId) && profile.FindRun(sessionId) == null)
         {
             profile.runHistory.Add(new MetaRunRecord { sessionId = sessionId, startedUtc = DateTime.UtcNow.ToString("o") });
             while (profile.runHistory.Count > HistoryLimit) profile.runHistory.RemoveAt(0);
         }
+        Save(profile);
+        return profile;
+    }
+
+    /// <summary>The run under way reached another universe: only its map is remembered, the run was already counted.</summary>
+    public MetaProgressProfile RecordRoomSequences(string universeId, IReadOnlyList<string> roomCodes)
+    {
+        var profile = Load();
+        AddRoomSequences(profile, universeId, roomCodes);
+        Save(profile);
+        return profile;
+    }
+
+    private static void AddRoomSequences(MetaProgressProfile profile, string universeId, IReadOnlyList<string> roomCodes)
+    {
+        if (string.IsNullOrEmpty(universeId) || roomCodes == null) return;
+        foreach (string code in roomCodes)
+        {
+            if (code == null || code.Length != MetaRoomSequences.CodeLength || profile.HasRoomSequence(universeId, code)) continue;
+            var entry = profile.roomSequences.Find(e => e.universeId == universeId);
+            if (entry == null) profile.roomSequences.Add(entry = new MetaRoomSequences { universeId = universeId });
+            entry.codes += code;
+        }
+    }
+
+    /// <summary>A later boss of a run whose victory was already counted: the universe is cleared, the counter does not move.</summary>
+    public MetaProgressProfile RecordUniverseCleared(string universeId)
+    {
+        var profile = Load();
+        AddUniverse(profile, universeId);
         Save(profile);
         return profile;
     }

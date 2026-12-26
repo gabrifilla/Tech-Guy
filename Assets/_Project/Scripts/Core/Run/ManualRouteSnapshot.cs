@@ -35,15 +35,21 @@ public sealed class ManualRouteSnapshot
         foreach (var path in paths) _paths.Add((int[])path.Clone());
     }
 
-    /// <summary>A generated map: its own rooms, passages and forks. <paramref name="nodes"/> carry the content and the shapes.</summary>
-    internal ManualRouteSnapshot(string definitionId, RunMap map, IEnumerable<ManualNodeDefinition> nodes, Vector3 origin)
+    /// <summary>
+    /// A generated map: its own rooms, passages and forks. <paramref name="nodes"/> carry the content and the shapes. With
+    /// <paramref name="firstId"/> every id of the map moves up by it (the nodes come with theirs already moved): what a run keeps per
+    /// room, such as reward tickets, must not meet the same id in two universes.
+    /// </summary>
+    internal ManualRouteSnapshot(string definitionId, RunMap map, IEnumerable<ManualNodeDefinition> nodes, Vector3 origin, int firstId = 0)
     {
-        DefinitionId = definitionId; StartNode = map.StartNode; BossNode = map.BossNode; RewardSeed = map.Seed;
+        DefinitionId = definitionId; StartNode = map.StartNode + firstId; BossNode = map.BossNode + firstId; RewardSeed = map.Seed;
+        int[] Moved(IEnumerable<int> ids) { var list = new List<int>(); foreach (int id in ids) list.Add(id + firstId); return list.ToArray(); }
         foreach (var node in nodes) _nodes.Add(node.Id, node.Copy());
-        _connections.AddRange(map.Connections); _groups.AddRange(map.Groups);
-        foreach (var path in map.Paths) _paths.Add((int[])path.Clone());
+        foreach (var edge in map.Connections) _connections.Add(new ManualConnectionDefinition(edge.Id + firstId, edge.From + firstId, edge.To + firstId));
+        foreach (var group in map.Groups) _groups.Add(new ManualExclusiveGroup(group.Id, group.DecisionNode + firstId, Moved(group.FirstBranch), Moved(group.SecondBranch)));
+        foreach (var path in map.Paths) _paths.Add(Moved(path));
         var corridors = new List<RunCorridor>();
-        foreach (var c in map.Corridors) corridors.Add(new RunCorridor(c.EdgeId, c.From + origin, c.To + origin, c.Width));
+        foreach (var c in map.Corridors) corridors.Add(new RunCorridor(c.EdgeId + firstId, c.From + origin, c.To + origin, c.Width));
         Corridors = corridors.AsReadOnly(); PathCodes = map.PathCodes.AsReadOnly();
     }
 

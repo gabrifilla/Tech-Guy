@@ -48,7 +48,7 @@ public sealed partial class ProgressionDirector
     private IEnumerator PresentManualVictory(Guid id)
     {
         ManualVictoryPresenting = true;
-        _victoryBanner = UniverseVictoryBanner.Show(transform, _victoryBannerText, _victoryBannerSeconds);
+        _victoryBanner = UniverseVictoryBanner.Show(transform, _noir ? _noirVictoryBannerText : _victoryBannerText, _victoryBannerSeconds);
         float elapsed = 0f;
         // Unscaled so the final hit-stop does not stretch the banner; frozen while paused.
         while (elapsed < _victoryBannerSeconds)
@@ -59,15 +59,23 @@ public sealed partial class ProgressionDirector
         }
         ManualVictoryPresenting = false;
         if (!VictoryStillPending(id)) yield break;
-        _manualPortal = ScenePortal.Spawn(VictoryPortalPoint(ManualSession.Route.Node(ManualSession.Route.BossNode)),
-            _player.transform, _returnScene);
-        _manualPortal.transform.SetParent(transform, true);
-        _manualPortal.ConfigureEntryGuard(() => ClaimManualExtraction(id), BeginManualReturn);
+        OpenVictoryPortal(id);
     }
 
-    /// <summary>North of the arena's middle, turned aside when a door or a wall is there.</summary>
-    private static Vector3 VictoryPortalPoint(ManualNodeDefinition boss) => boss.Center +
-        (boss.Shape != null ? boss.Shape.PointAwayFromDoors(Vector3.forward, 7f, 2f, 9f) : Vector3.forward * 7f);
+    private void OpenVictoryPortal(Guid id)
+    {
+        var boss = ManualSession.Route.Node(ManualSession.Route.BossNode); Vector3 point = VictoryPortalPoint(boss, Vector3.forward), away = point - _player.transform.position; away.y = 0f;
+        // Never under the player's feet: he has to choose to step in.
+        if (away.sqrMagnitude < 9f) point = VictoryPortalPoint(boss, Vector3.back);
+        _manualPortal = ScenePortal.Spawn(point, _player.transform, _returnScene);
+        _manualPortal.transform.SetParent(transform, true);
+        if (NextUniverseWaits) _manualPortal.ConfigureEntryGuard(() => VictoryStillPending(id) && ManualContext().CanConfirm, () => StartCoroutine(CrossToNoir(id)));
+        else _manualPortal.ConfigureEntryGuard(() => ClaimManualExtraction(id), BeginManualReturn);
+    }
+
+    /// <summary>To one side of the arena's middle, turned aside when a door or a wall is there.</summary>
+    private static Vector3 VictoryPortalPoint(ManualNodeDefinition boss, Vector3 side) => boss.Center +
+        (boss.Shape != null ? boss.Shape.PointAwayFromDoors(side, 7f, 2f, 9f) : side * 7f);
 
     private bool VictoryStillPending(Guid id) => ManualSession != null && ManualSession.Id == id &&
         ManualSession.Phase == RunPhase.ExtractionAvailable && _player && !_player.IsDead;

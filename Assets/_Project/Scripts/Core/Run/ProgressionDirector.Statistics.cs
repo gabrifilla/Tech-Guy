@@ -25,13 +25,19 @@ public sealed partial class ProgressionDirector
     // Fase 1a: invisible meta-progression base. Same start/finish points as RunStatistics, once per session.
     [SerializeField] private string _universeId = MetaProgressStore.Universe1;
     private MetaProgressStore _metaProgress;
-    private Guid _metaStartedSession, _metaFinishedSession, _metaBossVictorySession;
+    private Guid _metaStartedSession, _metaFinishedSession, _metaBossVictorySession, _metaNoirClearedSession;
     public string UniverseId => _universeId;
     /// <summary>Victory counts when the universe boss dies, not when the player walks into the portal.</summary>
     private void RecordMetaProgressBossVictory()
     {
-        if (ManualSession == null || _metaProgress == null || _metaStartedSession != ManualSession.Id ||
-            _metaBossVictorySession == ManualSession.Id) return;
+        if (ManualSession == null || _metaProgress == null || _metaStartedSession != ManualSession.Id) return;
+        if (_noir)
+        {
+            if (_metaNoirClearedSession == ManualSession.Id) return;
+            _metaNoirClearedSession = ManualSession.Id; _metaProgress.RecordUniverseCleared(RoomFamilySet.Noir.UniverseId);
+            return;
+        }
+        if (_metaBossVictorySession == ManualSession.Id) return;
         _metaBossVictorySession = ManualSession.Id;
         _metaProgress.RecordBossVictory(_universeId);
     }
@@ -48,6 +54,9 @@ public sealed partial class ProgressionDirector
         if (ManualSession == null || ManualSession.Outcome == RunOutcome.None || _metaProgress == null ||
             _metaStartedSession != ManualSession.Id || _metaFinishedSession == ManualSession.Id) return;
         _metaFinishedSession = ManualSession.Id;
-        _metaProgress.RecordRunFinished(ManualSession.Outcome, _universeId, _metaBossVictorySession == ManualSession.Id, ManualSession.Id.ToString());
+        // The run is won at the last boss. Before it, falling or leaving closes the run as that, whatever was cleared on the way.
+        bool won = _metaBossVictorySession == ManualSession.Id &&
+            (!_noirTuning || ManualSession.Outcome == RunOutcome.Extracted || _metaNoirClearedSession == ManualSession.Id);
+        _metaProgress.RecordRunFinished(ManualSession.Outcome, _universeId, won, ManualSession.Id.ToString());
     }
 }

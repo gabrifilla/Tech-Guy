@@ -25,7 +25,8 @@ public sealed class RunSessionState
     private readonly Dictionary<int, RunNodeState> _nodes = new Dictionary<int, RunNodeState>();
     private readonly Dictionary<string, int> _branches = new Dictionary<string, int>();
     public Guid Id { get; } = Guid.NewGuid();
-    public ManualRouteSnapshot Route { get; }
+    /// <summary>Map of the universe being played: one session crosses more than one.</summary>
+    public ManualRouteSnapshot Route { get; private set; }
     public RunPhase Phase { get; internal set; } = RunPhase.RouteChoice;
     public RunOutcome Outcome { get; internal set; }
     public int CurrentNode { get; internal set; }
@@ -40,9 +41,12 @@ public sealed class RunSessionState
     public bool TryBranch(string group, out int destination) => _branches.TryGetValue(group, out destination);
     internal void SetNode(int id, RunNodeState state) => _nodes[id] = state;
     internal void SetBranch(string group, int destination) => _branches.Add(group, destination);
-    internal RunSessionState(ManualRouteSnapshot route)
+    internal RunSessionState(ManualRouteSnapshot route) => EnterRoute(route);
+    /// <summary>Starts at the first room of <paramref name="route"/>. Identity, acquisitions and inventory revision continue.</summary>
+    internal void EnterRoute(ManualRouteSnapshot route)
     {
         Route = route ?? throw new ArgumentNullException(nameof(route)); CurrentNode = route.StartNode;
+        _nodes.Clear(); _branches.Clear(); PendingDestination = -1; RewardOrdinal = 0; IsEncounterClosing = false; Phase = RunPhase.RouteChoice;
         foreach (var node in route.Nodes) _nodes.Add(node.Id, RunNodeState.Locked);
         _nodes[CurrentNode] = RunNodeState.Completed;
         foreach (var edge in route.Connections) if (edge.From == CurrentNode) _nodes[edge.To] = RunNodeState.Available;

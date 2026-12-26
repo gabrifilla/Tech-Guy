@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -30,6 +31,8 @@ public sealed class NoirRoomEncounter : MonoBehaviour
         ? NoirLight.ForBoss(_lamps, _tuning.bossFlashRadius, _tuning.lampReach, _tuning.sameSkillGap, _tuning.bossRelightSeconds, _tuning.bossLampHits)
         : new NoirLight(_lamps, _tuning.flashRadius, _tuning.lampReach, _tuning.sameSkillGap, _tuning.lampHits);
     public bool Fighting { get; private set; }
+    /// <summary>Whoever was placed for this fight, the dead ones included until they leave the scene.</summary>
+    public IReadOnlyList<Actor> Enemies => _enemies;
     public Vector3 StartPoint => transform.position + Vector3.back * (Data.size.y * .5f - _tuning.entranceDepth - .5f);
     public int EnemiesLeft
     {
@@ -42,6 +45,10 @@ public sealed class NoirRoomEncounter : MonoBehaviour
     /// <summary>A room of a drawn run, which opens and closes its own gates. Call before activating the object.</summary>
     public void ConfigureDrawn(PlayerActor player, NoirTuning tuning, NoirRoomData data, NoirLamp[] lamps, MonoBehaviour[] hazards, NoirRoomArt art)
     { Configure(player, tuning, 0, lamps, hazards, null, null, art); _drawn = data; }
+
+    /// <summary>Inside a real run nobody is healed at the door and the enemies drop what they drop everywhere.</summary>
+    public void JoinRun() => _inRun = true;
+    private bool _inRun;
 
     private void OnEnable() { if (_player) _player.Died += OnPlayerDied; Light.RuleChanged += OnRuleChanged; Light.Flashed += OnFlashed; }
     private void OnDisable()
@@ -61,12 +68,12 @@ public sealed class NoirRoomEncounter : MonoBehaviour
     /// <summary>The room before was won: Dante may walk in. <see cref="Begin"/> closes it again.</summary>
     public void OpenEntrance() { if (_entrance) _entrance.SetActive(false); }
 
-    /// <summary>Starts or restarts the fight, with Dante at full health.</summary>
+    /// <summary>Starts or restarts the fight. Outside a run, with Dante at full health.</summary>
     public void Begin()
     {
         if (!_player || _player.IsDead) return;
         Stop();
-        _player.RestoreHealthToMax();
+        if (!_inRun) _player.RestoreHealthToMax();
         if (_entrance) _entrance.SetActive(true);
         Fighting = true;
         if (_art) _art.BeginFight(_player, Data.size);
@@ -181,7 +188,7 @@ public sealed class NoirRoomEncounter : MonoBehaviour
             }
         _root.SetActive(true);
         // Actors add their own drop when they wake: no coin leaves these rooms while they are outside the run.
-        foreach (var drop in _root.GetComponentsInChildren<CoinDrop>(true)) DestroyImmediate(drop);
+        if (!_inRun) foreach (var drop in _root.GetComponentsInChildren<CoinDrop>(true)) DestroyImmediate(drop);
         _enemies = _root.GetComponentsInChildren<Actor>(true); _heavy.Watch(_enemies);
     }
 }

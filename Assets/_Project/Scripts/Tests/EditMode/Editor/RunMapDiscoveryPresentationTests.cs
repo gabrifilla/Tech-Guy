@@ -85,7 +85,7 @@ namespace TechGuy.Tests.Fluidity.EditMode
             Assert.AreEqual("Efeito", RunMapDiscoveryPresentation.RewardSummary(session, 6));
             Assert.AreEqual("2 Reforços", RunMapDiscoveryPresentation.RewardSummary(session, 7));
             Assert.AreEqual("Recuperação · até 35% da vida máxima", RunMapDiscoveryPresentation.RewardSummary(session, 3));
-            Assert.AreEqual("Extração", RunMapDiscoveryPresentation.RewardSummary(session, 10));
+            Assert.AreEqual("Chefe do universo", RunMapDiscoveryPresentation.RewardSummary(session, 10));
             Assert.AreEqual("MUT", RunMapDiscoveryPresentation.RewardAbbreviation(session, 5));
             Assert.AreEqual("?", RunMapDiscoveryPresentation.NodeLabel(session, 5));
             Assert.AreEqual("?", RunMapDiscoveryPresentation.EncounterSummary(session, 5));

@@ -26,7 +26,8 @@ public sealed partial class ProgressionDirector
 
     private void OnGUI()
     {
-        if (!EnemyLabelsEnabled || _manualActors == null || _manualActors.Count == 0 || Event.current.type != EventType.Repaint) return;
+        // In the noir each silhouette says who it is, and the dark has to hide them.
+        if (!EnemyLabelsEnabled || _noir || _manualActors == null || _manualActors.Count == 0 || Event.current.type != EventType.Repaint) return;
         var camera = Camera.main;
         if (!camera) return;
         _enemyLabelStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };

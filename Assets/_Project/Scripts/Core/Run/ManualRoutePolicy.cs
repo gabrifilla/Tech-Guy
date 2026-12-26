@@ -86,6 +86,13 @@ public sealed class ManualRoutePolicy
         Session.Phase = RunPhase.ExtractionAvailable; return true;
     }
 
+    /// <summary>The boss is dead and another universe waits: the same session goes on, on its map.</summary>
+    public bool TryEnterUniverse(Guid sessionId, ManualRouteSnapshot route, RunActionContext context)
+    {
+        if (route == null || !Authorize(sessionId, RunPhase.ExtractionAvailable, context)) return false;
+        Session.EnterRoute(route); return true;
+    }
+
     public bool TryRequestExtraction(Guid sessionId, RunActionContext context)
     {
         if (!Authorize(sessionId, RunPhase.ExtractionAvailable, context)) return false;

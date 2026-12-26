@@ -158,6 +158,7 @@ public sealed partial class ProgressionDirector
         var node = ManualSession.Route.Node(nodeId);
         ClearShop();
         BeginEncounterFragments(node);
+        if (_noir) { SpawnNoirEncounter(node); return; }
         _manualEncounterRoot = new GameObject("Manual encounter " + nodeId);
         _manualEncounterRoot.transform.SetParent(transform, false);
         _manualEncounterRoot.SetActive(false);
@@ -240,6 +241,7 @@ public sealed partial class ProgressionDirector
             Destroy(actor.gameObject);
         }
         _manualActors.Clear(); _manualCompletionCandidate = false;
+        if (_noir) _noir.Stop();
         DetachManualSpawners();
         if (_manualEncounterRoot) Destroy(_manualEncounterRoot);
     }

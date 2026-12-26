@@ -54,7 +54,7 @@ public sealed partial class ManualStageEnvironment : MonoBehaviour
     {
         var node = Node(nodeId);
         if (node == null || !node.EntryVolume || !node.EntryVolume.bounds.Contains(position)) return false;
-        if (_shapes.TryGetValue(nodeId, out var shape)) return shape.InHall(position - node.Arena.position, .55f);
+        if (_shapes.TryGetValue(nodeId, out var shape)) return shape.InHall(position - node.Arena.position, _entryDepth);
         var layout = NodeLayout(nodeId);
         return layout == null || layout.Contains(position-node.Arena.position,.55f);
     }

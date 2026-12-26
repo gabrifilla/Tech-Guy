@@ -35,7 +35,7 @@ public static class RunMapDiscoveryPresentation
         if (node.IsShop) return "Loja · gaste os Fragmentos desta run";
         if (node.Kind == ManualNodeKind.Repair)
             return "Recuperação · até " + (node.RepairFraction * 100f).ToString("0") + "% da vida máxima";
-        if (node.Kind == ManualNodeKind.Boss) return "Extração";
+        if (node.Kind == ManualNodeKind.Boss) return "Chefe do universo";
         return ManualRouteMapPresentation.RewardSummary(node);
     }
 
@@ -46,7 +46,7 @@ public static class RunMapDiscoveryPresentation
         if (node.IsSerene) return "PESCA";
         if (node.IsShop) return "LOJA";
         if (node.Kind == ManualNodeKind.Repair) return "RECUP.";
-        if (node.Kind == ManualNodeKind.Boss) return "EXTRAÇÃO";
+        if (node.Kind == ManualNodeKind.Boss) return "CHEFE";
         return ManualRouteMapPresentation.RewardAbbreviation(node);
     }
 
@@ -61,7 +61,7 @@ public static class RunMapDiscoveryPresentation
         switch (node.Kind)
         {
             case ManualNodeKind.Repair: return "Recupere vida sem lutar. Dá para usar ou dispensar, uma vez.";
-            case ManualNodeKind.Boss: return "Vença esta luta e volte ao Nexus pelo portal de extração.";
+            case ManualNodeKind.Boss: return "Vença esta luta para abrir o portal e sair deste universo.";
             case ManualNodeKind.Start: return "Explore o setor. Cada sala só se revela quando você entra nela.";
         }
         if (node.Reward == RunRewardKind.Mutation) return "A recompensa desta sala transforma um golpe da Manopla.";
